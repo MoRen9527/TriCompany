@@ -112,6 +112,44 @@ def _stage_artifact_ok(run_dir: Path, artifact: str) -> tuple[bool, str]:
     return True, f"{artifact} verdict={verdict}"
 
 
+def _write_execution_manifest(run_dir: Path) -> None:
+    """DP-057a（COS 裁·r49 前落·COO 令四约束）：运行目录执行清单——
+    code_sha=TriCompany+TriRMC 双仓 HEAD（换环境/非 git 取不到=None 不阻）；
+    charter_ref/build_report_ref=占位（close_skill 生成侧补写 charter_ref·
+    build_report_ref 留 DP-057b 接线步）。
+    零行为变化约束（令四②）：merge 形——清单已存在则只更新 code_sha、保留
+    既有 charter_ref/build_report_ref（生成侧先于链尾写时不丢）。调用点在
+    verdict 定格后 return 前·调用侧整段 try/except（失败只 stderr·不阻返回）。"""
+    out: dict = {
+        "schema_version": "1.0.0",
+        "written_at_stage": "chain-tail",
+        "code_sha": {},
+        "charter_ref": None,
+        "build_report_ref": None,
+    }
+    manifest = run_dir / "execution-manifest.json"
+    try:   # merge：既有清单的引用字段保留（生成侧补写不丢）
+        if manifest.is_file():
+            prev = _json.loads(manifest.read_text(encoding="utf-8"))
+            if isinstance(prev, dict):
+                for k in ("charter_ref", "build_report_ref"):
+                    if prev.get(k) is not None:
+                        out[k] = prev[k]
+    except Exception:  # noqa: BLE001 — 坏卷按新写走（链尾为准）
+        pass
+    for name, root in (("tricompany", TC_ROOT), ("trirmc", TC_ROOT.parent / "TriRMC")):
+        try:
+            r = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                capture_output=True, text=True, check=False, timeout=15,
+            )
+            out["code_sha"][name] = r.stdout.strip() if r.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            out["code_sha"][name] = None
+    manifest.write_text(_json.dumps(out, ensure_ascii=False, indent=1) + "\n",
+                        encoding="utf-8")
+
+
 def run(args: argparse.Namespace) -> tuple[int, dict]:
     run_dir = Path(args.run_dir).resolve()
     stages = STAGES
@@ -153,6 +191,12 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             print(f"[chain] {name} 产物断言红: {note}", flush=True)
             return 2, report
     report["verdict"] = "pass"
+    # DP-057a（令四②落笔位：verdict 定格后 return 前·零行为变化——失败只 stderr）
+    try:
+        _write_execution_manifest(run_dir)
+    except Exception as exc:  # noqa: BLE001 — 清单失败不阻返回（DP-057a 零行为约束）
+        print(f"[chain] execution-manifest 写入失败（不阻返回）: {exc}",
+              file=sys.stderr, flush=True)
     return 0, report
 
 

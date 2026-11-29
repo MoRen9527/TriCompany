@@ -260,6 +260,20 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
     close_path = run_dir / "close.json"
     close_path.write_text(_json.dumps(sheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out["written"] = str(close_path)
+    # DP-057a（生成侧补写·令四③）：任务书写完待批后——execution-manifest.json 的
+    # charter_ref 补进同一份清单（run_dir 最新 charter-*.json·无则不动零写）。
+    # 零行为变化约束：整段 try/except 失败只 stderr·不阻 close 主流程。
+    try:
+        _em = run_dir / "execution-manifest.json"
+        if _em.is_file():
+            _em_doc = _json.loads(_em.read_text(encoding="utf-8"))
+            if isinstance(_em_doc, dict):
+                _charters = sorted(run_dir.glob("charter-*.json"))
+                _em_doc["charter_ref"] = _charters[-1].as_posix() if _charters else None
+                _em.write_text(_json.dumps(_em_doc, ensure_ascii=False, indent=1) + "\n",
+                               encoding="utf-8")
+    except Exception as e:  # noqa: BLE001 — DP-057a 清单补写失败只 stderr
+        out["execution_manifest_charter_ref_error"] = f"{type(e).__name__}: {e}"
     # DP-20261123-018 item7（CFO·charter-060521Z）：close.json 增可结算 cost_settlement 块
     try:
         sheet["cost_settlement"] = _build_cost_settlement(run_dir, out)
