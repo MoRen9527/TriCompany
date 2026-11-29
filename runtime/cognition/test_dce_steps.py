@@ -400,3 +400,72 @@ class ExecutionDiffTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Dp003OverflowOneDirectTest(unittest.TestCase):
+    """DP-003-2（notice-161 sprint）：四例直测 overflow① 新判据（迁移三产出在·零目录集比对）。
+
+    硬约束（边界款）：tmp 目录造三产出——**不拿真实周目录**（.shift-ade.json 被
+    .gitignore·非河源环境真实周目录缺件必拦）。一律直调 _run_overflow_checks
+    （非 run_dce mock 面·①计算体直测）。
+    """
+
+    def _mk_args(self, op_root: str):
+        return argparse.Namespace(
+            operating_root=op_root, to_week="W49", start_date="2026-11-30",
+            plan_file=str(pathlib.Path(op_root) / "plan.json"), execute=True, dry_run=False,
+        )
+
+    def _mk_to_week(self, op_root: pathlib.Path) -> pathlib.Path:
+        """to_week 目录（_week_dir 同形：{year}-{week_str}）。"""
+        wdir = op_root / "2026-W49"
+        wdir.mkdir(parents=True, exist_ok=True)
+        return wdir
+
+    def _mk_three_outputs(self, wdir: pathlib.Path) -> None:
+        """迁移三产出（OP json 非空/unresolved 可空在位/.shift-ade 非空）。"""
+        oid = weekly_plane_shift._index_object_id("W49", "2026-11-30")
+        (wdir / f"{oid}.json").write_text('{"shifted": true}', encoding="utf-8")
+        (wdir / f"{oid}.unresolved-items.md").write_text("", encoding="utf-8")   # 可空=本周无 carry-over 合法
+        (wdir / ".shift-ade.json").write_text('{"ade": true}', encoding="utf-8")
+
+    def test_dp003_1_three_outputs_zero_dirs_pass(self) -> None:
+        """①三件齐+零目录→ok=True（今晚 W49 形——迁移刚完 to_week 零子目录=设计内）。"""
+        with tempfile.TemporaryDirectory() as td:
+            op_root = pathlib.Path(td)
+            self._mk_to_week(op_root)
+            self._mk_three_outputs(op_root / "2026-W49")
+            out = dce_steps._run_overflow_checks(self._mk_args(str(op_root)))
+            first = out[0]
+            self.assertEqual(first["check"], "week_dir_structure")
+            self.assertTrue(first["checked"])
+            self.assertTrue(first["ok"], f"三件齐零目录必过（detail={first['detail']}）")
+
+    def test_dp003_2_missing_shift_ade_blocks(self) -> None:
+        """②缺 .shift-ade.json→拦（ok=False——gitignore 件缺席即迁移产物缺）。"""
+        with tempfile.TemporaryDirectory() as td:
+            op_root = pathlib.Path(td)
+            wdir = self._mk_to_week(op_root)
+            oid = weekly_plane_shift._index_object_id("W49", "2026-11-30")
+            (wdir / f"{oid}.json").write_text('{"shifted": true}', encoding="utf-8")
+            (wdir / f"{oid}.unresolved-items.md").write_text("", encoding="utf-8")
+            out = dce_steps._run_overflow_checks(self._mk_args(str(op_root)))
+            self.assertFalse(out[0]["ok"])
+
+    def test_dp003_3_zero_byte_op_json_blocks(self) -> None:
+        """③OP json 零字节→拦（size>0 判法——解析归 preflight/qualify·零字节即缺）。"""
+        with tempfile.TemporaryDirectory() as td:
+            op_root = pathlib.Path(td)
+            wdir = self._mk_to_week(op_root)
+            oid = weekly_plane_shift._index_object_id("W49", "2026-11-30")
+            (wdir / f"{oid}.json").write_text("", encoding="utf-8")   # 零字节
+            (wdir / f"{oid}.unresolved-items.md").write_text("", encoding="utf-8")
+            (wdir / ".shift-ade.json").write_text('{"ade": true}', encoding="utf-8")
+            out = dce_steps._run_overflow_checks(self._mk_args(str(op_root)))
+            self.assertFalse(out[0]["ok"])
+
+    def test_dp003_4_missing_to_week_blocks(self) -> None:
+        """④to_week 目录缺失→拦（新周目录在=判据①组成面）。"""
+        with tempfile.TemporaryDirectory() as td:
+            out = dce_steps._run_overflow_checks(self._mk_args(str(td)))
+            self.assertFalse(out[0]["ok"])
