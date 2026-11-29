@@ -6,20 +6,19 @@
 #
 # 改分工=只改本表·不动启动器脚本。
 # 档位=别名（settings.json 集中映射·--model 跟别名走）：opus=glm-5.4｜sonnet=glm-5.3-flash
-#   · 必用 glm-5.4：m-cos、m-cto、m-cpo、m-coo → opus
-#   · **m-cao → opus**（CEO 2026-11-27 16:30 批 CFO 评估：CAO 用 5.4）
-#   · 用 glm-5.3-flash：bod 与执行席（m-fsd、m-ste、m-pm、m-rdt、m-sde）→ sonnet
-#   · 其余 C-level（m-cho、m-cfo、m-cmo、m-cso）：CEO 2026-11-27 16:30 批=CFO 评估定 flash → sonnet
+#   · 唯一 glm-5.4：m-cos → opus（CEO 2026-11-29 20:44 令：除 cos 外全席降 flash——cto/cpo 原档撤销、cao 2026-11-27 16:30 档撤销）
+#   · m-coo → sonnet（COO 自裁切档 2026-11-28 14:36·BOD 转）
+#   · 其余全席（cto、cpo、cao、fsd、ste、pm、rdt、sde、cho、cfo、cmo、cso）→ sonnet=glm-5.3-flash（CEO 2026-11-29 20:44 令）
 # 表里没有的席=Default 档（sonnet）
 
 @{
     Default = 'sonnet'
     Seats   = @{
         'm-cos' = 'opus'
-        'm-cto' = 'opus'
-        'm-cpo' = 'opus'
-        'm-coo' = 'opus'
-        'm-cao' = 'opus'
+        'm-cto' = 'sonnet'
+        'm-cpo' = 'sonnet'
+        'm-coo' = 'sonnet'
+        'm-cao' = 'sonnet'
         'm-fsd' = 'sonnet'
         'm-ste' = 'sonnet'
         'm-pm'  = 'sonnet'
