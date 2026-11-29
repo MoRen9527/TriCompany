@@ -138,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             "verify": vf,
             "rollback": rb,
             "owner_seat": it.get("owner_seat", "待补"),
+            "build_hint": str(it.get("target", "")).strip(),   # 修5（CTO）：目标字段作施工提示——空=施工步跳过不猜
             "original_item": it,                               # 原条目逐字内嵌（等值断言面）
         }
         wrapped_items.append(wrapped)
