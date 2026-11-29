@@ -22,7 +22,7 @@ $tierModel = @{ opus = 'glm-5.4'; sonnet = 'glm-5.3-flash' }
 # 对表面=独立于被测表（CTO 必改①·2026-11-27）：仪器与被测件共用同源=假绿（表缺/坏时被测席与期望同落
 #   sonnet→假 MATCH）——期望档位内置 CEO 现行裁定（D-99 款 1）硬编码作对表面，禁读 psd1。
 #   改分工时此处与 psd1 同 commit 更新（两处）。
-$baseline = @{ 'm-cos'='opus'; 'm-cto'='opus'; 'm-cpo'='opus'; 'm-coo'='opus'; 'm-cao'='opus' }   # 必用 5.4 五席=opus·余=sonnet
+$baseline = @{ 'm-cos'='opus'; 'm-cto'='opus'; 'm-cpo'='opus'; 'm-coo'='opus' }   # 必用 5.4 四席=opus（CEO 2026-11-29 21:24 令固化）·余=sonnet（含 m-cao·20:44 令）
 
 $rows = @()
 $procs = Get-CimInstance Win32_Process -Filter "Name='claude.exe'"
