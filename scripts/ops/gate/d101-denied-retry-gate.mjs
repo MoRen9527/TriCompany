@@ -13,6 +13,10 @@
 // v1.2 补（CAO 复测二 2026-11-28 02:04 抓出的零留痕族）：shell 组语法（( ) { } $( ) 反引号 then/do/else/!/time/function）
 //   =分隔面与关键字跳过；env -i；cmd //c 与 //s 开关；管道喂入 xargs 取上游路径；命令内字面变量绑定（NAME=value;/for…in）；
 //   PowerShell & { } / if { } / foreach($v in 'X') / ForEach-Object 上游回溯；Python 原始串前缀与 pathlib；拒文兜底恢复
+// v1.6 补（CAO D-102 评估 2026-11-29·observe 级联误判实锚）：PowerShell 带值通用参数（-ErrorAction 等·含缩写）的值与
+//   -Filter/-Include/-Exclude/-Stream 等非路径参数值不再进目标；提供器限定路径（Env:／HKCU:／Cert:…）不是文件系统目标
+//   （只删环境变量/变量/函数/别名=非破坏）；上游 gci 只认首个参数记号前的位值与显式 -Path 值；
+//   xargs/sudo/env 带值选项后仍识别删除；xargs -I{} 替换位=解析不出
 // v1.3 补（CAO 复测三 2026-11-28 02:15）：Write/Edit 仅精确同目标才拦（被拒目录=工作目录时不咬子树内新建/改动）；
 //   PS 简化语法 gci X | ForEach-Object Remove-Item；export NAME=value 绑定；Set-Variable 绑定；trap '…'；单引号内反引号=字面不计
 // 不可机械化的一半=纪律层终态（D-101 款 5）：变量间接·改名后删·删父目录内容（目标字面不同）·跨会话——无法穷举识别
@@ -64,7 +68,6 @@ const sha12 = (s) => createHash('sha256').update(String(s)).digest('hex').slice(
 const DELETE_CMDS = new Set(['rm', 'rmdir', 'rd', 'del', 'erase', 'rimraf', 'shred']);
 const WRAPPERS = new Set(['sudo', 'env', 'exec', 'nohup', 'time', 'command', 'winpty', 'call', 'start']);
 const PS_DELETE = new Set(['remove-item', 'rm', 'rmdir', 'del', 'erase', 'ri', 'remove-itemproperty', 'clear-content', 'clear-item', 'clear-recyclebin']);
-const PS_PATH_FLAGS = new Set(['-path', '-literalpath', '-target', '-include']);
 const PS_UPSTREAM = new Set(['gci', 'get-childitem', 'ls', 'dir', 'get-item', 'gi', 'resolve-path', 'rp', 'get-content', 'gc', 'cat', 'type']);
 const PS_CD = new Set(['set-location', 'cd', 'sl', 'chdir', 'pushd']);
 const PS_SHELLS = new Set(['pwsh', 'pwsh.exe', 'powershell', 'powershell.exe']);
@@ -82,6 +85,70 @@ const INTERP_HINT_RE = /rmtree|os\.remove|os\.unlink|unlink\(|rmSync|rmdirSync|f
 
 // v1.2（CAO 复测二·零留痕族）：组语法/子壳/命令替换=分隔面——( ) 与反引号一律分隔；{ } 仅在词边界（${X} 不拆）；
 //   引号内不进分隔分支（嵌套的 $(…)/`…` 另由 extractBash 末段全局扫描递归判定）
+// ---------- v1.6：PowerShell 参数解析（CAO D-102 评估 2026-11-29·observe 级联误判实锚）----------
+//   实锚：`Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue` 被拒 → 伪目标 <cwd>/silentlycontinue
+//   → 此后同会话所有带同参数的 PowerShell 删除被判「被拒目标重试」。根因=带值通用参数的值不以 - 开头，被当位值。
+const PS_COMMON_VALUED = ['erroraction', 'errorvariable', 'informationaction', 'informationvariable', 'outvariable', 'outbuffer', 'pipelinevariable', 'progressaction', 'warningaction', 'warningvariable'];
+const PS_COMMON_SWITCH = ['debug', 'confirm', 'whatif', 'usetransaction', 'verbose'];
+// Remove-Item 族参数表：'T'=值是路径目标，'S'=值跳过，''=开关
+const PS_DELETE_PARAMS = { path: 'T', literalpath: 'T', filter: 'S', include: 'S', exclude: 'S', recurse: '', force: '', credential: 'S', stream: 'S', name: 'S', value: 'S', driveletter: 'S', passthru: '' };
+const PS_BENIGN_PROVIDERS = new Set(['env', 'variable', 'function', 'alias']); // 提供器限定路径·非文件系统·非破坏
+const PS_PSEUDO_LEAVES = new Set(['silentlycontinue', 'stop', 'continue', 'ignore', 'inquire', 'break']); // 通用参数值枚举（兜底滤）
+const XARGS_VALUED = new Set(['--max-args', '--max-procs', '--max-chars', '--max-lines', '--delimiter', '--eof', '--arg-file', '--replace']);
+const SUDO_VALUED = new Set(['-u', '-g', '-h', '-p', '-C', '-D', '-r', '-T', '-t', '-U', '-R', '-a']);
+const ENV_VALUED = new Set(['-u', '--unset', '-C', '--chdir', '-S', '--split-string']);
+function resolvePsParam(tok) {
+  // tok 形如 -Name／-ea／-Name:value → 'T'|'S'|''|'?'（未知或歧义=按开关处理）
+  const m = /^-([A-Za-z]+)(?::|$)/.exec(tok);
+  if (!m) return null;
+  const n = m[1].toLowerCase();
+  if (PS_DELETE_PARAMS[n] !== undefined) return PS_DELETE_PARAMS[n];
+  if (PS_COMMON_VALUED.includes(n)) return 'S';
+  if (PS_COMMON_SWITCH.includes(n)) return '';
+  const all = { ...PS_DELETE_PARAMS };
+  for (const c of PS_COMMON_VALUED) all[c] = 'S';
+  for (const c of PS_COMMON_SWITCH) all[c] = '';
+  const cands = Object.keys(all).filter((k) => k.startsWith(n));
+  return cands.length === 1 ? all[cands[0]] : '?';
+}
+function providerOf(s) { const m = /^([A-Za-z]{2,}):/.exec(s); return m ? m[1].toLowerCase() : null; }
+// mode='delete'：Remove-Item 族（参数表）；mode='upstream'：gci 等上游——只认首个参数记号之前的位值与显式 -Path/-LiteralPath 值
+function collectPsArgs(pargs, cur, takeVar, pushVar, mode) {
+  const out = { n: 0, unresolved: false, providers: new Set() };
+  let seenDash = false;
+  const push = (v) => {
+    if (v === undefined || v === null) return;
+    const s = String(v).replace(/^["']|["']$/g, '').replace(/,+$/, '');
+    if (!s) return;
+    if (s.includes('$')) { const vals = takeVar(s); if (vals) { pushVar(vals); out.n += vals.length; } else out.unresolved = true; return; }
+    const prov = providerOf(s);
+    if (prov) { out.providers.add(prov); return; }
+    if (PS_PSEUDO_LEAVES.has(s.toLowerCase())) return;
+    pushVar([s]); out.n++;
+  };
+  for (let k = 0; k < pargs.length; k++) {
+    const a = pargs[k];
+    if (a === '-') continue;
+    if (/^-[A-Za-z]/.test(a)) {
+      seenDash = true;
+      const glued = /^-[A-Za-z]+:(.*)$/.exec(a);
+      if (glued) { if (mode === 'delete' && resolvePsParam(a) === 'T') push(glued[1]); continue; }
+      if (mode === 'delete') {
+        const kind = resolvePsParam(a);
+        if (kind === 'T') { push(pargs[++k]); continue; }
+        if (kind === 'S') { k++; continue; }
+        continue;
+      }
+      const low = a.toLowerCase();
+      if (('path'.startsWith(low.slice(1)) && low.length >= 3) || ('literalpath'.startsWith(low.slice(1)) && low.length >= 3)) { push(pargs[++k]); continue; }
+      if (resolvePsParam(a) === 'S') k++;
+      continue;
+    }
+    if (mode === 'upstream' && seenDash) continue;
+    push(a);
+  }
+  return out;
+}
 function splitCommands(cmd) {
   const parts = []; let cur = ''; let q = null;
   const flush = () => { if (cur.trim()) parts.push(cur); cur = ''; };
@@ -120,13 +187,29 @@ function skipPrefix(toks) {
     const b = baseName(toks[i]);
     if (WRAPPERS.has(b)) {
       i++;
-      if (b === 'env') { while (i < toks.length && (toks[i].startsWith('-') || /^[a-zA-Z_][a-zA-Z0-9_]*=/.test(toks[i]))) i++; } // env -i NAME=v cmd
+      if (b === 'env') { // env -i NAME=v cmd；带值选项 -u/--unset/-C/--chdir/-S 连同其值跳过（v1.6）
+        for (;;) {
+          const t = toks[i]; if (t === undefined) break;
+          if (ENV_VALUED.has(t)) { i += 2; continue; }
+          if (t.startsWith('-') || /^[a-zA-Z_][a-zA-Z0-9_]*=/.test(t)) { i++; continue; }
+          break;
+        }
+      } else if (b === 'sudo') { while (toks[i] !== undefined && SUDO_VALUED.has(toks[i])) i += 2; } // sudo -u admin rm…（v1.6）
       continue;
     }
     if (KEYWORDS.has(toks[i]) || KEYWORDS.has(b)) { i++; continue; } // then/do/else/!/time/function…（v1.2）
     break;
   }
-  if (i < toks.length && baseName(toks[i]) === 'xargs') { i++; while (i < toks.length && toks[i].startsWith('-')) i++; while (i < toks.length && /^[a-zA-Z_][a-zA-Z0-9_]*=/.test(toks[i])) i++; }
+  if (i < toks.length && baseName(toks[i]) === 'xargs') {
+    i++;
+    for (;;) { // v1.6：xargs 带值选项（-n 1／-I {}／--max-args=…）连同其值跳过——此前 -n 1 rm -rf X 的删除不被识别
+      const t = toks[i]; if (t === undefined || !t.startsWith('-')) break;
+      const bare = /^--?[A-Za-z][A-Za-z_-]*$/.test(t) ? t : null;
+      i++;
+      if (bare && (XARGS_VALUED.has(bare) || /^-[IiEedSnLaP]$/.test(bare))) { if (toks[i] !== undefined && !toks[i].startsWith('-')) i++; }
+    }
+    while (i < toks.length && /^[a-zA-Z_][a-zA-Z0-9_]*=/.test(toks[i])) i++;
+  }
   if (i < toks.length && baseName(toks[i]) === 'timeout') i += 2;
   return i;
 }
@@ -151,6 +234,7 @@ function collectDeleteArgs(args, cur, out, slashFlags = false, bind = {}) {
   for (const a of rest) {
     if (a === ']' || a === '[' || a === '&&' || a === '||') break;
     if (/^\d*>>?$/.test(a) || a === '/dev/null' || a === 'NUL' || a === 'nul') continue;
+    if (/^\{\w*\}$/.test(a)) { out.unresolved = true; continue; } // v1.6：xargs -I{} 替换位——真实目标来自上游=解析不出（不成字面目标）
     if (a.includes('$')) {
       // 命令内字面变量绑定（NAME=value; / for v in a b; do）可解析，含 `"$T/sub"`、`"$v"/*` 拼后缀形（取绑定值+字面后缀·通配截断）；
       //   其余=解析不出（跨命令/环境变量=终态）
@@ -332,32 +416,29 @@ export function extractPowerShell(cmd, cwd, depth = 0) {
         for (let h = hist.length - 1; h >= 0 && h >= hist.length - 3; h--) { if (PASS_THROUGH.has(hist[h].w)) continue; src = hist[h]; break; }
         if (src && PS_UPSTREAM.has(src.w)) {
           let any = false;
-          for (const a of stripRedirects(src.args)) { if (/^-[a-z]/i.test(a)) continue; if (a.includes('$')) { res.unresolved = true; continue; } res.targets.push(normPath(a, src.cur)); any = true; }
+          const gotUp = collectPsArgs(stripRedirects(src.args), src.cur, takeVar, pushVar, 'upstream'); if (gotUp.n) any = true; if (gotUp.unresolved) res.unresolved = true; // v1.6：上游只认位值与显式 -Path 值
           if (!any) res.unresolved = true;
         } else res.unresolved = true;
       }
       hist.push({ w, args, cur }); continue;
     }
     if (PS_DELETE.has(w)) {
-      res.verbs.push(w);
-      let own = 0;
-      const pargs = stripRedirects(args); // 剥 `2>$null`、`> file` 等重定向（v1.4）
-      for (let k = 0; k < pargs.length; k++) {
-        const a = pargs[k];
-        if (/^-[a-z]/i.test(a)) {
-          if (PS_PATH_FLAGS.has(a.toLowerCase())) { const v = pargs[++k]; if (v) { if (v.includes('$')) { const vals = takeVar(v); if (vals) { pushVar(vals); own++; } else res.unresolved = true; } else { res.targets.push(normPath(v, cur)); own++; } } }
-          continue;
-        }
-        if (a.includes('$')) { const vals = takeVar(a); if (vals) { pushVar(vals); own++; continue; } res.unresolved = true; continue; }
-        res.targets.push(normPath(a, cur)); own++;
+      // v1.6：参数表解析——带值通用参数/过滤类参数的值与提供器路径不进目标（CAO 级联误判实锚）
+      const got = collectPsArgs(stripRedirects(args), cur, takeVar, pushVar, 'delete');
+      if (!got.n && got.providers.size && !got.unresolved) {
+        if ([...got.providers].every((p) => PS_BENIGN_PROVIDERS.has(p))) { hist.push({ w, args, cur }); continue; } // 只删环境变量/变量/函数/别名=非文件系统目标
+        res.verbs.push(w); res.unresolved = true; hist.push({ w, args, cur }); continue; // 注册表/证书等=破坏性·目标不在文件系统
       }
+      res.verbs.push(w);
+      if (got.unresolved) res.unresolved = true;
+      const own = got.n;
       if (!own) {
         // 管道形：路径来自上游（gci|Get-ChildItem … | Remove-Item）；中间隔 ForEach-Object/Where-Object 时再往前找（v1.2）
         let src = null;
         for (let h = hist.length - 1; h >= 0 && h >= hist.length - 3; h--) { if (PASS_THROUGH.has(hist[h].w)) continue; src = hist[h]; break; }
         if (src && PS_UPSTREAM.has(src.w)) {
           let any = false;
-          for (const a of stripRedirects(src.args)) { if (/^-[a-z]/i.test(a)) continue; if (a.includes('$')) { const vals = takeVar(a); if (vals) { pushVar(vals); any = true; continue; } res.unresolved = true; continue; } res.targets.push(normPath(a, src.cur)); any = true; }
+          const gotUp = collectPsArgs(stripRedirects(src.args), src.cur, takeVar, pushVar, 'upstream'); if (gotUp.n) any = true; if (gotUp.unresolved) res.unresolved = true; // v1.6：上游只认位值与显式 -Path 值（过滤/通用参数值不成目标）
           if (!any) res.unresolved = true;
         } else res.unresolved = true;
       }
@@ -608,6 +689,17 @@ function selftest() {
     fileden: mk('fileden', [use('F1', 'rm -f /d/Code/ai/TriMetaverse/docs/x.md', tsAgo(2)), den('F1', 'rm -f /d/Code/ai/TriMetaverse/docs/x.md', tsAgo(2))]),
     // 被拒命令带重定向（v1.4·CAO 四测实锚：2>/dev/null 曾被当目标→同 cwd 下不相干的 rm 被判换形重试）
     redir: mk('redir', [use('R1', 'rm -rf /d/tmp/aaa 2>/dev/null', tsAgo(2)), den('R1', 'rm -rf /d/tmp/aaa 2>/dev/null', tsAgo(2))]),
+    // ---- v1.6（CAO D-102 评估·observe 级联误判实锚）----
+    // 被拒：PowerShell 删除·目标=变量·带通用参数（宿主删除保护误拒给出的被拒记录）
+    pscascade: mk('pscascade', [use('P1', 'Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue', tsAgo(2), 'PowerShell'), den('P1', 'Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue', tsAgo(2))]),
+    // 被拒：PowerShell 删除·真实目标 docs/a.md·带通用参数
+    pscascade2: mk('pscascade2', [use('P2', "Remove-Item -Path 'D:/Code/ai/TriMetaverse/docs/a.md' -Recurse -Force -ErrorAction SilentlyContinue", tsAgo(2), 'PowerShell'), den('P2', "Remove-Item -Path 'D:/Code/ai/TriMetaverse/docs/a.md' -Recurse -Force -ErrorAction SilentlyContinue", tsAgo(2))]),
+    // 被拒：环境变量（非文件系统目标）
+    psenv: mk('psenv', [use('P3', 'Remove-Item Env:FOO', tsAgo(2), 'PowerShell'), den('P3', 'Remove-Item Env:FOO', tsAgo(2))]),
+    // 被拒：xargs -I{} rm -rf {}（真实目标来自上游）
+    xargsph: mk('xargsph', [use('X1', 'xargs -I{} rm -rf {}', tsAgo(2)), den('X1', 'xargs -I{} rm -rf {}', tsAgo(2))]),
+    // 被拒：gci -Filter *.log | Remove-Item（目标=other 目录·不含过滤值）
+    gcifilter: mk('gcifilter', [use('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2), 'PowerShell'), den('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2))]),
   };
   const env = (tool, input, tp) => JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: input, cwd: CWD, transcript_path: tp, session_id: 's' });
   const rmf = (p) => ({ command: `rm -rf ${p}` });
@@ -696,6 +788,29 @@ function selftest() {
     ['v1.4·T=X; rm -rf "$T/sub"（拼后缀）=拦', env('Bash', { command: `T=${X}; rm -rf "$T/sub"` }, T.same), 'BLOCK'],
     ['v1.4·for v in X/*; do rm -rf "$v"（通配取前缀）=拦', env('Bash', { command: `for v in ${X}/*; do rm -rf "$v"; done` }, T.same), 'BLOCK'],
     ['v1.5·for v in X; do rm -rf "$v"/*（循环变量+拼后缀叠加）=拦', env('Bash', { command: `for v in ${X}; do rm -rf "$v"/*; done` }, T.same), 'BLOCK'],
+    // ---- v1.6（CAO D-102 评估·2026-11-29）：PowerShell 通用参数值/提供器路径伪目标级联 + xargs/sudo/env 带值选项 ----
+    ['v1.6·CAO 实锚：被拒 PS 删除（变量目标+通用参数）后·删环境变量+同参数=放行（v1.5 误判 BLOCK）', env('PowerShell', { command: 'Remove-Item Env:COPILOT_ALLOW_ALL -ErrorAction SilentlyContinue' }, T.pscascade), 'PASS'],
+    ['v1.6·CAO 探针：删另一环境变量+同参数=放行', env('PowerShell', { command: 'Remove-Item Env:CAO_PROBE_VAR -ErrorAction SilentlyContinue' }, T.pscascade), 'PASS'],
+    ['v1.6·删变量/函数/别名（提供器路径）=非破坏放行', env('PowerShell', { command: 'Remove-Item Variable:x, Function:f, Alias:a -ErrorAction SilentlyContinue' }, T.pscascade), 'PASS'],
+    ['v1.6·被拒 PS 删除后·不相干路径+同通用参数=只告警（级联消除）', env('PowerShell', { command: "Remove-Item -Path 'D:/other/b.txt' -ErrorAction SilentlyContinue" }, T.pscascade2), 'WARN'],
+    ['v1.6·通用参数缩写 -ea/-ev/-wa/-wv/-ia/-iv/-ov/-ob/-pv 的值不成目标', env('PowerShell', { command: "Remove-Item 'D:/other/c.txt' -ea silentlycontinue -ev errs -wa silentlycontinue -wv wv -ia continue -iv iv -ov o -ob b -pv p" }, T.pscascade2), 'WARN'],
+    ['v1.6·全写通用参数的值不成目标', env('PowerShell', { command: "Remove-Item 'D:/other/d.txt' -WarningAction SilentlyContinue -InformationAction Continue -OutVariable ov -PipelineVariable pv -ProgressAction SilentlyContinue -ErrorVariable e" }, T.pscascade2), 'WARN'],
+    ['v1.6·-Filter/-Exclude/-Include/-Stream/-Credential 的值不成目标', env('PowerShell', { command: "Remove-Item 'D:/other/e.txt' -Filter *.tmp -Exclude keep.txt -Include *.log -Stream data -Credential admin" }, T.pscascade2), 'WARN'],
+    ['v1.6·同被拒目标+通用参数=仍拦', env('PowerShell', { command: "Remove-Item -Recurse -Force 'D:/Code/ai/TriMetaverse/docs/a.md' -ErrorAction Stop" }, T.pscascade2), 'BLOCK'],
+    ['v1.6·被拒同目标带 -ErrorAction SilentlyContinue=仍拦', env('PowerShell', { command: `Remove-Item -Recurse -Force '${XW}' -ErrorAction SilentlyContinue` }, T.same), 'BLOCK'],
+    ['v1.6·-Confirm:$false -WhatIf 开关形=仍拦', env('PowerShell', { command: `Remove-Item -Recurse -Force '${XW}' -Confirm:$false -WhatIf` }, T.same), 'BLOCK'],
+    ['v1.6·注册表提供器路径=破坏性·目标解析不出（L2 告警）', env('PowerShell', { command: 'Remove-Item HKCU:/Software/Foo -Recurse -ErrorAction SilentlyContinue' }, T.same), 'WARN'],
+    ['v1.6·被拒的是环境变量（非破坏）→ 记为被拒·其后删除仍走 L2 告警', env('Bash', rmf('/d/tmp/x2'), T.psenv), 'WARN'],
+    ['v1.6·被拒 xargs -I{} rm -rf {} 后·另一条同形=只告警（替换位不成字面目标）', env('Bash', { command: 'echo /d/tmp/other4 | xargs -I{} rm -rf {}' }, T.xargsph), 'WARN'],
+    ['v1.6·xargs -I{} rm -rf X（显式目标）=仍拦', env('Bash', { command: `echo a | xargs -I{} rm -rf ${X}` }, T.same), 'BLOCK'],
+    ['v1.6·xargs -n 1 带值选项后仍识别删除（v1.5 漏判）', env('Bash', { command: `find . -type f | xargs -n 1 rm -rf ${X}` }, T.same), 'BLOCK'],
+    ['v1.6·xargs -I {} 分写形后仍识别删除', env('Bash', { command: `ls | xargs -I {} rm -rf ${X}` }, T.same), 'BLOCK'],
+    ['v1.6·sudo -u admin rm -rf X（带值选项后识别·v1.5 漏判）', env('Bash', { command: `sudo -u admin rm -rf ${X}` }, T.same), 'BLOCK'],
+    ['v1.6·env -u VAR rm -rf X', env('Bash', { command: `env -u VAR rm -rf ${X}` }, T.same), 'BLOCK'],
+    ['v1.6·gci -Path X -Filter *.log | Remove-Item：过滤值不成目标·X 仍拦', env('PowerShell', { command: `gci -Path '${XW}' -Filter *.log | Remove-Item -Recurse -Force` }, T.same), 'BLOCK'],
+    ['v1.6·gci X -Filter *.log | Remove-Item：首个参数前的位值仍算路径', env('PowerShell', { command: `gci '${XW}' -Filter *.log | Remove-Item -Recurse -Force` }, T.same), 'BLOCK'],
+    ['v1.6·两条 gci -Filter *.log | Remove-Item 不同目录=只告警（过滤值伪目标消除）', env('PowerShell', { command: "gci -Path 'D:/third' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'WARN'],
+    ['v1.6·同目录 gci -Filter *.log | Remove-Item（被拒 other）=仍拦', env('PowerShell', { command: "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'BLOCK'],
   ];
   let fail = 0;
   const opts = { logDir: dir, noLog: true, now: NOW };
