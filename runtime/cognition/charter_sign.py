@@ -259,12 +259,37 @@ def main(argv: list[str] | None = None) -> int:
         }
         checks_json = _json.dumps({"checks": checks}, ensure_ascii=False)[1:-1]   # 去外层花括号→块内嵌形
         # CTO 修③：块内已有 checks → 文本层替换其值（重复签不产生第二个 checks 键）
+        # 替换区间=平衡括号扫描（嵌套对象非首个 } ——首 } 切断=JSON 断裂实锚修）
         m_checks = re.search(r'("checks"[ \t]*:[ \t]*\{)', text[blk_start:])
         if m_checks:
             abs_start = blk_start + m_checks.start(1)
-            rest = text[abs_start:]
-            close_off = rest.index("}") + 1
-            text = text[:abs_start] + '"checks": ' + _json.dumps(checks, ensure_ascii=False) + text[abs_start + close_off:]
+            brace_start = text.index("{", abs_start + len('"checks"'))
+            depth = 0
+            close_off = -1
+            in_str = False
+            esc = False
+            for i in range(brace_start, len(text)):
+                ch = text[i]
+                if in_str:
+                    if esc:
+                        esc = False
+                    elif ch == "\\":
+                        esc = True
+                    elif ch == '"':
+                        in_str = False
+                    continue
+                if ch == '"':
+                    in_str = True
+                elif ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        close_off = i + 1
+                        break
+            if close_off < 0:
+                raise ValueError("checks 值对象闭合定位失败")
+            text = text[:abs_start] + '"checks": ' + _json.dumps(checks, ensure_ascii=False) + text[close_off:]
         else:
             text = text[:blk_start] + "\n    " + checks_json + "," + text[blk_start:]
         # 指纹（签时形态=两键空·对 checks 插入后的全文算）→回填
