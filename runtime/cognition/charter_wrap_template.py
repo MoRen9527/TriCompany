@@ -22,12 +22,14 @@ inline 简单形外壳——内容不变，只换外壳（今晚首件通路：�
 """
 from __future__ import annotations
 
+
 import argparse
 import hashlib
 import json as _json
 import os
 import re
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # CTO 修②：管道输出 UTF-8（接方按 UTF-8 读）
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -41,7 +43,7 @@ def _sha16(b: bytes) -> str:
 def _next_task_id(workspace_root: Path, date_str: str) -> str:
     """落暂存当日 + 该日全仓未用的最小三位序号（查重面=operating-records 下全部 charter 件）。"""
     used: set[str] = set()
-    base = workspace_root / "TriCompany" / "docs" / "workflow" / "operating-records"
+    base = workspace_root / "TriMetaverse" / "docs" / "workflow" / "operating-records"
     if base.is_dir():
         for p in base.rglob("charter*"):
             try:
@@ -113,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             bundle_rel = Path(a.wrap_dir.replace("\\", "/")).relative_to(ws_root)
         except ValueError:
             bundle_rel = Path(a.wrap_dir.replace("\\", "/")).name
+    bundle_rel = Path(bundle_rel)
     origin_rel = f"{bundle_rel.as_posix()}/sources/{origin_name}"
     gen_rel = f"{bundle_rel.as_posix()}/sources/{gen_name}"
 

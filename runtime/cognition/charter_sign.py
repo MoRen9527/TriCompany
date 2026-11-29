@@ -27,6 +27,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")   # CTO 修②：管道输出 UTF-8
+
 TC_ROOT = Path(__file__).resolve().parents[2]
 SPEC_DIR = TC_ROOT / "docs" / "standard-templates"
 
@@ -256,7 +258,15 @@ def main(argv: list[str] | None = None) -> int:
             "required_blocks": {"ok": True, "missing": []},
         }
         checks_json = _json.dumps({"checks": checks}, ensure_ascii=False)[1:-1]   # 去外层花括号→块内嵌形
-        text = text[:blk_start] + "\n    " + checks_json + "," + text[blk_start:]
+        # CTO 修③：块内已有 checks → 文本层替换其值（重复签不产生第二个 checks 键）
+        m_checks = re.search(r'("checks"[ \t]*:[ \t]*\{)', text[blk_start:])
+        if m_checks:
+            abs_start = blk_start + m_checks.start(1)
+            rest = text[abs_start:]
+            close_off = rest.index("}") + 1
+            text = text[:abs_start] + '"checks": ' + _json.dumps(checks, ensure_ascii=False) + text[abs_start + close_off:]
+        else:
+            text = text[:blk_start] + "\n    " + checks_json + "," + text[blk_start:]
         # 指纹（签时形态=两键空·对 checks 插入后的全文算）→回填
         fp, n = fp_ref.fingerprint_bytes(text.encode("utf-8"))
         text = _set_key_in_block(text, "content_sha256_16", fp, start=blk_start)
