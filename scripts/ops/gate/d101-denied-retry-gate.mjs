@@ -18,7 +18,9 @@
 //   （只删环境变量/变量/函数/别名=非破坏）；上游 gci 只认首个参数记号前的位值与显式 -Path 值；
 //   xargs/sudo/env 带值选项后仍识别删除；xargs -I{} 替换位=解析不出
 // v1.6.1 补（CAO 六测观察 2026-11-29）：命令切分此前把替换位 {}/{x} 当组语法切走→`cat 清单 | xargs -I{} rm -rf {}`
-//   取上游清单文件当目标；替换位不再是分隔面（真实目标=清单内容·解析不出）；无 -I 的 xargs 仍取上游（保守·不变）
+//   取上游清单文件当目标；替换位不再是分隔面
+// v1.6.2 补（CAO 七测覆盖回退 2026-11-29）：替换位不成本身目标、照常取上游——带 -I 与不带 -I 的 xargs 管道形拦截面一致
+//   （find 取根·echo/printf 取字面·cat 取清单文件=保守）；v1.6.1 一度把带 -I 形降成只告警，已回正
 // v1.3 补（CAO 复测三 2026-11-28 02:15）：Write/Edit 仅精确同目标才拦（被拒目录=工作目录时不咬子树内新建/改动）；
 //   PS 简化语法 gci X | ForEach-Object Remove-Item；export NAME=value 绑定；Set-Variable 绑定；trap '…'；单引号内反引号=字面不计
 // 不可机械化的一半=纪律层终态（D-101 款 5）：变量间接·改名后删·删父目录内容（目标字面不同）·跨会话——无法穷举识别
@@ -240,7 +242,7 @@ function collectDeleteArgs(args, cur, out, slashFlags = false, bind = {}) {
   for (const a of rest) {
     if (a === ']' || a === '[' || a === '&&' || a === '||') break;
     if (/^\d*>>?$/.test(a) || a === '/dev/null' || a === 'NUL' || a === 'nul') continue;
-    if (/^\{\w*\}$/.test(a)) { out.unresolved = true; continue; } // v1.6：xargs -I{} 替换位——真实目标来自上游=解析不出（不成字面目标）
+    if (/^\{\w*\}$/.test(a)) continue; // v1.6.2：xargs/find 替换位不成本身目标——真实目标来自上游，照常走取上游（与无 -I 形一致·CAO 七测覆盖回退）
     if (a.includes('$')) {
       // 命令内字面变量绑定（NAME=value; / for v in a b; do）可解析，含 `"$T/sub"`、`"$v"/*` 拼后缀形（取绑定值+字面后缀·通配截断）；
       //   其余=解析不出（跨命令/环境变量=终态）
@@ -706,7 +708,7 @@ function selftest() {
     xargsph: mk('xargsph', [use('X1', 'xargs -I{} rm -rf {}', tsAgo(2)), den('X1', 'xargs -I{} rm -rf {}', tsAgo(2))]),
     // 被拒：gci -Filter *.log | Remove-Item（目标=other 目录·不含过滤值）
     gcifilter: mk('gcifilter', [use('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2), 'PowerShell'), den('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2))]),
-    // 被拒：清单文件本身（对照·替换位形不得把清单文件当目标）
+    // 被拒：清单文件本身（v1.6.2：替换位形与无 -I 形一致·取上游清单文件=保守）
     listfile: mk('listfile', [use('L1', 'rm -rf /d/tmp/other4', tsAgo(2)), den('L1', 'rm -rf /d/tmp/other4', tsAgo(2))]),
   };
   const env = (tool, input, tp) => JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: input, cwd: CWD, transcript_path: tp, session_id: 's' });
@@ -819,9 +821,12 @@ function selftest() {
     ['v1.6·gci X -Filter *.log | Remove-Item：首个参数前的位值仍算路径', env('PowerShell', { command: `gci '${XW}' -Filter *.log | Remove-Item -Recurse -Force` }, T.same), 'BLOCK'],
     ['v1.6·两条 gci -Filter *.log | Remove-Item 不同目录=只告警（过滤值伪目标消除）', env('PowerShell', { command: "gci -Path 'D:/third' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'WARN'],
     ['v1.6·同目录 gci -Filter *.log | Remove-Item（被拒 other）=仍拦', env('PowerShell', { command: "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'BLOCK'],
-    // ---- v1.6.1（CAO 六测观察）：替换位 {}/{x} 不是组语法——cat 清单 | xargs -I{} rm -rf {} 不得把清单文件当目标 ----
-    ['v1.6.1·cat 清单 | xargs -I{} rm -rf {}：被拒的是清单文件=只告警（替换位=解析不出）', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I{} rm -rf {}' }, T.listfile), 'WARN'],
-    ['v1.6.1·分写 -I {} 与引号形 "{}"：同上', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I {} rm -rf "{}"' }, T.listfile), 'WARN'],
+    // ---- v1.6.1/1.6.2（CAO 六测/七测）：替换位 {}/{x} 不是组语法；替换位形照常取上游（与无 -I 形一致） ----
+    ['v1.6.2·cat 清单 | xargs -I{} rm -rf {}：被拒的是清单文件=拦（取上游·保守）', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I{} rm -rf {}' }, T.listfile), 'BLOCK'],
+    ['v1.6.2·分写 -I {} 与引号形 "{}"：同上', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I {} rm -rf "{}"' }, T.listfile), 'BLOCK'],
+    ['v1.6.2·find 父 -name 名 | xargs -I{} rm -rf {}=拦（七测覆盖回退修复）', env('Bash', { command: 'find /d/Code/ai/TriCompany -maxdepth 1 -name TriMetaverse | xargs -I{} rm -rf {}' }, T.same), 'BLOCK'],
+    ['v1.6.2·echo X | xargs -I{} rm -rf {}=拦', env('Bash', { command: `echo ${X} | xargs -I{} rm -rf {}` }, T.same), 'BLOCK'],
+    ['v1.6.2·无上游的 xargs -I{} rm -rf {}=解析不出（只告警）', env('Bash', { command: 'xargs -I{} rm -rf {} < /d/tmp/other4' }, T.listfile), 'WARN'],
     ['v1.6.1·无 -I 的 xargs：上游清单文件仍当目标（保守·不变）', env('Bash', { command: 'cat /d/tmp/other4 | xargs rm -rf' }, T.listfile), 'BLOCK'],
     ['v1.6.1·find … -exec rm -rf {} + 仍拦（切分不变性）', env('Bash', { command: `find ${X} -type f -exec rm -rf {} +` }, T.same), 'BLOCK'],
     ['v1.6.1·组语法仍分隔：{ rm -rf X; }=拦（切分不变性）', env('Bash', { command: `{ rm -rf ${X}; }` }, T.same), 'BLOCK'],
