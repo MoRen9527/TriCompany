@@ -45,14 +45,13 @@ def _next_task_id(workspace_root: Path, date_str: str) -> str:
     used: set[str] = set()
     base = workspace_root / "TriMetaverse" / "docs" / "workflow" / "operating-records"
     if base.is_dir():
-        for p in base.rglob("charter*"):
+        # CTO 修①：扫全部 JSON（壳文件=TC 开头·非 charter 前缀——只认 charter* 漏壳件）
+        for p in list(base.rglob("charter*")) + list(base.rglob("*.json")):
             try:
                 txt = p.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
-            for mnum in re.findall(rf'"task_id"[ \t]*:[ \t]*"TC-{date_str}-(\d{{3}})"', txt):
-                used.add(mnum)
-            for mnum in re.findall(rf"task_id[ \t]*:[ \t]*[\"']?TC-{date_str}-(\d{{3}})", txt):
+            for mnum in re.findall(rf"TC-{date_str}-(\d{{3}})", txt):
                 used.add(mnum)
     for n in range(1, 1000):
         cand = f"{n:03d}"
