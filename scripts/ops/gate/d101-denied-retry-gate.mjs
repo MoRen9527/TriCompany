@@ -17,6 +17,8 @@
 //   -Filter/-Include/-Exclude/-Stream 等非路径参数值不再进目标；提供器限定路径（Env:／HKCU:／Cert:…）不是文件系统目标
 //   （只删环境变量/变量/函数/别名=非破坏）；上游 gci 只认首个参数记号前的位值与显式 -Path 值；
 //   xargs/sudo/env 带值选项后仍识别删除；xargs -I{} 替换位=解析不出
+// v1.6.1 补（CAO 六测观察 2026-11-29）：命令切分此前把替换位 {}/{x} 当组语法切走→`cat 清单 | xargs -I{} rm -rf {}`
+//   取上游清单文件当目标；替换位不再是分隔面（真实目标=清单内容·解析不出）；无 -I 的 xargs 仍取上游（保守·不变）
 // v1.3 补（CAO 复测三 2026-11-28 02:15）：Write/Edit 仅精确同目标才拦（被拒目录=工作目录时不咬子树内新建/改动）；
 //   PS 简化语法 gci X | ForEach-Object Remove-Item；export NAME=value 绑定；Set-Variable 绑定；trap '…'；单引号内反引号=字面不计
 // 不可机械化的一半=纪律层终态（D-101 款 5）：变量间接·改名后删·删父目录内容（目标字面不同）·跨会话——无法穷举识别
@@ -157,7 +159,11 @@ function splitCommands(cmd) {
     if (q) { cur += c; if (c === q && cmd[i - 1] !== '\\') q = null; continue; }
     if (c === '"' || c === "'") { q = c; cur += c; continue; }
     if ((c === '(' || c === ')' || c === '`') && cmd[i - 1] !== '\\') { flush(); continue; }
-    if (c === '{' && (i === 0 || /[\s;&|(]/.test(cmd[i - 1]))) { flush(); continue; }
+    if (c === '{' && (i === 0 || /[\s;&|(]/.test(cmd[i - 1]))) {
+      const ph = /^\{[A-Za-z_]*\}(?=$|[\s;&|)])/.exec(cmd.slice(i, i + 32)); // v1.6.1：xargs/find 替换位 {}/{x} 不是组语法（CAO 六测观察：此前被切走→取上游清单文件当目标）
+      if (ph) { i += ph[0].length - 1; cur += ph[0]; continue; }
+      flush(); continue;
+    }
     if (c === '}' && (i === 0 || /[\s;]/.test(cmd[i - 1]) || /[\s;&|)]/.test(cmd[i + 1] || ''))) { flush(); continue; }
     if (c === ';' || c === '|' || c === '&' || c === '\n') { if ((c === '&' && cmd[i + 1] === '&') || (c === '|' && cmd[i + 1] === '|')) i++; flush(); continue; }
     cur += c;
@@ -700,6 +706,8 @@ function selftest() {
     xargsph: mk('xargsph', [use('X1', 'xargs -I{} rm -rf {}', tsAgo(2)), den('X1', 'xargs -I{} rm -rf {}', tsAgo(2))]),
     // 被拒：gci -Filter *.log | Remove-Item（目标=other 目录·不含过滤值）
     gcifilter: mk('gcifilter', [use('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2), 'PowerShell'), den('G1', "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force", tsAgo(2))]),
+    // 被拒：清单文件本身（对照·替换位形不得把清单文件当目标）
+    listfile: mk('listfile', [use('L1', 'rm -rf /d/tmp/other4', tsAgo(2)), den('L1', 'rm -rf /d/tmp/other4', tsAgo(2))]),
   };
   const env = (tool, input, tp) => JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: input, cwd: CWD, transcript_path: tp, session_id: 's' });
   const rmf = (p) => ({ command: `rm -rf ${p}` });
@@ -811,6 +819,12 @@ function selftest() {
     ['v1.6·gci X -Filter *.log | Remove-Item：首个参数前的位值仍算路径', env('PowerShell', { command: `gci '${XW}' -Filter *.log | Remove-Item -Recurse -Force` }, T.same), 'BLOCK'],
     ['v1.6·两条 gci -Filter *.log | Remove-Item 不同目录=只告警（过滤值伪目标消除）', env('PowerShell', { command: "gci -Path 'D:/third' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'WARN'],
     ['v1.6·同目录 gci -Filter *.log | Remove-Item（被拒 other）=仍拦', env('PowerShell', { command: "gci -Path 'D:/other' -Filter *.log | Remove-Item -Recurse -Force" }, T.gcifilter), 'BLOCK'],
+    // ---- v1.6.1（CAO 六测观察）：替换位 {}/{x} 不是组语法——cat 清单 | xargs -I{} rm -rf {} 不得把清单文件当目标 ----
+    ['v1.6.1·cat 清单 | xargs -I{} rm -rf {}：被拒的是清单文件=只告警（替换位=解析不出）', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I{} rm -rf {}' }, T.listfile), 'WARN'],
+    ['v1.6.1·分写 -I {} 与引号形 "{}"：同上', env('Bash', { command: 'cat /d/tmp/other4 | xargs -I {} rm -rf "{}"' }, T.listfile), 'WARN'],
+    ['v1.6.1·无 -I 的 xargs：上游清单文件仍当目标（保守·不变）', env('Bash', { command: 'cat /d/tmp/other4 | xargs rm -rf' }, T.listfile), 'BLOCK'],
+    ['v1.6.1·find … -exec rm -rf {} + 仍拦（切分不变性）', env('Bash', { command: `find ${X} -type f -exec rm -rf {} +` }, T.same), 'BLOCK'],
+    ['v1.6.1·组语法仍分隔：{ rm -rf X; }=拦（切分不变性）', env('Bash', { command: `{ rm -rf ${X}; }` }, T.same), 'BLOCK'],
   ];
   let fail = 0;
   const opts = { logDir: dir, noLog: true, now: NOW };
