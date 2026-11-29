@@ -64,7 +64,7 @@ TC_ROOT = str(Path(__file__).resolve().parents[2])
 OVERFLOW_CHECKS: list[dict] = [
     {
         "check": "week_dir_structure",
-        "basis": "W 目录结构与改造前同形（aca95877c 零外溢判据①）",
+        "basis": "迁移产出三件在·与改造前同形（aca95877c 判据①·CTO 11-30 勘正：目录集不比·目录随挂载增长）",
     },
     {
         "check": "carry_over_semantics",
@@ -162,7 +162,13 @@ def _run_overflow_checks(args: argparse.Namespace) -> list[dict]:
     三检（aca95877c 零外溢判据①-③）：结构/对账可机判真值；commit 形=pre-commit 面
     不可判（如实注·checked=True+ok=True·close 面承接）。任一 ok=False → 调用面 verdict=blocked。"""
     out: list[dict] = []
-    # ① week_dir_structure：to 周目录结构在（operating_root + to_week 解析）
+    # ① week_dir_structure（DP-003-1·CTO 01:41:54 勘正）：to 周目录在 ∧ 迁移三产出在
+    # （OP json ∧ OP.unresolved-items.md ∧ .shift-ade.json——OP 名=weekly_plane_shift
+    # ._index_object_id(to_week, start_date) 全名形·与已 import 的 _week_dir 同模块同形
+    # import）；判法=OP json 与 .shift-ade.json 存在且 size>0（不开 json 解析——解析归
+    # preflight/qualify）·.unresolved-items.md 存在即可（内容可空=本周无 carry-over 合法）
+    # ∧③不比目录集（目录随挂载增长·非迁移职责；「多做了」外溢方向归 close 面
+    # execution_diff）·trees 不再单列（挂树产物非迁移产物）。
     ok1, detail1 = False, ""
     try:
         from pathlib import Path as _P
@@ -171,9 +177,24 @@ def _run_overflow_checks(args: argparse.Namespace) -> list[dict]:
         sd = str(getattr(args, "start_date", "") or "")
         if op_root.is_dir() and tw and sd:
             from runtime.cognition.weekly_plane_shift import _week_dir as _wd
+            from runtime.cognition.weekly_plane_shift import _index_object_id as _oid
             wdir = _wd(op_root, tw, sd)
-            ok1 = wdir.is_dir() and (wdir / "trees").is_dir()
-            detail1 = f"{wdir}: dir={wdir.is_dir()} trees={(wdir / 'trees').is_dir()}"
+            oid = _oid(tw, sd)
+            op_json = wdir / f"{oid}.json"
+            op_unres = wdir / f"{oid}.unresolved-items.md"
+            op_ade = wdir / ".shift-ade.json"
+            ok1 = (
+                wdir.is_dir()
+                and op_json.is_file() and op_json.stat().st_size > 0
+                and op_ade.is_file() and op_ade.stat().st_size > 0
+                and op_unres.is_file()
+            )
+            detail1 = (
+                f"{wdir}: dir={wdir.is_dir()} "
+                f"{op_json.name}={'ok' if op_json.is_file() and op_json.stat().st_size > 0 else 'missing/empty'} "
+                f"{op_unres.name}={'ok' if op_unres.is_file() else 'missing'} "
+                f"{op_ade.name}={'ok' if op_ade.is_file() and op_ade.stat().st_size > 0 else 'missing/empty'}"
+            )
         else:
             detail1 = "operating_root/to_week/start_date 缺·不可判"
     except Exception as e:  # noqa: BLE001
