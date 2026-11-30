@@ -7,8 +7,9 @@ ls /etc/systemd/system/trirmc.service.d/ 2>/dev/null || echo "drop-in 目录空/
 systemctl daemon-reload
 systemctl restart trirmc
 sleep 3
-echo "-- a. systemctl show Environment（应无 ADOPT 键）:"
-systemctl show trirmc -p Environment
+echo "-- a. systemctl show Environment（应无 ADOPT 键·键名面·值掩码 D-46）:"
+systemctl show trirmc -p Environment | tr ' ' '\n' | sed -E 's/^([A-Za-z_]+=).*/\1<masked>/' | grep -v '^$'
+echo "ADOPT 键残留计数=$(systemctl show trirmc -p Environment | grep -o 'FADE_CHARTER_BUILD_ADOPT' | wc -l)（期望 0）"
 MP=$(systemctl show -p MainPID --value trirmc); echo "新 MainPID=$MP"
 echo "-- b. 进程内计数（应=0）:"
 tr '\0' '\n' < /proc/$MP/environ | grep -c FADE_CHARTER_BUILD_ADOPT || true
