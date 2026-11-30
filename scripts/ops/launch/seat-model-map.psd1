@@ -11,22 +11,25 @@
 #   · 其余全席（fsd、ste、pm、rdt、sde、cho、cfo、cmo、cso）→ sonnet=glm-5.3-flash（CEO 2026-11-29 20:44 令）
 # 表里没有的席=Default 档（sonnet）
 
+# ── DS 轨临时窗（COS 域裁 2026-11-30 10:04·GLM 周窗 73% 节流·18:00 后回切本表常态）──
+#   九席→deepseek-flash（DS 轨模型串·RDT 历史跑通实证）：fsd/cho/cao/cpo/cmo/cso/rdt/pm/ste
+#   留 GLM：cos/cto/coo（DP-007/008 收口四席+sde）·sde=sonnet（13:55 真收口前不切）·cfo=sonnet（监控）
 @{
     Default = 'sonnet'
     Seats   = @{
         'm-cos' = 'opus'
         'm-cto' = 'opus'
-        'm-cpo' = 'opus'
+        'm-cpo' = 'deepseek-flash'
         'm-coo' = 'opus'
-        'm-cao' = 'sonnet'
-        'm-fsd' = 'sonnet'
-        'm-ste' = 'sonnet'
-        'm-pm'  = 'sonnet'
-        'm-rdt' = 'sonnet'
+        'm-cao' = 'deepseek-flash'
+        'm-fsd' = 'deepseek-flash'
+        'm-ste' = 'deepseek-flash'
+        'm-pm'  = 'deepseek-flash'
+        'm-rdt' = 'deepseek-flash'
         'm-sde' = 'sonnet'
-        'm-cho' = 'sonnet'
+        'm-cho' = 'deepseek-flash'
         'm-cfo' = 'sonnet'
-        'm-cmo' = 'sonnet'
-        'm-cso' = 'sonnet'
+        'm-cmo' = 'deepseek-flash'
+        'm-cso' = 'deepseek-flash'
     }
 }
