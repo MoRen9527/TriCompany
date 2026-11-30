@@ -11,24 +11,25 @@
 #   · 其余全席（fsd、ste、pm、rdt、sde、cho、cfo、cmo、cso）→ sonnet=glm-5.3-flash（CEO 2026-11-29 20:44 令）
 # 表里没有的席=Default 档（sonnet）
 
-# ── DS 轨临时窗（COS 域裁 2026-11-30 10:04+CEO 10:55 扩令：除 BOD 外本地域全席 DS·18:00 后回切常态）──
-#   全 14 席→deepseek-flash（DS 轨模型串·RDT 历史跑通实证）；sde=13:55 收口后 14:00-14:10 槽内切换
+# ── DS 轨回撤（2026-11-30 11:15·BOD）——根因=本地席 ANTHROPIC_BASE_URL=bigmodel（GLM 专线）·
+#   deepseek-flash 非其合法模型码（400 1211 实锚·COS 首撞）——本地席 DS 需改走 api.deepseek.com/anthropic+DS 键（另行施工）·
+#   先回 GLM 常态恢复服务；九席 DS 停靠候真 DS 路由建成
 @{
-    Default = 'deepseek-flash'
+    Default = 'sonnet'
     Seats   = @{
-        'm-cos' = 'deepseek-flash'
-        'm-cto' = 'deepseek-flash'
-        'm-cpo' = 'deepseek-flash'
-        'm-coo' = 'deepseek-flash'
-        'm-cao' = 'deepseek-flash'
-        'm-fsd' = 'deepseek-flash'
-        'm-ste' = 'deepseek-flash'
-        'm-pm'  = 'deepseek-flash'
-        'm-rdt' = 'deepseek-flash'
-        'm-sde' = 'deepseek-flash'
-        'm-cho' = 'deepseek-flash'
-        'm-cfo' = 'deepseek-flash'
-        'm-cmo' = 'deepseek-flash'
-        'm-cso' = 'deepseek-flash'
+        'm-cos' = 'opus'
+        'm-cto' = 'opus'
+        'm-cpo' = 'sonnet'
+        'm-coo' = 'opus'
+        'm-cao' = 'sonnet'
+        'm-fsd' = 'sonnet'
+        'm-ste' = 'sonnet'
+        'm-pm'  = 'sonnet'
+        'm-rdt' = 'sonnet'
+        'm-sde' = 'sonnet'
+        'm-cho' = 'sonnet'
+        'm-cfo' = 'sonnet'
+        'm-cmo' = 'sonnet'
+        'm-cso' = 'sonnet'
     }
 }
