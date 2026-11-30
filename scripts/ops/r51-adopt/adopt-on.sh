@@ -30,5 +30,11 @@ echo "-- b. 新进程 environ 精确行:"
 tr '\0' '\n' < /proc/$MP/environ | grep -x 'FADE_CHARTER_BUILD_ADOPT=1' && echo "精确行命中=1 ✓" || echo "精确行未命中 ✗（红·停）"
 echo "-- c. healthz:"
 curl -s -m 5 "http://127.0.0.1:8710/healthz" | head -c 300; echo
+echo "-- d. 网络面对表（COS 19:44:20）：点火后实例"
+if command -v conntrack >/dev/null 2>&1; then
+  echo "conntrack ESTABLISHED 计数=$(conntrack -L 2>/dev/null | grep -c ESTABLISHED)（与 baseline ⑤ 对表·异常=代理往非 DS/TriModel 端点建连即报）"
+else
+  echo "conntrack 缺·退 ss: node 连接计数=$(ss -tnp 2>/dev/null | grep -c node)（与 baseline ⑤ 对表）"
+fi
 echo "== 完工读数 =="
 echo "HEAD=$HEAD0（应与点火前同·CTO 注意②）"
