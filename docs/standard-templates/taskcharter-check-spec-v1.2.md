@@ -8,7 +8,7 @@
 - 附件（同目录）：`taskcharter-fingerprint-ref.py` / `.mjs`（指纹参考实现·Python 与 JS 两套独立）；`taskcharter-gate-ref.py`（挂载门参考实现·含 §六 裁定 B）；`taskcharter-fingerprint-vectors.md`（指纹测试向量 10 组）；`taskcharter-gate-regress.py`（门回归用例 **28 案**·输入+期望拒因码）。**三处实现以向量表与回归用例对表·不靠读文字。**
 - **v1.1 内勘正（2026-11-27 23:11·COS 对表 437cd1c 三处 + CTO 实读两处·共五条）**：①缺 `cao_approval` 块/非对象 → `CAO_NOT_APPROVED`（原参考门误判 `GATE_TOOL_FAIL`·条文对·门错·已改）；②`commit` 键可缺（n 不再判 2）；③指纹值畸形 → `FINGERPRINT_MISSING`（内容层）；④向量表每组附原字节 hex（原记法须靠期望值反推）；⑤回归补真 GBK 字节案（原案经转写后实为合法 UTF-8）。
 - **v1.2 相对 v1.1 的变更（2026-11-30·COS 22:01:06 无异议·同批随 FADE 自演化治理制生效）**：
-  - 新增 **C4-b 代批批次核**（`authorization.mode == "cos_delegated"` 时）：`batch_no` 为 1..`batch_cap`（缺省 8）内整数·超限或非整数=拒（拒因归 C4）；`state` 须为 `"test"`。
+  - 新增 **C4-b 代批批次核**（`authorization.mode == "cos_delegated"` 时）：`batch_no` 须为 **1..8** 内整数（**上限硬编码 8**·不随 `batch_cap` 放宽）；`batch_cap` **若出现必须严格等于 8**（写 `999` 等非 8 值=拒——防「改 cap 绕过 batch 上限」）；`state` 须为 `"test"`。超限/非整数/cap≠8/态位非 test=拒（拒因归 C4）。**实现参考形**：`cap = auth.get("batch_cap", 8); if cap != 8: reject; if not (1 <= batch_no <= min(cap, 8)): reject`。
   - §九 增「COS 代批形（test 态）」操作面。
   - §八 增 FADE 自演化治理制指针（`docs/workflow/fade-self-evolution-governance.md`）。
   - 其余检查项、指纹算法、拒因码、向量表**零改动**（非 breaking）。
@@ -30,7 +30,7 @@ v1.0 的锚验（`commit` 字段指向「包含该 charter 的提交」）**实�
 | **C2 形态自洽** | `form`↔`complexity` 同向；`index` 形有 `prd_ref`+`techplan_ref`；`inline` 形有两设计段 | — | ✓ |
 | **C3 必填区块** | `cao_approval`／`authorization`／`tri_source_assertion`／`verify` 四块齐 | 缺任一=拒 | ✓ |
 | **C4 schema 枚举** | 各块必填字段非空、枚举值合法 | — | ✓ |
-| **C4-b 代批批次核** | 仅当 `authorization.mode == "cos_delegated"`：`batch_no` ∈ [1, `batch_cap`]（`batch_cap` 缺省 8·整数）；`state == "test"` | 超限／非整数／态位非 test=拒（归 C4 拒因） | ✓（条件触发） |
+| **C4-b 代批批次核** | 仅当 `authorization.mode == "cos_delegated"`：`batch_no` ∈ [1, **8**]（**上限硬编码·不随 cap 放宽**）；`batch_cap` 若出现**必须 == 8**；`state == "test"` | 超限／非整数／**cap≠8**／态位非 test=拒（归 C4 拒因） | ✓（条件触发） |
 | **C5 实现引用可验** | `tri_source_assertion.impl` 指向的 path/函数真实存在 | 不存在=拒 | ✓ |
 | **C6 doc 面真源可验** | `tri_source_assertion.doc` 须为真源件路径·**禁指信/对话/口头** | 非真源件=拒 | ✓ |
 
