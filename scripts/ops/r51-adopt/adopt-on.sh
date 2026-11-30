@@ -23,8 +23,9 @@ echo "[4/5] restart trirmc"
 systemctl restart trirmc
 sleep 3
 echo "[5/5] 三面断言"
-echo "-- a. systemctl show Environment:"
-systemctl show trirmc -p Environment
+echo "-- a. systemctl show Environment（键名面·值掩码·D-46）:"
+systemctl show trirmc -p Environment | tr ' ' '\n' | sed -E 's/^([A-Za-z_]+=).*/\1<masked>/' | grep -v '^$'
+echo "ADOPT 键在列=$(systemctl show trirmc -p Environment | grep -o 'FADE_CHARTER_BUILD_ADOPT=1' | wc -l)（期望≥1）"
 MP=$(systemctl show -p MainPID --value trirmc); echo "新 MainPID=$MP"
 echo "-- b. 新进程 environ 精确行:"
 tr '\0' '\n' < /proc/$MP/environ | grep -x 'FADE_CHARTER_BUILD_ADOPT=1' && echo "精确行命中=1 ✓" || echo "精确行未命中 ✗（红·停）"
