@@ -78,6 +78,47 @@ class TestPickupGate(unittest.TestCase):
             back = cp.load_state(p)
             self.assertIn("TC-20261201-001", back["picked"])
 
+    def test_9_dispatch_幂等与在途账(self):
+        import json, tempfile
+        from pathlib import Path
+        td = Path(tempfile.mkdtemp())
+        staging = td / 'staging' / 'r1'
+        staging.mkdir(parents=True)
+        charter = {"task_id": "TC-20261202-001",
+                   "authorization": {"status": "approved"},
+                   "items": [{"opinion_id": "i1", "owner_seat": "fsd"}]}
+        (staging / 'c.json').write_text(json.dumps(charter), encoding='utf-8')
+        state = td / 'pickup-state.json'
+        run_dir = td / 'run'
+        run_dir.mkdir()
+        s1 = cp.dispatch(td / 'staging', state, run_dir)
+        s2 = cp.dispatch(td / 'staging', state, run_dir)   # 幂等：picked 账命中
+        self.assertEqual(s1['dispatched'], 1)
+        self.assertEqual(s2['dispatched'], 0)
+        self.assertEqual(s2['skipped_dup'], 1)
+        # 在途账：清 picked 账模拟「已派未收口」→ 在途账 journal 命中不重派
+        (td / 'pickup-state.json').unlink()
+        s3 = cp.dispatch(td / 'staging', state, run_dir)
+        self.assertEqual(s3['dispatched'], 0)
+        self.assertEqual(s3['skipped_dup'], 1)
+
+    def test_10_dispatch_分组按owner_seat(self):
+        import json, tempfile
+        from pathlib import Path
+        td = Path(tempfile.mkdtemp())
+        staging = td / 'staging'
+        staging.mkdir()
+        charter = {"task_id": "TC-20261202-002",
+                   "authorization": {"status": "approved"},
+                   "items": [{"opinion_id": "a", "owner_seat": "fsd"},
+                             {"opinion_id": "b", "owner_seat": "cto"},
+                             {"opinion_id": "c"}]}
+        (staging / 'c.json').write_text(json.dumps(charter), encoding='utf-8')
+        run_dir = td / 'run'
+        run_dir.mkdir()
+        s = cp.dispatch(staging, td / 'st.json', run_dir)
+        self.assertEqual(s['cards'], 3)   # fsd/cto/unassigned 三卡
+
 
 if __name__ == "__main__":
     unittest.main()

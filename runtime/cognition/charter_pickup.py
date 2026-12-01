@@ -127,3 +127,145 @@ def record_missing(state: dict, charter_key_v: str, max_retry: int = 3) -> dict:
 def pickup_judgement_table() -> list[dict]:
     """判据表导出（供 CPO 环节 5 卷引用·消费面只读）。"""
     return [dict(r) for r in PICKUP_RULES]
+
+
+# ═══ v2.4.0 语义扩（DP-017 时序改造·形件 cto-timing-refactor-shape §二 新件 A）═══════════
+# 自动拾取工作流：读已签任务书→按 owner_seat 拆条目→生成各员工任务卡→投递/唤醒。
+# 调用契约五面 adapter 形（load/group/render/deliver/wake 均可注入替换——本模块默认实现=
+# 文件落盘 outbox+journal；生产 deliver/wake 由 daemon 通道承载〔M-004 形〕）。
+# PM B3 钉死：deliver 只改账不唤醒收件进程 → wake 必跟（漏 wake=死信）。两账幂等：
+# picked 账（本 state）+在途账（journal charter_dispatched·已派未收口不重派·closeout ready 关闭）。
+
+import argparse as _argparse
+import sys as _sys
+
+
+def load_signed_charter(staging_dir: Path) -> list[tuple[dict, Path]]:
+    """面① load：扫 staging 束目录下已签任务书（cao_approval.approved ∧ authorization.approved 面）。"""
+    out: list[tuple[dict, Path]] = []
+    root = Path(staging_dir)
+    if not root.is_dir():
+        return out
+    for p in sorted(root.rglob("*.json")):
+        try:
+            d = _json.loads(p.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(d, dict) or not d.get("items"):
+            continue
+        auth = d.get("authorization") or {}
+        cao = d.get("cao_approval") or {}
+        if (auth.get("status") == "approved" or cao.get("approved") is True):
+            out.append((d, p))
+    return out
+
+
+def group_by_owner_seat(charter: dict) -> dict[str, list[dict]]:
+    """面② group：按 owner_seat 分组条目（缺 owner_seat=归 'unassigned'）。"""
+    groups: dict[str, list[dict]] = {}
+    for it in charter.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        seat = str(it.get("owner_seat") or "unassigned")
+        groups.setdefault(seat, []).append(it)
+    return groups
+
+
+def render_task_card(seat: str, items: list[dict], charter: dict) -> dict:
+    """面③ render：任务卡（条目+target+verify+任务书指针）。"""
+    return {
+        "seat": seat,
+        "task_id": str(charter.get("task_id") or ""),
+        "items": [
+            {"opinion_id": it.get("opinion_id") or it.get("item_id"),
+             "title": it.get("title"), "target": it.get("target"),
+             "verify": it.get("verify")}
+            for it in items
+        ],
+        "card_at": _now(),
+    }
+
+
+def default_deliver(card: dict, outbox_dir: Path) -> Path:
+    """面④ deliver 默认实现：落文件 outbox（生产由 daemon 通道替换·M-004 形）。"""
+    outbox_dir.mkdir(parents=True, exist_ok=True)
+    fp = outbox_dir / f"taskcard-{card['seat']}-{card['task_id']}.json"
+    fp.write_text(_json.dumps(card, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+    return fp
+
+
+def default_wake(seat: str, journal_path: Path, card: dict) -> None:
+    """面⑤ wake 默认实现：journal 唤醒事件（PM B3·必跟；生产=daemon API/组长通道）。"""
+    journal_path.parent.mkdir(parents=True, exist_ok=True)
+    with journal_path.open("a", encoding="utf-8") as f:
+        f.write(_json.dumps({"event": "seat_wake", "seat": seat, "task_id": card.get("task_id"),
+                             "at": _now()}, ensure_ascii=False) + chr(10))
+
+
+def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
+             deliver=default_deliver, wake=default_wake) -> dict:
+    """自动拾取主入口：已签件→判据三形（dup/乱序/缺失）→拆卡→deliver+wake→journal。
+    两账幂等：picked 账（state）+在途账（journal charter_dispatched 同 task_id 未收口→不重派）。"""
+    run_dir_p = Path(run_dir) if run_dir else Path(".")
+    journal_path = run_dir_p / "chain-journal.jsonl"
+    outbox = run_dir_p / "outbox"
+    state = load_state(state_path)
+    stats = {"dispatched": 0, "skipped_dup": 0, "skipped_order": 0, "cards": 0}
+    # 在途账（journal 回扫：charter_dispatched 且无对应 cos_closeout_ok）
+    inflight: set[str] = set()
+    closed: set[str] = set()
+    if journal_path.is_file():
+        for line in journal_path.read_text(encoding="utf-8").splitlines():
+            try:
+                ev = _json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if ev.get("event") == "charter_dispatched":
+                inflight.add(str(ev.get("task_id") or ""))
+            elif ev.get("event") == "cos_closeout_ok":
+                closed.add(str(ev.get("task_id") or ""))
+    inflight -= closed
+    for charter, path in load_signed_charter(staging_dir):
+        key = charter_key(charter, str(path))
+        g = pickup_gate(state, charter, str(path))
+        if not g["ok"]:
+            if g["code"] == "dup_pickup":
+                stats["skipped_dup"] += 1
+            else:
+                stats["skipped_order"] += 1
+            continue
+        if key in inflight:
+            stats["skipped_dup"] += 1   # 在途账命中=不重派
+            continue
+        state = record_pickup(state, charter, str(path))
+        for seat, items in group_by_owner_seat(charter).items():
+            card = render_task_card(seat, items, charter)
+            deliver(card, outbox)
+            wake(seat, journal_path, card)
+            stats["cards"] += 1
+            with journal_path.open("a", encoding="utf-8") as f:
+                f.write(_json.dumps({"event": "charter_dispatched", "task_id": key,
+                                     "seat": seat, "items": len(items), "at": _now()},
+                                    ensure_ascii=False) + chr(10))
+        stats["dispatched"] += 1
+    save_state(state_path, state)
+    return stats
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = _argparse.ArgumentParser(description="charter_pickup — 拾取幂等状态机+自动派发（v2.4.0 语义扩）")
+    ap.add_argument("--dispatch", action="store_true", help="自动拾取派发模式")
+    ap.add_argument("--staging-dir", required=True)
+    ap.add_argument("--state", required=True, help="pickup-state.json 路径")
+    ap.add_argument("--run-dir", default="", help="journal/outbox 落点（缺省=state 同级）")
+    a = ap.parse_args(argv)
+    if not a.dispatch:
+        print(_json.dumps({"error": "只支持 --dispatch 模式"}, ensure_ascii=False))
+        return 2
+    stats = dispatch(Path(a.staging_dir), Path(a.state), a.run_dir or Path(a.state).parent)
+    print(_json.dumps({"status": "ok", **stats}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    _sys.exit(main())
