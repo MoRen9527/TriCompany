@@ -29,7 +29,7 @@ v1.0 的锚验（`commit` 字段指向「包含该 charter 的提交」）**实�
 | **C1 命名** | `task_id` 匹配 `^TC-\d{8}-\d{3}$` | — | ✓ |
 | **C2 形态自洽** | `form`↔`complexity` 同向；`index` 形有 `prd_ref`+`techplan_ref`；`inline` 形有两设计段 | — | ✓ |
 | **C3 必填区块** | `cao_approval`／`authorization`／`tri_source_assertion`／`verify` 四块齐 | 缺任一=拒 | ✓ |
-| **C4 schema 枚举** | 各块必填字段非空、枚举值合法 | — | ✓ |
+| **C4 schema 枚举** | 各块必填字段非空、枚举值合法；**`authorization.mode` 若存在必须 == `"cos_delegated"`**（不声明=老件零变更；声明异形=拒——防「typo mode 静默绕过 C4-b」fail-open·CTO 2026-12-01 09:42 裁） | 异形 mode=拒（归 C4） | ✓ |
 | **C4-b 代批批次核** | 仅当 `authorization.mode == "cos_delegated"`：`batch_no` ∈ [1, **8**]（**上限硬编码·不随 cap 放宽**）；`batch_cap` 若出现**必须 == 8**；`state == "test"` | 超限／非整数／**cap≠8**／态位非 test=拒（归 C4 拒因） | ✓（条件触发） |
 | **C5 实现引用可验** | `tri_source_assertion.impl` 指向的 path/函数真实存在 | 不存在=拒 | ✓ |
 | **C6 doc 面真源可验** | `tri_source_assertion.doc` 须为真源件路径·**禁指信/对话/口头** | 非真源件=拒 | ✓ |

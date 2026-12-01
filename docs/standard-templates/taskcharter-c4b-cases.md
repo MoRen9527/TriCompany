@@ -26,7 +26,16 @@
 | 8 | cap 缺省（未写）过 | `mode=cos_delegated, batch_no=8, state=test`（无 batch_cap） | **过**（cap 缺省 8·batch_no=8 合法边界） | CAO 增补② |
 | 9 | batch_no=0 拒 | `mode=cos_delegated, batch_no=0, batch_cap=8, state=test` | 拒（C4·下界） | CAO 增补③ |
 
-## 三、层 2 协同案（不属 C4-b·供整体验证）
+## 三、mode 规范化案（C4 面·CTO 2026-12-01 09:42 裁「做规范化」）
+
+| # | 案 | 输入 | 期望 |
+|---|---|---|---|
+| 12 | mode 异形拒（规范化后） | `mode="COS_DELEGATED"` 或 `"cos_Delegated"` 等非标准值 | **拒（C4·非 C4-b）**——「若存在必须==cos_delegated」 |
+| 13 | mode 缺省零变更（回归锁定） | authorization 无 mode 键（存量件形） | 过（与 #1/#6 同·规范化后仍须零行为） |
+
+**背景**：原 `mode == "cos_delegated"` 严格相等判定下，异形 mode 不触发 C4-b=batch 检查**静默绕过**；人工签批层能兜，但 **P2 自演化=CI 流水线场景无人工层兜底→fail-open**（CTO 裁）。规范化落地后 #12 断言=**C4 拒**；未落地前=C4-b 不触发+人工层拒（过渡态）。
+
+## 四、层 2 协同案（不属 C4-b·供整体验证）
 
 | # | 案 | 场景 | 期望 |
 |---|---|---|---|
