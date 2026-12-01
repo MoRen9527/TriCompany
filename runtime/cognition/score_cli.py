@@ -185,6 +185,22 @@ def run_score(args: argparse.Namespace) -> tuple[int, dict]:
     else:
         score["verdict"] = "pass"
         exit_code = 0
+    # retry 判据（CTO 2026-12-01 18:22 施工单③·CEO 17:46 勘正）：**迁移总分层**判据
+    # migration_verdict——total_score<=90→"retry"（引擎层 verdict=pass/fail 不变·两值主体
+    # 不同：verdict=引擎层过否／migration_verdict=迁移过否·r4 §八①）。**今晚只落判据不落
+    # 动作**——retry 动作只在 a/b 双>95 时触发（进化优先·P3-v2 债）。
+    _total = None
+    try:
+        _sc = score.get("score") if isinstance(score.get("score"), dict) else {}
+        _ts = (_sc or {}).get("total_score")
+        if isinstance(_ts, (int, float)) and not isinstance(_ts, bool):
+            _total = float(_ts)
+    except Exception:  # noqa: BLE001
+        _total = None
+    score["migration_verdict"] = ("retry" if (_total is not None and _total <= 90)
+                                  else ("pass" if _total is not None else "unknown"))
+    score["migration_verdict_basis"] = {"total_score": _total, "threshold": 90,
+                                        "note": "CEO 17:46 勘正：≤90=retry（迁移总分层）·动作候 P3-v2"}
     return exit_code, score
 
 
