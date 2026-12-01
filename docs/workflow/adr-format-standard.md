@@ -3,7 +3,7 @@
 ## 元信息头
 
 - version: 1.0.0
-- version_approved_by: pending
+- version_approved_by: CEO（major/minor 级→CEO 批·CEO 2026-12-02 01:54「批这个标准」定谳·即生效）
 - sourceOfTruth: TriCompany/docs/workflow/adr-format-standard.md
 - syncMode: source-only
 - publishTier: source-only
