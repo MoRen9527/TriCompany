@@ -40,6 +40,23 @@ def _week_slug(week: str) -> str:
 
 
 def _tree_facts_for(tree_dir: Path) -> dict | None:
+    # DP-016（CTO 2026-12-01 14:01）：**散文件形**——trees/ 全条目=目录+散文件
+    # （plan_scope 判据要点 1「目录+散文件混装形」）·此前只收目录形→W48 17/21 漏 4 散文件
+    # （断言 e 双向对表差 4 实锚）。散文件 facts 形：file_count:1／total_bytes=文件大小／
+    # sha256_16=文件 bytes hash／tree_op_size=None；目录形字段零改（向后兼容只增不收）。
+    if tree_dir.is_file():
+        try:
+            data = tree_dir.read_bytes()
+        except OSError:
+            return None
+        return {
+            "path": str(tree_dir),
+            "file_count": 1,
+            "total_bytes": len(data),
+            "tree_op_size": None,
+            "sha256_16": hashlib.sha256(data).hexdigest()[:16],
+            "mtime": datetime.fromtimestamp(tree_dir.stat().st_mtime, timezone.utc).isoformat(),
+        }
     if not tree_dir.is_dir():
         return None
     files = [f for f in tree_dir.rglob("*") if f.is_file()]
