@@ -10,8 +10,11 @@ CAO 形检）→ 本轮不施工（等签）。生成与施工**跨轮**（签�
 - authorization 七字段齐（COS 代批门 §五接口）：mode=cos_delegated/delegated_by=CEO/
   delegation_ref=台账 1315/batch_no=evolve_attempts（双写一真源）/batch_cap=8/state=test/
   score_at_entry={a,b}
-- 本地预检：复用 charter_sign 的 C1-C6（import·非双份逻辑）——status 为 draft 是审批态
-  非形面，预检时内存临时置 approved 跑形检后还原（注释明示）；C4-b 由 charter_sign 内建分支覆盖
+- 本地预检：复用 charter_sign 的 C1-C6（**import 直调**·非双份逻辑）——status 为 draft 是
+  审批态非形面，预检时内存临时置 approved 跑形检后还原（注释明示）；C4-b 由 charter_sign
+  内建分支覆盖；**repo_root 显式传 TC_ROOT**（不走 _find_repo_root 上溯——避 charter 位于
+  staging〔TMV 仓〕时上溯成 TMV 仓根致 C5 两根不一致）
+- 生成形：**模板形=首版**（零模型调用·比裸跑更保守）；**dsh 引擎形=二期**（河源 P1 衔接）
 - 生成失败不计 evolve_attempts（未施工不算进化·防滥用 8 次额度）
 
 用法：
@@ -112,6 +115,7 @@ def _precheck(draft: dict, allow: list[str], staging_dir: Path) -> tuple[bool, s
             if title and f'"title": "{title}"' in txt:
                 return False, "gen_dup", f"title 重复：{title}"
     # ③ C1-C6（复用 charter_sign 检查器——draft 的 status 是审批态非形面·内存临时置 approved）
+    #    repo_root 显式传 TC_ROOT（C5/C6 内部 ws_root=TC_ROOT.parent=工作区根）·不走 _find_repo_root 上溯
     try:
         from runtime.cognition import charter_sign as cs
     except Exception as e:  # noqa: BLE001
@@ -172,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         "rollback": "git revert 本提交",
         "owner_seat": "fsd",
         "product_design": f"产品面：{dim_name} 维从 {dim_score:.1f} 提升（联审意见驱动）",
-        "tech_design": f"技术面：{reason[:140]}；改 {target} 后重跑联审对照",
+        "tech_design": f"技术面（首版模板形·dsh 引擎形二期）：{reason[:140]}；改 {target} 后重跑联审对照",
         "original_item": {"generated": True, "engine": "template", "source": "joint-review.json"},
     }
     draft = {
