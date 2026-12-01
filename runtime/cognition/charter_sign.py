@@ -126,6 +126,17 @@ def _c4_schema(d: dict) -> str | None:
         return "C4 schema：cao_approval 非对象"
     if ca.get("approved") not in (True, False, None):
         return f"C4 schema：approved={ca.get('approved')!r}（非布尔）"
+    # C4-b 代批批次核（DP-013-2 面·CTO 22:04 复核三提醒）
+    # 提醒①：mode 不进五必填（status/approver/approver_quote/approved_at/scope）——否则既有已签件全拒
+    if auth.get("mode") == "cos_delegated":
+        bn = auth.get("batch_no")
+        cap = auth.get("batch_cap", 8)
+        if cap != 8:                       # 提醒②：cap 篡改拒（防件上写 999 绕过）
+            return f"C4-b 代批批次：batch_cap={cap!r} 非 8（拒篡改）"
+        if not isinstance(bn, int) or isinstance(bn, bool) or not (1 <= bn <= 8):
+            return f"C4-b 代批批次：batch_no={bn!r} ∉ [1,8]"
+        if auth.get("state") != "test":    # 提醒③：state=生成时态留痕（非运行判据）
+            return f"C4-b 代批批次：state={auth.get('state')!r} 非 test"
     return None
 
 
