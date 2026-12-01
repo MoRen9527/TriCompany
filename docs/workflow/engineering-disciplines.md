@@ -1862,57 +1862,39 @@ TriRLC 与中央面的连接（实例形态=TRIMC_BASE_URL 注入）系**运行�
 - CAO 三键：要么全缺（未审·合法），要么全齐且 `cao_reviewed_by=="cao"` 且 `cao_review_at` 可解析且 `cao_review_ref` 非空——**半写/自填/值非法=退回**
 - 存量件：**不追溯补标**（历史冻结）·新件与改版件适用
 
-**五、标准样例全文（CEO 2026-12-01 23:31 令④·「让各席照抄·不靠悟」·BOD 原话）**
+**五、标准样例全文·合并形（CEO 2026-12-01 23:42 令·12 字段单节「版本/审批/审查/同步四类都在一节·不分两块」）**
 
-**样例 A·源件（source-only·无发布拷贝·最简形）**：
-```markdown
-> sourceOfTruth: TriCompany/docs/workflow/<本件文件名>.md
-> syncMode: source-only
-> publishTier: source-only
-> lastSyncedAt: 2026-12-01T23:36:00+08:00（date 现查原值·写前跑·D-47 正形）
-```
-（说明：无发布拷贝→`publishedFrom`/`supportPublishedCopy`/`supportSyncRule` 全省=合法）
+**统一形·单一 `## 元信息头` 节·12 字段**（按件类条件填·非全必填）：
 
-**样例 B·源件（source-only·有发布拷贝·常规形）**：
 ```markdown
-> sourceOfTruth: TriCompany/docs/workflow/<本件文件名>.md
-> publishedFrom: 当前文件（source）
-> syncMode: source-only
-> publishTier: source-only
-> supportPublishedCopy: TriMetaverse/docs/workflow/<本件文件名>.md
-> supportSyncRule: source 稳定语义变更后·active published-copy 需在同轮或下一轮追平
-> lastSyncedAt: 2026-12-01T23:36:00+08:00（date 现查原值·写前跑·D-47 正形）
-```
+## 元信息头
 
-**样例 C·员工发布面（source-agents 五件套·双宿主位强制形·CHO 专款）**：
-```markdown
-> sourceOfTruth: TriCompany/docs/workflow/<本件文件名>.md
-> publishedFrom: 当前文件（source）
-> syncMode: source-only
-> publishTier: source-only
-> supportPublishedCopy: TriMetaverse/.claude/agents/<name>.md; TriMetaverse/.github/agents/<name>.agent.md
-> supportSyncRule: 源侧改→双宿主重渲→dev 推送（三步·防单宿主漏列）
-> lastSyncedAt: 2026-12-01T23:36:00+08:00（date 现查原值·写前跑·D-47 正形）
-```
-（CHO 专款：双宿主位须两处都列·缺=不完整；确属单宿主位须注明+理由）
-
-**样例 D·拷贝件（published-summary 等·拷贝形）**：
-```markdown
-> sourceOfTruth: TriCompany/docs/workflow/<源文件名>.md
-> publishedFrom: TriCompany/docs/workflow/<源文件名>.md
-> syncMode: published-summary
-> lastSyncedAt: 2026-12-01T23:36:00+08:00（date 现查原值·写前跑·D-47 正形）
+- version: <major.minor.patch>（三段式·D-67；patch→CAO 批·major/minor→CEO 批·CEO 23:21 分级令）
+- version_approved_by: <ceo|cao|pending>（缺=未批·评审按段位核批准人）
+- cao_reviewed_by: cao（未审=缺此键·禁自填）
+- cao_review_at: <date 现查原值·D-47 正形>（须晚于 lastSyncedAt）
+- cao_review_ref: <commit hash / 指纹 / 卷名>（非空·可点开）
+- sourceOfTruth: <真源路径>
+- publishedFrom: <当前文件（source）| 源路径>（源件可省·拷贝件必填）
+- syncMode: <source-only | published-summary | …>
+- publishTier: <层级>（源件必填）
+- supportPublishedCopy: <拷贝路径·多份用 `;` 分隔>（无拷贝=省·员工面双宿主位须两处都列）
+- supportSyncRule: <同步规则>（无拷贝=省·员工面写「源侧改→双宿主重渲→dev 推送」三步）
+- lastSyncedAt: <date 现查原值·D-47 正形>
 ```
 
-**样例 E·CAO 审查三键（审过的件·叠加上面任一形）**：
-```markdown
-> cao_reviewed_by: cao
-> cao_review_at: 2026-12-01T23:36:00+08:00（date 现查原值）
-> cao_review_ref: <commit hash / 指纹 / 卷名>
-```
-（三键须齐·未审=全缺·禁自填·禁半写）
+**字段条件（按件类）**：
+| 件类 | 必填字段 |
+|---|---|
+| 所有件（公共） | sourceOfTruth / syncMode / lastSyncedAt |
+| 有版本号的 docs 件 | + version / version_approved_by |
+| CAO 已审件 | + cao_reviewed_by / cao_review_at / cao_review_ref（三键齐） |
+| source-only 源件 | + publishTier |
+| 有发布拷贝 | + supportPublishedCopy / supportSyncRule（无拷贝=省·禁造假） |
+| 拷贝件 | + publishedFrom |
+| 员工发布面（source-agents 五件套） | supportPublishedCopy 双宿主位都列 / supportSyncRule 三步 |
 
-**照抄纪律**：各席新件按 A/B/C/D 之一+（可选）E；**不许「悟」出来**——形不对=COS 收口打回。
+**照抄纪律**：「按上表条件填·**不许『悟』出来**——形不对=COS 收口打回」（CEO「让各席照抄·不靠悟」）。
 
 **四、存量补标计划（分批·本文给计划不即执行）**：①清点：全仓 docs 清点无元信息头件（脚本·候 FSD 执行）②分批：按目录/周卷分批·每批附清单 ③补标主体：各件 owner 补（CAO 只补自己域件）④验收：COS 收口逐批核 ⑤时限：候 COS 排期（本席不排窗）。
 
