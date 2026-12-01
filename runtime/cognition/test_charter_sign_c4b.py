@@ -86,5 +86,27 @@ class C4bDelegatedBatchTests(unittest.TestCase):
         self.assertIn("approver", r)
 
 
+
+    # ── CAO 复核补三案（用例表九案对表·2026-12-01）──
+    def test_9_upper_bound_8_passes(self) -> None:
+        """#8 上界边界正向：batch_no=8（cap 缺省）=过（防实现误写 1<=n<8）。"""
+        self.assertIsNone(
+            self._c4(_base_doc(mode="cos_delegated", batch_no=8, state="test")),
+            "上界 8 合法（闭区间）",
+        )
+
+    def test_10_lower_bound_0_rejected(self) -> None:
+        """#9 下界拒：batch_no=0=拒（防实现误写无下界）。"""
+        r = self._c4(_base_doc(mode="cos_delegated", batch_no=0, state="test"))
+        self.assertIsNotNone(r)
+        self.assertIn("batch_no", r)
+        self.assertIn("∉ [1,8]", r)
+
+    def test_11_bool_trap_rejected(self) -> None:
+        """bool 陷阱：batch_no=True（Python True==1）=拒——实现比用例严·此案锁死防重构丢。"""
+        r = self._c4(_base_doc(mode="cos_delegated", batch_no=True, state="test"))
+        self.assertIsNotNone(r)
+        self.assertIn("batch_no", r)
+
 if __name__ == "__main__":
     unittest.main()
