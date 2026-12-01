@@ -24,6 +24,10 @@ CAO 形检）→ 本轮不施工（等签）。生成与施工**跨轮**（签�
 """
 from __future__ import annotations
 
+# ⚠ 须原位运行：TC_ROOT=Path(__file__).resolve().parents[2] 假设本件在
+# <ws>/TriCompany/runtime/cognition/ 原位布局——复制到 temp 或 worktree（在 temp 下）
+# 会破坏 TC_ROOT 推导（父级不再是工作区），C5/C6 照拒（CTO 10:11 实测踩坑·防后人同踩）。
+
 import argparse
 import json as _json
 import re
