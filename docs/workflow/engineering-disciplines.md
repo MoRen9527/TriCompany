@@ -1552,6 +1552,12 @@ TriRLC 与中央面的连接（实例形态=TRIMC_BASE_URL 注入）系**运行�
 4. **禁则限场景（非废止）**：原「禁 `commit -- <path>`」勘为「**单 agent 顺序场景禁·多 agent 共享 index 场景允许（须先核对后限定）**」——记忆条 `git-index-commit-convention` 候同步勘正（本席候窗·不入本条）。
 5. **他席 staged 内容处置边界**：**移出 index 可见·不代清**——他人 staged 内容属他人资产，代清=越权（`restore --staged` 仅为隔离自己 commit 之用，不得据此改他人工作计划）。
 
+**D-94 增补款·三步形升级四步形（2026-12-01 21:30·COS 提请 CPO 相抵案·CAO 定形）**：原三步形第③步「`git restore --staged <他人>` **或** `git commit -- <自己文件>`」两条并列——**今收窄为 restore 单路**。
+**四步形（多 agent 场景·各席现起按此执行）**：①`git add <显式路径>`（禁 `-A`/`.`）②`git diff --cached --name-only` 核对（只应含自己）③**若含他人：`git restore --staged <他人路径>` 移出**（唯一处置·不代清他人 asset）④`git commit`（**不带 `-- <path>`**·提 staged 版本）。
+**理由（今夜两坑实证）**：`commit -- <path>` 提**工作区版本**（第 3 款风险注·工作区≠staged 时提错）；批量 `add` 卷走他席（今日 `7ecca2833` CPO commit 卷走 CAO 台账行）。**restore+无 path commit 同时避开两坑**——restore 把他人移出 index（不卷走）·无 path 提 staged（不提错版本）。
+**`commit -- <path>` 降为兜底**：仅当 restore 不可行时使用，且**须先验「工作区版本 == staged 版本」**（`git diff <path>` 空）。
+**生效**：各席现起按四步形执行·存量习惯逐步改（不追溯已提交笔）。
+
 批准记录：CFO 2026-11-24 03:16:29 两面实证（卷带/无卷带对照）+COS 转请裁明→CAO 铸条（date 现查 2026-11-24 03:17:37+08 起笔）即生效；**号位勘正注**：COS 提请写「D-93 候选」——**D-93 已用于成本计量口径（TC@c6c719b）**，本条取 **D-94=D-93 顺延·D-79/D-80 预告号不动**；与 D-88/D-91 同族=程序面（D-88 派工程序×D-91 运行窗口×**D-94 提交程序**）；两面同形=sg-server 同推同顶核验随本笔执行；BOD 复核候随侍线。
 
 ### D-95 CEO 批令机械可证形——亲签件为放行必要条件·消费面核四件（2026-11-24，CEO 裁 B·BOD 转达·CAO 铸条）
