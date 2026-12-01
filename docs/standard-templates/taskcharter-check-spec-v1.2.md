@@ -12,6 +12,11 @@
   - §九 增「COS 代批形（test 态）」操作面。
   - §八 增 FADE 自演化治理制指针（`docs/workflow/fade-self-evolution-governance.md`）。
   - 其余检查项、指纹算法、拒因码、向量表**零改动**（非 breaking）。
+- **C4-c owner_seat 定名核（2026-12-01 21:16·CPO 三点裁采认·PM 草案 f124d37b8）**：`items[].owner_seat` 值须为席位寻址名 `^m-(duty-)?[a-z]+$`（R1 形·与 M-004 派工纪律/ListAgents 名址同形）。**双段生效**：
+  - **软门期（过渡 1-2 周）**：journal `owner_seat_unsafe` + 映射表（`CTO`/`cto`→`m-cto` 等）·**不拒**
+  - **硬门时点**：**r51 采纳后首个正式任务书 或最迟 2026-12-08（取先到）**（**候 COO 节律确认**·本节以 COS 2026-12-01 21:15 建议值代记·确认后定稿）——此后新件不合=cannot sign；**历史件豁免**（按签批时刻判）
+  - 顶层 `owner_seat`（叙述性汇总）不在本条核范围（observational·不入拒因）；R2/R3/R4（角色名禁入/禁自由文本/班组维度显式）为起草规范·随本条同批
+  - 实装：`charter_sign.py` C4 增条件分支（判签批时刻 vs 硬门时点）·归 CTO/FSD 施工·与 C4-b 同批或紧随
 - 批准：模板与规范变更须 CAO 批（CEO 2026-11-26 22:44 令）——本件由 CAO 主笔并自批；技术面口径经 CTO 裁（2026-11-27 22:41/22:45）、COS 对表（22:32/22:36/22:45）。
 
 ## 〇 · 本版的来历（为什么要改·如实留痕）
@@ -31,6 +36,7 @@ v1.0 的锚验（`commit` 字段指向「包含该 charter 的提交」）**实�
 | **C3 必填区块** | `cao_approval`／`authorization`／`tri_source_assertion`／`verify` 四块齐 | 缺任一=拒 | ✓ |
 | **C4 schema 枚举** | 各块必填字段非空、枚举值合法；**`authorization.mode` 若存在必须 == `"cos_delegated"`**（不声明=老件零变更；声明异形=拒——防「typo mode 静默绕过 C4-b」fail-open·CTO 2026-12-01 09:42 裁） | 异形 mode=拒（归 C4） | ✓ |
 | **C4-b 代批批次核** | 仅当 `authorization.mode == "cos_delegated"`：`batch_no` ∈ [1, **8**]（**上限硬编码·不随 cap 放宽**）；`batch_cap` 若出现**必须 == 8**；`state == "test"` | 超限／非整数／**cap≠8**／态位非 test=拒（归 C4 拒因） | ✓（条件触发） |
+| **C4-c owner_seat 定名核** | 仅**新件**（签批时刻 ≥ 硬门时点）：`items[].owner_seat` 须匹配 `^m-(duty-)?[a-z]+$`（席位寻址名·R1 定名形） | 不合=**cannot sign**（归 C4 拒因）；**历史件豁免**（签批时刻 < 硬门时点·历史冻结） | ✓（条件触发） |
 | **C5 实现引用可验** | `tri_source_assertion.impl` 指向的 path/函数真实存在 | 不存在=拒 | ✓ |
 | **C6 doc 面真源可验** | `tri_source_assertion.doc` 须为真源件路径·**禁指信/对话/口头** | 非真源件=拒 | ✓ |
 
