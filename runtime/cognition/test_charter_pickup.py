@@ -1,0 +1,83 @@
+"""charter_pickup 白盒（P2 止损·COO 三形判据）：dup/乱序/缺失重试+幂等+判据表。"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from runtime.cognition import charter_pickup as cp  # noqa: E402
+
+
+def charter(tid: str) -> dict:
+    return {"task_id": tid}
+
+
+class TestPickupGate(unittest.TestCase):
+    def test_1_空状态可拾取(self):
+        g = cp.pickup_gate(cp.empty_state(), charter("TC-20261201-005"))
+        self.assertTrue(g["ok"])
+        self.assertEqual(g["code"], "ok")
+
+    def test_2_重复拾取拒(self):
+        st = cp.empty_state()
+        st = cp.record_pickup(st, charter("TC-20261201-005"))
+        g = cp.pickup_gate(st, charter("TC-20261201-005"))
+        self.assertFalse(g["ok"])
+        self.assertEqual(g["code"], "dup_pickup")
+        self.assertEqual(g["name"], "重复拾取拒")
+
+    def test_3_乱序拒_同周序号更低(self):
+        st = cp.empty_state()
+        st = cp.record_pickup(st, charter("TC-20261201-010"))
+        g = cp.pickup_gate(st, {"task_id": "TC-20261201-002", "week": "TC-20261201"})
+        self.assertFalse(g["ok"])
+        self.assertEqual(g["code"], "out_of_order")
+
+    def test_4_顺序前进放行(self):
+        st = cp.empty_state()
+        st = cp.record_pickup(st, charter("TC-20261201-002"))
+        g = cp.pickup_gate(st, {"task_id": "TC-20261201-010", "week": "TC-20261201"})
+        self.assertTrue(g["ok"])
+
+    def test_5_缺失重试计数与上限告警(self):
+        st = cp.empty_state()
+        for _ in range(2):
+            st = cp.record_missing(st, "TC-20261201-007", max_retry=3)
+        self.assertEqual(st["retries"]["TC-20261201-007"]["count"], 2)
+        self.assertEqual(st["alarms"], [])
+        st = cp.record_missing(st, "TC-20261201-007", max_retry=3)
+        self.assertEqual(st["retries"]["TC-20261201-007"]["count"], 3)
+        self.assertEqual(len(st["alarms"]), 1)
+        self.assertEqual(st["alarms"][0]["reason"], "retry_exhausted")
+        # 幂等告警：第四次不重复 alarm
+        st = cp.record_missing(st, "TC-20261201-007", max_retry=3)
+        self.assertEqual(len(st["alarms"]), 1)
+
+    def test_6_幂等落账_二次record不改首条时点(self):
+        st = cp.empty_state()
+        st1 = cp.record_pickup(st, charter("TC-20261201-003"))
+        at1 = st1["picked"]["TC-20261201-003"]["at"]
+        st2 = cp.record_pickup(st1, charter("TC-20261201-003"))
+        self.assertEqual(st2["picked"]["TC-20261201-003"]["at"], at1)   # 覆盖同 key（幂等等价）
+        self.assertEqual(len(st2["picked"]), 1)
+
+    def test_7_判据表三行且供卷引用(self):
+        table = cp.pickup_judgement_table()
+        codes = [r["code"] for r in table]
+        self.assertEqual(codes, ["dup_pickup", "out_of_order", "missing_retry"])
+        for r in table:
+            self.assertTrue(r["name"])
+            self.assertTrue(r["rule"])
+
+    def test_8_state_落盘往返(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "pickup-state.json"
+            st = cp.record_pickup(cp.empty_state(), charter("TC-20261201-001"))
+            cp.save_state(p, st)
+            back = cp.load_state(p)
+            self.assertIn("TC-20261201-001", back["picked"])
+
+
+if __name__ == "__main__":
+    unittest.main()
