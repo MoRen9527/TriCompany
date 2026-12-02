@@ -429,6 +429,25 @@ def _deepseek_balance_cny():
     return None
 
 
+def _count_trigger_runs(run_dir: Path, trigger: str) -> int:
+    """CFO 2026-12-02 (dp018 item#9): v8 item7 同形——统计 cost-log 中 trigger 匹配行数.
+
+    auto fail-safe 判据：>=1 即已跑过一轮（null 余额时无人值守应停，manual 保留 fail-open）。
+    """
+    p = run_dir / _COST_LOG_NAME
+    if not p.is_file():
+        return 0
+    n = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        try:
+            rec = _json.loads(line)
+        except Exception:
+            continue
+        if str(rec.get("trigger") or "") == trigger:
+            n += 1
+    return n
+
+
 def _total_spent_cny(run_dir: Path) -> float:
     p = run_dir / _COST_LOG_NAME
     if not p.is_file():
@@ -730,6 +749,16 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
     import datetime as _dt
     t0 = _dt.datetime.now(_dt.timezone.utc)
     b0 = _deepseek_balance_cny()
+    if b0 is None:
+        # CFO 2026-12-02 (dp018 item#9): v8 item7 同形 null 分流——auto=无人值守 fail-safe（跑过 1 轮即停）·manual=fail-open 保留
+        _trig9 = str(os.environ.get("FADE_TRIGGER", "")).lower()
+        if _trig9 not in ("auto", "manual"):
+            _trig9 = "auto" if str(os.environ.get("FADE_AUTO_DISPATCH", "")).lower() in ("1", "true", "yes") else "manual"
+        if _trig9 == "auto" and _count_trigger_runs(run_dir, "auto") >= 1:
+            out["cost_guard"] = {"paused": True, "guard": "c",
+                                 "reason": ("dp018 item#9 fail-safe: balance unavailable (no DEEPSEEK_API_KEY) "
+                                            "+ auto trigger with >=1 prior auto round -> stop (manual would fail-open)")}
+            return 3, out
     if b0 is not None and b0 < _BALANCE_FLOOR_CNY:
         out["cost_guard"] = {"paused": True, "balance_cny": b0,
                              "reason": "balance < %.0f CNY floor (CFO guard c)" % _BALANCE_FLOOR_CNY}
