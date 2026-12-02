@@ -37,6 +37,10 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# dp019 三件 c（CTO 2026-12-02 18:07 判形）：回填截止=dispatch_at+2h·**常量可配一处**（勿硬编码两处）
+FILL_DEADLINE_HOURS = float(__import__("os").environ.get("TRICO_FILL_DEADLINE_HOURS", "2"))
+
+
 def charter_key(charter: dict, fallback_path: str = "") -> str:
     tid = str(charter.get("task_id") or "").strip()
     if tid:
@@ -198,18 +202,39 @@ def group_by_owner_seat(charter: dict) -> dict[str, list[dict]]:
     return groups
 
 
+def build_authorization_ref(charter: dict, charter_path: str = "") -> dict:
+    """dp019 三件 a（CTO 18:07 判形）：授权链引用——**从签批件 cao_approval/authorization 派生
+    零手填**（charter_path+charter_fp16+approved+approved_at）。"""
+    cao = charter.get("cao_approval") if isinstance(charter.get("cao_approval"), dict) else {}
+    auth = charter.get("authorization") if isinstance(charter.get("authorization"), dict) else {}
+    return {
+        "charter_path": str(charter_path or ""),
+        "charter_fp16": str(cao.get("content_sha256_16") or "")[:16],
+        "approved": bool(str(auth.get("status") or "") == "approved" or cao.get("approved") is True),
+        "approved_at": str(cao.get("approved_at") or auth.get("approved_at") or ""),
+    }
+
+
 def render_task_card(seat: str, items: list[dict], charter: dict) -> dict:
-    """面③ render：任务卡（条目+target+verify+任务书指针）。"""
+    """面③ render：任务卡（条目+target+verify+任务书指针）——dp019 三件 a/c 并入：
+    authorization_ref（cao_approval 派生）+条目回填字段（completed_at:null/evidence:''/fill_deadline）。"""
+    dispatch_at = _now()
+    fill_dl = (datetime.now(timezone.utc) + __import__("datetime").timedelta(hours=FILL_DEADLINE_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "seat": seat,
         "task_id": str(charter.get("task_id") or ""),
+        "authorization_ref": build_authorization_ref(charter),
+        "dispatch_at": dispatch_at,
+        "fill_deadline": fill_dl,   # = dispatch_at+FILL_DEADLINE_HOURS（常量可配一处）
         "items": [
             {"opinion_id": it.get("opinion_id") or it.get("item_id"),
              "title": it.get("title"), "target": it.get("target"),
-             "verify": it.get("verify")}
+             "verify": it.get("verify"),
+             "completed_at": None, "evidence": "",   # dp019 c：回填字段初始形
+             "fill_deadline": fill_dl}
             for it in items
         ],
-        "card_at": _now(),
+        "card_at": dispatch_at,
     }
 
 
@@ -230,7 +255,7 @@ def default_wake(seat: str, journal_path: Path, card: dict) -> None:
 
 
 def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
-             deliver=default_deliver, wake=default_wake) -> dict:
+             deliver=default_deliver, wake=default_wake, run_id: str = "") -> dict:
     """自动拾取主入口：已签件→判据三形（dup/乱序/缺失）→拆卡→deliver+wake→journal。
     两账幂等：picked 账（state）+在途账（journal charter_dispatched 同 task_id 未收口→不重派）。"""
     run_dir_p = Path(run_dir) if run_dir else Path(".")
@@ -290,6 +315,7 @@ def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
         if key in inflight:
             stats["skipped_dup"] += 1   # 在途账命中=不重派
             continue
+        _groups_for_order = group_by_owner_seat(charter)
         state = record_pickup(state, charter, str(path))
         # CTO 09:24 裁①：未映射 seat=拒+journal（fail-closed 不猜·不投卡）
         for it in (charter.get("items") or []):
@@ -309,6 +335,19 @@ def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
                                      "seat": seat, "items": len(items), "at": _now()},
                                     ensure_ascii=False) + chr(10))
         stats["dispatched"] += 1
+        # dp019 三件 b（CTO 18:07 判形）：dispatch-order.json——授权链四锚+派工清单+run_id+dispatch_at
+        try:
+            _order = {
+                "dispatch_order_version": "1.0.0",
+                "authorization_chain": build_authorization_ref(charter, str(path)),
+                "dispatched": {s2: len(v2) for s2, v2 in _groups_for_order.items()},
+                "run_id": str(run_id or ""),
+                "dispatch_at": _now(),
+            }
+            _rr = Path(run_dir_p)
+            (_rr / "dispatch-order.json").write_text(_json.dumps(_order, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
     save_state(state_path, state)
     return stats
 

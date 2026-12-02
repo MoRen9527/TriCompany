@@ -187,6 +187,39 @@ class TestPickupGate(unittest.TestCase):
         j = (run_dir / 'chain-journal.jsonl').read_text(encoding='utf-8')
         self.assertIn('seat_unmapped', j)
 
+    def test_14_dp019三件(self):
+        import json, tempfile
+        from pathlib import Path
+        td = Path(tempfile.mkdtemp())
+        st = td / 'staging'
+        st.mkdir()
+        (st / 'c.json').write_text(json.dumps({
+            "task_id": "TC-20261202-032",
+            "authorization": {"status": "approved", "approved_at": "2026-12-02T10:00:00+0800"},
+            "cao_approval": {"approved": True, "content_sha256_16": "abcdef12" * 2, "approved_at": "2026-12-02T09:00:00+0800"},
+            "items": [{"opinion_id": "x1", "owner_seat": "CTO"}]}), encoding='utf-8')
+        rd = td / 'run'
+        rd.mkdir()
+        cp.dispatch(st, td / 'st.json', rd, run_id='rp-x')
+        card = json.loads((rd / 'outbox' / 'taskcard-m-cto-TC-20261202-032.json').read_text(encoding='utf-8'))
+        # a) authorization_ref 派生
+        ar = card['authorization_ref']
+        self.assertEqual(ar['charter_fp16'], 'abcdef12abcdef12')
+        self.assertTrue(ar['approved'])
+        self.assertEqual(ar['approved_at'], '2026-12-02T09:00:00+0800')
+        # c) 回填字段初始形+fill_deadline
+        it = card['items'][0]
+        self.assertIsNone(it['completed_at'])
+        self.assertEqual(it['evidence'], '')
+        self.assertTrue(it['fill_deadline'])
+        self.assertTrue(card['fill_deadline'])
+        # b) dispatch-order.json
+        order = json.loads((rd / 'dispatch-order.json').read_text(encoding='utf-8'))
+        self.assertEqual(order['run_id'], 'rp-x')
+        self.assertEqual(order['dispatched'], {'m-cto': 1})
+        self.assertTrue(order['authorization_chain']['charter_fp16'])
+        self.assertTrue(order['dispatch_at'])
+
 
 if __name__ == "__main__":
     unittest.main()
