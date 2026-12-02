@@ -468,6 +468,46 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                  "reds": _reds, "ok": not _reds}
         sheet["contract_sync"] = _sync
         out["contract_sync"] = _sync
+        # ── C 组（CTO 18:07 复工令）：close 面三校验（cto-12/13/5）─────────────────
+        # cto-12：joint-review 先于 close 并回填 A/B/分歧——opinions_total>=7+ab_columns 七席非 null
+        try:
+            _jr12p = run_dir / "joint-review.json"
+            if not _jr12p.is_file():
+                _reds.append("cto-12: joint-review.json 缺席（joint 未先于 close）")
+            else:
+                _jr12 = _json.loads(_jr12p.read_text(encoding="utf-8"))
+                _op12 = _jr12.get("opinions_total")
+                if not isinstance(_op12, int) or _op12 < 7:
+                    _reds.append(f"cto-12: opinions_total={_op12!r} <7")
+                _ab12 = _jr12.get("ab_columns") or {}
+                _null_seats = [s3 for s3, v3 in _ab12.items() if not isinstance(v3, dict) or v3.get("a") is None or v3.get("b") is None]
+                if _null_seats:
+                    _reds.append(f"cto-12: ab_columns 空值席 {_null_seats[:4]}")
+        except Exception as _e12:  # noqa: BLE001
+            _reds.append(f"cto-12 check error: {type(_e12).__name__}")
+        # cto-13：三绑入卷——close.round_count 非 null+charter_ref 非 null（三绑=D-88 回执锚）
+        try:
+            _rc13 = sheet.get("round_count")
+            _cr13 = sheet.get("charter_ref")
+            if _rc13 is None:
+                _reds.append("cto-13: close.round_count null（三绑缺）")
+            if _cr13 is None:
+                _reds.append("cto-13: close.charter_ref null（三绑缺·D-88 回执锚断）")
+        except Exception as _e13:  # noqa: BLE001
+            _reds.append(f"cto-13 check error: {type(_e13).__name__}")
+        # cto-5：测试执行证据入 run-dir 挂 runId/hash——test-report.json 可解析+run_id 同串+exit_code=0
+        try:
+            _tr5p = run_dir / "test-report.json"
+            if not _tr5p.is_file():
+                _reds.append("cto-5: test-report.json 缺席（测试证据未入卷·close 门拒）")
+            else:
+                _tr5 = _json.loads(_tr5p.read_text(encoding="utf-8"))
+                if str(_tr5.get("run_id") or "") != str(args.run_id or ""):
+                    _reds.append(f"cto-5: test-report run_id={_tr5.get('run_id')!r} ≠ {args.run_id!r}")
+                if _tr5.get("exit_code") != 0:
+                    _reds.append(f"cto-5: test exit_code={_tr5.get('exit_code')!r} ≠ 0")
+        except Exception as _e5:  # noqa: BLE001
+            _reds.append(f"cto-5 check error: {type(_e5).__name__}")
         if _reds:
             sheet["run_state"] = "failed"
             # COS4（B2）：升级链——reds→六项回呈字段+BOD→CEO 升级位（notify 失败零阻断）
