@@ -217,6 +217,72 @@ def _run_overflow_checks(args: argparse.Namespace) -> list[dict]:
     return out
 
 
+def _partial_reason(stages: list, deltas: list) -> str | None:
+    """部分/全部 delta 不可用时如实给原因（同形 close_skill_spawn：null_n 亦报）。"""
+    if not stages:
+        return "cost-log.jsonl absent"
+    null_n = sum(1 for s in stages if s.get("delta_cny") is None)
+    if not deltas:
+        return "no settled stage (delta_cny null/absent for all)"
+    if null_n:
+        return f"partial: {null_n}/{len(stages)} stage(s) delta_cny unavailable"
+    return None
+
+
+def _stage_cost(run_dir: Path) -> dict:
+    """CFO 2026-12-02 (dp018 item#1): 阶段级成本账 + stage 索引（同形 close_skill_spawn._build_cost_settlement）.
+
+    读 run_dir/cost-log.jsonl·按 stage 聚合；delta_cny 缺失时如实标 unavailable
+    （不折算 token 为现金·CEO 11-23 口径）。
+    """
+    stages: list = []
+    p = run_dir / "cost-log.jsonl"
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                rec = _json.loads(line)
+            except Exception:
+                continue
+            if not isinstance(rec, dict):
+                continue
+            stages.append({
+                "stage": rec.get("stage"),
+                "duration_s": rec.get("duration_s"),
+                "seats": rec.get("seats"),
+                "delta_cny": rec.get("delta_cny"),
+                "status": "settled" if rec.get("delta_cny") is not None else "unavailable",
+            })
+    deltas = [s["delta_cny"] for s in stages if s.get("delta_cny") is not None]
+    idx = sorted({str(s["stage"]) for s in stages if s.get("stage")})
+    return {
+        "stages": stages,
+        "stage_index": idx,
+        "stage_count": len(stages),
+        "total_duration_s": round(sum((s.get("duration_s") or 0) for s in stages), 1),
+        "total_delta_cny": round(sum(deltas), 4) if deltas else None,
+        "unavailable_reason": _partial_reason(stages, deltas),
+    }
+
+def _append_stage_cost_line(run_dir: Path, stage: str, duration_s=None, seats=None,
+                            delta_cny=None, unavailable_reason=None) -> None:
+    """CFO 2026-12-02 (dp018 item#1): 本段写一行 cost-log（缺 delta 时给不可用原因）。"""
+    import datetime as _dt
+    try:
+        run_dir.mkdir(parents=True, exist_ok=True)
+        rec = {
+            "stage": stage,
+            "started": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+            "duration_s": duration_s,
+            "seats": seats,
+            "delta_cny": delta_cny,
+        }
+        if delta_cny is None:
+            rec["unavailable_reason"] = unavailable_reason or "delta probe unavailable"
+        with (run_dir / "cost-log.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(_json.dumps(rec, ensure_ascii=False) + chr(10))
+    except Exception:
+        pass
+
 def _execution_diff(run_dir: Path) -> dict:
     """件C（CEO 批·协议 v2.1.0）：plan vs 实际 diff 三型机判——
     多做（actual 有 plan 无）/少做（plan 有 actual 无）/错序（共同项相对序变化）。
@@ -247,6 +313,7 @@ def _execution_diff(run_dir: Path) -> dict:
     return {"checked": bool(plan is not None),
             "planned": len(planned), "actual": len(actual),
             "extra": extra, "missing": missing, "wrong_order": wrong_order,
+            "cost": _stage_cost(run_dir),
             "note": ("一致" if not (extra or missing or wrong_order)
                      else "执行不偏 diff：见 extra/missing/wrong_order")}
 
