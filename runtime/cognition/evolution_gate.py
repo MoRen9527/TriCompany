@@ -26,6 +26,8 @@ import sys as _sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+_sys.stdout.reconfigure(encoding="utf-8")   # Windows console 面（GBK）→utf-8（stdout 消费面一致）
+
 EXIT_FAIL = 2
 
 
@@ -99,12 +101,31 @@ def evaluate_batch(staging_root: Path) -> dict:
     if batch_dir is None:
         return {"verdict": "skip", "code": "no_closeout_batch",
                 "detail": "charter-staging 下无任何批含 closeout（全新环境·skip）"}
-    code, detail = _closeout_checks(closeout)
+    # dp022（CTO 22:27 单）：**型别识别双路**——closeout.delivery_type 显式优先；fallback 三件
+    # 全非空=candidate-branch／全空=taskcard／部分空=ambiguous fail（错判型=错放行源）。
+    d_type = _resolve_delivery_type(closeout)
+    if d_type == "delivery_type_ambiguous":
+        return {"verdict": "fail", "code": "delivery_type_ambiguous",
+                "detail": "候选三件部分空——型别不明（显式给 delivery_type 或三件齐/全空）",
+                "batch_dir": str(batch_dir)}
+    # 型别感知判据（CTO 22:27）：taskcard 不判候选三件（其 candidate 恒空）——只判 ready；
+    # candidate-branch 走现判据（三件齐/ready/回执残项面）。
+    if d_type == "taskcard":
+        _co2 = closeout if isinstance(closeout, dict) else {}
+        code, detail = ("ok", "") if str(_co2.get("overall") or "") == "ready" else ("closeout_not_ready", f"overall={_co2.get('overall')!r}")
+    else:
+        code, detail = _closeout_checks(closeout)
     if code == "ok":
+        # PASS 形切换（CTO 判形）：taskcard=ready+回执齐（per_seat 全无 missing）+evidence_chain 非空；
+        # candidate=三件齐+验收卷+ready（现判据不变）；两型均须 evidence_chain 非空。
+        _rt = _check_type_pass(closeout, d_type)
+        if _rt is not None:
+            return {"verdict": "fail", "code": _rt[0], "detail": _rt[1], "batch_dir": str(batch_dir)}
         co = batch_dir / "closeout.json"
         sha16 = _hashlib.sha256(co.read_bytes()).hexdigest()[:16]
         return {"verdict": "pass", "code": "evolution_gate_pass", "detail": "",
-                "source": str(co), "sha16": sha16, "batch_dir": str(batch_dir)}
+                "source": str(co), "sha16": sha16, "batch_dir": str(batch_dir),
+                "delivery_type": d_type}
     return {"verdict": "fail", "code": f"evolution_not_performed:{code}", "detail": detail,
             "batch_dir": str(batch_dir)}
 
@@ -175,3 +196,41 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     _sys.exit(main())
+
+
+
+def _resolve_delivery_type(closeout: dict | None) -> str:
+    """型别识别（CTO 22:27 双路）：显式 delivery_type 优先；fallback 候选三件形。"""
+    co = closeout if isinstance(closeout, dict) else {}
+    t = str(co.get("delivery_type") or "").strip()
+    if t in ("taskcard", "candidate-branch"):
+        return t
+    cand = co.get("candidate") or {}
+    three = [cand.get("candidate_branch"), cand.get("base_sha"), cand.get("run_id")]
+    filled = sum(1 for v in three if v)
+    if filled == 3:
+        return "candidate-branch"
+    if filled == 0:
+        return "taskcard"
+    return "delivery_type_ambiguous"
+
+
+def _check_type_pass(closeout: dict, d_type: str) -> tuple[str, str] | None:
+    """型别 PASS 检查：返回 None=过 / (code, detail)=fail。两型均须 evidence_chain 非空。"""
+    co = closeout if isinstance(closeout, dict) else {}
+    ec = co.get("evidence_chain") or {}
+    commits = [c for c in (ec.get("commits") or []) if isinstance(c, dict)]
+    tests = [t for t in (ec.get("tests") or []) if isinstance(t, dict)]
+    if not commits and not tests:
+        return ("evidence_chain_missing", "evidence_chain 空（commits/tests 皆无·两型均须）")
+    if d_type == "taskcard":
+        per_seat = co.get("per_seat") or {}
+        miss = [s for s, v in per_seat.items() if isinstance(v, dict) and v.get("missing")]
+        if miss:
+            return ("taskcard_receipts_incomplete", f"回执缺项席 {miss[:4]}")
+        for c in commits:
+            for p2 in (c.get("paths") or []):
+                if str(p2).startswith("runtime/"):
+                    return ("taskcard_contains_runtime_change",
+                            f"taskcard 含 runtime 变更（{p2}·码面限界=应走候选型）")
+    return None

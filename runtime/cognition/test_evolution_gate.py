@@ -43,7 +43,9 @@ class TestEvolutionGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             _j(td, [{"event": "mount_dispatch", "dispatched": 2}])
-            _co(td, {"overall": "ready", "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"}, "issues": []})
+            _co(td, {"overall": "ready", "delivery_type": "candidate-branch",
+                     "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"}, "issues": [],
+                     "evidence_chain": {"commits": [{"sha": "abc", "paths": ["src/x.ts"]}], "tests": []}})
             r = eg.evaluate(td)
             self.assertEqual(r["verdict"], "pass")
             self.assertEqual(len(r["sha16"]), 16)
@@ -105,7 +107,7 @@ class TestEvolutionGate(unittest.TestCase):
             self.assertEqual(r['verdict'], 'skip')   # 全新环境无批
             batch = staging / 'br1'
             batch.mkdir()
-            (batch / 'closeout.json').write_text(json.dumps({'overall': 'ready', 'candidate': {'candidate_branch': 'b', 'base_sha': 's', 'run_id': 'r'}, 'issues': []}), encoding='utf-8')
+            (batch / 'closeout.json').write_text(json.dumps({'overall': 'ready', 'delivery_type': 'candidate-branch', 'candidate': {'candidate_branch': 'b', 'base_sha': 's', 'run_id': 'r'}, 'issues': [], 'evidence_chain': {'commits': [{'sha': 'a', 'paths': ['src/y.ts']}], 'tests': []}}), encoding='utf-8')
             r2 = eg.evaluate_batch(staging)
             self.assertEqual(r2['verdict'], 'pass')
             self.assertEqual(len(r2['sha16']), 16)
@@ -127,6 +129,47 @@ class TestEvolutionGate(unittest.TestCase):
                             cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(r2.returncode, 2)
         self.assertIn("run_dir_or_staging_root_required", r2.stdout)
+
+    def test_9_dp022_六案(self):
+        import tempfile, json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            staging = td / 'charter-staging'
+            staging.mkdir()
+            batch = staging / 'b1'
+            batch.mkdir()
+            co = batch / 'closeout.json'
+            EC = {"commits": [{"sha": "abc", "paths": ["docs/x.md"]}], "tests": [{"cmd": "pytest", "result": "10 passed"}]}
+            # ① taskcard-pass：三件全空+ready+回执齐+evidence_chain
+            co.write_text(json.dumps({"overall": "ready", "delivery_type": "taskcard", "issues": [],
+                "per_seat": {"m-fsd": {"missing": [], "items": 1}}, "candidate": {},
+                "evidence_chain": EC}), encoding='utf-8')
+            r = eg.evaluate_batch(staging)
+            self.assertEqual(r["verdict"], "pass")
+            self.assertEqual(r.get("delivery_type"), "taskcard")
+            # ② candidate-pass
+            co.write_text(json.dumps({"overall": "ready", "delivery_type": "candidate-branch", "issues": [],
+                "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"},
+                "evidence_chain": {"commits": [{"sha": "a", "paths": ["runtime/x.py"]}], "tests": []}}), encoding='utf-8')
+            self.assertEqual(eg.evaluate_batch(staging)["verdict"], "pass")
+            # ③ ambiguous-fail（三件部分空）
+            co.write_text(json.dumps({"overall": "ready", "candidate": {"candidate_branch": "b"},
+                "evidence_chain": EC, "issues": []}), encoding='utf-8')
+            self.assertEqual(eg.evaluate_batch(staging)["code"], "delivery_type_ambiguous")
+            # ④ taskcard 含 runtime 变更=fail
+            co.write_text(json.dumps({"overall": "ready", "delivery_type": "taskcard", "issues": [],
+                "per_seat": {}, "candidate": {},
+                "evidence_chain": {"commits": [{"sha": "a", "paths": ["runtime/y.py"]}], "tests": []}}), encoding='utf-8')
+            self.assertEqual(eg.evaluate_batch(staging)["code"], "taskcard_contains_runtime_change")
+            # ⑤ evidence_chain 缺=fail
+            co.write_text(json.dumps({"overall": "ready", "delivery_type": "candidate-branch",
+                "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"},
+                "evidence_chain": {}, "issues": []}), encoding='utf-8')
+            self.assertEqual(eg.evaluate_batch(staging)["code"], "evidence_chain_missing")
+            # ⑥ skip（无 closeout 批）
+            co.unlink()
+            self.assertEqual(eg.evaluate_batch(staging)["verdict"], "skip")
 
 
 if __name__ == "__main__":

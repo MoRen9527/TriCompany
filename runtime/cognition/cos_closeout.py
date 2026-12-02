@@ -85,7 +85,8 @@ def verify_receipts(receipts: list[dict], candidate: dict | None,
 
 
 def write_closeout(out_path: Path, run_id: str, verdict: dict, candidate: dict | None,
-                   journal_path: Path | None = None) -> dict:
+                   journal_path: Path | None = None, delivery_type: str = "",
+                   evidence_chain: dict | None = None) -> dict:
     # 树汇形（CTO 08:55：树级明细[] + 批级 ready）——trees 明细从 receipts 的 tree 面聚合
     trees: list[dict] = []
     for r in (verdict.get("_receipts") or []):
@@ -98,6 +99,9 @@ def write_closeout(out_path: Path, run_id: str, verdict: dict, candidate: dict |
            "overall": verdict["overall"], "issues": verdict["issues"],
            "per_seat": verdict["per_seat"], "verified_pct": verdict["verified_pct"],
            "trees": trees,   # 树级明细[]（批级 ready 在其上）
+           # dp022（CTO 22:27 单）：交付型别+证据链（COS 收口填·证据链派生 commits 携 paths/tests 携读数）
+           "delivery_type": delivery_type or None,
+           "evidence_chain": evidence_chain or {"commits": [], "tests": []},
            "candidate": candidate or {}}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(_json.dumps(doc, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
@@ -122,6 +126,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--candidate-json", default="", help="候选三件源（candidate_branch/base_sha/run_id）")
     ap.add_argument("--journal", default="", help="journal 落点（缺省=out 同级 chain-journal.jsonl）")
     ap.add_argument("--min-verify-pct", type=float, default=20.0)
+    ap.add_argument("--delivery-type", default="", choices=["", "taskcard", "candidate-branch"],
+                    help="dp022：交付型别（显式优先·缺=闸 fallback 推）")
+    ap.add_argument("--evidence-chain-json", default="", help="dp022：证据链 JSON 文件（{commits:[{sha,paths[]}],tests:[{cmd,result}]}）")
     a = ap.parse_args(argv)
     if not a.out and not a.batch_dir:
         print(_json.dumps({"error": "须给 --out 或 --batch-dir"}, ensure_ascii=False))
@@ -136,8 +143,14 @@ def main(argv: list[str] | None = None) -> int:
             candidate = None
     verdict = verify_receipts(receipts, candidate, a.min_verify_pct)
     journal = Path(a.journal) if a.journal else out.parent / "chain-journal.jsonl"
+    _ec = None
+    if a.evidence_chain_json and Path(a.evidence_chain_json).is_file():
+        try:
+            _ec = _json.loads(Path(a.evidence_chain_json).read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _ec = None
     doc = write_closeout(out, a.run_id or str((candidate or {}).get("run_id") or ""),
-                         verdict, candidate, journal)
+                         verdict, candidate, journal, delivery_type=a.delivery_type, evidence_chain=_ec)
     print(_json.dumps({"status": verdict["overall"], "out": str(out),
                        "issues": len(verdict["issues"])}, ensure_ascii=False))
     return 0 if verdict["overall"] == "ready" else 1
