@@ -71,6 +71,44 @@ def _closeout_checks(closeout: dict | None) -> tuple[str, str]:
     return "ok", ""
 
 
+def find_latest_closeout_batch(staging_root: Path) -> tuple[Path | None, dict | None]:
+    """扫 charter-staging/<批rid>/ 下含 closeout.json 的批·取 mtime 最新。返回 (批目录, closeout)。"""
+    best: tuple[float, Path | None, dict | None] = (0.0, None, None)
+    if not staging_root.is_dir():
+        return None, None
+    for d in staging_root.iterdir():
+        if not d.is_dir():
+            continue
+        co = d / "closeout.json"
+        if not co.is_file():
+            continue
+        try:
+            mt = co.stat().st_mtime
+            doc = _json.loads(co.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if mt > best[0]:
+            best = (mt, d, doc)
+    return best[1], best[2]
+
+
+def evaluate_batch(staging_root: Path) -> dict:
+    """B 方案（COS 08:52 令·收口链咬合）：批目录 closeout 直读判据。
+    扫最近含 closeout 的批→ready+三件+回执→PASS；skip 仅**全新环境**（无任何批含 closeout）。"""
+    batch_dir, closeout = find_latest_closeout_batch(staging_root)
+    if batch_dir is None:
+        return {"verdict": "skip", "code": "no_closeout_batch",
+                "detail": "charter-staging 下无任何批含 closeout（全新环境·skip）"}
+    code, detail = _closeout_checks(closeout)
+    if code == "ok":
+        co = batch_dir / "closeout.json"
+        sha16 = _hashlib.sha256(co.read_bytes()).hexdigest()[:16]
+        return {"verdict": "pass", "code": "evolution_gate_pass", "detail": "",
+                "source": str(co), "sha16": sha16, "batch_dir": str(batch_dir)}
+    return {"verdict": "fail", "code": f"evolution_not_performed:{code}", "detail": detail,
+            "batch_dir": str(batch_dir)}
+
+
 def evaluate(run_dir: Path, journal_path: Path | None = None) -> dict:
     """判据链三态。返回 {verdict: skip|pass|fail, code, detail}。"""
     jp = journal_path or (run_dir / "chain-journal.jsonl")
@@ -104,10 +142,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-dir", required=True, help="上轮 run 目录（journal/closeout 读面）")
     ap.add_argument("--journal", default="", help="journal 路径（缺省=<run-dir>/chain-journal.jsonl）")
     ap.add_argument("--mode", default="ignite", choices=["ignite", "pre-dispatch"])
+    ap.add_argument("--charter-staging-root", default="",
+                    help="B 方案：批目录直读根（<week>/charter-staging）——扫最近含 closeout 的批")
     a = ap.parse_args(argv)
     run_dir = Path(a.run_dir)
     jp = Path(a.journal) if a.journal else run_dir / "chain-journal.jsonl"
-    r = evaluate(run_dir, jp)
+    if a.charter_staging_root:
+        r = evaluate_batch(Path(a.charter_staging_root))   # B 方案：批目录直读（--run-dir 保留兼容）
+    else:
+        r = evaluate(run_dir, jp)
     out_journal = jp
     if r["verdict"] == "skip":
         _journal_append(out_journal, {"event": "evolution_gate_skip", "mode": a.mode, "at": _now()})

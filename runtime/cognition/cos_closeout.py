@@ -106,12 +106,18 @@ def write_closeout(out_path: Path, run_id: str, verdict: dict, candidate: dict |
 def main(argv: list[str] | None = None) -> int:
     ap = _argparse.ArgumentParser(description="cos_closeout — COS 收口（v2.4.0 新件 B）")
     ap.add_argument("--receipts-dir", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default="", help="显式输出路径（缺省与 --batch-dir 二选一）")
+    ap.add_argument("--batch-dir", default="",
+                    help="B 方案（COS 08:52）：批目录形——落点约定 <批目录>/closeout.json")
     ap.add_argument("--run-id", default="")
     ap.add_argument("--candidate-json", default="", help="候选三件源（candidate_branch/base_sha/run_id）")
     ap.add_argument("--journal", default="", help="journal 落点（缺省=out 同级 chain-journal.jsonl）")
     ap.add_argument("--min-verify-pct", type=float, default=20.0)
     a = ap.parse_args(argv)
+    if not a.out and not a.batch_dir:
+        print(_json.dumps({"error": "须给 --out 或 --batch-dir"}, ensure_ascii=False))
+        return 2
+    out = Path(a.out) if a.out else (Path(a.batch_dir) / "closeout.json")   # B 方案落点约定
     receipts = load_receipts(Path(a.receipts_dir))
     candidate = None
     if a.candidate_json and Path(a.candidate_json).is_file():
@@ -120,7 +126,6 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:  # noqa: BLE001
             candidate = None
     verdict = verify_receipts(receipts, candidate, a.min_verify_pct)
-    out = Path(a.out)
     journal = Path(a.journal) if a.journal else out.parent / "chain-journal.jsonl"
     doc = write_closeout(out, a.run_id or str((candidate or {}).get("run_id") or ""),
                          verdict, candidate, journal)

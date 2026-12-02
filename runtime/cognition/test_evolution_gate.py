@@ -94,6 +94,24 @@ class TestEvolutionGate(unittest.TestCase):
             j2 = (td / "chain-journal.jsonl").read_text(encoding="utf-8")
             self.assertIn("evolution_gate_pass", j2)
 
+    def test_7_批目录直读_skip与pass与fail(self):
+        import tempfile, json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            staging = td / 'charter-staging'
+            staging.mkdir()
+            r = eg.evaluate_batch(staging)
+            self.assertEqual(r['verdict'], 'skip')   # 全新环境无批
+            batch = staging / 'br1'
+            batch.mkdir()
+            (batch / 'closeout.json').write_text(json.dumps({'overall': 'ready', 'candidate': {'candidate_branch': 'b', 'base_sha': 's', 'run_id': 'r'}, 'issues': []}), encoding='utf-8')
+            r2 = eg.evaluate_batch(staging)
+            self.assertEqual(r2['verdict'], 'pass')
+            self.assertEqual(len(r2['sha16']), 16)
+            (batch / 'closeout.json').write_text(json.dumps({'overall': 'partial', 'issues': []}), encoding='utf-8')
+            self.assertTrue(eg.evaluate_batch(staging)['code'].endswith('closeout_not_ready'))
+
 
 if __name__ == "__main__":
     unittest.main()

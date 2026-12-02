@@ -83,6 +83,20 @@ class TestCloseout(unittest.TestCase):
             full = json.loads((td / "closeout.json").read_text(encoding="utf-8"))
             self.assertEqual(full["candidate"]["candidate_branch"], CAND["candidate_branch"])
 
+    def test_8_batch_dir_落点约定(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            batch = td / 'br1'
+            rd = batch / 'receipts'
+            rd.mkdir(parents=True)
+            (rd / 'fsd.json').write_text(json.dumps({"seat": "m-fsd", "diffstat": "d", "selftest": "s", "branch": "b", "impact_scope": "i", "verified_items": 1, "items": [{"opinion_id": "i1"}]}), encoding='utf-8')
+            (batch / 'cand.json').write_text(json.dumps(CAND), encoding='utf-8')
+            rc = cc.main(['--receipts-dir', str(rd), '--batch-dir', str(batch), '--run-id', 'r1', '--candidate-json', str(batch / 'cand.json')])
+            self.assertEqual(rc, 0)
+            self.assertTrue((batch / 'closeout.json').is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
