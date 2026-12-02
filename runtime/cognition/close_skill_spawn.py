@@ -19,6 +19,11 @@ import json as _json
 import os
 import subprocess
 import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:  # noqa: BLE001
+    pass
 from pathlib import Path
 
 _DEFAULT_SEATS = ("cos",)
@@ -258,6 +263,19 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
         return 2, out
 
     close_path = run_dir / "close.json"
+    # coo-1（COO 卡·497c307e8）：**终卷前重读 manifest 红面**——防 close 早于 manifest 落
+    # （首读与终卷间 manifest 更新=漏读最新红面·此处再读一次·红=拒产 close.json）。
+    try:
+        _mf3 = run_dir / "manifest.json"
+        if _mf3.is_file():
+            _m3 = _json.loads(_mf3.read_text(encoding="utf-8"))
+            _cc3 = _m3.get("close_contract")
+            if isinstance(_cc3, dict) and _cc3.get("ok") is False:
+                out["verdict"] = "fail: coo-1 终卷前重读 manifest 红面（close_contract.ok=False·拒产 close.json）"
+                print("[close][coo-1] 终卷前 manifest 红面：拒产 close.json", file=sys.stderr)
+                return 2, out
+    except Exception:  # noqa: BLE001
+        pass
     close_path.write_text(_json.dumps(sheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out["written"] = str(close_path)
     # DP-057a 残项已撤（CTO 注记1·057b 落地）：close 收尾段 charter_ref 补写删除——
@@ -325,10 +343,20 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                 _by[str(_it.get("status"))] = _by.get(str(_it.get("status")), 0) + 1
         _consumed = sum(v for k, v in _by.items() if k in ("done", "deferred", "dropped", "fixed"))
         _tot = len(_items)
-        sheet["refill_summary"] = {"total": _tot, "by_status": _by,
-                                   "items_consumed": _consumed,
-                                   "digest_rate": round(_consumed / _tot, 3) if _tot else None,
-                                   "items_ok": _rf.get("items_ok"), "missing": _rf.get("missing") or []}
+        # coo-9（COO 卡）：joint-review 未生成→refill 不得记 0（结构性 0 防护·CHO cho-2 同族）
+        _joint_absent = not _jr
+        if _joint_absent and _tot == 0:
+            sheet["refill_summary"] = {"total": None, "by_status": {},
+                                       "items_consumed": None, "digest_rate": None,
+                                       "items_ok": None, "missing": [],
+                                       "joint_absent": True,
+                                       "note": "joint-review 未生成→结构性 0 不记（coo-9）"}
+            out["refill_summary"] = sheet["refill_summary"]
+        else:
+            sheet["refill_summary"] = {"total": _tot, "by_status": _by,
+                                       "items_consumed": _consumed,
+                                       "digest_rate": round(_consumed / _tot, 3) if _tot else None,
+                                       "items_ok": _rf.get("items_ok"), "missing": _rf.get("missing") or []}
         # divergence 明细：每席 A/B 均值对·|Δ|≥2 列（非仅 seats=2 泛注）
         _ab2 = _jr.get("ab_columns") or {}
         _pairs: list = []
@@ -351,6 +379,22 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             sheet["refill_summary"]["upgrade_consumed_ledger"] = _consumed_n
             sheet["refill_summary"]["items_consumed_vs_ledger"] = (
                 "mismatch" if _consumed_n != _consumed else "consistent")
+            # cfo-2（dp021 树·CFO 2026-12-02）：三计数同源——refill.items_consumed /
+            # upgrade_ledger consumed / opinions_in 三者对表（树 verify: items_consumed==
+            # count(state=consumed)==opinions_in）。opinions_in 缺=只报两面对表·
+            # 有值则三面全对；任一不等=显式 mismatch 不静默。
+            _opin_n = sheet.get("opinions_in")
+            if isinstance(_opin_n, list):
+                _opin_n = len(_opin_n)
+            sheet["refill_summary"]["opinions_in_count"] = _opin_n
+            if _opin_n is None:
+                sheet["refill_summary"]["three_count_same_source"] = "no-opinions_in"
+            elif _opin_n == _consumed == _consumed_n:
+                sheet["refill_summary"]["three_count_same_source"] = "consistent"
+            else:
+                sheet["refill_summary"]["three_count_same_source"] = (
+                    "mismatch(items_consumed=%s,ledger=%s,opinions_in=%s)"
+                    % (_consumed, _consumed_n, _opin_n))
         except Exception as _e10:  # noqa: BLE001
             sheet["refill_summary"]["upgrade_consumed_ledger"] = None
         out["refill_summary"] = sheet["refill_summary"]
@@ -409,27 +453,6 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
         out["fuse_trace"] = _ft
     except Exception as e:  # noqa: BLE001
         out["fuse_trace_error"] = f"{type(e).__name__}: {e}"
-    # CFO8（B2）：收口三件+审批链证据束（close_fields 三引 + chain-journal approval_chain）
-    try:
-        _cf = sheet.get("runid_origin") or sheet.get("charter_ref") or {}
-        _ac = None
-        try:
-            for _ln in (run_dir / "chain-journal.jsonl").read_text(encoding="utf-8").splitlines():
-                _r = _json.loads(_ln)
-                if _r.get("event") == "approval_chain":
-                    _ac = _r
-        except Exception:
-            _ac = None
-        sheet["close_evidence_bundle"] = {
-            "runid_origin": sheet.get("runid_origin"),
-            "charter_ref": sheet.get("charter_ref"),
-            "opinions_in": sheet.get("opinions_in"),
-            "approval_chain": _ac,
-            "three_pieces_ok": bool(sheet.get("runid_origin") is not None),
-        }
-        out["close_evidence_bundle"] = sheet["close_evidence_bundle"]
-    except Exception as e:  # noqa: BLE001
-        out["close_evidence_error"] = f"{type(e).__name__}: {e}"
     # S4（r36 任务书 df3e2d419·CTO 令 2026-11-25）：红面即停/空证不得 pass/run_state 与 contract 同源
     try:
         _man = {}
@@ -583,6 +606,39 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
         out["close_fields"] = _cf
     except Exception as e:  # noqa: BLE001
         out["close_fields_error"] = f"{type(e).__name__}: {e}"
+    # coo-11（COO 卡·497c307e8）：close_evidence_bundle 在 **close_fields 之后**装配+approve 面
+    # （原装配序早于 close_fields=取不到三引·移位修正；approve 面=cao_approval/manifest 批准块摘要）
+    try:
+        _cf2 = sheet.get("runid_origin") or sheet.get("charter_ref") or {}
+        _ac2 = None
+        try:
+            for _ln2 in (run_dir / "chain-journal.jsonl").read_text(encoding="utf-8").splitlines():
+                _r2 = _json.loads(_ln2)
+                if _r2.get("event") == "approval_chain":
+                    _ac2 = _r2
+        except Exception:
+            _ac2 = None
+        _ap2 = None
+        try:
+            _mf2 = run_dir / "manifest.json"
+            if _mf2.is_file():
+                _m2b = _json.loads(_mf2.read_text(encoding="utf-8"))
+                _ca2 = _m2b.get("cao_approval") if isinstance(_m2b.get("cao_approval"), dict) else None
+                _ap2 = {"approved": bool((_ca2 or {}).get("approved")), "by": (_ca2 or {}).get("approver")} if _ca2 else None
+        except Exception:
+            _ap2 = None
+        sheet["close_evidence_bundle"] = {
+            "runid_origin": sheet.get("runid_origin"),
+            "charter_ref": sheet.get("charter_ref"),
+            "opinions_in": sheet.get("opinions_in"),
+            "approval_chain": _ac2,
+            "approve": _ap2,
+            "three_pieces_ok": bool(sheet.get("runid_origin") is not None),
+            "assembled_after_close_fields": True,
+        }
+        out["close_evidence_bundle"] = sheet["close_evidence_bundle"]
+    except Exception as e:  # noqa: BLE001
+        out["close_evidence_error"] = f"{type(e).__name__}: {e}"
     try:
         close_path.write_text(_json.dumps(sheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except Exception as e:  # noqa: BLE001
@@ -849,6 +905,26 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
             except Exception:
                 continue
     out["evidence_hashes"] = _evh
+    # cfo-3（dp021 树·CFO 2026-12-02）：sha256_16 复算校验——重算全部索引件与记录对表
+    # （树 verify: 重算与索引全等·missing=[]）。**排除 close.json**（本文件正在写·
+    # 其 hash 在写后才稳定=自指伪影）。
+    try:
+        _rc3 = {"ok": True, "mismatch": [], "missing": [], "checked": 0, "excluded": ["close.json"]}
+        for _fn3, _rec3 in (_evh or {}).items():
+            if _fn3 == "close.json":
+                continue
+            _fp3 = run_dir / _fn3
+            if not _fp3.is_file():
+                _rc3["missing"].append(_fn3)
+                continue
+            _got3 = _hl.sha256(_fp3.read_bytes()).hexdigest()[:16]
+            _rc3["checked"] += 1
+            if isinstance(_rec3, dict) and _rec3.get("sha256_16") != _got3:
+                _rc3["mismatch"].append({"file": _fn3, "rec": _rec3.get("sha256_16"), "now": _got3})
+        _rc3["ok"] = not (_rc3["missing"] or _rc3["mismatch"])
+        out["evidence_hash_recheck"] = _rc3
+    except Exception as _e3:  # noqa: BLE001 — 复算失败不阻断 close（如实标）
+        out["evidence_hash_recheck_error"] = "%s: %s" % (type(_e3).__name__, _e3)
     # COO3：恢复承诺闭环率（plan.carry_over 承诺 vs close 处置）
     _committed = len([c for c in (plan.get("carry_over") or []) if isinstance(c, dict)])
     _closed = len([c for c in (sheet.get("upgrade_ledger") or [])
