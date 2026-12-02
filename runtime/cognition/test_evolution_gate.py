@@ -1,0 +1,99 @@
+"""evolution_gate 白盒（CEO 08:40 令三态判据链）：skip/dispatch_zero FAIL/五细分/CLI 退出码。"""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from runtime.cognition import evolution_gate as eg  # noqa: E402
+
+TC_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _j(td: Path, events: list[dict]) -> Path:
+    jp = td / "chain-journal.jsonl"
+    jp.write_text("".join(json.dumps(e) + chr(10) for e in events), encoding="utf-8")
+    return jp
+
+
+def _co(td: Path, doc: dict) -> None:
+    (td / "closeout.json").write_text(json.dumps(doc), encoding="utf-8")
+
+
+class TestEvolutionGate(unittest.TestCase):
+    def test_1_无信号skip(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = eg.evaluate(Path(td))
+            self.assertEqual(r["verdict"], "skip")
+            self.assertEqual(r["code"], "no_handoff_signal")
+
+    def test_2_dispatch_zero无closeout_FAIL(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            _j(td, [{"event": "mount_dispatch_zero"}])
+            r = eg.evaluate(td)
+            self.assertEqual(r["verdict"], "fail")
+            self.assertEqual(r["code"], "evolution_not_performed")
+            self.assertEqual(r["detail"], "dispatch_zero")
+
+    def test_3_dispatch_有closeout齐PASS(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            _j(td, [{"event": "mount_dispatch", "dispatched": 2}])
+            _co(td, {"overall": "ready", "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"}, "issues": []})
+            r = eg.evaluate(td)
+            self.assertEqual(r["verdict"], "pass")
+            self.assertEqual(len(r["sha16"]), 16)
+
+    def test_4_五细分(self):
+        cases = [
+            (None, "closeout_not_ready"),   # 用 partial 模拟
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            _j(td, [{"event": "mount_dispatch", "dispatched": 1}])
+            _co(td, {"overall": "partial", "issues": []})
+            self.assertTrue(eg.evaluate(td)["code"].endswith("closeout_not_ready"))
+            _co(td, {"overall": "ready", "candidate": {"candidate_branch": "b"}, "issues": []})
+            self.assertTrue(eg.evaluate(td)["code"].endswith("candidates_missing"))
+            _co(td, {"overall": "ready", "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"},
+                     "issues": ["partial 无处置：x"]})
+            self.assertTrue(eg.evaluate(td)["code"].endswith("receipts_incomplete"))
+            (td / "closeout.json").unlink()
+            self.assertTrue(eg.evaluate(td)["code"].endswith("missing_closeout"))
+
+    def test_5_CLI退出码(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            # skip → exit 0
+            r = subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate", "--run-dir", str(td)],
+                               cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.returncode, 0)
+            self.assertIn("skip", r.stdout)
+            # dispatch_zero → exit 2
+            _j(td, [{"event": "mount_dispatch_zero"}])
+            r2 = subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate", "--run-dir", str(td), "--mode", "pre-dispatch"],
+                                cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r2.returncode, 2)
+            self.assertIn("evolution_not_performed", r2.stdout)
+
+    def test_6_journal留痕(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate", "--run-dir", str(td)],
+                           cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+            j = (td / "chain-journal.jsonl").read_text(encoding="utf-8")
+            self.assertIn("evolution_gate_skip", j)
+            _j(td, [{"event": "mount_dispatch", "dispatched": 1}])
+            _co(td, {"overall": "ready", "candidate": {"candidate_branch": "b", "base_sha": "s", "run_id": "r"}, "issues": []})
+            subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate", "--run-dir", str(td)],
+                           cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+            j2 = (td / "chain-journal.jsonl").read_text(encoding="utf-8")
+            self.assertIn("evolution_gate_pass", j2)
+
+
+if __name__ == "__main__":
+    unittest.main()
