@@ -137,6 +137,34 @@ class TestPickupGate(unittest.TestCase):
         j = (run_dir / 'chain-journal.jsonl').read_text(encoding='utf-8')
         self.assertIn('tree_registered_alert', j)
 
+    def test_12_seat归一_异形合组与守恒(self):
+        import json, tempfile
+        from pathlib import Path
+        # 显式映射+小写兜底
+        self.assertEqual(cp.normalize_seat('CTO'), 'm-cto')
+        self.assertEqual(cp.normalize_seat('cto'), 'm-cto')
+        self.assertEqual(cp.normalize_seat('m-duty-fsd'), 'm-duty-fsd')
+        self.assertEqual(cp.normalize_seat('FSD'), 'm-fsd')
+        self.assertEqual(cp.normalize_seat(''), 'unassigned')
+        td = Path(tempfile.mkdtemp())
+        staging = td / 'staging'
+        staging.mkdir()
+        items = ([{"opinion_id": f"c{i}", "owner_seat": "cto"} for i in range(16)]
+                 + [{"opinion_id": f"C{i}", "owner_seat": "CTO"} for i in range(31)]
+                 + [{"opinion_id": f"d{i}", "owner_seat": "m-duty-fsd"} for i in range(5)])
+        (staging / 'c.json').write_text(json.dumps({"task_id": "TC-20261202-020",
+            "authorization": {"status": "approved"}, "items": items}), encoding='utf-8')
+        run_dir = td / 'run'
+        run_dir.mkdir()
+        s = cp.dispatch(staging, td / 'st.json', run_dir)
+        cards = sorted((run_dir / 'outbox').glob('taskcard-*.json'))
+        total = sum(len(json.loads(c.read_text(encoding='utf-8'))['items']) for c in cards)
+        self.assertEqual(s['cards'], 2)              # cto/CTO 合一组·m-duty-fsd 一组
+        self.assertEqual(total, 52)                  # items 守恒（dst018 丢卡回归锚）
+        self.assertEqual(len(cards), 2)              # Windows 撞名零（lower 强制）
+        names = [c.name for c in cards]
+        self.assertTrue(all(n.startswith('taskcard-m-') for n in names))
+
 
 if __name__ == "__main__":
     unittest.main()
