@@ -401,6 +401,11 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             except Exception:
                 _man = {}
         _cc = _man.get("close_contract") if isinstance(_man.get("close_contract"), dict) else None
+        # A 组 cto-2（CTO 09:34 转派·dp020）：**close_contract=false 禁 notify/禁 run_state=ok**
+        # 已由下方 reds→run_state=failed→return 2 主分支覆盖；此处补**缺席形**（None）同样
+        # fail-closed（空证不得 pass 精神·防 manifest 无 close_contract 时静默 ok）。
+        if _cc is None:
+            _reds.append("close_contract 缺席（fail-closed·cto-2）")
         _reds: list[str] = []
         if _cc is not None and _cc.get("ok") is False:
             _bad = [c.get("check") for c in (_cc.get("checks") or [])
@@ -686,6 +691,10 @@ def _verify_close_acceptance(run_dir: Path) -> dict:
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "reason": f"close-acceptance.json unparsable: {e}"}
     fresh = _build_close_acceptance(run_dir)   # 复算（同源重建·对表两侧）
+    # A 组 cto-8+cto-4（CTO 09:34 转派·dp020）：**空卷不得判 ok**——total=0 或 source=null
+    # （告警日志缺席）时两侧一致≠验收成立：无验收源=禁判 ok（reason 含 no_acceptance_source）。
+    if int(doc.get("total") or 0) == 0 or doc.get("source") is None:
+        return {"ok": False, "reason": "no_acceptance_source（total=0/source=null·空卷禁判 ok·cto-8/cto-4）"}
     bad = []
     for k in ("total", "by_family", "max_latency"):
         if doc.get(k) != fresh.get(k):
