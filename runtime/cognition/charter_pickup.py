@@ -225,6 +225,32 @@ def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
             elif ev.get("event") == "cos_closeout_ok":
                 closed.add(str(ev.get("task_id") or ""))
     inflight -= closed
+    # CTO 08:55:25 拆树形定谳（挂 a 单同批）：探测「树清单存在」→tree_registered_alert·
+    # **不再拆卡投递**（树形下拆卡=双轨）；无树清单=旧拆卡形保留（兼容·dp018 验证轮靠它）。
+    # 树清单判面：staging 根或其批目录下 trees.json / tree-list.json / trees-manifest.json 任一存在。
+    tree_manifest = None
+    for cand in (staging_dir / "trees.json", staging_dir / "tree-list.json",
+                 staging_dir / "trees-manifest.json"):
+        if cand.is_file():
+            tree_manifest = cand
+            break
+    if tree_manifest is None:
+        for sub in staging_dir.iterdir() if staging_dir.is_dir() else []:
+            if sub.is_dir():
+                for nm in ("trees.json", "tree-list.json", "trees-manifest.json"):
+                    if (sub / nm).is_file():
+                        tree_manifest = sub / nm
+                        break
+                if tree_manifest:
+                    break
+    if tree_manifest is not None:
+        journal_path.parent.mkdir(parents=True, exist_ok=True)
+        with journal_path.open("a", encoding="utf-8") as f:
+            f.write(_json.dumps({"event": "tree_registered_alert", "manifest": str(tree_manifest),
+                                 "at": _now()}, ensure_ascii=False) + chr(10))
+        stats["tree_mode"] = 1
+        save_state(state_path, state)   # 树形不拆卡·账不变（只告警）
+        return stats
     for charter, path in load_signed_charter(staging_dir):
         key = charter_key(charter, str(path))
         g = pickup_gate(state, charter, str(path))

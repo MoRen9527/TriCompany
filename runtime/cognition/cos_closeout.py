@@ -81,14 +81,23 @@ def verify_receipts(receipts: list[dict], candidate: dict | None,
         issues.append(f"抽验比 {pct:.1f}% < {min_verify_pct}%（verify 实跑回放·非只读）")
     overall = "ready" if not issues else "partial"
     return {"overall": overall, "issues": issues, "per_seat": per_seat,
-            "verified_pct": round(pct, 1), "candidate_ok": cand_ok}
+            "verified_pct": round(pct, 1), "candidate_ok": cand_ok, "_receipts": receipts}
 
 
 def write_closeout(out_path: Path, run_id: str, verdict: dict, candidate: dict | None,
                    journal_path: Path | None = None) -> dict:
+    # 树汇形（CTO 08:55：树级明细[] + 批级 ready）——trees 明细从 receipts 的 tree 面聚合
+    trees: list[dict] = []
+    for r in (verdict.get("_receipts") or []):
+        for t in (r.get("trees") or []) if isinstance(r, dict) else []:
+            if isinstance(t, dict):
+                trees.append({"tree_id": t.get("tree_id") or t.get("id"),
+                              "seat": _norm_seat(r.get("seat")),
+                              "status": t.get("status") or "done"})
     doc = {"closeout_version": "1.0.0", "run_id": run_id, "at": _now(),
            "overall": verdict["overall"], "issues": verdict["issues"],
            "per_seat": verdict["per_seat"], "verified_pct": verdict["verified_pct"],
+           "trees": trees,   # 树级明细[]（批级 ready 在其上）
            "candidate": candidate or {}}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(_json.dumps(doc, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")

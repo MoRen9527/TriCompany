@@ -97,6 +97,19 @@ class TestCloseout(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((batch / 'closeout.json').is_file())
 
+    def test_9_trees明细聚合(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            rd = td / 'receipts'
+            rd.mkdir()
+            (rd / 'fsd.json').write_text(json.dumps({"seat": "m-fsd", "diffstat": "d", "selftest": "s", "branch": "b", "impact_scope": "i", "verified_items": 1, "items": [{"opinion_id": "i1"}], "trees": [{"tree_id": "t1"}, {"tree_id": "t2"}]}), encoding='utf-8')
+            v = cc.verify_receipts(cc.load_receipts(rd), CAND)
+            doc = cc.write_closeout(td / 'co.json', 'r1', v, CAND)
+            self.assertEqual(len(doc['trees']), 2)
+            self.assertEqual(doc['trees'][0]['tree_id'], 't1')
+
 
 if __name__ == "__main__":
     unittest.main()

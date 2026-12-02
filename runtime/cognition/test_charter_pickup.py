@@ -119,6 +119,24 @@ class TestPickupGate(unittest.TestCase):
         s = cp.dispatch(staging, td / 'st.json', run_dir)
         self.assertEqual(s['cards'], 3)   # fsd/cto/unassigned 三卡
 
+    def test_11_树探测_tree_registered_alert不拆卡(self):
+        import json, tempfile
+        from pathlib import Path
+        td = Path(tempfile.mkdtemp())
+        staging = td / 'staging'
+        staging.mkdir()
+        (staging / 'trees.json').write_text(json.dumps([{"tree_id": "t1"}]), encoding='utf-8')
+        charter = {"task_id": "TC-20261202-010", "authorization": {"status": "approved"},
+                   "items": [{"opinion_id": "i1", "owner_seat": "fsd"}]}
+        (staging / 'c.json').write_text(json.dumps(charter), encoding='utf-8')
+        run_dir = td / 'run'
+        run_dir.mkdir()
+        s = cp.dispatch(staging, td / 'st.json', run_dir)
+        self.assertEqual(s.get('tree_mode'), 1)
+        self.assertEqual(s['cards'], 0)   # 不拆卡
+        j = (run_dir / 'chain-journal.jsonl').read_text(encoding='utf-8')
+        self.assertIn('tree_registered_alert', j)
+
 
 if __name__ == "__main__":
     unittest.main()
