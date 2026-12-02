@@ -254,12 +254,29 @@ def _stage_cost(run_dir: Path) -> dict:
             })
     deltas = [s["delta_cny"] for s in stages if s.get("delta_cny") is not None]
     idx = sorted({str(s["stage"]) for s in stages if s.get("stage")})
+    _seats: set = set()
+    for _s in stages:
+        for _x in (_s.get("seats") or []):
+            if _x:
+                _seats.add(str(_x))
     return {
         "stages": stages,
         "stage_index": idx,
         "stage_count": len(stages),
         "total_duration_s": round(sum((s.get("duration_s") or 0) for s in stages), 1),
         "total_delta_cny": round(sum(deltas), 4) if deltas else None,
+        # CFO 2026-12-02 (dp018 item#4): 按席分摊（均摊估算·非精确——spawn 级余额差无法逐席归因）
+        "delta_per_seat_cny": (round(sum(deltas) / max(1, len(_seats)), 4)
+                               if (deltas and _seats) else None),
+        "seats_touched": sorted(_seats),
+        "allocation_note": ("均摊估算（spawn 级余额差 / 涉及席数）·非精确分摊·精确需 transcript 级归因"
+                            if (deltas and _seats) else None),
+        # CFO 2026-12-02 (dp018 item#4): 双通道读数门——通道可得性显式标注
+        "evidence_channels": {
+            "cost_log": bool(stages),
+            "balance_delta": any(s.get("delta_cny") is not None for s in stages),
+            "transcript_usage": False,  # dce/verify 为本地段·无 LLM 调用面
+        },
         "unavailable_reason": _partial_reason(stages, deltas),
     }
 
