@@ -288,6 +288,20 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                   file=sys.stderr)
     except Exception as e:  # noqa: BLE001
         out["seven_seats_error"] = f"{type(e).__name__}: {e}"
+    # dp018 item#7（CFO 2026-12-02）：close 两段式——本轮 joint 未生成/不完整 → partial 禁发
+    # 开关 FADE_CLOSE_JOINT_GATE=0 可关（默认开）
+    if os.environ.get("FADE_CLOSE_JOINT_GATE", "1") != "0":
+        try:
+            _jr = _check_joint_review(run_dir)
+            sheet["joint_review"] = _jr
+            out["joint_review"] = _jr
+            if not _jr["ok"]:
+                sheet["run_state"] = "partial"
+                out["joint_partial"] = True
+                print(f"[close][WARN] joint 未生成/不完整（{_jr['reason']}）→ run_state=partial·禁发",
+                      file=sys.stderr)
+        except Exception as e:  # noqa: BLE001
+            out["joint_review_error"] = f"{type(e).__name__}: {e}"
     # B4（CAO1/CFO6/CHO2）：升级项三件套 + 消费台账
     try:
         _ul = _enrich_upgrade_list(sheet, args.run_id)
@@ -1046,6 +1060,34 @@ def _check_patrol_plan(run_dir: Path, sheet: dict) -> dict:
             else "patrol log 有效拍<2（不可重数）")}
     sheet["patrol_check"] = res
     return res
+
+
+def _check_joint_review(run_dir: Path) -> dict:
+    """CFO 2026-12-02 (dp018 item#7): close 两段式——本轮 joint 未生成即 partial 禁发.
+
+    判据（COS 定）: joint-review.json 存在 且 opinions_in == 7。
+    absent / 不可解析 / opinions_in<7 → ok=False（close 记 partial·chain 不发 notify_done）。
+    """
+    p = run_dir / "joint-review.json"
+    if not p.is_file():
+        return {"ok": False, "reason": "joint-review.json absent", "opinions_in": None}
+    try:
+        d = _json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "reason": "joint-review.json unparsable: %s" % (type(e).__name__,),
+                "opinions_in": None}
+    if not isinstance(d, dict):
+        return {"ok": False, "reason": "joint-review.json not an object", "opinions_in": None}
+    ops = d.get("opinions_in")
+    if isinstance(ops, list):
+        n = len(ops)
+    elif isinstance(ops, int):
+        n = ops
+    else:
+        n = None
+    if n != 7:
+        return {"ok": False, "reason": "opinions_in=%r != 7" % (n,), "opinions_in": n}
+    return {"ok": True, "reason": None, "opinions_in": n}
 
 
 def _apply_run_state_authority(sheet: dict, out: dict, seven: dict) -> dict:
