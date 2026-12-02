@@ -276,6 +276,38 @@ def check_flag_gate(queue_root: str | None) -> dict:
     return r
 
 
+def check_d91_marker_range(run_dir: str | None) -> dict:
+    """cfo-5（dp021 树·CFO 2026-12-02）：chain-journal 起止 d91_marker.state 读数。
+
+    首行 chain_start 与末行各自 state（absent/running/stale/unknown）——供树 verify
+    「chain-journal 起止 d91_marker.s...」断言。run_dir 缺/journal 缺=absent 如实标。
+    """
+    reading: dict = {"ok": True, "present": False, "reason": "run_dir absent"}  # ok 恒 True=观测字段不参与 exit 判定
+    if not run_dir:
+        return reading
+    p = Path(run_dir) / "chain-journal.jsonl"
+    if not p.is_file():
+        reading["reason"] = "chain-journal.jsonl absent"
+        return reading
+
+    def _mk(rec: dict) -> dict:
+        d = rec.get("d91_marker") or {}
+        return {"event": rec.get("event"), "state": d.get("state"), "at": d.get("at")}
+
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    first = last = None
+    if lines:
+        try:
+            first = _mk(_json.loads(lines[0]))
+        except Exception:
+            first = {"error": "first line unparsable"}
+        try:
+            last = _mk(_json.loads(lines[-1]))
+        except Exception:
+            last = {"error": "last line unparsable"}
+    return {"ok": True, "present": True, "first": first, "last": last, "lines": len(lines)}
+
+
 def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
                       current_run_dir: str | None = None) -> dict:
     """轮间裁决门（等待语义·轮间分离形）——读上轮 run_dir/ceo-ruling.json 三态。
@@ -433,6 +465,9 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
     decision = str(ruling.get("decision", "")).strip().lower()
     reading["ruling_ref"] = ruling.get("ruling_ref")
     reading["signed_at"] = ruling.get("signed_at")
+    # cfo-5（dp021 树·CFO 2026-12-02）：三字段非空断言——**原函数已内置该校验**
+    # （见下方「缺少依据签」判据），本席初版重复添加致 10 测试回归·已撤，
+    # 仅保留 d91_marker_range 新增面（见 readings["d91_marker"]）。
     # ── DP-030 七件（主修面·CTO 2026-11-23）：三绑 + 一纸一轮 + 旧件拒 ──
     _rid = str(ruling.get("run_id") or "")
     _rc = ruling.get("round_count")
@@ -629,6 +664,8 @@ def run_preflight(args: argparse.Namespace, today: date | None = None) -> tuple[
             if args.no_diverge
             else check_ceo_ruling(getattr(args, 'prev_runs_root', None), current_run_dir=(getattr(args, 'run_dir', '') or None))
         ),
+        # cfo-5（dp021 树·CFO 2026-12-02）：chain-journal 起止 d91_marker
+        "d91_marker": check_d91_marker_range(getattr(args, 'run_dir', '') or None),
         # DP-038/T4 ⑤：flag 门恒在（strict 拒/lanient warn·env TRICO_FLAG_GATE 切）
         "flag_gate": ({"ok": True, "mode": "skip", "detail": "no-diverge escape 形（dev/test）"}
                       if args.no_diverge
