@@ -323,6 +323,96 @@ class B5PlanFieldsTest(unittest.TestCase):
         self.assertIn("unregistered", nr)
 
 
+class WindowAnchorTest(unittest.TestCase):
+    """A（DP-057b·coo-0）：planned_at=点火前冻结值（禁 _gen_at 回填）·deviation_s 实测对表·
+    时标倒挂/超阈=window_conflicts+verdict≠pass。"""
+
+    def _run(self, *, preflight_check_time=None, charter_window=None, cost_log=None):
+        plan, run_dir, tmv = EnrichPlanTest()._fixture()
+        if preflight_check_time is not None:
+            (run_dir / "preflight.json").write_text(
+                json.dumps({"verdict": "pass", "check_time": preflight_check_time}),
+                encoding="utf-8")
+        if charter_window is not None:
+            (run_dir / "charter-20261124T000000Z.json").write_text(
+                json.dumps({"task_id": "TC-20261124-001",
+                            "authorization": {"window": charter_window}},
+                           ensure_ascii=False), encoding="utf-8")
+        if cost_log is not None:
+            (run_dir / "cost-log.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in cost_log), encoding="utf-8")
+        m.enrich_plan(plan, run_dir, tmv)
+        return plan, run_dir
+
+    @staticmethod
+    def _row(**over):
+        rec = {"stage": "plan_skill", "started": "2026-11-24T00:00:30+00:00",
+               "finished": "2026-11-24T00:02:00+00:00"}
+        rec.update(over)
+        return rec
+
+    def test_planned_at_freezes_preflight_and_deviation_matches(self):
+        plan, run_dir = self._run(preflight_check_time="2026-11-24T00:00:00+00:00",
+                                  cost_log=[self._row()])
+        tf = json.loads((run_dir / "tree-facts.json").read_text(encoding="utf-8"))
+        row = plan["batch_timetable"][0]
+        self.assertEqual(row["planned_at"], "2026-11-24T00:00:00+00:00")
+        self.assertEqual(row["planned_source"], "preflight.check_time")
+        # 禁 _gen_at 回填（本轮倒挂 31.4s 案根因）
+        self.assertNotEqual(row["planned_at"], tf["generated_at"])
+        from datetime import datetime as _dt
+        p = _dt.fromisoformat(row["planned_at"])
+        s = _dt.fromisoformat(row["started_at"])
+        a = _dt.fromisoformat(row["actual_at"])
+        self.assertLessEqual(p, s)          # planned ≤ started
+        self.assertLessEqual(s, a)          # started ≤ actual
+        self.assertAlmostEqual(row["deviation_s"], (a - p).total_seconds(), places=1)
+        self.assertEqual(plan["window_conflicts"]["verdict"], "pass")
+        self.assertNotEqual(plan.get("verdict"), "fail")
+
+    def test_missing_window_planned_null_source_missing(self):
+        plan, _ = self._run(cost_log=[self._row()])
+        row = plan["batch_timetable"][0]
+        self.assertIsNone(row["planned_at"])
+        self.assertEqual(row["planned_source"], "missing")
+        self.assertNotIn("deviation_s", row)   # planned 缺=不冒充
+        self.assertEqual(plan["window_conflicts"]["conflicts"], [])
+        self.assertEqual(plan["window_conflicts"]["planned_source"], "missing")
+
+    def test_task_book_frozen_window_fallback(self):
+        plan, _ = self._run(charter_window={"start": "2026-11-24T00:00:00+00:00"},
+                            cost_log=[self._row()])
+        row = plan["batch_timetable"][0]
+        self.assertEqual(row["planned_at"], "2026-11-24T00:00:00+00:00")
+        self.assertEqual(row["planned_source"], "task_book.frozen_window")
+
+    def test_default_row_uses_frozen_window_and_no_actual(self):
+        plan, _ = self._run(preflight_check_time="2026-11-24T00:00:00+00:00")
+        row = plan["batch_timetable"][0]
+        self.assertEqual(row["planned_at"], "2026-11-24T00:00:00+00:00")
+        self.assertIsNone(row["actual_at"])
+        self.assertEqual(plan["window_conflicts"]["conflicts"], [])
+
+    def test_planned_after_actual_negative_verdict_fail(self):
+        # 负例注入：planned=actual+31s（本轮倒挂 31.4s 案同形）→ conflicts 非空 + verdict=fail
+        plan, _ = self._run(preflight_check_time="2026-11-24T00:02:31+00:00",
+                            cost_log=[self._row()])
+        row = plan["batch_timetable"][0]
+        self.assertLess(row["deviation_s"], 0)
+        conf = plan["window_conflicts"]["conflicts"]
+        self.assertTrue(any(c.get("kind") == "planned_after_actual" for c in conf))
+        self.assertEqual(plan["verdict"], "fail")
+        self.assertEqual(plan["window_conflicts"]["verdict"], "fail")
+
+    def test_deviation_over_threshold_verdict_fail(self):
+        plan, _ = self._run(preflight_check_time="2026-11-24T00:00:00+00:00",
+                            cost_log=[self._row(finished="2026-11-24T00:12:00+00:00")])  # 720s>480
+        conf = plan["window_conflicts"]["conflicts"]
+        self.assertTrue(any(c.get("kind") == "deviation_over_threshold" and c["deviation_s"] > 480
+                            for c in conf))
+        self.assertEqual(plan["verdict"], "fail")
+
+
 if __name__ == "__main__":
     unittest.main()
 

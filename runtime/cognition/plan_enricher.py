@@ -55,6 +55,8 @@ def _tree_facts_for(tree_dir: Path) -> dict | None:
             "total_bytes": len(data),
             "tree_op_size": None,
             "sha256_16": hashlib.sha256(data).hexdigest()[:16],
+            "sha256": hashlib.sha256(data).hexdigest(),   # coo-6：全量 64 hex
+            "manifest": [{"rel": Path(tree_dir).name, "bytes": len(data), "sha256_16": hashlib.sha256(data).hexdigest()[:16]}],
             "mtime": datetime.fromtimestamp(tree_dir.stat().st_mtime, timezone.utc).isoformat(),
         }
     if not tree_dir.is_dir():
@@ -70,12 +72,22 @@ def _tree_facts_for(tree_dir: Path) -> dict | None:
         except OSError:
             continue
     mt = max([f.stat().st_mtime for f in files], default=tree_dir.stat().st_mtime)
+    _manifest: list[dict] = []   # coo-6：逐文件 manifest（条数==file_count）
+    for f in sorted(files, key=lambda x: str(x)):
+        try:
+            _b = f.read_bytes()
+            _manifest.append({"rel": str(f.relative_to(tree_dir)), "bytes": len(_b),
+                              "sha256_16": hashlib.sha256(_b).hexdigest()[:16]})
+        except OSError:
+            continue
     return {
         "path": str(tree_dir),
         "file_count": len(files),
         "total_bytes": total,
         "tree_op_size": op.stat().st_size if op.is_file() else None,
         "sha256_16": h.hexdigest()[:16],
+        "sha256": h.hexdigest(),   # coo-6：全量 64 hex
+        "manifest": _manifest,
         "mtime": datetime.fromtimestamp(mt, timezone.utc).isoformat(),
     }
 
@@ -141,6 +153,68 @@ def write_plan_freeze(run_dir: Path, facts: dict, plan_doc: dict | None = None,
     return doc
 
 
+# ── A（DP-057b·coo-0）：plan 窗口锚=点火前冻结值（禁 _gen_at 回填 planned_at）──
+# planned_at 现取 tree-facts.generated_at，该时点在 plan 段 finished 之后（本轮倒挂 31.4s）——
+# 改为 preflight.check_time（段 1 实测·先于点火）优先，任务书冻结窗口次之；缺=null+missing。
+_WINDOW_KEYS = ("frozen_window", "window", "ignition_window")
+_WINDOW_DICT_KEYS = ("planned_at", "start", "at", "started_at")
+
+
+def _parse_iso_ts(value) -> datetime | None:
+    """ISO 时点解析（Z→+00:00）；非字符串/不可解析=None（不冒充）。"""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _window_from_task_book(doc: dict) -> str | None:
+    """任务书冻结窗口取值：顶层/authorization 下 frozen_window|window|ignition_window；
+    值可为 ISO 串或含 planned_at|start|at|started_at 的 dict（取首命中的可解析时点）。"""
+    if not isinstance(doc, dict):
+        return None
+    cands: list = [doc.get(k) for k in _WINDOW_KEYS]
+    auth = doc.get("authorization")
+    if isinstance(auth, dict):
+        cands += [auth.get(k) for k in _WINDOW_KEYS]
+    for v in cands:
+        vals = [v] if isinstance(v, str) else (
+            [v.get(k) for k in _WINDOW_DICT_KEYS] if isinstance(v, dict) else [])
+        for x in vals:
+            if _parse_iso_ts(x) is not None:
+                return str(x).strip()
+    return None
+
+
+def _resolve_planned_window(run_dir: Path) -> tuple[str | None, str]:
+    """点火前冻结窗口锚（A·coo-0）。
+
+    ① run_dir/preflight.json 的 check_time（段 1 实测时点·先于点火/plan 段）；
+    ② 任务书冻结窗口（run_dir/charter-*.json·最新优先）——任务书签名时冻结的窗口值；
+    ③ 缺 → (None, "missing")——planned_at 置 null，禁以生成时点 _gen_at 回填。
+    """
+    try:
+        pf = _json.loads((run_dir / "preflight.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — 缺席/坏卷=fail-open 到下一源
+        pf = None
+    if isinstance(pf, dict) and _parse_iso_ts(pf.get("check_time")) is not None:
+        return str(pf["check_time"]).strip(), "preflight.check_time"
+    try:
+        charters = sorted(run_dir.glob("charter-*.json"))
+    except Exception:  # noqa: BLE001
+        charters = []
+    for p in reversed(charters):   # 最新一件优先
+        try:
+            win = _window_from_task_book(_json.loads(p.read_text(encoding="utf-8")))
+        except Exception:  # noqa: BLE001
+            continue
+        if win:
+            return win, "task_book.frozen_window"
+    return None, "missing"
+
+
 def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
     """原地增强 plan 并写 run_dir/tree-facts.json；返回读数 stats。调用面 fail-open 包裹。"""
     stats: dict = {"tree_facts": 0, "observed_injected": 0, "families_items": 0,
@@ -171,7 +245,9 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
             if tf:
                 facts[tid] = tf
     tf_doc = {"generated_at": datetime.now(timezone.utc).isoformat(),
-              "source_week": from_week, "trees": facts}
+              "source_week": from_week,
+              "run_id": str(Path(run_dir).name),   # coo-6：tree-facts 携 run_id
+              "trees": facts}
     (run_dir / "tree-facts.json").write_text(
         __import__("json").dumps(tf_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     stats["tree_facts"] = len(facts)
@@ -256,6 +332,9 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
     # plan.check_time 改「按 tree-facts 实测定时点」（删「preflight/qualify 通过后才落锚」的时序反序）
     plan["check_time"] = _gen_at
     # batch_timetable：从 cost-log 实测；无则单批（plan 批）
+    # A（DP-057b·coo-0）：planned_at=点火前冻结窗口（preflight.check_time 优先·任务书冻结窗口次之·
+    # 缺=null+missing）——禁以 _gen_at（生成时点，晚于实测 finished）回填造成时标倒挂。
+    planned_at, planned_source = _resolve_planned_window(run_dir)
     timetable: list = []
     _cl = run_dir / _COST_LOG_NAME if "_COST_LOG_NAME" in globals() else run_dir / "cost-log.jsonl"
     try:
@@ -265,35 +344,63 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
                     rec = _json.loads(line)
                 except Exception:
                     continue
-                timetable.append({"stage": rec.get("stage"), "planned_at": _gen_at,
+                timetable.append({"stage": rec.get("stage"), "planned_at": planned_at,
+                                  "planned_source": planned_source,
                                   "started_at": rec.get("started"),
                                   "actual_at": rec.get("finished"), "threshold_s": 480})
     except Exception:
         pass
     if not timetable:
-        timetable = [{"stage": "plan", "planned_at": _gen_at, "actual_at": None,
+        timetable = [{"stage": "plan", "planned_at": planned_at,
+                      "planned_source": planned_source,
+                      "started_at": None, "actual_at": None,
                       "threshold_s": 480}]   # v8 item2：双录——未跑 actual=null 不冒充
     plan["hard_clock"] = {"chain_time": _gen_at, "run_id": str(plan.get("run_id") or ""),
                           "source": "tree-facts.generated_at（实测·非前置阶段通过后占位）"}
     plan["batch_timetable"] = timetable
     # v8 item2：超 480s（或 actual 无效）入 window_conflicts（实测对表·非占位）
+    # A（DP-057b·coo-0）：窗口偏差 deviation_s=actual-planned——仅以实测 actual(started/finished
+    # 面) 对冻结 planned 计算；planned 缺=不冒充。deviation_s>threshold 或 planned>actual（时标倒挂）
+    # → 入 conflicts 且 verdict≠pass（verify 段 fail-closed 不接棒）。
     _conflicts = []
+    _window_violation = False
     for ent in timetable:
         act = ent.get("actual_at")
         if not act:
             continue
-        _start_tag = ent.get("started_at") or ent.get("planned_at")   # 段耗时=started→finished（优先实测起点）
-        if not _start_tag:
+        _act_dt = _parse_iso_ts(act)
+        _start_tag = ent.get("started_at")   # 段耗时=started→finished（仅实测起点）
+        _start_dt = _parse_iso_ts(_start_tag)
+        if _act_dt is not None and _start_dt is not None:
+            try:
+                _dur = (_act_dt - _start_dt).total_seconds()
+            except TypeError:   # aware/naive 混用=不可算（不冒充）
+                _dur = None
+            if _dur is not None and _dur > 480:
+                _conflicts.append({"stage": ent.get("stage"), "overrun_s": round(_dur, 1),
+                                   "threshold_s": 480})
+        _planned = ent.get("planned_at")
+        _plan_dt = _parse_iso_ts(_planned)
+        if _plan_dt is None or _act_dt is None:
             continue
         try:
-            from datetime import datetime as _dtm
-            _dur = (_dtm.fromisoformat(str(act).replace("Z", "+00:00"))
-                    - _dtm.fromisoformat(str(_start_tag).replace("Z", "+00:00"))).total_seconds()
-        except Exception:
+            _dev = round((_act_dt - _plan_dt).total_seconds(), 1)
+        except TypeError:   # aware/naive 混用=不可算（不冒充）
             continue
-        if _dur > 480:
-            _conflicts.append({"stage": ent.get("stage"), "overrun_s": round(_dur, 1),
-                               "threshold_s": 480})
+        ent["deviation_s"] = _dev
+        _thr = ent.get("threshold_s") or 480
+        if _dev < 0:
+            _window_violation = True
+            _conflicts.append({"stage": ent.get("stage"), "kind": "planned_after_actual",
+                               "deviation_s": _dev, "threshold_s": _thr,
+                               "planned_at": _planned, "actual_at": act,
+                               "planned_source": ent.get("planned_source")})
+        elif _dev > _thr:
+            _window_violation = True
+            _conflicts.append({"stage": ent.get("stage"), "kind": "deviation_over_threshold",
+                               "deviation_s": _dev, "threshold_s": _thr,
+                               "planned_at": _planned, "actual_at": act,
+                               "planned_source": ent.get("planned_source")})
     # COO4（B5）：静默期复算——timetable 相邻段间隙 >480s 逐条列（复算非估算）
     _gaps = []
     try:
@@ -316,8 +423,12 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
         _gaps = []
     plan["silence_recompute"] = {"gaps": _gaps[:8], "recomputed": True}
     plan["window_conflicts"] = {"conflicts": _conflicts, "scanned_at": _gen_at,
-                                "note": ("deterministic scan·超 480s 项如实列" if _conflicts
-                                         else "deterministic scan·none detected")}
+                                "planned_source": planned_source,
+                                "verdict": "fail" if _window_violation else "pass",
+                                "note": ("deterministic scan·超 480s/窗口偏差/时标倒挂 项如实列"
+                                         if _conflicts else "deterministic scan·none detected")}
+    if _window_violation:
+        plan["verdict"] = "fail"   # A（coo-0）：窗口冲突=verdict≠pass（plan 段产物断言同步拒）
     import os as _os11
     plan["stop_loss"] = {"policy": "halt_on_rc_guard", "threshold_s": 480, "checked_at": _gen_at}
     # CTO2（B2）：notify 收件人（失败/止损面通知对象·env 可覆）
