@@ -931,10 +931,40 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
                    if isinstance(c, dict) and c.get("consumed")])
     out["closure_rate"] = {"committed": _committed, "closed": min(_closed, _committed) if _committed else _closed,
                            "rate": round((min(_closed, _committed) / _committed), 3) if _committed else None}
+    # coo-2（COO 卡·497c307e8）：**closure_rate 意见消费派生**（refill items_consumed/opinions_in）
+    # +复盘闭环（retro 件在位面）——原形仅 carry_over 面·补意见消费维度（两维并列不混）。
+    _rs2 = sheet.get("refill_summary") or {}
+    out["closure_rate"]["by_opinions"] = {
+        "opinions_in": sheet.get("opinions_in"),
+        "items_consumed": _rs2.get("items_consumed"),
+        "digest_rate": _rs2.get("digest_rate"),
+        "basis": "opinions(refill items_consumed/opinions_in)·coo-2",
+    }
+    _retro2 = run_dir / "retro.json"
+    out["closure_rate"]["retro_closure"] = {"present": _retro2.is_file(),
+                                            "ref": "retro.json" if _retro2.is_file() else None}
     # COS1：order→ledger 五段闭链（件在位面）
     out["closure_chain"] = {k: {"present": (run_dir / fn).is_file(), "ref": fn} for k, fn in (
         ("order", "plan.json"), ("dispatch", "opinions.json"), ("score", "score.json"),
         ("close", "close.json"), ("handoff", "close.json#handoff_items"))}
+    # coo-7（COO 卡）：**三绑补齐+D-91 审批链接通**——close.json 落三个绑定字段（round_count/
+    # charter_ref/runid_origin·null=缺绑显式）与审批链接通面（chain-journal approval_chain 回链）。
+    _ap7 = None
+    try:
+        for _ln7 in (run_dir / "chain-journal.jsonl").read_text(encoding="utf-8").splitlines():
+            _r7 = _json.loads(_ln7)
+            if _r7.get("event") == "approval_chain":
+                _ap7 = {"ruling_state": _r7.get("ruling_state"), "refusal": _r7.get("refusal"),
+                        "prev_run": _r7.get("prev_run")}
+    except Exception:  # noqa: BLE001
+        _ap7 = None
+    out["three_bindings"] = {
+        "round_count": sheet.get("round_count"),
+        "charter_ref": sheet.get("charter_ref"),
+        "runid_origin": sheet.get("runid_origin"),
+        "all_bound": all(sheet.get(k) is not None for k in ("round_count", "charter_ref", "runid_origin")),
+    }
+    out["approval_link"] = {"chain": _ap7, "linked": _ap7 is not None, "source": "chain-journal.approval_chain"}
     # COS2：四账同源 verification_anchor（composite sha16）
     _h = _hl.sha256()
     for _fn in ("plan.json", "score.json", "opinions.json", "close.json"):
