@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-02T02:39:57Z",
+  "sourceOfTruth": "本件（cto-1/cto-11 双形声明锚·dp020·CTO 09:34 转派）",
+  "active_form": "ts",
+  "fallback_form": "python",
+  "note": "两处十段链段序不一致实锚（cto-11）——active=TriRMC chain_runner.ts（生产·round_runner 消费）·fallback=TriCompany chain_runner.py（旧形·fade001-ignite 系历史脚本面）；单一真源锚=本件（cto-1）：新增差异须先登本件再改码。",
+  "diffs": [
+    {
+      "item": "plan 段名",
+      "ts": "plan_scope",
+      "py": "plan",
+      "reason": "TS 侧段名显式 scope 语义"
+    },
+    {
+      "item": "score 段名",
+      "ts": "score",
+      "py": "score_cli",
+      "reason": "TS 短名·script=score_cli.py 同"
+    },
+    {
+      "item": "score_skill 段名",
+      "ts": "score_skill",
+      "py": "score_skill_spawn",
+      "reason": "TS 短名·script 同"
+    },
+    {
+      "item": "score_rubric 段",
+      "ts": "（无·并入 score 后处理）",
+      "py": "score_rubric 独立段",
+      "reason": "TS 面 rubric 由 score_skill 内 run_rubric 承载"
+    },
+    {
+      "item": "notify_done 段",
+      "ts": "有（第十段）",
+      "py": "无（notify 由 close_cli 链外）",
+      "reason": "TS 收口链内化·Py 外置"
+    }
+  ]
+}
