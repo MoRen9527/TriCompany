@@ -485,3 +485,40 @@ def verify_migration_accounts(plan: dict) -> dict:
     if triple:
         gaps.append(f"三账互斥破坏·migrate∩families：{sorted(triple)[:4]}")
     return {"ok": not gaps, "gaps": gaps[:8]}
+
+def verify_risk_grading(plan: dict) -> dict:
+    """A 组 cto-6 机械断言（COS 2026-12-02 10:44 裁**两阶段两布尔**·placeholder=pending 不算非空·
+    防「假绿/假消化」同族）：两布尔**分列不混**——
+      ①structure_ok：backfill_owners 去重 owner>1 且每个 high 条目 owner+deadline 齐（可立即验）
+      ②mitigation_complete：每个 high 条目 mitigation 非空**且非 placeholder**（候各席认领回执自填后验·
+        暂停期认领冻结·层二后验面）。
+    返回 {structure_ok, mitigation_complete, structure_gaps[], mitigation_gaps[]}。"""
+    import re as _re
+    rg = plan.get("risk_grading") if isinstance(plan.get("risk_grading"), dict) else {}
+    entries = [e for e in (rg.get("entries") or []) if isinstance(e, dict)]
+    owners = rg.get("backfill_owners") or []
+    uniq: set[str] = set()
+    for o in owners:
+        v = o.get("owner") if isinstance(o, dict) else o
+        if str(v or "").strip():
+            uniq.add(str(v).strip())
+    s_gaps: list[str] = []
+    if len(uniq) <= 1 and owners:
+        s_gaps.append(f"backfill_owners 去重 owner<=1（{sorted(uniq)}）")
+    if not owners:
+        s_gaps.append("backfill_owners 空（结构面待回填）")
+    _ph = _re.compile(r"〔[^〕]*自填[^〕]*〕|placeholder", _re.I)
+    m_gaps: list[str] = []
+    for e in entries:
+        if str(e.get("level") or "") != "high":
+            continue
+        fam = e.get("family")
+        if not str(e.get("owner") or "").strip():
+            s_gaps.append(f"high[{fam}] owner 空")
+        if not str(e.get("deadline") or "").strip():
+            s_gaps.append(f"high[{fam}] deadline 空")
+        _m = str(e.get("mitigation") or "")
+        if not _m.strip() or _ph.search(_m):
+            m_gaps.append(f"high[{fam}] mitigation 待填/占位")
+    return {"structure_ok": not s_gaps, "mitigation_complete": not m_gaps,
+            "structure_gaps": s_gaps[:8], "mitigation_gaps": m_gaps[:8]}

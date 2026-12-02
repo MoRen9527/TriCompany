@@ -325,3 +325,31 @@ class B5PlanFieldsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class VerifyRiskGradingTest(unittest.TestCase):
+    """cto-6 两阶段两布尔（COS 10:44 裁·placeholder=pending 防假绿）。"""
+
+    def test_full_two_booleans_true(self):
+        from runtime.cognition.plan_enricher import verify_risk_grading
+        plan = {"risk_grading": {"entries": [{"family": "D", "level": "high", "owner": "CTO",
+                                              "mitigation": "已排修", "deadline": "12-06"}],
+                                 "backfill_owners": [{"owner": "CAO"}, {"owner": "COS"}]}}
+        r = verify_risk_grading(plan)
+        self.assertTrue(r["structure_ok"])
+        self.assertTrue(r["mitigation_complete"])
+
+    def test_placeholder_is_pending_not_pass(self):
+        from runtime.cognition.plan_enricher import verify_risk_grading
+        plan = {"risk_grading": {"entries": [{"family": "D", "level": "high", "owner": "CTO",
+                                              "mitigation": "〔各席认领回执时自填〕", "deadline": "12-06"}],
+                                 "backfill_owners": [{"owner": "CAO"}, {"owner": "COS"}]}}
+        r = verify_risk_grading(plan)
+        self.assertTrue(r["structure_ok"])          # 结构齐
+        self.assertFalse(r["mitigation_complete"])  # 占位=待填非绿（两布尔分列）
+
+    def test_structure_gaps(self):
+        from runtime.cognition.plan_enricher import verify_risk_grading
+        r = verify_risk_grading({"risk_grading": {"entries": [{"family": "D", "level": "high"}], "backfill_owners": []}})
+        self.assertFalse(r["structure_ok"])
+        self.assertTrue(r["structure_gaps"])
+
