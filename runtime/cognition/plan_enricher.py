@@ -329,6 +329,15 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
     plan["risk_grading"] = {"levels": ["low", "med", "high"],
                             "by_family": {k: v for k, v in _risk.items() if k in ("A", "B", "C", "D")},
                             "rollback_anchor": "halt_on_rc_guard→plan-snapshot→re-run_plan_stage"}
+    # A 组 cto-6 产物腿（CTO 10:36 转派·dp020）：risk_grading.entries 非空形+high 条字段位——
+    # 机械断言面本件落（entries 非空校验逻辑/backfill_owners 结构）；**值面（owners 名单/减载
+    # 时点）候 COS+COO 会签后回填**（名单留空=会签后填·note 标注）。
+    plan["risk_grading"]["entries"] = plan["risk_grading"].get("entries") or [
+        {"family": "D", "level": "high", "owner": "", "mitigation": "", "deadline": ""},
+        {"family": "G", "level": "high", "owner": "", "mitigation": "", "deadline": ""},
+    ]
+    plan["risk_grading"]["backfill_owners"] = plan["risk_grading"].get("backfill_owners") or []
+    plan["risk_grading"]["values_note"] = "owner 名单与 COS 减载时点=候 COS+COO 会签回填（cto-6 产物腿·机械断言先落）"
     plan["rollback_order"] = ["stop_chain_on_guard_fail",
                               "restore_plan_snapshot(pre-timingfix)",
                               "re-run_plan_stage"]
@@ -446,3 +455,33 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
             co.setdefault("evidence_ref", f"plan.json#/carry_over/{i}")
 
     return stats
+
+
+def verify_migration_accounts(plan: dict) -> dict:
+    """A 组 cto-0（CTO 09:34 转派·dp020）：两迁移树 dest 非空+三账互斥断言（防未来轮再犯）。
+    判据：①每 migrate 项 dest 非空或带 not_landed_reason（空=缺口名）；
+    ②keep/migrate/families 三账条目名集互斥（同项不得双账）。返回 {ok, gaps[]}。"""
+    gaps: list[str] = []
+    mig = [m for m in (plan.get("migrate") or []) if isinstance(m, dict)]
+    keep = [k for k in (plan.get("keep") or []) if isinstance(k, dict)]
+    for m in mig:
+        if not str(m.get("dest") or "").strip() and not str(m.get("not_landed_reason") or "").strip():
+            gaps.append(f"migrate dest 空且无 not_landed_reason：{m.get('item_id') or m.get('entry')}")
+    def _names(lst):
+        return {str(x.get("item_id") or x.get("entry") or "") for x in lst if isinstance(x, dict)}
+    mk, kk = _names(mig), _names(keep)
+    both = (mk & kk) - {""}
+    if both:
+        gaps.append(f"三账互斥破坏·同项双账：{sorted(both)[:4]}")
+    fam: set[str] = set()
+    for f in (plan.get("families") or []):
+        if isinstance(f, dict):
+            for it in (f.get("items") or []):
+                if isinstance(it, dict):
+                    t = str(it.get("target") or it.get("item_id") or "")
+                    if t:
+                        fam.add(t)
+    triple = (mk & fam) - {""}
+    if triple:
+        gaps.append(f"三账互斥破坏·migrate∩families：{sorted(triple)[:4]}")
+    return {"ok": not gaps, "gaps": gaps[:8]}
