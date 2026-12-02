@@ -328,6 +328,17 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                     if isinstance(v1, (int, float)) and isinstance(v2, (int, float)) and abs(v1 - v2) >= 2:
                         _pairs.append({"pair": [s1, s2], "object": _ob, "delta": round(abs(v1 - v2), 2)})
         sheet["divergence_detail"] = {"pairs_ge2": _pairs[:12], "count": len(_pairs)}
+        # A 组 cto-10（CTO 09:34 转派·dp020）：items_consumed 与 upgrade_ledger consumed=true 条数
+        # 对表（互斥断言·不一致=显式 mismatch 不静默·两源同一事实两面）
+        try:
+            _uled = sheet.get("upgrade_ledger") or {}
+            _entries = _uled.get("entries") if isinstance(_uled, dict) else _uled
+            _consumed_n = sum(1 for e in (_entries or []) if isinstance(e, dict) and e.get("consumed") is True)
+            sheet["refill_summary"]["upgrade_consumed_ledger"] = _consumed_n
+            sheet["refill_summary"]["items_consumed_vs_ledger"] = (
+                "mismatch" if _consumed_n != _consumed else "consistent")
+        except Exception as _e10:  # noqa: BLE001
+            sheet["refill_summary"]["upgrade_consumed_ledger"] = None
         out["refill_summary"] = sheet["refill_summary"]
         out["divergence_detail"] = sheet["divergence_detail"]
     except Exception as e:  # noqa: BLE001
@@ -341,6 +352,20 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             _wov["wrong_order_count"] = len(_wo6)
         except Exception:
             _wov["wrong_order_count"] = None
+            # A 组 cto-9（CTO 09:34 转派·dp020）：ref 指向件存在时——4 项逐项 verdict 非空校验+
+            # 与 dce 侧 count 对表（不一致=marks 显式·不静默）
+        _ss9 = run_dir / "score-skill.json"
+        if _ss9.is_file():
+            try:
+                _skd = _json.loads(_ss9.read_text(encoding="utf-8"))
+                _wo9 = _skd.get("wrong_order") or []
+                _with_v = sum(1 for x in _wo9 if isinstance(x, dict) and x.get("verdict"))
+                _wov["sk_wrong_order_n"] = len(_wo9)
+                _wov["verdict_present_n"] = _with_v
+                _wov["dce_ok"] = (isinstance(_wov.get("wrong_order_count"), int)
+                                  and _wov["wrong_order_count"] == len(_wo9))
+            except Exception as _e9:  # noqa: BLE001
+                _wov["validation_error"] = f"{type(_e9).__name__}"
         sheet["wrong_order_verdict_ref"] = _wov
         out["wrong_order_verdict_ref"] = _wov
     except Exception as e:  # noqa: BLE001
