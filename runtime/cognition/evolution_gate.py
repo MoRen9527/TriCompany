@@ -139,13 +139,19 @@ def evaluate(run_dir: Path, journal_path: Path | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = _argparse.ArgumentParser(description="evolution_gate — 进化闸（三态判据链）")
-    ap.add_argument("--run-dir", required=True, help="上轮 run 目录（journal/closeout 读面）")
+    ap.add_argument("--run-dir", default="", help="上轮 run 目录（journal/closeout 读面·与 --charter-staging-root 至少一者）")
     ap.add_argument("--journal", default="", help="journal 路径（缺省=<run-dir>/chain-journal.jsonl）")
     ap.add_argument("--mode", default="ignite", choices=["ignite", "pre-dispatch"])
     ap.add_argument("--charter-staging-root", default="",
                     help="B 方案：批目录直读根（<week>/charter-staging）——扫最近含 closeout 的批")
     a = ap.parse_args(argv)
-    run_dir = Path(a.run_dir)
+    # compat 修（CTO 18:39 点火实锚）：--run-dir/--charter-staging-root **至少一者**——
+    # 两者皆缺=exit 2 具名（1ca5adf 的本意=二者皆可用·此前 required 卡死 staging-only 形）。
+    if not a.run_dir and not a.charter_staging_root:
+        print(_json.dumps({"status": "fail", "code": "run_dir_or_staging_root_required",
+                           "detail": "--run-dir 与 --charter-staging-root 至少给一者"}, ensure_ascii=False))
+        return 2
+    run_dir = Path(a.run_dir) if a.run_dir else Path(a.charter_staging_root)
     jp = Path(a.journal) if a.journal else run_dir / "chain-journal.jsonl"
     if a.charter_staging_root:
         r = evaluate_batch(Path(a.charter_staging_root))   # B 方案：批目录直读（--run-dir 保留兼容）

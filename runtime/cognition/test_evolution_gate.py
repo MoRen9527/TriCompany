@@ -112,6 +112,22 @@ class TestEvolutionGate(unittest.TestCase):
             (batch / 'closeout.json').write_text(json.dumps({'overall': 'partial', 'issues': []}), encoding='utf-8')
             self.assertTrue(eg.evaluate_batch(staging)['code'].endswith('closeout_not_ready'))
 
+    def test_8_staging_root_only_通过_两者皆缺拒(self):
+        import subprocess, sys, tempfile, json
+        from pathlib import Path
+        # staging-root-only → 通过（skip 全新环境）
+        with tempfile.TemporaryDirectory() as td:
+            r = subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate",
+                                "--charter-staging-root", td],
+                               cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("skip", r.stdout)
+        # 两者皆缺 → exit 2 具名
+        r2 = subprocess.run([sys.executable, "-m", "runtime.cognition.evolution_gate"],
+                            cwd=str(TC_ROOT), capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(r2.returncode, 2)
+        self.assertIn("run_dir_or_staging_root_required", r2.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
