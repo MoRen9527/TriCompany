@@ -165,6 +165,28 @@ class TestPickupGate(unittest.TestCase):
         names = [c.name for c in cards]
         self.assertTrue(all(n.startswith('taskcard-m-') for n in names))
 
+    def test_13_未映射seat拒_fail_closed(self):
+        import json, tempfile
+        from pathlib import Path
+        # 未映射=None（不猜·CTO 09:24 裁①）
+        self.assertIsNone(cp.normalize_seat('weird-role'))
+        self.assertIsNone(cp.normalize_seat('TBD'))
+        td = Path(tempfile.mkdtemp())
+        staging = td / 'staging'
+        staging.mkdir()
+        items = [{"opinion_id": "ok1", "owner_seat": "CTO"},
+                 {"opinion_id": "bad1", "owner_seat": "weird-role"}]
+        (staging / 'c.json').write_text(json.dumps({"task_id": "TC-20261202-021",
+            "authorization": {"status": "approved"}, "items": items}), encoding='utf-8')
+        run_dir = td / 'run'
+        run_dir.mkdir()
+        s = cp.dispatch(staging, td / 'st.json', run_dir)
+        cards = list((run_dir / 'outbox').glob('taskcard-*.json'))
+        total = sum(len(json.loads(c.read_text(encoding='utf-8'))['items']) for c in cards)
+        self.assertEqual(total, 1)   # 未映射项不投卡（拒）
+        j = (run_dir / 'chain-journal.jsonl').read_text(encoding='utf-8')
+        self.assertIn('seat_unmapped', j)
+
 
 if __name__ == "__main__":
     unittest.main()

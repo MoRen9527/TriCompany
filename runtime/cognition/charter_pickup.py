@@ -160,31 +160,40 @@ def load_signed_charter(staging_dir: Path) -> list[tuple[dict, Path]]:
     return out
 
 
-_SEAT_ALIASES = {"COS": "m-cos", "COO": "m-coo", "CTO": "m-cto", "CPO": "m-cpo", "CAO": "m-cao",
-                 "CHO": "m-cho", "CFO": "m-cfo", "CMO": "m-cmo", "CSO": "m-cso",
-                 "SDE": "m-sde", "FSD": "m-fsd", "STE": "m-ste", "PM": "m-pm"}
+# CTO 2026-12-02 09:24:14 三裁①：显式映射表+「**未映射=拒**」（fail-closed 不猜·同「不猜年」族·
+# 不取 lower 兜底）。规范形以 CPO 定名三点裁④为准；表内置首版覆盖 13 席大小写变体·全表代码可见可审。
+SEAT_ALIASES = {
+    "COS": "m-cos", "COO": "m-coo", "CTO": "m-cto", "CPO": "m-cpo", "CAO": "m-cao",
+    "CHO": "m-cho", "CFO": "m-cfo", "CMO": "m-cmo", "CSO": "m-cso",
+    "SDE": "m-sde", "FSD": "m-fsd", "STE": "m-ste", "PM": "m-pm",
+}
+# 规范形原样直通：m-<role> 与 m-duty-<role>（小写）
+_RE_CANONICAL_SEAT = __import__("re").compile(r"^m-(duty-)?[a-z]+$")
 
 
-def normalize_seat(seat: str) -> str:
-    """seat 归一（dp018 缺口修·COS 2026-12-02 09:23）：大写 role→m-<role> 显式映射；
-    其余统一小写（m-duty-* 保持小写形）。分组键/deliver 文件名/卡片 seat 三面同源归一——
-    防两套形（cto/CTO）分两组+Windows 大小写不敏感文件名撞车（后写覆盖=丢卡实锚）。"""
+def normalize_seat(seat: str) -> str | None:
+    """seat 归一（CTO 09:24 裁①定形）：显式映射表命中→m-<role>；规范形（m-*/m-duty-* 小写）
+    直通；缺省→unassigned；**其余未映射=None（调用方拒+journal seat_unmapped·不猜）**。"""
     s = str(seat or "").strip()
     if not s:
         return "unassigned"
-    alias = _SEAT_ALIASES.get(s.upper())
+    alias = SEAT_ALIASES.get(s.upper())
     if alias:
         return alias
-    return s.lower()
+    if _RE_CANONICAL_SEAT.match(s):
+        return s
+    return None
 
 
 def group_by_owner_seat(charter: dict) -> dict[str, list[dict]]:
-    """面② group：按 owner_seat **归一后**分组条目（缺=归 'unassigned'·防异形分裂）。"""
+    """面② group：按 owner_seat **归一后**分组（未映射项不入组·由调用方 journal seat_unmapped 拒）。"""
     groups: dict[str, list[dict]] = {}
     for it in charter.get("items") or []:
         if not isinstance(it, dict):
             continue
         seat = normalize_seat(str(it.get("owner_seat") or ""))
+        if seat is None:
+            continue   # 未映射=拒（dispatch 面记 journal seat_unmapped）
         groups.setdefault(seat, []).append(it)
     return groups
 
@@ -282,6 +291,14 @@ def dispatch(staging_dir: Path, state_path: Path, run_dir: Path | str,
             stats["skipped_dup"] += 1   # 在途账命中=不重派
             continue
         state = record_pickup(state, charter, str(path))
+        # CTO 09:24 裁①：未映射 seat=拒+journal（fail-closed 不猜·不投卡）
+        for it in (charter.get("items") or []):
+            if isinstance(it, dict):
+                _raw = str(it.get("owner_seat") or "")
+                if normalize_seat(_raw) is None:
+                    with journal_path.open("a", encoding="utf-8") as f:
+                        f.write(_json.dumps({"event": "seat_unmapped", "raw": _raw,
+                                             "task_id": key, "at": _now()}, ensure_ascii=False) + chr(10))
         for seat, items in group_by_owner_seat(charter).items():
             card = render_task_card(seat, items, charter)
             deliver(card, outbox)
