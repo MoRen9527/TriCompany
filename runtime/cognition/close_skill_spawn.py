@@ -508,6 +508,17 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                     _reds.append(f"cto-5: test exit_code={_tr5.get('exit_code')!r} ≠ 0")
         except Exception as _e5:  # noqa: BLE001
             _reds.append(f"cto-5 check error: {type(_e5).__name__}")
+        # cto-7：回滚演练生产形锚必须入卷——rollback-drill.json 缺席=门拒（演练锚断）
+        try:
+            _rd7 = run_dir / "rollback-drill.json"
+            if not _rd7.is_file():
+                _reds.append("cto-7: rollback-drill.json 缺席（回滚演练生产形锚未入卷）")
+            else:
+                _dd7 = _json.loads(_rd7.read_text(encoding="utf-8"))
+                if _dd7.get("pending") not in (False, None):
+                    _reds.append("cto-7: drill.pending 非 false")
+        except Exception as _e7:  # noqa: BLE001
+            _reds.append(f"cto-7 check error: {type(_e7).__name__}")
         if _reds:
             sheet["run_state"] = "failed"
             # COS4（B2）：升级链——reds→六项回呈字段+BOD→CEO 升级位（notify 失败零阻断）
