@@ -248,6 +248,30 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
               "source_week": from_week,
               "run_id": str(Path(run_dir).name),   # coo-6：tree-facts 携 run_id
               "trees": facts}
+    # coo-3（COO 卡·497c307e8）：**迁移拍独立时点链+静默窗实测**——plan.check_time→tree-facts
+    # generated_at 两点链（gap_s 可算）；静默窗=23:50-00:10 面（入窗=window_hit 显式·实测非推定）。
+    try:
+        _pct = str(plan.get("check_time") or "")
+        _tfa = str(tf_doc.get("generated_at") or "")
+        _gap = None
+        try:
+            from datetime import datetime as _dt2
+            _a = _dt2.fromisoformat(_pct.replace("Z", "+00:00"))
+            _b = _dt2.fromisoformat(_tfa.replace("Z", "+00:00"))
+            _gap = round((_b - _a).total_seconds(), 1)
+        except Exception:  # noqa: BLE001
+            _gap = None
+        _hhmm = _tfa[11:16] if len(_tfa) >= 16 else ""
+        _in_win = ("23:50" <= _hhmm) or (_hhmm <= "00:10") if _hhmm else None
+        tf_doc["migration_snapshot"] = {
+            "plan_check_time": _pct or None,
+            "tree_facts_at": _tfa or None,
+            "gap_s": _gap,
+            "silent_window": {"expect": "23:50-00:10", "observed_at": _hhmm or None, "window_hit": _in_win},
+            "chain_basis": "coo-3 独立时点链（两时点各载·不混）",
+        }
+    except Exception as _e3s:  # noqa: BLE001
+        tf_doc["migration_snapshot"] = {"error": type(_e3s).__name__}
     (run_dir / "tree-facts.json").write_text(
         __import__("json").dumps(tf_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     stats["tree_facts"] = len(facts)

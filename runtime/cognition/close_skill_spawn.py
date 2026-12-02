@@ -900,8 +900,12 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
                 _raw = _fp.read_bytes()
                 _rid = (_json.loads(_raw.decode("utf-8")).get("run_id")
                         if _fn != "close.json" else sheet.get("run_id"))
-                _evh[_fn] = {"sha256_16": _hl.sha256(_raw).hexdigest()[:16],
-                             "run_id": _rid, "run_id_match": (str(_rid or "") == run_id) if _rid else None}
+                _full5 = _hl.sha256(_raw).hexdigest()
+                _evh[_fn] = {"sha256_16": _full5[:16],
+                             "sha256": _full5,   # coo-5: 全量 64 hex（证据 hash 面）
+                             "run_id": _rid, "run_id_match": (str(_rid or "") == run_id) if _rid else None,
+                             "evidence_ref": f"{_fn}@sha256:{_full5}",   # coo-5: 件级证据引用
+                             }
             except Exception:
                 continue
     out["evidence_hashes"] = _evh
