@@ -185,22 +185,6 @@ def run_score(args: argparse.Namespace) -> tuple[int, dict]:
     else:
         score["verdict"] = "pass"
         exit_code = 0
-    # coo-4（COO 卡·497c307e8）：**刷新记录清单+验收面同步（A/B 双面）**——score.json 记本轮
-    # 刷新动作清单（refresh_log[]）与双面验收锚（acceptance{A 面=/B 面=}·两面对表不混）。
-    try:
-        _rl = []
-        _sm = score.get("score") if isinstance(score.get("score"), dict) else {}
-        _rl.append({"at": datetime.now(timezone.utc).isoformat(), "action": "score_compute",
-                    "engine_state": engine_state, "total": (_sm or {}).get("total_score")})
-        score["refresh_log"] = _rl
-        score["acceptance"] = {
-            "A_face": {"verdict": score.get("verdict"), "total": (_sm or {}).get("total_score")},
-            "B_face": {"migration_verdict": score.get("migration_verdict")},
-            "synchronized": (score.get("verdict") is not None and score.get("migration_verdict") is not None),
-            "note": "coo-4：A=引擎过否/B=迁移过否·两面各自载值同步面",
-        }
-    except Exception as _e4c:  # noqa: BLE001
-        score["refresh_log_error"] = "%s" % type(_e4c).__name__
     # retry 判据（CTO 2026-12-01 18:22 施工单③·CEO 17:46 勘正）：**迁移总分层**判据
     # migration_verdict——total_score<=90→"retry"（引擎层 verdict=pass/fail 不变·两值主体
     # 不同：verdict=引擎层过否／migration_verdict=迁移过否·r4 §八①）。**今晚只落判据不落
