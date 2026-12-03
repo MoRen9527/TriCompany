@@ -34,31 +34,31 @@ tech_plan:  DP-057b/DP-058 技术方案（CTO 定形卷 87d78f1b3 + 门禁卷 dc
 
 ## §三 · 用例清单
 
-| id | source | level | precondition | input | expected | boundary | gate | evidence |
-|---|---|---|---|---|---|---|---|---|
-| TC-r51-A2B1-01 | PRD §五.1 正例 | G | 候选轮评分产物在（grade.json） | grade.a=85, grade.b=82（双非 null） | 合入校验 PASS·放行至合入步 | 双值均非 null | ①新案族 | |
-| TC-r51-A7B5-01 | PRD §五.1 拒形 | G | 同上 | grade.a=null（或 grade.b=null） | **拒合入**·fail-closed·留痕拒因 | 任一为 null | ①新案族 | |
-| TC-r51-A3B4-01 | PRD §二A 类型钉 | G | 轮读数/journal 落档 | grade_absent 值域 | **类型=int**（连续缺席轮数）——布尔形/字符串形=违钉（历史「=false」写法已废） | 类型面 | ①新案族 | |
-| TC-r51-A8B8-01 | PRD §五.1 读数项 | G | 连续 N 轮 grade 缺席 | grade_absent=N | 轮读数+journal 可见连续轮数·**不入硬门**（读数项） | N=0/1/N 连续 | ①新案族 | |
-| TC-r51-A1B9-01 | PRD §五.2 | G | 采纳已执行 | git merge-base --is-ancestor <采纳sha> dp009 | 返回 0（主干含采纳提交·非孤儿分支） | 单点 | ②既有锚 | |
-| TC-r51-A8B1-01 | PRD §五.2 | G | 采纳 commit 在链 | commit message 文本 | 含采纳痕迹+来源轮次「r51」（形断言·正则容差） | 形面 | ②既有锚 | |
-| TC-r51-A4B9-01 | PRD §五.3 | E | 部署已执行（SDE） | 河源 `git -C <TC> rev-parse HEAD` + deploy 记录顶 + 预期提交 | **三锚全等** | 三点对表 | ②既有锚 | |
-| TC-r51-A4B5-01 | PRD §五.3 拒形 | E | 任一锚不等（人为构造或历史态） | 同上三锚 | 判「部署未完成」fail-closed·不放行在役声明 | 单锚错 | ②既有锚 | |
-| TC-r51-A7B3-01 | PRD §五.4 | G | 回滚演练已做 | 演练读数卷 | 卷在树+含 revert 目标 sha+四读数齐（**单一机械判据·不留「或」形**） | 四读数 | ①新案族 | |
-| TC-r51-A9B7-01 | PRD §五.4 | G | 演练环境 | 对目标 sha 执行 revert（演练或实跑） | revert 机械可执行·无冲突残留 | 执行面 | ①新案族 | |
-| TC-r51-A8B8-02 | PRD §五.5 | G | 部署已完成 | 周平面目录 | 部署留痕件在位（路径+形）·含 sha/时刻/操作方 | 形面 | ②既有锚 | |
-| TC-r51-A3B4-02 | PRD §五.5 | G | 轮读数已落 | 轮读数文件 | grade_absent 连续轮数字段在（非缺失） | 键存在+值形 | ②既有锚 | |
-| TC-r51-A1B9-02 | PRD §二B.1 | G | dp009 分支 | git merge-base --is-ancestor 948db50(或 dc04b43) dp009 | 返回 0（DP-058 接线在主链）——**落卷时点实测未确认（见 §六缺口 2）·执行时现场核** | 单点 | ①新案族 | |
-| TC-r51-A6B6-01 | PRD §二B.1 + DP-057b 门禁 | G | 施工步代码面 | BUILD_ENV_ALLOW 白名单 / --allowedTools / build-settings deny 清单 | 三面在位（我 12-03 已核九条硬前置·复核时可引用 84c1a5aa9 实证链） | 三面 | ①新案族 | |
-| TC-r51-A8B9-01 | PRD §二B.2 | G | DP-009 销项卷 | DP-009 卷+built 基 sha（1222f67e→f991e17） | 销项锚在卷·sha 可溯 | 卷面 | ②既有锚 | |
-| TC-r51-A4B3-01 | PRD §二B.3 | E | 签认门 observe 在役 | 不带 trailer 的 dev 推送 / 带 CTO-Signoff 的推送 | 分别记 missing / signoff-ok（observe 期只记不拒） | 两态 | ②既有锚 | |
-| TC-r51-A9B6-01 | PRD §二B.4 + COS 令 | G | 合入动作前 | 合入序记录 | 合前一行报 COS + CTO 合入形在链（序断言·先报后合） | 序面 | ②既有锚 | |
-| TC-r51-A7B3-02 | PRD §三 | E | 在役已生效 | 主干 revert+部署回滚（河源 checkout 旧 sha） | 分钟级回滚完成·不等下一拍 | 时长面 | ①新案族 | |
-| TC-r51-A7B5-02 | PRD §三 | G | 回滚完成态 | 下轮候选产出 | 回 r50 形态·候选分支模式仍可产候选·进化链不断 | 恢复面 | ①新案族 | |
-| TC-r51-A7B4-01 | PRD §三 FUSE 澄清 | G | FUSE 触发态 | FUSE 触发 vs revert 动作 | FUSE=停产候选（不撤已生效）；revert=撤改动——两动作语义不混（断言不互为替代） | 语义边界 | ①新案族 | |
-| TC-r51-A3B8-01 | PRD §三 | G | 采纳失败（构造） | 失败轮落档 | 轮读数如实落档（哪一环没守住）·进化线不关 | 留痕面 | ①新案族 | |
-| TC-r51-A5B5-01 | PRD §四 不变面 | R | 采纳后全树 | 全树测试基线对表 | 红面集与采纳前基线 **IDENTICAL**（用户可感行为不变的间接证据） | 基线集 diff | ③全树基线 | |
-| TC-r51-A9B9-01 | PRD §四 不变面 | R | 采纳后拍链 | 十段拍链回归（既有锚） | 拍链十段形不变（链跑回归绿） | 链形 | ②既有锚 | |
+| id(=test_id) | tech_test_ref | source | level | precondition | input | expected | boundary | gate | evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| TC-r51-A2B1-01 | — | PRD §五.1 正例 | G | 候选轮评分产物在（grade.json） | grade.a=85, grade.b=82（双非 null） | 合入校验 PASS·放行至合入步 | 双值均非 null | ①新案族 | |
+| TC-r51-A7B5-01 | — | PRD §五.1 拒形 | G | 同上 | grade.a=null（或 grade.b=null） | **拒合入**·fail-closed·留痕拒因 | 任一为 null | ①新案族 | |
+| TC-r51-A3B4-01 | — | PRD §二A 类型钉 | G | 轮读数/journal 落档 | grade_absent 值域 | **类型=int**（连续缺席轮数）——布尔形/字符串形=违钉（历史「=false」写法已废） | 类型面 | ①新案族 | |
+| TC-r51-A8B8-01 | — | PRD §五.1 读数项 | G | 连续 N 轮 grade 缺席 | grade_absent=N | 轮读数+journal 可见连续轮数·**不入硬门**（读数项） | N=0/1/N 连续 | ①新案族 | |
+| TC-r51-A1B9-01 | — | PRD §五.2 | G | 采纳已执行 | git merge-base --is-ancestor <采纳sha> dp009 | 返回 0（主干含采纳提交·非孤儿分支） | 单点 | ②既有锚 | |
+| TC-r51-A8B1-01 | — | PRD §五.2 | G | 采纳 commit 在链 | commit message 文本 | 含采纳痕迹+来源轮次「r51」（形断言·正则容差） | 形面 | ②既有锚 | |
+| TC-r51-A4B9-01 | — | PRD §五.3 | E | 部署已执行（SDE） | 河源 `git -C <TC> rev-parse HEAD` + deploy 记录顶 + 预期提交 | **三锚全等** | 三点对表 | ②既有锚 | |
+| TC-r51-A4B5-01 | — | PRD §五.3 拒形 | E | 任一锚不等（人为构造或历史态） | 同上三锚 | 判「部署未完成」fail-closed·不放行在役声明 | 单锚错 | ②既有锚 | |
+| TC-r51-A7B3-01 | — | PRD §五.4 | G | 回滚演练已做 | 演练读数卷 | 卷在树+含 revert 目标 sha+四读数齐（**单一机械判据·不留「或」形**） | 四读数 | ①新案族 | |
+| TC-r51-A9B7-01 | — | PRD §五.4 | G | 演练环境 | 对目标 sha 执行 revert（演练或实跑） | revert 机械可执行·无冲突残留 | 执行面 | ①新案族 | |
+| TC-r51-A8B8-02 | — | PRD §五.5 | G | 部署已完成 | 周平面目录 | 部署留痕件在位（路径+形）·含 sha/时刻/操作方 | 形面 | ②既有锚 | |
+| TC-r51-A3B4-02 | — | PRD §五.5 | G | 轮读数已落 | 轮读数文件 | grade_absent 连续轮数字段在（非缺失） | 键存在+值形 | ②既有锚 | |
+| TC-r51-A1B9-02 | — | PRD §二B.1 | G | dp009 分支 | git merge-base --is-ancestor 948db50(或 dc04b43) dp009 | 返回 0（DP-058 接线在主链）——**已核：dc04b43 在 TriRMC dev 祖先（CTO 12-03 20:49 实锚·merge-base）**；本席落卷时点未能自验（本机分支清+fetch 瞬断）·执行时以实锚复核 | 单点 | ①新案族 | |
+| TC-r51-A6B6-01 | — | PRD §二B.1 + DP-057b 门禁 | G | 施工步代码面 | BUILD_ENV_ALLOW 白名单 / --allowedTools / build-settings deny 清单 | 三面在位（我 12-03 已核九条硬前置·复核时可引用 84c1a5aa9 实证链） | 三面 | ①新案族 | |
+| TC-r51-A8B9-01 | — | PRD §二B.2 | G | DP-009 销项卷 | DP-009 卷+built 基 sha（1222f67e→f991e17） | 销项锚在卷·sha 可溯 | 卷面 | ②既有锚 | |
+| TC-r51-A4B3-01 | — | PRD §二B.3 | E | 签认门 observe 在役 | 不带 trailer 的 dev 推送 / 带 CTO-Signoff 的推送 | 分别记 missing / signoff-ok（observe 期只记不拒） | 两态 | ②既有锚 | |
+| TC-r51-A9B6-01 | — | PRD §二B.4 + COS 令 | G | 合入动作前 | 合入序记录 | 合前一行报 COS + CTO 合入形在链（序断言·先报后合） | 序面 | ②既有锚 | |
+| TC-r51-A7B3-02 | — | PRD §三 | E | 在役已生效 | 主干 revert+部署回滚（河源 checkout 旧 sha） | 分钟级回滚完成·不等下一拍 | 时长面 | ①新案族 | |
+| TC-r51-A7B5-02 | — | PRD §三 | G | 回滚完成态 | 下轮候选产出 | 回 r50 形态·候选分支模式仍可产候选·进化链不断 | 恢复面 | ①新案族 | |
+| TC-r51-A7B4-01 | — | PRD §三 FUSE 澄清 | G | FUSE 触发态 | FUSE 触发 vs revert 动作 | FUSE=停产候选（不撤已生效）；revert=撤改动——两动作语义不混（断言不互为替代） | 语义边界 | ①新案族 | |
+| TC-r51-A3B8-01 | — | PRD §三 | G | 采纳失败（构造） | 失败轮落档 | 轮读数如实落档（哪一环没守住）·进化线不关 | 留痕面 | ①新案族 | |
+| TC-r51-A5B5-01 | — | PRD §四 不变面 | R | 采纳后全树 | 全树测试基线对表 | 红面集与采纳前基线 **IDENTICAL**（用户可感行为不变的间接证据） | 基线集 diff | ③全树基线 | |
+| TC-r51-A9B9-01 | — | PRD §四 不变面 | R | 采纳后拍链 | 十段拍链回归（既有锚） | 拍链十段形不变（链跑回归绿） | 链形 | ②既有锚 | |
 
 ## §四 · 白盒面覆盖声明（非用例）
 
@@ -78,7 +78,7 @@ tech_plan:  DP-057b/DP-058 技术方案（CTO 定形卷 87d78f1b3 + 门禁卷 dc
 ## §六 · 缺口声明
 
 1. **PRD §五.1 口径**：本集采用 CPO 勘正版（主判 grade.a/b 非 null·grade_absent=int 读数项不入硬门）——历史「grade_absent=false」布尔写法已废（PRD §二A 类型定义段明示）；
-2. **dp009 合入状态未确认**（落卷时点实测）：本机 TriRMC 的 dp009 分支已清+sg fetch 瞬断——TC-r51-A1B9-02 执行时须现场核（合入是 r51 前置动作·非本集缺陷）；
+2. **dp009 合入状态=已核（CTO 12-03 20:49 实锚）**：dc04b43（dp058-adoption·digest r7）在 TriRMC dev 祖先（merge-base YES）——DP-058 接线在主链成立；本席落卷时点因本机分支清+fetch 瞬断未能自验，该条由 CTO 现核解·执行时以 merge-base 复核一次即闭；
 3. **A5 性能容量 NA 理由**：r51 为内部机制改动·PRD §四明示零性能承诺/零用户可感变化——性能面不设用例（如后续采纳含性能敏感改动则须补）；
 4. **不覆盖的测试层**：性能压测、安全渗透（移交 CTO 判是否另立）；跨机面（河源/本机同步）仅 A4B9-01 三锚对表覆盖·更深拓扑核归 SDE 部署验证；
 5. **evidence 全列待运行时回填**（本集为设计集·未执行——不填不判）。
@@ -88,6 +88,7 @@ tech_plan:  DP-057b/DP-058 技术方案（CTO 定形卷 87d78f1b3 + 门禁卷 dc
 | 日期 | 版本 | 变更 | 依据 |
 |---|---|---|---|
 | 2026-12-03 | v0.1 | 初版（模板首实例/试点） | PRD 81f2a060f（勘正版）+DP-057b/DP-058 技术方案 |
+| 2026-12-03 | v0.2 | CTO 勘正落定：①加 tech_test_ref 列（test_id 三跳机检锚·23 行）②A1B9-02 待核→已核（dc04b43 in dev·CTO 实锚） | CTO 12-03 20:49 回执 |
 
 ---
 用例集正身=本件。模板=docs/testing/templates/testcase-suite-template.md v0.1。STE 小柯（m-ste）主笔。
