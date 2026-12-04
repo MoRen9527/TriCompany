@@ -110,7 +110,7 @@ runbook 命令族（TriMMC 仓）：`cron add/update/list/run`；坑两条——
 3. 服务器侧只读起步：`GET /internal/v1/cron/jobs` 看现役 job 现值（36 位全量 UUID）；**新人不手动 `--sync` 点火**，补跑用 `cron run <全量 UUID>`。
 4. **（生产触点面禁触清单）**payload 换形/--execute wiring/判据族换锚/daemon 面——新人禁触，候部署树授权窗；读首拍预期态判读表 v2 建立判读面（知悉即达标）。
 
-**常见误区速查**（每条有事故/裁定背书）：信文档旧 cron 表达式（以 API 现值为准）／用截断 UUID 查 job／手动改 cron state 抹 nextRunAtMs（D-02，永不调度）／把预演绿当首拍绿（两层窗）／把 run_state ok 说成"评分 pass"／把 engine_absent 当正常态（=缺件异常即报）／探针直跑 script 形（sys.path 陷阱·用 -m 形）。
+**常见误区速查**（每条有事故/裁定背书）：信文档旧 cron 表达式（以 API 现值为准）／用截断 UUID 查 job／手动改 cron state 抹 nextRunAtMs（D-02，永不调度）／把预演绿当首拍绿（两层窗）／把 run_state ok 说成"评分 pass"／把 engine_absent 当正常态（=缺件异常即报）／探针直跑 script 形（sys.path 陷阱·用 -m 形）／**链跑期推 TC `runtime/` 被 D-91 硬闸真拒**（周日 23:50 拍窗+marker≤2h·2026-11-30 fix3 后真生效·此前推得进=闸解盲 bug 已修）／**推了 dev≠上线**（上线=显式部署步·SDE·河源 TC 检出驻 deploy@b2e8b9ba1·2026-11-30 起）。
 
 ## 使用依据
 
