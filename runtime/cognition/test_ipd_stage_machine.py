@@ -84,3 +84,33 @@ class TestIpdStageMachine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPerStageAsserters(unittest.TestCase):
+    """v0 精化：十段断言器骨架（CPO §B/CTO §一 表接）。"""
+
+    CTX = {"wp_version": "v1", "module_baseline": "b1", "prd_version": "v1", "test_set_ref": "t1",
+           "design_doc": "d1", "nine_faces_n": 9, "build_assertions_ok": True, "unit_gate_ok": True,
+           "branch": "b", "ste_suite_ok": True, "defects_open": 0, "redteam_done": True,
+           "critical_n": 0, "qa_score": 85, "assets_ok": True, "verify_window": True,
+           "slo_readings": "r", "blockers_n": 0, "all_branches_ok": True, "deliverables": True}
+
+    def test_all_ten_stages_all_ok(self):
+        for st in range(1, 11):
+            rs = m.run_stage_asserters(st, self.CTX)
+            self.assertTrue(all(r["ok"] for r in rs), f"段{st}: {rs}")
+
+    def test_stage4_reuses_build_faces(self):
+        rs = m.run_stage_asserters(4, {})
+        names = {r["name"] for r in rs if not r["ok"]}
+        self.assertEqual(names, {"build_assertions_green", "unit_gate_passed", "branch_issued"})
+
+    def test_stage7_threshold(self):
+        rs = m.run_stage_asserters(7, {"qa_score": 70})
+        self.assertFalse(rs[0]["ok"])
+        rs2 = m.run_stage_asserters(7, {"qa_score": 80})
+        self.assertTrue(rs2[0]["ok"])
+
+    def test_unknown_stage(self):
+        rs = m.run_stage_asserters(11, {})
+        self.assertFalse(rs[0]["ok"])

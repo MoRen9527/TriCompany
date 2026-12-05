@@ -190,3 +190,109 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     _sys.exit(main())
+
+
+# ═══ v0 精化（tree ipd-sm-1 续）：per-stage 断言器骨架（CPO §B/CTO §一 表接）═══════════════
+# 十段各断言器：输入=context dict（段产物读数·调用面注入）→输出=[{name, ok, detail}]。
+# 断言器只做**机械可判**面（产物存在/字段非空/计数阈值）；人环核签走 signer 面（gate_eval）。
+# 段 4 复用 build_assertions 六族（不造第二套）；其余段轻断言器（v0 骨架·细目随段落地）。
+
+def _ok(name: str, cond: bool, detail: str = "") -> dict:
+    return {"name": name, "ok": bool(cond), "detail": detail if not cond else ""}
+
+
+def assert_stage1_discovery(ctx: dict) -> list[dict]:
+    """段1：白皮书版本+模块基线件（断言面：wp_version/module_baseline）。"""
+    return [
+        _ok("wp_version_present", bool(ctx.get("wp_version")), "白皮书版本缺"),
+        _ok("module_baseline_present", bool(ctx.get("module_baseline")), "模块基线件缺"),
+    ]
+
+
+def assert_stage2_intelligence(ctx: dict) -> list[dict]:
+    """段2：PRD 版本签发+测试集引用位非空。"""
+    return [
+        _ok("prd_version_signed", bool(ctx.get("prd_version")), "PRD 版本未签发"),
+        _ok("test_set_ref_nonempty", bool(ctx.get("test_set_ref")), "测试集引用位空"),
+    ]
+
+
+def assert_stage3_designing(ctx: dict) -> list[dict]:
+    """段3：方案九面完整+DESIGN.md 在。"""
+    return [
+        _ok("design_doc_present", bool(ctx.get("design_doc")), "DESIGN.md 缺"),
+        _ok("nine_faces_complete", int(ctx.get("nine_faces_n") or 0) >= 9, "九面不完整"),
+    ]
+
+
+def assert_stage4_coding(ctx: dict) -> list[dict]:
+    """段4：build 六族绿+单测门+分支签发（复用 build_assertions·不造第二套）。"""
+    return [
+        _ok("build_assertions_green", bool(ctx.get("build_assertions_ok")), "build 六族非全绿"),
+        _ok("unit_gate_passed", bool(ctx.get("unit_gate_ok")), "单测门未过"),
+        _ok("branch_issued", bool(ctx.get("branch")), "分支未签发"),
+    ]
+
+
+def assert_stage5_verify(ctx: dict) -> list[dict]:
+    """段5：STE 用例集全过+缺陷清单闭环。"""
+    return [
+        _ok("ste_suite_all_pass", bool(ctx.get("ste_suite_ok")), "用例非全过"),
+        _ok("defects_closed", int(ctx.get("defects_open") or 0) == 0, "缺陷未闭环"),
+    ]
+
+
+def assert_stage6_redteam(ctx: dict) -> list[dict]:
+    """段6：对抗扫描 done+critical=0。"""
+    return [
+        _ok("scan_done", bool(ctx.get("redteam_done")), "扫描未完成"),
+        _ok("critical_zero", int(ctx.get("critical_n") or 0) == 0, "critical>0"),
+    ]
+
+
+def assert_stage7_qa(ctx: dict) -> list[dict]:
+    """段7：评分门≥阈值（默认 80）。"""
+    thr = float(ctx.get("threshold") or 80)
+    sc = ctx.get("qa_score")
+    return [_ok("qa_score_ge_threshold", isinstance(sc, (int, float)) and float(sc) >= thr,
+                f"qa_score={sc} < {thr}")]
+
+
+def assert_stage8_deployment(ctx: dict) -> list[dict]:
+    """段8：部署资产校验+验证窗启动。"""
+    return [
+        _ok("assets_verified", bool(ctx.get("assets_ok")), "资产校验未过"),
+        _ok("verify_window_started", bool(ctx.get("verify_window")), "验证窗未启动"),
+    ]
+
+
+def assert_stage9_assurance(ctx: dict) -> list[dict]:
+    """段9：SLO/监控/告警读数齐+阻断=0。"""
+    return [
+        _ok("slo_readings_present", bool(ctx.get("slo_readings")), "SLO 读数缺"),
+        _ok("blockers_zero", int(ctx.get("blockers_n") or 0) == 0, "阻断>0"),
+    ]
+
+
+def assert_stage10_delivery(ctx: dict) -> list[dict]:
+    """段10：全分支过+交付项齐（销账 BOD 面）。"""
+    return [
+        _ok("all_branches_pass", bool(ctx.get("all_branches_ok")), "非全分支过"),
+        _ok("deliverables_complete", bool(ctx.get("deliverables")), "交付项不齐"),
+    ]
+
+
+STAGE_ASSERTERS = {
+    1: assert_stage1_discovery, 2: assert_stage2_intelligence, 3: assert_stage3_designing,
+    4: assert_stage4_coding, 5: assert_stage5_verify, 6: assert_stage6_redteam,
+    7: assert_stage7_qa, 8: assert_stage8_deployment, 9: assert_stage9_assurance,
+    10: assert_stage10_delivery,
+}
+
+
+def run_stage_asserters(to_stage: int, ctx: dict) -> list[dict]:
+    """按目标段跑断言器（advance 面可直用：assertions=run_stage_asserters(to, ctx)）。"""
+    fn = STAGE_ASSERTERS.get(int(to_stage))
+    if fn is None:
+        return [_ok("stage_known", False, f"未知段 {to_stage}")]
+    return fn(ctx or {})
