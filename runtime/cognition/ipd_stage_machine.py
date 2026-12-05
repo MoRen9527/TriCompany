@@ -233,17 +233,32 @@ def assert_stage2_intelligence(ctx: dict) -> list[dict]:
     ]
 
 
+# 段3 九面表（CTO 2026-12-05 16:53）：架构/接口/数据/部署/性能/安全/失败回滚/验收形/实现序
+_NINE_FACES = ("architecture", "interface", "data", "deployment", "performance",
+               "security", "failure_rollback", "acceptance", "impl_order")
+
+
 def assert_stage3_designing(ctx: dict) -> list[dict]:
-    """段3：方案九面完整+DESIGN.md 在。"""
+    """段3（精化·CTO 16:53 单）：a 方案文件+九面逐面机检 b CodeGraph 对照 c 评审核签走 signer。
+    ctx: {design_doc, nine_faces{<面>:非空}, codegraph{modules_consistent, refs[]}}。"""
+    faces = ctx.get("nine_faces") if isinstance(ctx.get("nine_faces"), dict) else {}
+    missing = [f for f in _NINE_FACES if not str((faces or {}).get(f) or "").strip()]
+    cg = ctx.get("codegraph") if isinstance(ctx.get("codegraph"), dict) else {}
     return [
         _ok("design_doc_present", bool(ctx.get("design_doc")), "DESIGN.md 缺"),
-        _ok("nine_faces_complete", int(ctx.get("nine_faces_n") or 0) >= 9, "九面不完整"),
+        _ok("nine_faces_complete", not missing, f"九面缺/空: {missing[:5]}"),
+        _ok("codegraph_consistent", bool(cg.get("modules_consistent")), "CodeGraph 对照不一致"),
+        _ok("codegraph_refs_present", bool(cg.get("refs")), "CodeGraph 读数引用缺"),
     ]
 
 
 def assert_stage4_coding(ctx: dict) -> list[dict]:
-    """段4：build 六族绿+单测门+分支签发（复用 build_assertions·不造第二套）。"""
+    """段4（精化·CTO 16:53 单）：a 十段链接入点（链在跑·不改链）b build 六族复用 c 单测门 d 分支签发。
+    ctx: {chain{running,run_id}, build_assertions_ok, unit_gate_ok, branch}。"""
+    chain = ctx.get("chain") if isinstance(ctx.get("chain"), dict) else {}
     return [
+        _ok("chain_running", bool(chain.get("running")), "十段链未在跑（run 状态面）"),
+        _ok("chain_run_id_ref", bool(chain.get("run_id")), "链 run_id 引用缺"),
         _ok("build_assertions_green", bool(ctx.get("build_assertions_ok")), "build 六族非全绿"),
         _ok("unit_gate_passed", bool(ctx.get("unit_gate_ok")), "单测门未过"),
         _ok("branch_issued", bool(ctx.get("branch")), "分支未签发"),

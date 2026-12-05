@@ -90,7 +90,13 @@ class TestPerStageAsserters(unittest.TestCase):
     """v0 精化：十段断言器骨架（CPO §B/CTO §一 表接）。"""
 
     CTX = {"wp_version": "v1", "module_baseline": "b1", "prd_version": "v1", "test_set_ref": "t1",
-           "design_doc": "d1", "nine_faces_n": 9, "build_assertions_ok": True, "unit_gate_ok": True,
+           "design_doc": "d1",
+           "nine_faces": {"architecture": "x", "interface": "x", "data": "x", "deployment": "x",
+                          "performance": "x", "security": "x", "failure_rollback": "x",
+                          "acceptance": "x", "impl_order": "x"},
+           "codegraph": {"modules_consistent": True, "refs": ["graph://m1"]},
+           "chain": {"running": True, "run_id": "r1"},
+           "build_assertions_ok": True, "unit_gate_ok": True,
            "branch": "b", "ste_suite_ok": True, "defects_open": 0, "redteam_done": True,
            "critical_n": 0, "qa_score": 85, "assets_ok": True, "verify_window": True,
            "slo_readings": "r", "blockers_n": 0, "all_branches_ok": True, "deliverables": True}
@@ -103,7 +109,7 @@ class TestPerStageAsserters(unittest.TestCase):
     def test_stage4_reuses_build_faces(self):
         rs = m.run_stage_asserters(4, {})
         names = {r["name"] for r in rs if not r["ok"]}
-        self.assertEqual(names, {"build_assertions_green", "unit_gate_passed", "branch_issued"})
+        self.assertEqual(names, {"chain_running", "chain_run_id_ref", "build_assertions_green", "unit_gate_passed", "branch_issued"})
 
     def test_stage7_threshold(self):
         rs = m.run_stage_asserters(7, {"qa_score": 70})
@@ -140,3 +146,20 @@ class TestV1BadStateExitCode(unittest.TestCase):
                                capture_output=True, text=True, encoding="utf-8", timeout=60)
             self.assertEqual(r.returncode, 2)
             self.assertIn("state_corrupt", r.stdout)
+    def test_stage3_nine_faces_and_codegraph(self):
+        ok9 = {f: "x" for f in ("architecture", "interface", "data", "deployment", "performance",
+                               "security", "failure_rollback", "acceptance", "impl_order")}
+        rs = m.run_stage_asserters(3, {"design_doc": "d", "nine_faces": ok9,
+                                       "codegraph": {"modules_consistent": True, "refs": ["g1"]}})
+        self.assertTrue(all(r["ok"] for r in rs))
+        bad = m.run_stage_asserters(3, {"design_doc": "d", "nine_faces": {"architecture": "x"},
+                                        "codegraph": {}})
+        self.assertFalse(all(r["ok"] for r in bad))
+        self.assertTrue(any("九面" in str(r.get("detail")) for r in bad if not r["ok"]))
+
+    def test_stage3_skip_refused_from_stage1(self):
+        st = m.init_state("P")
+        ok, code = m.advance(st, 3, [{"name": "x", "ok": True}], "COS", [])
+        self.assertFalse(ok)
+        self.assertIn("stage_jump_rejected", code)
+
