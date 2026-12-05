@@ -62,8 +62,19 @@ def _journal_append(batch_dir: Path | None, ev: dict) -> None:
         f.write(_json.dumps(ev, ensure_ascii=False) + chr(10))
 
 
+class StateCorrupt(Exception):
+    """坏卷（JSON 解析失败/结构非法）——**设计码 2+具名 state_corrupt**（CTO 2026-12-05 判 a）。
+    与未捕获异常（=1 真 bug 信号）区分：编排器读码可分派「业务拒」与「程序 bug」。"""
+
+
 def load_state(path: Path) -> dict:
-    return _json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        doc = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001 — 坏卷面统一收编（结构非法同族）
+        raise StateCorrupt(f"state_corrupt: {type(e).__name__}: {e}") from e
+    if not isinstance(doc, dict) or "current_stage" not in doc:
+        raise StateCorrupt("state_corrupt: 结构非法（缺 current_stage）")
+    return doc
 
 
 def save_state(path: Path, state: dict) -> None:
@@ -166,7 +177,12 @@ def main(argv: list[str] | None = None) -> int:
     if not sp.is_file():
         print(_json.dumps({"status": "fail", "code": "state_absent"}, ensure_ascii=False))
         return 2
-    st = load_state(sp)
+    try:
+        st = load_state(sp)
+    except StateCorrupt as e:  # 设计码 2（业务拒·非 bug）
+        print(_json.dumps({"status": "fail", "code": "state_corrupt", "detail": str(e)[:200]},
+                          ensure_ascii=False))
+        return 2
     if a.cmd == "status":
         print(_json.dumps({"status": "ok", **status_view(st)}, ensure_ascii=False))
         return 0

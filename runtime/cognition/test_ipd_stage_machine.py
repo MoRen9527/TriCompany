@@ -114,3 +114,29 @@ class TestPerStageAsserters(unittest.TestCase):
     def test_unknown_stage(self):
         rs = m.run_stage_asserters(11, {})
         self.assertFalse(rs[0]["ok"])
+
+
+class TestV1BadStateExitCode(unittest.TestCase):
+    """CTO 2026-12-05 判 a：坏卷=设计码 2+state_corrupt（与未捕获异常=1 区分）。"""
+
+    def test_bad_json_state_corrupt_rc2(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.json"
+            bad.write_text("{not json", encoding="utf-8")
+            r = subprocess.run([sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "status",
+                                "--state", str(bad)], cwd=str(Path(__file__).resolve().parents[2]),
+                               capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("state_corrupt", r.stdout)
+
+    def test_structural_invalid_also_rc2(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad2.json"
+            bad.write_text('{"foo": 1}', encoding="utf-8")   # 缺 current_stage
+            r = subprocess.run([sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "status",
+                                "--state", str(bad)], cwd=str(Path(__file__).resolve().parents[2]),
+                               capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("state_corrupt", r.stdout)
