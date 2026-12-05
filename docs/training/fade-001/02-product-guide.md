@@ -101,6 +101,7 @@
 3. **失败分级**：段 5 verify 拦（rc=2）→ 按卷面断言项定归属（A 毒化拦/B 归位/C 结构/D 对表）；job 连续 error → 报 CTO 域，**勿手动改 job state**（禁抹 nextRunAtMs——D-02）。
 4. **手动补跑**：只用幂等兜底 `cron run <36 位全量 UUID>`，**禁止服务器手动 `--sync` 点火**。
 5. **段×席位 owner×上报路由**：本席管哪段、异常找谁走哪条链——稳态草表见 [06-deep-dive.md](06-deep-dive.md) §五（**候会签草稿**·CHO×RDT 会签前为草稿态，正式落点候裁）；现役散点口径「job 连续 error 报 CTO 域、勿手动改 job state（D-02）」维持有效。
+6. **真根三命令禁跑**（2026-12-05 BOD 转 CEO/BOD 令）：**不得对真根跑** `preflight`／`check_ceo_ruling`／`cos_decision_gate`——三命令会写消费戳（吃掉预落 ceo-ruling.json→周拍 exit 4）；复验一律 **/tmp 副本根**。`ceo_ruling_probe` 已知 import 失败勿顺手修（候 CTO 定）。
 
 ### 旅程 D：作为评审者，"值不值得依赖"看什么
 

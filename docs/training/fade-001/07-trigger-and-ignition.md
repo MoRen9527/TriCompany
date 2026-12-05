@@ -261,11 +261,16 @@ python -m runtime.cognition.activation_gate --checks-json "$(cat /tmp/checks.jso
 期望：输出 `gate: ready`（或等价判读字段）；把任一键改 `false` → `blocked`。想试白名单拒绝：多塞一个 `D6_done` 键 → ValueError（防死锁自指）。
 
 ```
-# 2) preflight 只读演练形（测试根·不带 --sync）
-python -m runtime.cognition.preflight --from W47 --to W48 --start-date 2026-11-23
+# 2) preflight 演练——【必须副本根】
+#    真根禁跑清单：preflight / check_ceo_ruling / cos_decision_gate
+#    （三命令对真根跑会写消费戳→吃掉预落 ceo-ruling.json→周拍 exit 4）
+cp -r <真根目录> /tmp/preflight-drill
+cd /tmp/preflight-drill && python -m runtime.cognition.preflight --from W47 --to W48 --start-date 2026-11-23
 ```
 
-**验证标准**：能说出"四布尔各自判什么""缺一件会怎么拦""loop-window 豁免后卷面长什么样（`sunday_gate: exempted(loop)`）"——触发章毕业。
+> **真根禁跑纪律（2026-12-05 BOD 10:35 转 CEO/BOD 令·即刻生效）**：各席**不得对真根跑** `preflight`／`check_ceo_ruling`／`cos_decision_gate`——复验一律只用 **/tmp 副本根**。周拍窗（12-06 23:50 前）尤其禁：预落 continue 件（run_id=125008Z·round_count=11）真根未消费，一跑即被吃掉。另：orchestrate-tick 的 `ceo_ruling_probe` 探针已知 import 失败且从未生效——**周拍前任何席不得「顺手修」**，正解候 CTO 定（修调用形=同样会写消费戳）。
+
+**验证标准**：能说出"四布尔各自判什么""缺一件会怎么拦""loop-window 豁免后卷面长什么样（`sunday_gate: exempted(loop)`）""哪些命令对真根禁跑"——触发章毕业。
 
 ### 7.2 常见误区
 
@@ -279,6 +284,7 @@ python -m runtime.cognition.preflight --from W47 --to W48 --start-date 2026-11-2
 | 6 | 把三件（gate/ceo-ruling/号）混成一件 | 频次不同：gate=一次性挡位边；ceo-ruling=每轮门件；号=每次签发 |
 | 7 | 读段号时把触发算成段 1 | **触发=隐形第 0 道（链前·非段 1）**；两轨 1..10 同名对齐；唯一功能差=段 7（协议 rubric 展示↔实现 score_skill 演进面）。旧「段 1=触发」=历史读法·引用须加注（DP-022 对表卷 e642f6051） |
 | 8 | 链跑期推 TC `runtime/` 代码 | **D-91 硬闸真拒**（周日 23:50 拍窗+marker≤2h·2026-11-30 fix3 后真生效——此前推得进=闸解盲 bug 已修·验收卷 e63eede0d §四.2）；另**推了 dev≠上线**（上线=显式部署步·SDE·deploy 记录分支留痕·河源 TC 检出驻 deploy@b2e8b9ba1） |
+| 9 | 对**真根**跑 preflight / check_ceo_ruling / cos_decision_gate 做「只读演练」 | 三命令会**写消费戳**→吃掉预落 ceo-ruling.json→周拍 exit 4；复验一律 **/tmp 副本根**（2026-12-05 BOD 转 CEO/BOD 令·即刻生效）；`ceo_ruling_probe` import 失败**勿顺手修**（候 CTO 定·修调用形同样写戳） |
 
 ## 使用依据
 
