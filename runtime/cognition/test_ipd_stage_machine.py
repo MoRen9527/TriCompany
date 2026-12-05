@@ -99,7 +99,15 @@ class TestPerStageAsserters(unittest.TestCase):
            "build_assertions_ok": True, "unit_gate_ok": True,
            "branch": "b", "ste_suite_ok": True, "defects_open": 0, "redteam_done": True,
            "critical_n": 0, "qa_score": 85, "assets_ok": True, "verify_window": True,
-           "slo_readings": "r", "blockers_n": 0, "all_branches_ok": True, "deliverables": True}
+           "slo_readings": "r", "blockers_n": 0, "all_branches_ok": True, "deliverables": True,
+           # 段 5-10（合卷 a20de68aa 形）
+           "test_report": {"artifact_ref": "tr.json", "defects": []},
+           "redteam_report": {"artifact_ref": "rt.json"}, "critical_n": 0,
+           "qa_gate_ok": True,
+           "deploy_assets": {"tag": "v1"}, "slo_observing": True,
+           "post_readings": "pr", "slo_check_ok": True,
+           "delivery_pkg": {"artifact_ref": "pkg.json"}, "closeout_vol": "co.md",
+           "stage_receipts": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
 
     def test_all_ten_stages_all_ok(self):
         for st in range(1, 11):
@@ -162,4 +170,26 @@ class TestV1BadStateExitCode(unittest.TestCase):
         ok, code = m.advance(st, 3, [{"name": "x", "ok": True}], "COS", [])
         self.assertFalse(ok)
         self.assertIn("stage_jump_rejected", code)
+
+    def test_stage6_named_exemption(self):
+        base = {"redteam_report": {"artifact_ref": "r"}, "critical_n": 2}
+        rs_bad = m.run_stage_asserters(6, base)
+        self.assertFalse(all(r["ok"] for r in rs_bad))   # 高危>0 无豁免=fail
+        ex_ok = dict(base, exemption={"approver": "CEO", "reason": "接受", "journal_ref": "j1"})
+        rs_ok = m.run_stage_asserters(6, ex_ok)
+        self.assertTrue(all(r["ok"] for r in rs_ok))     # 具名豁免=过
+
+    def test_stage8_vs_9_boundary(self):
+        # 段8=验证窗开（非窗内完）；段9=窗内 check
+        rs8 = m.run_stage_asserters(8, {"deploy_assets": {"tag": "v1"}, "assets_ok": True, "slo_observing": True})
+        self.assertTrue(all(r["ok"] for r in rs8))
+        rs8_no = m.run_stage_asserters(8, {"deploy_assets": {"tag": "v1"}, "assets_ok": True, "slo_check_ok": True})
+        self.assertFalse(all(r["ok"] for r in rs8_no))   # 窗内 check 不充窗开
+        rs9 = m.run_stage_asserters(9, {"post_readings": "p", "slo_check_ok": True})
+        self.assertTrue(all(r["ok"] for r in rs9))
+
+    def test_stage10_receipts_complete(self):
+        rs_bad = m.run_stage_asserters(10, {"delivery_pkg": {"artifact_ref": "p"}, "closeout_vol": "c",
+                                            "stage_receipts": [1, 2, 3]})
+        self.assertFalse(all(r["ok"] for r in rs_bad))   # 回执不齐=fail
 

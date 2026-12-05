@@ -266,50 +266,66 @@ def assert_stage4_coding(ctx: dict) -> list[dict]:
 
 
 def assert_stage5_verify(ctx: dict) -> list[dict]:
-    """段5：STE 用例集全过+缺陷清单闭环。"""
+    """段5 VERIFY（合卷 a20de68aa）：测试报告+缺陷清单/门=STE 用例集全过/核签=STE。"""
+    rep = ctx.get("test_report") if isinstance(ctx.get("test_report"), dict) else {}
     return [
+        _ok("test_report_ref", bool(rep.get("artifact_ref")), "测试报告 artifact_ref 缺（回执三件）"),
         _ok("ste_suite_all_pass", bool(ctx.get("ste_suite_ok")), "用例非全过"),
         _ok("defects_closed", int(ctx.get("defects_open") or 0) == 0, "缺陷未闭环"),
+        _ok("defects_list_field", ("defects" in ctx) or ("defects" in rep), "缺陷清单字段缺"),
     ]
 
 
 def assert_stage6_redteam(ctx: dict) -> list[dict]:
-    """段6：对抗扫描 done+critical=0。"""
+    """段6 REDTEAM：报告+分级/门=高危 0 或具名豁免（无具名=fail-closed）/核签=裁判席。"""
+    rep = ctx.get("redteam_report") if isinstance(ctx.get("redteam_report"), dict) else {}
+    ex = ctx.get("exemption") if isinstance(ctx.get("exemption"), dict) else None
+    crit = int(ctx.get("critical_n") or 0)
+    ex_named = bool(ex and str(ex.get("approver") or "").strip() and str(ex.get("reason") or "").strip()
+                    and str(ex.get("journal_ref") or "").strip())
     return [
-        _ok("scan_done", bool(ctx.get("redteam_done")), "扫描未完成"),
-        _ok("critical_zero", int(ctx.get("critical_n") or 0) == 0, "critical>0"),
+        _ok("redteam_report_ref", bool(rep.get("artifact_ref")), "红队报告 artifact_ref 缺"),
+        _ok("critical_zero_or_named_exemption", crit == 0 or ex_named, "高危>0 且无具名豁免（fail-closed）"),
     ]
 
 
 def assert_stage7_qa(ctx: dict) -> list[dict]:
-    """段7：评分门≥阈值（默认 80）。"""
+    """段7 QA：质量读数/评分阈值+门禁 pass/核签=QA 席。"""
     thr = float(ctx.get("threshold") or 80)
     sc = ctx.get("qa_score")
-    return [_ok("qa_score_ge_threshold", isinstance(sc, (int, float)) and float(sc) >= thr,
-                f"qa_score={sc} < {thr}")]
+    return [
+        _ok("qa_score_ge_threshold", isinstance(sc, (int, float)) and float(sc) >= thr, f"qa_score={sc} < {thr}"),
+        _ok("qa_gate_pass", bool(ctx.get("qa_gate_ok")), "质量门禁未 pass"),
+    ]
 
 
 def assert_stage8_deployment(ctx: dict) -> list[dict]:
-    """段8：部署资产校验+验证窗启动。"""
+    """段8 DEPLOYMENT：tag/manifest+部署验证读/门=资产校验+SLO 观测启动（验证窗开≠窗内完·窗内=S9）。"""
+    assets = ctx.get("deploy_assets") if isinstance(ctx.get("deploy_assets"), dict) else {}
     return [
+        _ok("deploy_tag_or_manifest", bool(assets.get("tag") or assets.get("manifest")), "tag/manifest 缺"),
         _ok("assets_verified", bool(ctx.get("assets_ok")), "资产校验未过"),
-        _ok("verify_window_started", bool(ctx.get("verify_window")), "验证窗未启动"),
+        _ok("slo_observing_started", bool(ctx.get("slo_observing")), "SLO 观测未启动（验证窗开面）"),
     ]
 
 
 def assert_stage9_assurance(ctx: dict) -> list[dict]:
-    """段9：SLO/监控/告警读数齐+阻断=0。"""
+    """段9 ASSURANCE：后验读数/门=SLO 监控 check（窗内验证·S8/S9 边界不混）/核签=运行席。"""
     return [
-        _ok("slo_readings_present", bool(ctx.get("slo_readings")), "SLO 读数缺"),
+        _ok("post_readings_present", bool(ctx.get("post_readings")), "后验观测读数缺"),
+        _ok("slo_window_check_ok", bool(ctx.get("slo_check_ok")), "SLO 窗内 check 未过"),
         _ok("blockers_zero", int(ctx.get("blockers_n") or 0) == 0, "阻断>0"),
     ]
 
 
 def assert_stage10_delivery(ctx: dict) -> list[dict]:
-    """段10：全分支过+交付项齐（销账 BOD 面）。"""
+    """段10 DELIVERY：交付包+收口卷/门=全链 1-9 回执齐/核签=CEO-COS/回执+销账。"""
+    pkg = ctx.get("delivery_pkg") if isinstance(ctx.get("delivery_pkg"), dict) else {}
+    receipts = ctx.get("stage_receipts") if isinstance(ctx.get("stage_receipts"), list) else []
     return [
-        _ok("all_branches_pass", bool(ctx.get("all_branches_ok")), "非全分支过"),
-        _ok("deliverables_complete", bool(ctx.get("deliverables")), "交付项不齐"),
+        _ok("delivery_pkg_ref", bool(pkg.get("artifact_ref")), "交付包 artifact_ref 缺"),
+        _ok("closeout_vol_present", bool(ctx.get("closeout_vol")), "收口卷缺"),
+        _ok("all_stage_receipts_1_9", len(receipts) >= 9, f"全链回执不齐（{len(receipts)}/9）"),
     ]
 
 
