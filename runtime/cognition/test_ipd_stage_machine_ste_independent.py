@@ -76,14 +76,22 @@ class SteBoundaryCases(unittest.TestCase):
         self.assertEqual(st["current_stage"], 2, "倒退拒后 stage 不变")
 
     def test_s7_corrupt_state_failclosed(self):
-        """坏卷：非零退出=fail-closed 方向（实况细档：异常退出 1 非设计退出码 2——如实注候 v1）。"""
+        """坏卷：设计码 2+具名 state_corrupt（CTO 2026-12-05 判 a·三态语义 0=ok/1=bug/2=业务拒）。"""
         with tempfile.TemporaryDirectory() as td:
             sp = Path(td) / "ipd-state.json"
             sp.write_text("{bad json", encoding="utf-8")
             r = subprocess.run(
                 [sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "status", "--state", str(sp)],
-                capture_output=True, text=True)
-            self.assertNotEqual(r.returncode, 0, "坏卷须非零退出（禁静默）")
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 2, "坏卷=设计码 2（业务拒·非 bug 码 1）")
+            self.assertEqual(json.loads(r.stdout).get("code"), "state_corrupt", "具名 state_corrupt")
+            # 结构非法同族（JSON 合法但缺 current_stage）
+            sp.write_text('{"other": 1}', encoding="utf-8")
+            r2 = subprocess.run(
+                [sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "status", "--state", str(sp)],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r2.returncode, 2, "结构非法=设计码 2")
+            self.assertEqual(json.loads(r2.stdout).get("code"), "state_corrupt")
 
     def test_s8_reinit_reset(self):
         """重置可重跑（tree-op rollback 面：删状态→init→stage=1）。"""
@@ -95,7 +103,7 @@ class SteBoundaryCases(unittest.TestCase):
             sp.unlink()
             r = subprocess.run(
                 [sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "init",
-                 "--state", str(sp), "--project", "P"], capture_output=True, text=True)
+                 "--state", str(sp), "--project", "P"], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(m.load_state(sp)["current_stage"], 1)
 
