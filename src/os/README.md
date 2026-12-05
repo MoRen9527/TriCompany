@@ -9,10 +9,12 @@
 - **禁写**：`trirmc-os`（旧形仅作一期兼容字段 `legacy_service` 保留于 healthz 响应·模块自述/文档/日志一律用正名）
 - 沿革：本模块起于 TriRMC 仓（DEM-028 单域版·2026-12-04 部署态测试 2026-12-05），CEO 2026-12-05 裁正名独立。
 
-## 归属（A 档定形）
+## 归属（A 档定形·已迁移）
 
-- 先放 `TriRMC/src/os/`（跑位不动·**迁移窗另件候 CTO 估排**——目标 `TriCompany/src/os/`）
-- 模块定名独立于宿主仓：仓归属迁移不改变正名/短形。
+- **终位=`TriCompany/src/os/`**（A 档·CEO 六件序 ②·2026-12-05 迁移落位）——迁形=**复制非移动**：TriRMC/src/os 原面照跑（agent-core 链不阻）·「移动/删源」=二期后单独决策候 CEO。
+- 依赖面随迁：`src/contracts/`（resolver/agent-contract 2 件）·接口相对路径不变。
+- 构建注：`@tricompany/agent-core` 包缺=TS2307 债（dist 11 js emit·运行面可用·候包就绪清债）。
+- 模块定名独立于宿主仓：正名 TriCompany-OS（短形 TCOS）。
 
 ## 服务面（现役形）
 
