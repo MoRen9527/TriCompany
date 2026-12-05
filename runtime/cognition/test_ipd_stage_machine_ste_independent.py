@@ -108,5 +108,102 @@ class SteBoundaryCases(unittest.TestCase):
             self.assertEqual(m.load_state(sp)["current_stage"], 1)
 
 
+class SteStage5to10Cases(unittest.TestCase):
+    """S5-S10 六段正反案（独立形·不复用 FSD 案代码·tree ipd510-2）。"""
+
+    def _names(self, r):
+        return {x['name']: x['ok'] for x in r}
+
+    # ── S5 VERIFY ──
+    def test_s5_pass(self):
+        r = m.assert_stage5_verify({'test_report': {'artifact_ref': 'rep.md'}, 'ste_suite_ok': True,
+                                    'defects_open': 0, 'defects': []})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s5_suite_fail(self):
+        r = self._names(m.assert_stage5_verify({'test_report': {'artifact_ref': 'r'}, 'ste_suite_ok': False,
+                                                'defects_open': 0, 'defects': []}))
+        self.assertFalse(r['ste_suite_all_pass'])
+
+    def test_s5_defects_open_reject(self):
+        r = self._names(m.assert_stage5_verify({'test_report': {'artifact_ref': 'r'}, 'ste_suite_ok': True,
+                                                'defects_open': 2, 'defects': ['d1']}))
+        self.assertFalse(r['defects_closed'])
+
+    # ── S6 REDTEAM（三非空豁免边界）──
+    def test_s6_critical_zero_pass(self):
+        r = m.assert_stage6_redteam({'redteam_report': {'artifact_ref': 'rt.md'}, 'critical_n': 0})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s6_named_exemption_pass(self):
+        r = self._names(m.assert_stage6_redteam({
+            'redteam_report': {'artifact_ref': 'rt.md'}, 'critical_n': 3,
+            'exemption': {'approver': 'CTO', 'reason': 'risk-accepted', 'journal_ref': 'j-1'}}))
+        self.assertTrue(r['critical_zero_or_named_exemption'])
+
+    def test_s6_exemption_missing_journal_reject(self):
+        r = self._names(m.assert_stage6_redteam({
+            'redteam_report': {'artifact_ref': 'rt.md'}, 'critical_n': 3,
+            'exemption': {'approver': 'CTO', 'reason': 'r', 'journal_ref': ''}}))
+        self.assertFalse(r['critical_zero_or_named_exemption'], '缺 journal_ref=不具名=拒')
+
+    def test_s6_no_exemption_reject(self):
+        r = self._names(m.assert_stage6_redteam({'redteam_report': {'artifact_ref': 'rt.md'}, 'critical_n': 3}))
+        self.assertFalse(r['critical_zero_or_named_exemption'])
+
+    # ── S7 QA ──
+    def test_s7_pass(self):
+        r = m.assert_stage7_qa({'qa_score': 85, 'qa_gate_ok': True})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s7_below_threshold_reject(self):
+        r = self._names(m.assert_stage7_qa({'qa_score': 79, 'qa_gate_ok': True}))
+        self.assertFalse(r['qa_score_ge_threshold'])
+
+    def test_s7_non_numeric_reject(self):
+        r = self._names(m.assert_stage7_qa({'qa_score': 'high', 'qa_gate_ok': True}))
+        self.assertFalse(r['qa_score_ge_threshold'])
+
+    # ── S8 DEPLOYMENT ──
+    def test_s8_pass(self):
+        r = m.assert_stage8_deployment({'deploy_assets': {'tag': 'v1'}, 'assets_ok': True, 'slo_observing': True})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s8_manifest_only_no_assets_ok_reject(self):
+        r = self._names(m.assert_stage8_deployment({'deploy_assets': {'manifest': 'm.yaml'}, 'assets_ok': False,
+                                                    'slo_observing': True}))
+        self.assertFalse(r['assets_verified'])
+
+    def test_s8_no_slo_reject(self):
+        r = self._names(m.assert_stage8_deployment({'deploy_assets': {'tag': 'v1'}, 'assets_ok': True,
+                                                    'slo_observing': False}))
+        self.assertFalse(r['slo_observing_started'])
+
+    # ── S9 ASSURANCE ──
+    def test_s9_pass(self):
+        r = m.assert_stage9_assurance({'post_readings': ['p1'], 'slo_check_ok': True, 'blockers_n': 0})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s9_blockers_reject(self):
+        r = self._names(m.assert_stage9_assurance({'post_readings': ['p1'], 'slo_check_ok': True, 'blockers_n': 1}))
+        self.assertFalse(r['blockers_zero'])
+
+    # ── S10 DELIVERY ──
+    def test_s10_pass(self):
+        r = m.assert_stage10_delivery({'delivery_pkg': {'artifact_ref': 'pkg.tar'}, 'closeout_vol': 'v.md',
+                                       'stage_receipts': ['r'] * 9})
+        self.assertTrue(all(x['ok'] for x in r), r)
+
+    def test_s10_receipts_short_reject(self):
+        r = self._names(m.assert_stage10_delivery({'delivery_pkg': {'artifact_ref': 'p'}, 'closeout_vol': 'v',
+                                                   'stage_receipts': ['r'] * 8}))
+        self.assertFalse(r['all_stage_receipts_1_9'], '8/9 拒')
+
+    def test_s10_closeout_missing_reject(self):
+        r = self._names(m.assert_stage10_delivery({'delivery_pkg': {'artifact_ref': 'p'}, 'closeout_vol': '',
+                                                   'stage_receipts': ['r'] * 9}))
+        self.assertFalse(r['closeout_vol_present'])
+
+
 if __name__ == "__main__":
     unittest.main()
