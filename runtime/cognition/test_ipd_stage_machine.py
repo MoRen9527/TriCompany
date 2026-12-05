@@ -1,0 +1,86 @@
+"""ipd_stage_machine 白盒 v0（FSD 自测面·五案；STE 独立复跑件另落 test 同名核对）。
+
+五案（tree-op ipd-sm-1 verify）：
+ ①顺序通过 ②跳段拒 ③门缺断言拒 ④核签缺拒 ⑤journal 三事件（enter/gate/receipt）齐全。
+"""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from runtime.cognition import ipd_stage_machine as m  # noqa: E402
+
+
+class TestIpdStageMachine(unittest.TestCase):
+    def test_1_顺序通过(self):
+        st = m.init_state("P1", "prd-x")
+        ok, code = m.advance(st, 2, [{"name": "wp_exists", "ok": True}], "COS", ["wp.md"])
+        self.assertTrue(ok, code)
+        self.assertEqual(st["current_stage"], 2)
+        self.assertEqual(len(st["history"]), 1)
+
+    def test_2_跳段拒(self):
+        st = m.init_state("P1")
+        ok, code = m.advance(st, 3, [{"name": "x", "ok": True}], "COS", [])
+        self.assertFalse(ok)
+        self.assertIn("stage_jump_rejected", code)
+        self.assertEqual(st["current_stage"], 1)
+
+    def test_3_门缺断言拒(self):
+        st = m.init_state("P1")
+        ok, code = m.advance(st, 2, [], "COS", [])
+        self.assertFalse(ok)
+        self.assertIn("gate_assertions_missing", code)
+        ok2, code2 = m.advance(st, 2, [{"name": "a", "ok": False}], "COS", [])
+        self.assertFalse(ok2)
+        self.assertIn("gate_assertions_failed", code2)
+
+    def test_4_核签缺拒(self):
+        st = m.init_state("P1")
+        ok, code = m.advance(st, 2, [{"name": "a", "ok": True}], "", [])
+        self.assertFalse(ok)
+        self.assertIn("gate_signoff_missing", code)
+
+    def test_5_journal三事件齐全(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            st = m.init_state("P1", "prd-x")
+            m.save_state(td / "s.json", st)
+            ok, code = m.advance(st, 2, [{"name": "a", "ok": True}], "COS", ["out.md"], td)
+            self.assertTrue(ok, code)
+            j = (td / "ipd-journal.jsonl").read_text(encoding="utf-8")
+            self.assertIn('"event": "ipd_gate"', j)
+            self.assertIn('"event": "ipd_stage_enter"', j)
+            self.assertIn('"event": "ipd_receipt"', j)
+            # 六字段超集面：六键齐
+            for ln in j.strip().splitlines():
+                ev = json.loads(ln)
+                for k in ("ts", "stage_from", "stage_to", "assertions", "signer", "artifacts_ref"):
+                    self.assertIn(k, ev, f"{ev.get('event')} 缺 {k}")
+
+    def test_6_CLI_status与advance(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            sp = str(td / "s.json")
+            r = subprocess.run([sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "init",
+                                "--state", sp, "--project", "P1"], cwd=str(Path(__file__).resolve().parents[2]),
+                               capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r2 = subprocess.run([sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "advance",
+                                 "--state", sp, "--to", "2", "--assertions-json",
+                                 '[{"name":"a","ok":true}]', "--signer", "COS", "--batch-dir", str(td)],
+                                cwd=str(Path(__file__).resolve().parents[2]),
+                                capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+            r3 = subprocess.run([sys.executable, "-m", "runtime.cognition.ipd_stage_machine", "status",
+                                 "--state", sp], cwd=str(Path(__file__).resolve().parents[2]),
+                                capture_output=True, text=True, encoding="utf-8", timeout=60)
+            self.assertIn('"current_stage": 2', r3.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
