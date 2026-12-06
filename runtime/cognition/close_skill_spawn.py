@@ -487,8 +487,12 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                 _reds.append(f"空证 verify items {len(_no_ev)} 条 evidence_ref 空（示例 {_no_ev[:2]}）")
         except Exception:
             pass
+        # P-cos-3（fe2-4 施工·119 本体五条·写序修正）：**contract_ok=null 时红面必须落卷**——
+        # manifest 无 close_contract 块=contract 面不可见，不得静默判绿（红面可见·先门后写语义）。
+        if _cc is None:
+            _reds.append("contract_ok=null（manifest 无 close_contract 块·红面可见性·P-cos-3）")
         _sync = {"contract_ok": (None if _cc is None else bool(_cc.get("ok"))),
-                 "reds": _reds, "ok": not _reds}
+                 "reds": list(_reds), "ok": not _reds}
         sheet["contract_sync"] = _sync
         out["contract_sync"] = _sync
         # ── C 组（CTO 18:07 复工令）：close 面三校验（cto-12/13/5）─────────────────
