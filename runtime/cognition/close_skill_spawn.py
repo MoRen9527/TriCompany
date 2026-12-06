@@ -135,8 +135,9 @@ def _consecutive_null_balance(run_dir: Path) -> int:
 
 
 def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
-    """CTO 2026-12-06 7008b0559 §二（成本门·正式）：预发布 run 无 CFO 预授权面=拒
-    （cost_preauth_missing）；单次 ≤10 CNY（run 累计超=即停等批 cost_cap_exceeded）。"""
+    """CTO 2026-12-06 7008b0559 §二+16:26 对齐（CFO 件形 3f386717e）：预授权面**四态判**——
+    missing（件缺/approved_by 缺）／expired（expires_at 过期）／run_id_mismatch（件 run_id 与 run 不符）／
+    cap_exceeded（run 累计 > cap_cny·单次 ≤10 CNY 版本层闸不可放大）。金额字段统一读 cap_cny。"""
     fp = run_dir / _COST_PREAUTH_NAME
     if not fp.is_file():
         return {"ok": False, "code": "cost_preauth_missing",
@@ -147,6 +148,23 @@ def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
         return {"ok": False, "code": "cost_preauth_missing", "detail": f"预授权件不可解析: {e}"}
     if not isinstance(doc, dict) or not str(doc.get("approved_by") or "").strip():
         return {"ok": False, "code": "cost_preauth_missing", "detail": "预授权面 approved_by 缺"}
+    # expired 态（expires_at ISO 形·坏形保守=mismatch 面拒）
+    _exp = str(doc.get("expires_at") or "").strip()
+    if _exp:
+        try:
+            from datetime import datetime as _dtt, timezone as _tz
+            _e = _dtt.fromisoformat(_exp.replace("Z", "+00:00"))
+            if _e.tzinfo is None:
+                _e = _e.replace(tzinfo=_tz.utc)
+            if _e < _dtt.now(_tz.utc):
+                return {"ok": False, "code": "cost_preauth_expired", "detail": f"预授权已过期（{_exp}）"}
+        except Exception:
+            return {"ok": False, "code": "cost_preauth_missing", "detail": f"expires_at 坏形: {_exp!r}"}
+    # run_id_mismatch 态（件面 run_id 在且与传入不符）
+    _prid = str(doc.get("run_id") or "").strip()
+    if _prid and str(run_id or "").strip() and _prid != str(run_id).strip():
+        return {"ok": False, "code": "cost_preauth_run_id_mismatch",
+                "detail": f"预授权 run_id={_prid!r} ≠ {run_id!r}"}
     total = 0.0
     try:
         for name in (_COST_LOG_NAME, _MOCK_COST_LOG_NAME):
@@ -164,7 +182,8 @@ def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
                     pass
     except Exception:  # noqa: BLE001
         total = 0.0
-    cap = float(doc.get("cap_cny") if isinstance(doc.get("cap_cny"), (int, float)) else _SINGLE_RUN_CAP_CNY)
+    _cap_v = doc.get("cap_cny")   # CTO 16:26：金额字段统一 cap_cny
+    cap = float(_cap_v if isinstance(_cap_v, (int, float)) else _SINGLE_RUN_CAP_CNY)
     cap = min(cap, _SINGLE_RUN_CAP_CNY)   # 版本层闸不可由预授权面放大超 10
     if total > cap:
         return {"ok": False, "code": "cost_cap_exceeded",
