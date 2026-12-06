@@ -1165,3 +1165,16 @@ class TierIsolationPrevTest(unittest.TestCase):
         r = check_ceo_ruling(str(td), current_run_dir=str(cur))
         self.assertEqual(r.get("state"), "awaiting-ruling")
         self.assertFalse(r.get("ok"))
+    def test_x_invalidated_prev_excluded(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        d = self._mk(td, "shot-old")
+        (d / "INVALIDATED-dev-stage-artifact.md").write_text("void", encoding="utf-8")
+        cur = self._mk(td, "shot-cur")
+        r = check_ceo_ruling(str(td), current_run_dir=str(cur))
+        # 作废 prev 排除→无 prev→skip（拍链面·无同[无 manifest]有效 prev）
+        self.assertEqual(r.get("state"), "skip")
+        self.assertTrue(r.get("ok"))
+

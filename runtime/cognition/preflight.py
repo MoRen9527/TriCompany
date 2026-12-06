@@ -405,6 +405,13 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
                 _cand_tier = None
             if _cand_tier != "prerelease":
                 continue
+        # CTO 19:06 X 并入（COS 建议采）：INVALIDATED-*.md 标记 prev 排除（作废件不入 prev·
+        # 与 charter 联锁作废识别同族·双保险）
+        try:
+            if any(n2.startswith("INVALIDATED-") for n2 in [e2.name for e2 in d.iterdir()]):
+                continue
+        except Exception:
+            pass
         pf = d / "preflight.json"
         close = d / "close.json"
         if (d.is_dir() and pf.is_file() and pf.stat().st_size > 0
