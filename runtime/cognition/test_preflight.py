@@ -1093,3 +1093,38 @@ class MockRoundExclusionTest(unittest.TestCase):
         self.assertIn("no previous run", r.get("detail") or "")
         # COS 负例 a 留痕面（CTO 18:28 一补）：skip detail 注 prev_mock_skipped（不静默）
         self.assertIn("prev_mock_skipped", r.get("detail") or "")
+
+
+class PrereleasePrevExemptTest(unittest.TestCase):
+    """CTO 2026-12-06 19:02 裁：prev manifest tier=prerelease 无 ruling=skip（研发链无拍链前科）。"""
+
+    def _mk(self, root, name, manifest=None):
+        d = root / name
+        d.mkdir(parents=True)
+        (d / "preflight.json").write_text('{"x":1}', encoding="utf-8")
+        (d / "close.json").write_text("{}", encoding="utf-8")
+        if manifest:
+            (d / "version-manifest.json").write_text(__import__("json").dumps(manifest), encoding="utf-8")
+        return d
+
+    def test_prerelease_prev_skips(self):
+        import json as _j
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk(td, "run-pre", {"tier": "prerelease", "mock": False, "version": "1.0.0", "dirs": []})
+        r = check_ceo_ruling(str(td))
+        self.assertEqual(r.get("state"), "skip")
+        self.assertTrue(r.get("ok"))
+        self.assertIn("prev_prerelease_no_ruling", r.get("detail") or "")
+
+    def test_shot_chain_prev_still_awaiting(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk(td, "run-shot")
+        r = check_ceo_ruling(str(td))
+        self.assertEqual(r.get("state"), "awaiting-ruling")
+        self.assertFalse(r.get("ok"))

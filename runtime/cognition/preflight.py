@@ -458,6 +458,21 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
         reading["prev_partial"] = True
     ruling_path = prev_dir / "ceo-ruling.json"
     if not ruling_path.is_file():
+        # CTO 2026-12-06 19:02 裁（prerelease prev 豁免·轮间语义分域）：prev manifest tier=prerelease
+        # （研发/预发布链·非拍链）→prev 无 ceo-ruling=skip 注 ok=True（研发链无裁决前科·非 fail）；
+        # 真拍链 prev（无 manifest/tier≠prerelease）无 ruling→仍 awaiting（闸零削弱）。
+        _prev_prerelease = False
+        try:
+            _pvmf = prev_dir / "version-manifest.json"
+            if _pvmf.is_file():
+                _prev_prerelease = str(_json.loads(_pvmf.read_text(encoding="utf-8")).get("tier") or "") == "prerelease"
+        except Exception:
+            _prev_prerelease = False
+        if _prev_prerelease:
+            reading["state"] = "skip"
+            reading["ok"] = True
+            reading["detail"] = (f"prev_prerelease_no_ruling: {prev_dir.name} tier=prerelease（研发链无拍链前科·裁决门=拍链轮间语义·skip 正形）")
+            return _mk_note(reading)
         reading["state"] = "awaiting-ruling"
         reading["ok"] = False
         age_h = None
