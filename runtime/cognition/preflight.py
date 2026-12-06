@@ -359,8 +359,29 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
     _self_name = Path(current_run_dir).name if current_run_dir else None
     candidates = []          # 完整轮（pf>0+close）=「上轮」正身候选
     partial_candidates = []  # DP-031 R2：残拍（pf>0·无 close）——不作完整轮 prev，但裁决状态继承
+    _mock_prev_skipped: list = []   # CTO 18:26/COS a：mock 轮排除留痕
+    def _mk_note(rd: dict) -> dict:
+        """CTO 18:28 一补（COS a 留痕面）：mock 轮排除注（可审计·不静默）。"""
+        if _mock_prev_skipped:
+            rd["prev_mock_skipped"] = {"count": len(_mock_prev_skipped), "names": _mock_prev_skipped[:3]}
+        return rd
     for d in root.iterdir():
         if _self_name and d.name == _self_name:
+            continue
+        # CTO 2026-12-06 18:26 裁（轮间隔离·mock 轮排除）：devmock- 前缀/manifest.mock=true→
+        # CTO 2026-12-06 18:26 裁（轮间隔离·mock 轮排除）：devmock- 前缀/manifest.mock=true→
+        # 不入 candidates 亦不入 partial_candidates（mock 轮不作真跑 prev）——
+        # COS 负例 a：留痕不静默（_mock_prev_skipped 计数→reading 注 prev_mock_skipped）
+        _d_mock = d.name.startswith("devmock-")
+        if not _d_mock:
+            try:
+                _vmf = d / "version-manifest.json"
+                if _vmf.is_file():
+                    _d_mock = bool(_json.loads(_vmf.read_text(encoding="utf-8")).get("mock")) is True
+            except Exception:
+                _d_mock = False
+        if _d_mock:
+            _mock_prev_skipped.append(d.name)
             continue
         pf = d / "preflight.json"
         close = d / "close.json"
@@ -387,7 +408,9 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
                 continue
     if not candidates and not partial_candidates:
         reading["detail"] = "no previous run（首拍/空 runs·skip 注）"
-        return reading
+        if _mock_prev_skipped:
+            reading["detail"] += f"（prev_mock_skipped×{len(_mock_prev_skipped)}: {_mock_prev_skipped[:3]}——mock 轮不入 prev·留痕）"
+        return _mk_note(reading)
     # DP-031 R2（CTO 2026-11-23）：残拍不作完整轮 prev（防滚雪球保留），
     # 但其裁决状态继承——最新者（含残拍）为门对象：残拍无判→awaiting（exit4 不放行）；
     # 残拍已判→按其裁（非忽略回退更早轮）。
@@ -427,7 +450,7 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
         reading["ok"] = True
         reading["detail"] = (f"prev 候选全部无 ruling 且超 {_stale_min:g}min → 跳过失败轮"
                              "（续最后成功轮·无更早成功轮=skip 注·非静默放行）")
-        return reading
+        return _mk_note(reading)
     _latest_mtime, prev_dir = _chosen
     is_partial = any(d == prev_dir for _m, d in partial_candidates)
     reading["prev_run_dir"] = prev_dir.name
@@ -469,14 +492,14 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             except Exception as e:  # noqa: BLE001 — 催办面零炸段
                 reading["escalate_notify_failures"] = [
                     {"status": "escalate_path_failed", "error": str(e)[:200]}]
-        return reading
+        return _mk_note(reading)
     try:
         ruling = _json.loads(ruling_path.read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001 — 签批件坏=保守拦（不硬跑）
         reading["state"] = "awaiting-ruling"
         reading["ok"] = False
         reading["detail"] = f"ceo-ruling.json unparsable: {e}（保守拦·候值席勘正）"
-        return reading
+        return _mk_note(reading)
     decision = str(ruling.get("decision", "")).strip().lower()
     reading["ruling_ref"] = ruling.get("ruling_ref")
     reading["signed_at"] = ruling.get("signed_at")
@@ -495,14 +518,14 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
         _miss = [k for k, v in (("run_id", _rid), ("round_count", _rc), ("signed_at", _sig)) if not v]
         reading["detail"] = (f"三绑缺字段 {_miss}——旧 continue 作废需重签"
                             "（DP-030 三绑·T2a 全字段）")
-        return reading
+        return _mk_note(reading)
     if _rid != prev_dir.name:
         # ① 跨 run 件拒（件须属上轮 run_dir 正身）
         reading["state"] = "awaiting-ruling"
         reading["ok"] = False
         reading["detail"] = (f"跨 run 件拒：件 run_id={_rid!r} ≠ prev={prev_dir.name!r}"
                             "（DP-030 三绑）")
-        return reading
+        return _mk_note(reading)
     _consumed_marker = prev_dir / ".ceo-ruling-consumed.json"
     if _consumed_marker.is_file():
         # ② 一纸一轮：已消费=absent fail-closed（绝不放行）；T2a：消费戳 run_id 对表
@@ -521,7 +544,7 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             reading["refusal"] = "consumed"
             reading["detail"] = (f"已消费件拒：{prev_dir.name} 的 ruling 已被消费"
                                 f"（{_consumed_marker.name}·一纸一轮·DP-030）")
-        return reading
+        return _mk_note(reading)
     # ③ round_count 单调（T2a）：本件 round_count 须 ≥ 更早轮已签件的 round_count（防重用/倒退）
     try:
         _earlier = []
@@ -546,7 +569,7 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             reading["refusal"] = "round-count-regression"
             reading["detail"] = (f"round_count 倒退：本件 {_rc} < 更早轮 max {max(_earlier)}"
                                 "（T2a 单调·防重用）")
-            return reading
+            return _mk_note(reading)
     except Exception:  # noqa: BLE001 — 单调面零炸段
         pass
     if decision == "continue":
@@ -557,7 +580,7 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             # 急红处置（2026-12-06·BOD 报真根被 tick 探针消费）：**探针只读变体**——
             # dry_run=True 判 continue 但**不写消费戳**（探针面与消费面分离·真根裁决件保全）。
             reading["detail"] += "（dry-run·不写消费戳·探针只读面）"
-            return reading
+            return _mk_note(reading)
         try:
             _consumed_marker.write_text(_json.dumps({
                 "consumed_by": _self_name,
@@ -568,8 +591,8 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             reading["state"] = "awaiting-ruling"
             reading["ok"] = False
             reading["detail"] = f"消费戳写入失败（保守拦·DP-030）: {_e}"
-            return reading
-        return reading
+            return _mk_note(reading)
+        return _mk_note(reading)
     if decision == "terminate":
         reading["state"] = "terminated"
         reading["ok"] = False
@@ -577,11 +600,11 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             f"ruling=terminate（{prev_dir.name}·exit 5——job 停用面=值席执行 "
             "cron disable·preflight 落 terminated 态）"
         )
-        return reading
+        return _mk_note(reading)
     reading["state"] = "awaiting-ruling"
     reading["ok"] = False
     reading["detail"] = f"decision={decision!r} 非二值域（保守拦·候值席勘正）"
-    return reading
+    return _mk_note(reading)
 
 
 def check_model_supply(agent_url: str, timeout_s: int = 90) -> dict:

@@ -1055,3 +1055,41 @@ class PreflightMockExemptTest(unittest.TestCase):
         from runtime.cognition.preflight import check_ceo_ruling
         r = check_ceo_ruling(None)
         self.assertNotIn("preflight_mock_skipped", r["detail"])
+
+
+class MockRoundExclusionTest(unittest.TestCase):
+    """CTO 2026-12-06 18:26 裁（轮间隔离）：mock 轮不入 prev candidates。"""
+
+    def _mk_round(self, root, name):
+        d = root / name
+        d.mkdir(parents=True)
+        (d / "preflight.json").write_text('{"x":1}', encoding="utf-8")
+        (d / "close.json").write_text("{}", encoding="utf-8")
+        return d
+
+    def test_mock_round_excluded_real_prev_found(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk_round(td, "devmock-r1")
+        real = self._mk_round(td, "run-real")
+        r = check_ceo_ruling(str(td))
+        # prev=真轮 run-real（mock 轮被排除）——无裁决件=awaiting（闸保护不削弱·COS 负例 b）
+        self.assertIn("run-real", str(r.get("detail") or ""))
+        self.assertEqual(r.get("state"), "awaiting-ruling")
+        self.assertFalse(r.get("ok"))
+        # 有真轮面亦注（可审计）：prev_mock_skipped 键在
+        self.assertEqual((r.get("prev_mock_skipped") or {}).get("count"), 1)
+
+    def test_all_mock_rounds_skip(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk_round(td, "devmock-a")
+        r = check_ceo_ruling(str(td))
+        self.assertEqual(r.get("state"), "skip")
+        self.assertIn("no previous run", r.get("detail") or "")
+        # COS 负例 a 留痕面（CTO 18:28 一补）：skip detail 注 prev_mock_skipped（不静默）
+        self.assertIn("prev_mock_skipped", r.get("detail") or "")
