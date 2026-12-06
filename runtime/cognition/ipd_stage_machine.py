@@ -253,15 +253,23 @@ def assert_stage3_designing(ctx: dict) -> list[dict]:
 
 
 def assert_stage4_coding(ctx: dict) -> list[dict]:
-    """段4（精化·CTO 16:53 单）：a 十段链接入点（链在跑·不改链）b build 六族复用 c 单测门 d 分支签发。
-    ctx: {chain{running,run_id}, build_assertions_ok, unit_gate_ok, branch}。"""
+    """段4（精化·CTO 16:53 单）：a 十段链接入点（链在跑·不改链）b build 六族复用 c 单测门 d 分支签发
+    e（CEO 12-06 B5 令·CODING 入口闸）：分流表 dispensed_items[] 须在·每项归属 owner 须非空——缺/空=fail-closed。
+    ctx: {chain{running,run_id}, build_assertions_ok, unit_gate_ok, branch, dispensed_items[{id, owner}]}。"""
     chain = ctx.get("chain") if isinstance(ctx.get("chain"), dict) else {}
+    disp = ctx.get("dispensed_items")
+    disp_ok = isinstance(disp, list) and len(disp) > 0
+    owners_ok = disp_ok and all(
+        isinstance(it, dict) and str(it.get("owner") or "").strip() for it in disp
+    )
     return [
         _ok("chain_running", bool(chain.get("running")), "十段链未在跑（run 状态面）"),
         _ok("chain_run_id_ref", bool(chain.get("run_id")), "链 run_id 引用缺"),
         _ok("build_assertions_green", bool(ctx.get("build_assertions_ok")), "build 六族非全绿"),
         _ok("unit_gate_passed", bool(ctx.get("unit_gate_ok")), "单测门未过"),
         _ok("branch_issued", bool(ctx.get("branch")), "分支未签发"),
+        _ok("dispensed_items_present", disp_ok, "分流表 dispensed_items[] 缺（B5 入口闸 fail-closed）"),
+        _ok("dispensed_owners_all", owners_ok, "分流项归属 owner 不全（B5 入口闸 fail-closed）"),
     ]
 
 

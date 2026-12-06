@@ -97,6 +97,7 @@ class TestPerStageAsserters(unittest.TestCase):
            "codegraph": {"modules_consistent": True, "refs": ["graph://m1"]},
            "chain": {"running": True, "run_id": "r1"},
            "build_assertions_ok": True, "unit_gate_ok": True,
+           "dispensed_items": [{"id": "d1", "owner": "m-cto"}, {"id": "d2", "owner": "m-cos"}],
            "branch": "b", "ste_suite_ok": True, "defects_open": 0, "redteam_done": True,
            "critical_n": 0, "qa_score": 85, "assets_ok": True, "verify_window": True,
            "slo_readings": "r", "blockers_n": 0, "all_branches_ok": True, "deliverables": True,
@@ -117,7 +118,26 @@ class TestPerStageAsserters(unittest.TestCase):
     def test_stage4_reuses_build_faces(self):
         rs = m.run_stage_asserters(4, {})
         names = {r["name"] for r in rs if not r["ok"]}
-        self.assertEqual(names, {"chain_running", "chain_run_id_ref", "build_assertions_green", "unit_gate_passed", "branch_issued"})
+        self.assertEqual(names, {"chain_running", "chain_run_id_ref", "build_assertions_green",
+                                 "unit_gate_passed", "branch_issued",
+                                 "dispensed_items_present", "dispensed_owners_all"})
+
+    def test_stage4_b5_dispensed_gate(self):
+        base = {"chain": {"running": True, "run_id": "r"}, "build_assertions_ok": True,
+                "unit_gate_ok": True, "branch": "b"}
+        # 缺分流表=fail-closed
+        rs = m.run_stage_asserters(4, dict(base))
+        bad = {r["name"] for r in rs if not r["ok"]}
+        self.assertIn("dispensed_items_present", bad)
+        self.assertIn("dispensed_owners_all", bad)
+        # 空 owner=fail-closed
+        rs2 = m.run_stage_asserters(4, dict(base, dispensed_items=[{"id": "d1", "owner": ""}]))
+        bad2 = {r["name"] for r in rs2 if not r["ok"]}
+        self.assertNotIn("dispensed_items_present", bad2)
+        self.assertIn("dispensed_owners_all", bad2)
+        # 全 owner=过
+        rs3 = m.run_stage_asserters(4, dict(base, dispensed_items=[{"id": "d1", "owner": "m-cos"}]))
+        self.assertTrue(all(r["ok"] for r in rs3), f"{rs3}")
 
     def test_stage7_threshold(self):
         rs = m.run_stage_asserters(7, {"qa_score": 70})
