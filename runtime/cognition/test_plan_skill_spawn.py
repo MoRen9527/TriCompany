@@ -738,3 +738,9 @@ class TreeNamesPromptTest(unittest.TestCase):
         v = m._plan_level_violations(sheet)
         self.assertTrue(any("contradiction)" in x for x in v))
 
+    def test_prompt_embeds_raci_waiver_note(self):
+        p = m._build_plan_prompt("cos", "r1", "/nonexistent-run", tmv_root=None)
+        self.assertIn("RACI 豁免注", p)
+        self.assertIn("no_raci_mapping", p)
+        self.assertIn("不判 item6 缺口", p)
+

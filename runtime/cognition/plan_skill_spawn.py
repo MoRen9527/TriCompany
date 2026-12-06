@@ -368,11 +368,11 @@ def _validate_raci(plan_doc: dict, r12_targets: set | None = None) -> list[str]:
         if k in raci:
             continue
         if _exempt_re.match(str(k)):
-            notes.append(k)
+            notes.append(f"no_raci_mapping: {k} 无 RACI 键·R12 外注")   # CTO 12-07：具名理由·承真实数据态不掩
         elif r12_targets is None or k in r12_targets:
             missing_cov.append(k)
         else:
-            notes.append(k)
+            notes.append(f"no_raci_mapping: {k} 无 RACI 键·R12 外注")   # CTO 12-07：具名理由·承真实数据态不掩
     if notes:
         plan_doc["no_raci_mapping"] = notes
         plan_doc["raci_scope"] = "r12-subset"
@@ -659,6 +659,9 @@ def _build_plan_prompt(seat: str, run_id: str, run_dir, extra_hint: str = "",
     names = sorted(_tree_name_set(tmv_root))
     # CTO 2026-12-06 11:47 裁（第二半·输出侧）：keep/migrate 必填列 schema 句（输入清单+输出约束成对）
     # CTO 2026-12-06 11:53 裁（verdict 判定·禁保守 fail）：
+    raci_block = ("【RACI 豁免注（CTO 12-06）】树面无 RACI 键的树不判 item6 缺口——校验侧以具名理由注 " +
+                  "no_raci_mapping: <树名> 无 RACI 键·R12 外注（承认真实数据态·具名不掩）；" +
+                  "你面 plan 无需为无键树编造 RACI 键。" + chr(10))
     verdict_block = ("【verdict 判定（硬约束·CTO 12-06）】**verdict=pass 当且仅当**三项全足："
                      "①counts 四键齐且与数组对账一致 ②bidirectional_ok=true ③keep/migrate 列全（树名清单名齐）；"
                      "三项全足即 pass（**禁保守 fail**）；任一不足=如实在 reasons 注明（不编造）。" + chr(10))
@@ -675,6 +678,7 @@ def _build_plan_prompt(seat: str, run_id: str, run_dir, extra_hint: str = "",
             + tree_block
             + out_block
             + verdict_block
+            + raci_block
             + (_owner_map_prompt_block(owner_map) if owner_map else "")
             + extra_hint)
 
