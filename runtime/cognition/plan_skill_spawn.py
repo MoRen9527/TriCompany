@@ -646,19 +646,31 @@ def _fill_owner_from_r12(plan_doc: dict, owner_map: dict) -> int:
 
 def _build_plan_prompt(seat: str, run_id: str, run_dir, extra_hint: str = "",
                        prompt_head: str | None = None,
-                       owner_map: dict | None = None) -> str:
-    """plan prompt 构造单一源（R12：owner 映射段注入——可测面）。"""
+                       owner_map: dict | None = None,
+                       tmv_root: str | None = None) -> str:
+    """plan prompt 构造单一源（R12：owner 映射段注入——可测面）。
+    CTO 2026-12-06 11:40 裁 a：嵌树名清单（_tree_name_set 同源·keep/migrate item_id 必逐字）——
+    生成面契约补全（校验面 _tree_name_set 已证树名源必要·本函数补生成面注入缺环）。"""
     base = prompt_head if prompt_head else _PLAN_PROMPT_HEAD
-    return (base % seat.upper() + f"run_id={run_id} run_dir={run_dir}\n"
+    names = sorted(_tree_name_set(tmv_root))
+    tree_block = ""
+    if names:
+        _nl = chr(10)
+        tree_block = ("【树名清单（硬约束·CTO 12-06）】当前 operating-records 树面全名如下——"
+                      "keep/migrate 的 item_id 必须逐字复制清单名（禁缩写/概括/编造·不符=tree-facts 匹配 miss→段 3 fail-closed）：" + _nl
+                      + _nl.join("- " + n for n in names) + _nl)
+    return (base % seat.upper() + "run_id=" + str(run_id) + " run_dir=" + str(run_dir) + chr(10)
+            + tree_block
             + (_owner_map_prompt_block(owner_map) if owner_map else "")
             + extra_hint)
 
 
 def _spawn_seat(seat: str, run_dir: Path, run_id: str, timeout_s: int = 900,
                 extra_hint: str = "", prompt_head: str | None = None,
-                owner_map: dict | None = None) -> dict:
+                owner_map: dict | None = None, tmv_root: str | None = None) -> dict:
     prompt = _build_plan_prompt(seat, run_id, run_dir, extra_hint=extra_hint,
-                                prompt_head=prompt_head, owner_map=owner_map)
+                                prompt_head=prompt_head, owner_map=owner_map,
+                                tmv_root=tmv_root)
     dsh_bin = os.environ.get("DSH_BIN", "/srv/fleet/dsh/node_modules/.bin/dsh")
     overlay = os.environ.get(
         "DSH_PRESET_OVERLAY", "/home/fleet/.dsh/patches/headless-agentpresets-overlay.yml")
@@ -722,7 +734,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                             "target_pairs": len(_omap.get("by_target") or {})}
     r = _spawn_seat(seat, run_dir, args.run_id, timeout_s=min(args.spawn_timeout, _budget_remaining(_deadline)),
                     prompt_head=(_PLAN_ONLY_PROMPT if PLAN_EXAM_SPLIT else None),
-                    owner_map=_omap)
+                    owner_map=_omap, tmv_root=(getattr(args, "tmv_root", "") or None))
     sheet = _extract_json(r["out"]) if r["rc"] == 0 else None
     # DP-20261123-013 自纠重试一层（CTO 裁②·COO 派工）：非法值→带纠正提示重试一次；
     # 第二次仍非法=fail 如实（fail-closed 不造假·段 3 早停省整轮白跑）。
@@ -738,7 +750,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             r = _spawn_seat(seat, run_dir, args.run_id,
                             timeout_s=min(args.spawn_timeout, _budget_remaining(_deadline)), extra_hint=_hint,
                             prompt_head=(_PLAN_ONLY_PROMPT if PLAN_EXAM_SPLIT else None),
-                            owner_map=_omap)
+                            owner_map=_omap, tmv_root=(getattr(args, "tmv_root", "") or None))
             sheet2 = _extract_json(r["out"]) if r["rc"] == 0 else None
             out["self_correct"] = {"retried": True, "violations_first": _viol[:6]}
             if sheet2 is not None:

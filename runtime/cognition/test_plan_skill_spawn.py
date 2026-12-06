@@ -183,7 +183,7 @@ class ExamSplitTest(unittest.TestCase):
     def test_split_calls_twice_with_distinct_prompts(self):
         calls = []
 
-        def fake(seat, rd, rid, timeout_s=900, extra_hint="", prompt_head=None, owner_map=None):
+        def fake(seat, rd, rid, timeout_s=900, extra_hint="", prompt_head=None, owner_map=None, tmv_root=None):
             calls.append({"rid": rid, "head": prompt_head or m._PLAN_PROMPT_HEAD})
             return {"rc": 0, "out": json.dumps(_sheet([{"id": "O1", "dimension": "d",
                      "assertion": "path_exists:plan.json", "weight": 5}]), ensure_ascii=False), "err": ""}
@@ -464,7 +464,7 @@ class R12SignatureGuardTest(unittest.TestCase):
                           "agent_readings": [], "check_level": "bad"})
         calls = []
         def fake_spawn(seat, run_dir, run_id, timeout_s=None, extra_hint="",
-                       prompt_head=None, owner_map=None):
+                       prompt_head=None, owner_map=None, tmv_root=None):
             calls.append(owner_map)
             return {"rc": 0, "out": bad, "err": ""}
         args = argparse.Namespace(run_dir=str(d), run_id="r1", spawn_timeout=5,
@@ -657,7 +657,7 @@ class E1PlanNoImprovementKeysTest(unittest.TestCase):
         from unittest import mock as _mock
         d = Path(tempfile.mkdtemp())
         def fake_spawn(seat, run_dir, run_id, timeout_s=None, extra_hint="",
-                       prompt_head=None, owner_map=None):
+                       prompt_head=None, owner_map=None, tmv_root=None):
             return {"rc": 0, "out": json.dumps({
                 "plan_version": "1.0.0", "run_id": "r1", "from_week": "W47",
                 "to_week": "W48", "verdict": "pass",
@@ -690,3 +690,22 @@ class E1PlanNoImprovementKeysTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TreeNamesPromptTest(unittest.TestCase):
+    """CTO 2026-12-06 11:40 裁 a：prompt 嵌树名清单（_tree_name_set 同源·keep/migrate 必逐字）。"""
+
+    def test_prompt_embeds_tree_names_and_constraint(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d) / "docs" / "workflow" / "operating-records" / "2026-W49" / "trees"
+            (base / "tree-alpha").mkdir(parents=True)
+            (base / "tree-beta").mkdir(parents=True)
+            p = m._build_plan_prompt("cos", "r1", Path(d) / "run", tmv_root=d)
+            self.assertIn("树名清单", p)
+            self.assertIn("- tree-alpha", p)
+            self.assertIn("- tree-beta", p)
+            self.assertIn("必须逐字复制", p)
+
+    def test_prompt_no_names_when_root_absent(self):
+        p = m._build_plan_prompt("cos", "r1", "/nonexistent-run", tmv_root=None)
+        self.assertNotIn("树名清单", p)
