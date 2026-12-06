@@ -638,8 +638,11 @@ class B2TwoStateAllFieldsTest(unittest.TestCase):
         r12 = {"op-x"}                                    # R12 覆盖集仅 op-x
         bad = m._validate_raci(plan, r12)
         self.assertEqual(bad, [])
-        self.assertEqual(sorted(plan.get("no_raci_mapping")),
-                         ["CARRY-20260728-004", "task-inventory-20261117"])
+        _notes = sorted(plan.get("no_raci_mapping"))
+        self.assertEqual(len(_notes), 2)
+        self.assertTrue(all(n.startswith("no_raci_mapping: ") and "R12 外注" in n for n in _notes))
+        self.assertTrue(any("CARRY-20260728-004" in n for n in _notes))
+        self.assertTrue(any("task-inventory-20261117" in n for n in _notes))
 
     def test_in_r12_item_missing_key_fails(self):
         plan = {"families": [{"family_id": "A", "items": [
