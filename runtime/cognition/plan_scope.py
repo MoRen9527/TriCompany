@@ -1397,6 +1397,23 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     exit_code, plan = run_plan(args)
     out = _json.dumps(plan, ensure_ascii=False, indent=2)
+    # CTO 2026-12-06 12:51 裁 b（patrol_plan CLI 形缺）：CLI 形补产 patrol_plan.cadence_layers
+    # 两节律常量（CEO 6 分钟拍读令固定 6m·duty 15m）——与 plan_skill prompt 硬规格同值单源。
+    try:
+        import json as _pj
+        _pdoc = _pj.loads(out)
+        if isinstance(_pdoc, dict) and "patrol_plan" not in _pdoc:
+            _pdoc["patrol_plan"] = {
+                "who": "duty",
+                "cadence_layers": {
+                    "bod_patrol": {"cadence": "6m"},
+                    "duty_patrol": {"cadence": "15m"},
+                    "note": "两节律不混·H 判据按 seat 比同名层"},
+                "window": {"from": getattr(args, "from_week", ""),
+                           "to": getattr(args, "to_week", "")}}
+            out = _pj.dumps(_pdoc, ensure_ascii=False, indent=2) + chr(10)
+    except Exception:
+        pass  # 形状异常不阻断（原 out 照落）
     run_dir = Path(args.run_dir)
     try:
         run_dir.mkdir(parents=True, exist_ok=True)

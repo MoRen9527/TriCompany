@@ -224,12 +224,11 @@ class V8Item10AcceptanceTest(unittest.TestCase):
     """v8 item10：close-acceptance 三值复算对表（声明 vs 复算两侧值）。"""
 
     def test_build_and_recompute(self):
+        # CTO 12-06 12:52 终裁 a：源改 score/verify 产物（alerts 面废·造 score.json）
         d = Path(tempfile.mkdtemp())
-        (d / "alerts.jsonl").write_text(chr(10).join([
-            json.dumps({"family": "A", "latency_s": 3}),
-            json.dumps({"family": "A", "latency_s": 5}),
-            json.dumps({"family": "B", "latency_s": 2}),
-        ]), encoding="utf-8")
+        (d / "score.json").write_text(json.dumps({
+            "families": [{"family_id": "A"}, {"family_id": "A"}, {"family_id": "B"}],
+            "timing": {"s1": 3, "s2": 5, "s3": 2}}), encoding="utf-8")
         doc = m._build_close_acceptance(d)
         self.assertEqual(doc["total"], 3)
         self.assertEqual(doc["by_family"], {"A": 2, "B": 1})
@@ -238,7 +237,7 @@ class V8Item10AcceptanceTest(unittest.TestCase):
 
     def test_tampered_declaration_rejected(self):
         d = Path(tempfile.mkdtemp())
-        (d / "alerts.jsonl").write_text(json.dumps({"family": "A", "latency_s": 1}), encoding="utf-8")
+        (d / "score.json").write_text(json.dumps({"families": [{"family_id": "A"}]}), encoding="utf-8")
         m._build_close_acceptance(d)
         doc = json.loads((d / "close-acceptance.json").read_text(encoding="utf-8"))
         doc["total"] = 9

@@ -820,29 +820,44 @@ _ALERT_LOG_NAME = "alerts.jsonl"
 
 
 def _build_close_acceptance(run_dir: Path) -> dict:
-    """v8 item10（F→close-acceptance·CTO 字段底线）：对过程数据验收（非重采）——
-    读告警日志复算 {total, by_family, max_latency}·落 close-acceptance.json。"""
+    """CTO 2026-12-06 12:52 终裁 a（**源改**）：复算源由 alerts.jsonl 告警日志→**score/verify 段产物**
+    （设计悖论：零告警正常链→空卷→否决；评分/核验读数才是过程数据正源）。
+    派生面：total=families 条目数·by_family={family_id: score}·max_latency=timing 面（缺=0.0）。
+    L864 空卷禁判 ok **不动**（两源皆缺=source null→no_acceptance_source fail-closed 照拦）。"""
     import datetime as _dt
-    log = run_dir / _ALERT_LOG_NAME
+    src = None
     total = 0
     by_family: dict = {}
     max_latency = 0.0
-    if log.is_file():
-        for line in log.read_text(encoding="utf-8").splitlines():
-            try:
-                rec = _json.loads(line)
-            except Exception:
+    for cand in ("score.json", "verify.json"):
+        fp = run_dir / cand
+        if not fp.is_file():
+            continue
+        try:
+            doc = _json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        fams = doc.get("families") if isinstance(doc, dict) else None
+        if not isinstance(fams, list) or not fams:
+            continue
+        src = str(fp)
+        total = len(fams)
+        for f in fams:
+            if not isinstance(f, dict):
                 continue
-            total += 1
-            fam = str(rec.get("family") or "unknown")
-            by_family[fam] = by_family.get(fam, 0) + 1
+            fid = str(f.get("family_id") or f.get("id") or "unknown")
+            sc = f.get("score")
+            by_family[fid] = sc if isinstance(sc, (int, float)) else by_family.get(fid, 0) + 1
+        tm = doc.get("timing") if isinstance(doc, dict) else None
+        if isinstance(tm, dict):
             try:
-                max_latency = max(max_latency, float(rec.get("latency_s") or 0))
+                max_latency = max(float(v) for v in tm.values() if isinstance(v, (int, float)))
             except Exception:
-                pass
+                max_latency = 0.0
+        break
     doc = {"schema_version": "1.0.0",
            "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
-           "source": str(log) if log.is_file() else None,
+           "source": src,
            "total": total, "by_family": by_family, "max_latency": max_latency}
     (run_dir / "close-acceptance.json").write_text(
         _json.dumps(doc, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
