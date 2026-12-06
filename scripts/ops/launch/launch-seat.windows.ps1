@@ -22,7 +22,7 @@ $ModelTier = Get-SeatModelTier -SeatName $Name -MapFile (Join-Path $PSScriptRoot
 #   （父链旧 env 不重读注册表=标读静默失效真因）——日志行落 .fade\seat-env-sync.log（restart ④消费）。
 $null = Ensure-SeatEnvToken -SeatName $Name
 Remove-Item Env:CLAUDE_CODE_CHILD_SESSION -ErrorAction SilentlyContinue
-Get-ChildItem Env: | Where-Object Name -like "CLAUDE*" | Remove-Item -ErrorAction SilentlyContinue
+# 2026-12-07 修（CTO 白名单清）：原「清全部 CLAUDE*」会误清 CLAUDE_CODE_* 配置族——收窄为单键
 $env:CLAUDE_CODE_FORCE_SESSION_PERSISTENCE = "1"
 # D-102 observe 轮闸日志归席（CTO 派工 2026-11-28 02:30·闸 v1.4 12502f1）：TRI_SEAT_NAME 注入——
 #   闸日志席位字段 env 优先（hook 继承 claude 进程 env·启动器显式注入=子进程可依赖确定值）。
@@ -34,8 +34,11 @@ Set-Location $WorkingDir
 #   （--resume 零命中报「No sessions match」卡席——m-pm 2026-11-01 实证；-n 永远能起）。
 . "$PSScriptRoot\resume-disambig.ps1"
 $sessionCount = Invoke-ResumeDisambig -Name $Name -WorkingDir $WorkingDir
-if ($sessionCount -ge 1) {
-  claude --resume $Name -n $Name --agent $Agent --model $ModelTier --verbose --dangerously-skip-permissions --append-system-prompt-file "$WorkingDir/.claude/compass/$Manual.session.md"
+# 2026-12-07 修（复活卡 picker 根因·BOD/CTO 判据==1）：count==1→--resume <唯一 uuid>（精确·不弹 picker）；
+# count==0 或 count>=2→纯 -n 注册形（歧义拒·不猜·不弹）。原「-ge 1 走名形」=picker 入口（已废）。
+$resumeId = $script:ResumeUniqueId
+if ($resumeId) {
+  claude --resume $resumeId -n $Name --agent $Agent --model $ModelTier --verbose --dangerously-skip-permissions --append-system-prompt-file "$WorkingDir/.claude/compass/$Manual.session.md"
 } else {
   claude -n $Name --agent $Agent --model $ModelTier --verbose --dangerously-skip-permissions --append-system-prompt-file "$WorkingDir/.claude/compass/$Manual.session.md"
 }

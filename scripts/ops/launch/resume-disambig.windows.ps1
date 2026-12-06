@@ -77,6 +77,9 @@ function Invoke-ResumeDisambig {
     [Parameter(Mandatory=$true)][string]$Name,
     [Parameter(Mandatory=$true)][string]$WorkingDir
   )
+  # 2026-12-07 修（复活卡 picker 根因·BOD/CTO）：侧信道输出本域唯一保留会话的 UUID——
+  # 调用方（launch-seat）唯一命中→--resume <uuid>（精确·永不弹 picker）；null→纯 -n 注册形。
+  $script:ResumeUniqueId = $null
   try {
     $projRoot = Join-Path $env:USERPROFILE '.claude\projects'
     if (-not (Test-Path $projRoot)) { return 0 }
@@ -98,7 +101,10 @@ function Invoke-ResumeDisambig {
       }
       $targets.Add([pscustomobject]@{ Path = $f.FullName; InDomain = $inDomain; MTime = $f.LastWriteTime })
     }
-    if ($targets.Count -le 1) { return $targets.Count }
+    if ($targets.Count -le 1) {
+      if ($targets.Count -eq 1) { $script:ResumeUniqueId = [IO.Path]::GetFileNameWithoutExtension($targets[0].Path) }
+      return $targets.Count
+    }
     $keepPaths = @($targets | Where-Object { $_.InDomain } | ForEach-Object { $_.Path })
     if ($keepPaths.Count -eq 0) {
       $keepPaths = @(($targets | Sort-Object MTime -Descending | Select-Object -First 1).Path)
@@ -113,6 +119,7 @@ function Invoke-ResumeDisambig {
       [System.IO.File]::WriteAllText($t.Path, $text.Replace($oldTitle, $newTitle), [System.Text.UTF8Encoding]::new($false))
       "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | archived $Name x$cnt | $(Split-Path (Split-Path $t.Path -Parent) -Leaf) | inDomain=$($t.InDomain) mtime=$($t.MTime.ToString('MM-dd HH:mm'))" | Add-Content -Path $logFile -Encoding UTF8
     }
+    if ($keepPaths.Count -eq 1) { $script:ResumeUniqueId = [IO.Path]::GetFileNameWithoutExtension($keepPaths[0]) }
     return $keepPaths.Count   # 2026-11-01 CEO 令：返回去歧义后剩余唯一候选数（≥1=可 resume；0=零历史走 -n）
   } catch { return 0 }   # fail-open：去歧义自身故障绝不挡启动（返 0=调用方走 -n 注册形，仍能起席）
 }
