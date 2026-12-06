@@ -122,6 +122,38 @@ def evaluate_exam_objective(exam: dict, run_dir: Path) -> dict:
 
 def run_score(args: argparse.Namespace) -> tuple[int, dict]:
     """执行跑分并返回 (exit_code, score dict)。"""
+    # CTO 2026-12-06 16:54 裁（同形第六免）：mock 面=参考分（固定 schema 造数·零 token·不参与晋级）
+    import os as _os_sm
+    _env_m = str(_os_sm.environ.get("FADE_MOCK", "")).lower() in ("1", "true", "yes")
+    _rd_m = str(getattr(args, "run_dir", "") or "")
+    _rd_n = Path(_rd_m).name if _rd_m else ""
+    _man_m = False
+    try:
+        if _rd_m:
+            _vm = Path(_rd_m) / "version-manifest.json"
+            if _vm.is_file():
+                _man_m = bool(_json.loads(_vm.read_text(encoding="utf-8")).get("mock")) is True
+    except Exception:
+        _man_m = False
+    _is_mock = _env_m or str(getattr(args, "run_id", "") or "").startswith("devmock-") or _rd_n.startswith("devmock-") or _man_m
+    if _is_mock:
+        _mock_payload = {
+            "families": [{"family_id": fid, "score": 50} for fid in ("A", "B", "C", "D", "E", "F", "G", "H", "I")],
+            "seat_means": {"a": 50.0, "b": 50.0},
+            "total": 50,
+            "mock_reference": True,
+        }
+        score_mock = {
+            "score_version": SCORE_VERSION,
+            "run_id": str(getattr(args, "run_id", "") or ""),
+            "from_week": str(getattr(args, "from_week", "") or ""),
+            "to_week": str(getattr(args, "to_week", "") or ""),
+            "engine_state": "mock_reference",
+            "check_time": datetime.now(timezone.utc).isoformat(),
+            "score": _mock_payload,
+            "mock_reference_note": "score_mock_reference: mock 参考分不参与晋级（mock_not_promotable 面挡）",
+        }
+        return 0, score_mock
     engine, import_state = probe_score_engine()
     reasons: list[str] = []
     score_payload: dict | None = None

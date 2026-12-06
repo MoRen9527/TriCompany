@@ -243,3 +243,24 @@ class R34ManifestTopLevelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScoreMockReferenceTest(unittest.TestCase):
+    """CTO 2026-12-06 16:54 裁（同形第六免）：score mock 参考分（固定 schema·不参与晋级）。"""
+
+    def test_mock_reference(self):
+        import argparse as _ap
+        import os as _os
+        import tempfile as _tf
+        td = _tf.mkdtemp()
+        args = _ap.Namespace(run_dir=td, run_id="devmock-x", from_week="W49", to_week="W50")
+        _os.environ["FADE_MOCK"] = "1"
+        try:
+            from runtime.cognition import score_cli as _sc
+            rc, sc = _sc.run_score(args)
+        finally:
+            _os.environ.pop("FADE_MOCK", None)
+        self.assertEqual(rc, 0)
+        self.assertEqual(sc.get("engine_state"), "mock_reference")
+        self.assertEqual(sc.get("score", {}).get("total"), 50)
+        self.assertIn("score_mock_reference", sc.get("mock_reference_note", ""))
