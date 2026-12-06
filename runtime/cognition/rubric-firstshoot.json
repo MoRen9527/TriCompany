@@ -25,7 +25,7 @@
     "family_id": "C",
     "family_name": "run id",
     "reading_point": "run id 三处同串（per-run log 目录/聚合文件/close 记录）+正则",
-    "collection_cmd": "ls runs | grep '^shift-W' → RUN_ID → 三处 grep 同串计数=3+正则匹配=3",
+    "collection_cmd": "ls runs | grep -E '^(shift-W|rc[.][0-9]+-ignite)' → RUN_ID → 三处 grep 同串计数=3+正则匹配=3",
     "verdict_rule": "T1-1 定谳（a2c246908 原样）；两线同形",
     "weight": 9,
     "close_layer": "单测金值案+生产面首拍",

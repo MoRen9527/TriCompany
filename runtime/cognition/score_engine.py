@@ -72,6 +72,8 @@ _RUBRIC_FILE = Path(__file__).resolve().parent / "rubric-firstshoot.json"
 
 # T1-1 run id 正则（a2c246908 原样；2026-11-21 P1 修形：接受 -loop 段——CEO 令⑤ D8 折算根因消除；
 # 2026-12-06 19:17 T1-1 扩段（CTO 裁）：并列 rc.<n>-ignite 形（版本分层预发布 run_id 正形·run_id 保 CFO 锚零动）
+#   标尺同步（CTO 19:19 裁·四处一笔）：rubric-firstshoot.json collection_cmd+score_rubric L83/L86
+#   文案随同笔同步（评分规则不变·标尺一致防判卷席读旧形）
 _RUN_ID_RE = re.compile(r"^(shift-W\d+(-loop|-ignite|-official|-resume\d*)?|rc\.\d+-ignite)-\d{8}T\d{6}Z$")
 # B 族拍点窗（考卷 B verdict_rule 同源：23:50-23:59）
 _SHOT_WINDOW_START = time(23, 50)

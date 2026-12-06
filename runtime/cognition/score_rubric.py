@@ -80,10 +80,10 @@ T1_CANDIDATE_NOTES = {
             "name": "run 身份结构断言",
             "assertion": (
                 "首拍 run id 三处同串（per-run log 目录名/聚合文件名/close 记录引用）"
-                "+格式正则 ^shift-W\\d+(-loop|-ignite|-official|-resume\\d*)?-\\d{8}T\\d{6}Z$（DP-016 四形纳）"
+                "+格式正则 ^(shift-W\d+(-loop|-ignite|-official|-resume\d*)?|rc[.][0-9]+-ignite)-\d{8}T\d{6}Z$（DP-016 四形纳+T1-1 rc 形并列·2026-12-06 CTO 裁）"
                 "继承·零新增收紧）全过"
             ),
-            "mechanical_check": "ls /var/lib/trirmc/cron/runs | grep '^shift-W' 取首拍 RUN_ID→三处 grep 同串计数=3+正则匹配计数=3",
+            "mechanical_check": "ls <runs-root（拍链=/var/lib/trirmc/cron/runs·预发布=run-dir 面）> | grep -E '^(shift-W|rc[.][0-9]+-ignite)' 取首拍 RUN_ID→三处 grep 同串计数=3+正则匹配计数=3",
             "two_layer_anchor": "单测面=格式正则金值案（已有谱可扩）·生产面收口点=首拍",
             "fail_direction": "三处不同串=溯源断链（漏报方向毒·traceability 丢失）——fail-closed 显红",
             "ruling_note": "CTO 定谳前置定位注：无三处同串则产物落位无从定位=验收锚①正身",
