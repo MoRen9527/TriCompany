@@ -539,7 +539,9 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             if _rc13 is None:
                 _reds.append("cto-13: close.round_count null（三绑缺）")
             if _cr13 is None:
-                _reds.append("cto-13: close.charter_ref null（三绑缺·D-88 回执锚断）")
+                # CTO 2026-12-06 14:31 软化：close（段 9）跑在 charter-hook（loop 尾）前=结构时序——
+                # charter 未生成时=pending 观察（候 hook 回填面补·具名 pending 不判死·同 extra 软化族）
+                sheet["charter_ref_pending"] = ("pending: charter-hook 后回填（close 段 9 先于 loop 尾 hook 结构时序·D-88 回执锚候补）")
         except Exception as _e13:  # noqa: BLE001
             _reds.append(f"cto-13 check error: {type(_e13).__name__}")
         # cto-5：测试执行证据入 run-dir 挂 runId/hash——test-report.json 可解析+run_id 同串+exit_code=0

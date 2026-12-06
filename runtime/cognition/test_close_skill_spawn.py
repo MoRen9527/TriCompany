@@ -632,3 +632,18 @@ class RunStateSourceTest(unittest.TestCase):
         self.assertEqual(m._derive_run_state_source(d, {"run_state": "partial"}), "pending")
         (d / "score.json").unlink()
         self.assertEqual(m._derive_run_state_source(d, {"run_state": "succeeded"}), "pending")
+
+
+class CharterRefPendingTest(unittest.TestCase):
+    """CTO 2026-12-06 14:31 软化：charter 未生成（结构时序）=pending 观察不判死。"""
+
+    def test_charter_ref_null_pending_not_red(self):
+        import inspect as _insp
+        src = _insp.getsource(m)
+        self.assertIn("charter_ref_pending", src)          # 软化注入面在
+        self.assertIn("pending: charter-hook 后回填", src)
+        # 反向：旧判死文案不再作为 _reds 追加源（charter_ref null 面）
+        i = src.find("if _cr13 is None:")
+        self.assertGreater(i, 0)
+        seg = src[i:i + 250]
+        self.assertNotIn("charter_ref null", seg)          # 旧判死文案不再出现于该分支面
