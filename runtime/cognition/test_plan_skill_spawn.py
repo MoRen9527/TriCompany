@@ -707,8 +707,9 @@ class TreeNamesPromptTest(unittest.TestCase):
             self.assertIn("必须逐字复制", p)
 
     def test_prompt_no_names_when_root_absent(self):
+        # out_block 恒注入含「树名清单」字样——断言=清单列（- <name>）零注入
         p = m._build_plan_prompt("cos", "r1", "/nonexistent-run", tmv_root=None)
-        self.assertNotIn("树名清单", p)
+        self.assertNotIn(chr(10) + "- ", p)
     def test_prompt_embeds_output_requirements(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d) / "docs" / "workflow" / "operating-records" / "2026-W49" / "trees"
