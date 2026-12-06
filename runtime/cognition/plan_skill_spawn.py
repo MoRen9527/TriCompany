@@ -653,6 +653,10 @@ def _build_plan_prompt(seat: str, run_id: str, run_dir, extra_hint: str = "",
     生成面契约补全（校验面 _tree_name_set 已证树名源必要·本函数补生成面注入缺环）。"""
     base = prompt_head if prompt_head else _PLAN_PROMPT_HEAD
     names = sorted(_tree_name_set(tmv_root))
+    # CTO 2026-12-06 11:47 裁（第二半·输出侧）：keep/migrate 必填列 schema 句（输入清单+输出约束成对）
+    out_block = ("【输出格式要求（硬约束·CTO 12-06）】keep 与 migrate 为必填列——每项含 "
+                 "item_id（必须逐字复制上方树名清单名）与 reason（非空）；两列任一为空须写明理由"
+                 "（禁静默留空·空列无理由=verify 红停）。" + chr(10))
     tree_block = ""
     if names:
         _nl = chr(10)
@@ -661,6 +665,7 @@ def _build_plan_prompt(seat: str, run_id: str, run_dir, extra_hint: str = "",
                       + _nl.join("- " + n for n in names) + _nl)
     return (base % seat.upper() + "run_id=" + str(run_id) + " run_dir=" + str(run_dir) + chr(10)
             + tree_block
+            + out_block
             + (_owner_map_prompt_block(owner_map) if owner_map else "")
             + extra_hint)
 

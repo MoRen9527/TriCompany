@@ -709,3 +709,12 @@ class TreeNamesPromptTest(unittest.TestCase):
     def test_prompt_no_names_when_root_absent(self):
         p = m._build_plan_prompt("cos", "r1", "/nonexistent-run", tmv_root=None)
         self.assertNotIn("树名清单", p)
+    def test_prompt_embeds_output_requirements(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d) / "docs" / "workflow" / "operating-records" / "2026-W49" / "trees"
+            (base / "tree-alpha").mkdir(parents=True)
+            p = m._build_plan_prompt("cos", "r1", Path(d) / "run", tmv_root=d)
+            self.assertIn("输出格式要求", p)
+            self.assertIn("keep 与 migrate 为必填列", p)
+            self.assertIn("空列无理由=verify 红停", p)
+
