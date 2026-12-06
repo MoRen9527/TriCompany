@@ -837,7 +837,9 @@ def _build_close_acceptance(run_dir: Path) -> dict:
             doc = _json.loads(fp.read_text(encoding="utf-8"))
         except Exception:
             continue
-        fams = doc.get("families") if isinstance(doc, dict) else None
+        # CTO 12-06 13:12 修（SDE 实读）：score.json 结构={..., score:{families}}——families 在 score 子 dict
+        _root = (doc.get("score") or doc) if isinstance(doc, dict) else {}
+        fams = _root.get("families") if isinstance(_root, dict) else None
         if not isinstance(fams, list) or not fams:
             continue
         src = str(fp)
@@ -848,7 +850,7 @@ def _build_close_acceptance(run_dir: Path) -> dict:
             fid = str(f.get("family_id") or f.get("id") or "unknown")
             sc = f.get("score")
             by_family[fid] = sc if isinstance(sc, (int, float)) else by_family.get(fid, 0) + 1
-        tm = doc.get("timing") if isinstance(doc, dict) else None
+        tm = (_root or {}).get("timing") if isinstance(_root, dict) else None
         if isinstance(tm, dict):
             try:
                 max_latency = max(float(v) for v in tm.values() if isinstance(v, (int, float)))
