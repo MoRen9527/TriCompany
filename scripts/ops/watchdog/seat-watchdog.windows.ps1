@@ -72,7 +72,7 @@ if ($missing.Count -eq 0) { Write-Log "全部 $($seats.Count) 席在位，零动
 $bootArgs = @()
 foreach ($s in $missing) {
   Write-Log "拉起缺席席: $($s[0]) ($($s[1]))"
-  $bootArgs += @('new-tab','--title',$s[0],'pwsh','-NoExit','-ExecutionPolicy','Bypass','-File',$launcher,'-Name',$s[0],'-Agent',$s[1],'-Manual',$s[2],';')
+  $bootArgs += @('-w','new','new-tab','--title',$s[0],'pwsh','-NoExit','-ExecutionPolicy','Bypass','-File',$launcher,'-Name',$s[0],'-Agent',$s[1],'-Manual',$s[2],';')
 }
 if ($bootArgs[-1] -eq ';') { $bootArgs = $bootArgs[0..($bootArgs.Count-2)] }
 if ($Bootstrap) {
@@ -82,7 +82,7 @@ if ($Bootstrap) {
 } else {
   # 看门狗模式：逐席独立最小化窗
   foreach ($s in $missing) {
-    Start-Process wt.exe -ArgumentList @('new-tab','--title',$s[0],'pwsh','-NoExit','-ExecutionPolicy','Bypass','-File',$launcher,'-Name',$s[0],'-Agent',$s[1],'-Manual',$s[2]) -WindowStyle Minimized
+    Start-Process wt.exe -ArgumentList @('-w','new','new-tab','--title',$s[0],'pwsh','-NoExit','-ExecutionPolicy','Bypass','-File',$launcher,'-Name',$s[0],'-Agent',$s[1],'-Manual',$s[2]) -WindowStyle Minimized
     Start-Sleep -Milliseconds 300
   }
   Write-Log "Watchdog: 已拉起 $($missing.Count) 席（最小化）"
