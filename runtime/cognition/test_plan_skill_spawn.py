@@ -724,3 +724,17 @@ class TreeNamesPromptTest(unittest.TestCase):
         self.assertIn("verdict 判定", p)
         self.assertIn("禁保守 fail", p)
 
+    def test_bidirectional_true_and_verdict_fail_is_violation(self):
+        sheet = dict(_sheet([]))
+        sheet["bidirectional_ok"] = True
+        sheet["verdict"] = "fail"
+        v = m._plan_level_violations(sheet)
+        self.assertTrue(any("contradiction: no waiver" in x for x in v))
+
+    def test_bidirectional_false_and_verdict_fail_still_violation_old_side(self):
+        sheet = dict(_sheet([]))
+        sheet["bidirectional_ok"] = False
+        sheet["verdict"] = "pass"
+        v = m._plan_level_violations(sheet)
+        self.assertTrue(any("contradiction)" in x for x in v))
+

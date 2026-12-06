@@ -47,7 +47,7 @@ _PLAN_PROMPT_HEAD = (
     " 2) agent_readings[] **非空**且每条 **domain 必填非空**、∈ {tree, top_level}（决定归属域·缺 domain=归不进任何域）；\n"
     " 3) domain=top_level 的件必带 sanction ∈ {迁, 留, 封}（三态红闸·缺/越域=红停）；\n"
     " 4) agent_readings[].**annotation/rationale 必须非空字符串** + **evidence_ref 必须非空数组**（如 [\"plan.json\"]·**字符串形亦红**）——三件套任一空/缺=WP1 毒化红停；\n"
-    " 4b) 顶层键全集必含：plan_version/run_id/from_week/to_week/migrate/keep/carry_over/counts/**bidirectional_ok**/check_time，且 **bidirectional_ok 必为 true**（除非 verdict=\"fail\"）；\n"
+    " 4b) 顶层键全集必含：plan_version/run_id/from_week/to_week/migrate/keep/carry_over/counts/**bidirectional_ok**/check_time，且 **bidirectional_ok 必为 true**——**禁以 verdict=fail 换 bid 豁免（豁免口不存在）**；\n"
     " 5) 【对账显式规则·R1】readings[].domain 决定归属域——counts.migrate + counts.keep 必须 == domain=tree 的 readings 条数；\n"
     " 6) 【对账显式规则·R2】counts.top_level 必须 == domain=top_level 的 readings 条数——逐域必须相等；\n"
     " 7) verdict 必为 \"pass\"；\n"
@@ -213,6 +213,10 @@ def _plan_level_violations(sheet: dict) -> list[str]:
     viol: list[str] = [f"missing required key: {k}" for k in _PLAN_REQUIRED_KEYS if k not in sheet]
     if sheet.get("bidirectional_ok") is not True and sheet.get("verdict") != "fail":
         viol.append("bidirectional_ok!=true and verdict!=fail (contradiction)")
+    # CTO 2026-12-06 11:56 裁（双向断言补·成对封「两真一假」自评矛盾）：
+    # bid==true 且 verdict=="fail" = 反面违例（禁以 verdict=fail 换 bid 豁免·豁免口不存在）
+    if sheet.get("bidirectional_ok") is True and sheet.get("verdict") == "fail":
+        viol.append("bidirectional_ok==true and verdict==fail (contradiction: no waiver)")
     return viol
 
 
