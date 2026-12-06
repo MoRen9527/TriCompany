@@ -360,6 +360,17 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
     candidates = []          # 完整轮（pf>0+close）=「上轮」正身候选
     partial_candidates = []  # DP-031 R2：残拍（pf>0·无 close）——不作完整轮 prev，但裁决状态继承
     _mock_prev_skipped: list = []   # CTO 18:26/COS a：mock 轮排除留痕
+    # CTO 2026-12-06 19:06 改正（tier 隔离·93df272 未覆盖无 manifest prev 例）：本轮 manifest tier=
+    # prerelease（研发链）→prev 候选限同 tier 者（无 manifest/异 tier 轮不入·拍链互认不变：本轮无
+    # manifest=拍链→不过滤照旧）；prerelease 首跑无同 tier prev→skip 注 no same-tier previous run。
+    _self_tier = None
+    try:
+        if current_run_dir:
+            _svmf = Path(str(current_run_dir)) / "version-manifest.json"
+            if _svmf.is_file():
+                _self_tier = str(_json.loads(_svmf.read_text(encoding="utf-8")).get("tier") or "") or None
+    except Exception:
+        _self_tier = None
     def _mk_note(rd: dict) -> dict:
         """CTO 18:28 一补（COS a 留痕面）：mock 轮排除注（可审计·不静默）。"""
         if _mock_prev_skipped:
@@ -383,6 +394,17 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
         if _d_mock:
             _mock_prev_skipped.append(d.name)
             continue
+        # 19:06 tier 隔离：研发链（prerelease）prev 限同 tier（无 manifest/异 tier 不入）
+        if _self_tier == "prerelease":
+            _cand_tier = None
+            try:
+                _cv = d / "version-manifest.json"
+                if _cv.is_file():
+                    _cand_tier = str(_json.loads(_cv.read_text(encoding="utf-8")).get("tier") or "") or None
+            except Exception:
+                _cand_tier = None
+            if _cand_tier != "prerelease":
+                continue
         pf = d / "preflight.json"
         close = d / "close.json"
         if (d.is_dir() and pf.is_file() and pf.stat().st_size > 0
@@ -408,6 +430,8 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
                 continue
     if not candidates and not partial_candidates:
         reading["detail"] = "no previous run（首拍/空 runs·skip 注）"
+        if _self_tier == "prerelease":
+            reading["detail"] = "no same-tier previous run（研发链首跑·tier 隔离·skip 正形）"
         if _mock_prev_skipped:
             reading["detail"] += f"（prev_mock_skipped×{len(_mock_prev_skipped)}: {_mock_prev_skipped[:3]}——mock 轮不入 prev·留痕）"
         return _mk_note(reading)

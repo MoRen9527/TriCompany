@@ -1128,3 +1128,40 @@ class PrereleasePrevExemptTest(unittest.TestCase):
         r = check_ceo_ruling(str(td))
         self.assertEqual(r.get("state"), "awaiting-ruling")
         self.assertFalse(r.get("ok"))
+
+
+class TierIsolationPrevTest(unittest.TestCase):
+    """CTO 2026-12-06 19:06 改正（tier 隔离·93df272 未覆盖无 manifest prev 例）。"""
+
+    def _mk(self, root, name, manifest=None):
+        d = root / name
+        d.mkdir(parents=True)
+        (d / "preflight.json").write_text('{"x":1}', encoding="utf-8")
+        (d / "close.json").write_text("{}", encoding="utf-8")
+        if manifest:
+            (d / "version-manifest.json").write_text(__import__("json").dumps(manifest), encoding="utf-8")
+        return d
+
+    def test_a_prerelease_first_run_skips(self):
+        import json as _j
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk(td, "shift-W49-x")                      # 无 manifest 真链轮（不入 prerelease prev）
+        cur = self._mk(td, "rc1", {"tier": "prerelease"})
+        r = check_ceo_ruling(str(td), current_run_dir=str(cur))
+        self.assertEqual(r.get("state"), "skip")
+        self.assertTrue(r.get("ok"))
+        self.assertIn("no same-tier previous run", r.get("detail") or "")
+
+    def test_b_shot_chain_prev_still_awaiting(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp())
+        self._mk(td, "shot-prev")
+        cur = self._mk(td, "shot-cur")                   # 拍链（无 manifest）互认不变
+        r = check_ceo_ruling(str(td), current_run_dir=str(cur))
+        self.assertEqual(r.get("state"), "awaiting-ruling")
+        self.assertFalse(r.get("ok"))
