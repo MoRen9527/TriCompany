@@ -299,3 +299,20 @@ class LiveFamilyValidateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeeklyPlaneIdempotentTest(unittest.TestCase):
+    """CTO 2026-12-06 12:40 裁（幂等修·拍前）：to_week 已存在=pass+skip 观察非 fail。"""
+
+    def test_second_create_is_skip_pass(self) -> None:
+        import tempfile as _tf
+        from runtime.cognition.weekly_plane import create_weekly_plane
+        with _tf.TemporaryDirectory() as td:
+            root = Path(td)
+            r1 = create_weekly_plane(root, "W50", start_date="2026-12-07", dry_run=False)
+            self.assertEqual(r1.status, "pass")
+            r2 = create_weekly_plane(root, "W50", start_date="2026-12-07", dry_run=False)
+            self.assertEqual(r2.status, "pass")              # 不判 fail（拍面幂等安全）
+            self.assertEqual(r2.summary.get("skipped"), "already_exists")
+            self.assertIn("空转观察", r2.summary.get("observation", ""))
+            self.assertEqual(r2.errors, [])

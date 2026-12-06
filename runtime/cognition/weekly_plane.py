@@ -161,10 +161,12 @@ def create_weekly_plane(
     target_path = _index_path(operating_root, week_str, start_date)
     existing = _find_index_path(operating_root, week_str)
     if existing:
-        errors.append({"item": str(existing), "reason": "already_exists"})
-        return ADEResult(status="fail",
-            summary={"created": False, "errors": 1},
-            errors=errors, check_time=check_time)
+        # CTO 2026-12-06 12:40 裁（幂等修·拍前·同 extra 软化形）：to_week 已存在=空转观察非 fail
+        # （拍面重跑幂等安全——W50 已建时 shift W49→W50 不得撞 already_exists 判死）
+        return ADEResult(status="pass",
+            summary={"created": False, "skipped": "already_exists",
+                     "observation": "to_week 已存在=空转观察·幂等安全"},
+            errors=[], check_time=check_time)
 
     # Calculate timebox
     from datetime import date, timedelta
