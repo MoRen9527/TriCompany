@@ -309,7 +309,7 @@ def check_d91_marker_range(run_dir: str | None) -> dict:
 
 
 def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
-                      current_run_dir: str | None = None) -> dict:
+                      current_run_dir: str | None = None, dry_run: bool = False) -> dict:
     """轮间裁决门（等待语义·轮间分离形）——读上轮 run_dir/ceo-ruling.json 三态。
 
     裁决真值源=签批件落卷（CTO 卷 c 段共同前提）：run_dir/ceo-ruling.json
@@ -538,6 +538,11 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
         reading["state"] = "continue"
         reading["ok"] = True
         reading["detail"] = f"ruling=continue（{prev_dir.name}·本轮照跑 carry_over 承接）"
+        if dry_run:
+            # 急红处置（2026-12-06·BOD 报真根被 tick 探针消费）：**探针只读变体**——
+            # dry_run=True 判 continue 但**不写消费戳**（探针面与消费面分离·真根裁决件保全）。
+            reading["detail"] += "（dry-run·不写消费戳·探针只读面）"
+            return reading
         try:
             _consumed_marker.write_text(_json.dumps({
                 "consumed_by": _self_name,

@@ -28,7 +28,9 @@ def main() -> int:
 
     runs_root = os.environ.get("TRICO_PREV_RUNS_ROOT", RUNS_ROOT_DEFAULT)
     state_dir = Path(os.environ.get("TRICO_RULING_PROBE_STATE_DIR", STATE_DIR_DEFAULT))
-    reading = check_ceo_ruling(runs_root)
+    # 急红修（2026-12-06·BOD 报真根被消费）：探针=只读变体——**dry_run=True 判 continue 不写消费戳**
+    # （知识问「裁决落卷即知会」·不持消费权——消费面=preflight 轮间门真跑面）
+    reading = check_ceo_ruling(runs_root, dry_run=True)
     state = reading.get("state")
     prev = reading.get("prev_run_dir")
     if state not in ("continue", "terminate") or not prev:
