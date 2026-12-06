@@ -647,3 +647,29 @@ class CharterRefPendingTest(unittest.TestCase):
         self.assertGreater(i, 0)
         seg = src[i:i + 250]
         self.assertNotIn("charter_ref null", seg)          # 旧判死文案不再出现于该分支面
+
+
+class CostPreauthTest(unittest.TestCase):
+    """CTO 2026-12-06 7008b0559 §二（成本门·正式）：cost_preauth_missing/≤10 CNY/两账隔离。"""
+
+    def test_missing_preauth(self):
+        d = Path(tempfile.mkdtemp())
+        self.assertEqual(m.assert_cost_preauth(d)["code"], "cost_preauth_missing")
+
+    def test_preauth_ok_and_cap(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
+        (d / "cost-log.jsonl").write_text(json.dumps({"cost_cny": 12.5}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d)["code"], "cost_cap_exceeded")
+
+    def test_mock_two_ledger_isolation(self):
+        import os as _os
+        d = Path(tempfile.mkdtemp())
+        _os.environ["FADE_MOCK"] = "1"
+        try:
+            m._write_cost_line(d, {"cost_cny": 0.1, "seats": []})
+        finally:
+            _os.environ.pop("FADE_MOCK", None)
+        self.assertTrue((d / "mock-cost.jsonl").is_file())
+        self.assertFalse((d / "cost-log.jsonl").is_file())

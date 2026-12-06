@@ -337,6 +337,79 @@ def assert_stage10_delivery(ctx: dict) -> list[dict]:
     ]
 
 
+# ── 版本分层门（CTO 2026-12-06 7008b0559 §一·**正式门**·CEO 整卷批）────────────────────
+# 门一（dev→rc）四断：stable_count_ok/mock_zero_real_cost/ceo_approval/version_form_ok
+# 门二（rc→prod）四断：qualified_run/ceo_review/verify_pass/version_form_ok
+# mock_not_promotable：两门共用——run 面 mock（manifest.mock 或 run-id devmock- 前缀）遇晋级门=拒
+
+
+def _validate_version_manifest(vm: object) -> list[str]:
+    """version-manifest.json 形校验：{tier, version, mock, dirs}（缺/坏=错列）。"""
+    if not isinstance(vm, dict):
+        return ["version_manifest 缺/非对象"]
+    bad: list[str] = []
+    if str(vm.get("tier") or "") not in ("dev", "rc", "prod"):
+        bad.append(f"tier 值域外：{vm.get('tier')!r}（∈ dev|rc|prod）")
+    if not str(vm.get("version") or "").strip():
+        bad.append("version 缺")
+    if not isinstance(vm.get("mock"), bool):
+        bad.append("mock 须显式 bool")
+    if not isinstance(vm.get("dirs"), list):
+        bad.append("dirs 须 list")
+    return bad
+
+
+def _is_mock_run(vm: dict, ctx: dict) -> bool:
+    try:
+        if bool((vm or {}).get("mock")):
+            return True
+    except Exception:
+        pass
+    for rid in (str((vm or {}).get("run_id") or ""), str((ctx or {}).get("run_id") or "")):
+        if rid.startswith("devmock-"):
+            return True
+    return False
+
+
+def assert_version_tier(ctx: dict) -> list[dict]:
+    """版本分层晋级门断言（门一/门二四断+mock_not_promotable 共用·正式门）。
+    ctx 面：version_gate ∈ {dev_to_rc, rc_to_prod}·version_manifest{...}·stable_count/ceo_approval_ref/
+    qualified_run_ref/ceo_review_ref/verify_pass 等。"""
+    import re as _re_vt
+    gate = str((ctx or {}).get("version_gate") or "").strip()
+    vm = ctx.get("version_manifest") if isinstance(ctx.get("version_manifest"), dict) else {}
+    checks: list[dict] = []
+    _mock = _is_mock_run(vm, ctx)
+    checks.append(_ok("mock_not_promotable", not _mock,
+                      "mock run 不得过晋级门（mock_not_promotable）" if _mock else ""))
+    _ver = str(vm.get("version") or "")
+    if gate == "dev_to_rc":
+        checks += [
+            _ok("stable_count_ok", int(ctx.get("stable_count") or 0) >= int(ctx.get("stable_count_min") or 3),
+                "零回退计数不足"),
+            _ok("mock_zero_real_cost", not _mock, "mock 面不得混真账（mock_zero_real_cost）"),
+            _ok("ceo_approval", bool(ctx.get("ceo_approval_ref")), "CEO 批面 ref 缺"),
+            _ok("version_form_ok", bool(_re_vt.match(r"^.+?-dev\.\d+$", _ver)),
+                "-dev.<n> 号形缺（dev→rc 须 -dev.<n> 形）"),
+        ]
+    elif gate == "rc_to_prod":
+        checks += [
+            _ok("qualified_run", bool(ctx.get("qualified_run_ref")), "真跑出分/进化意见书 artifact_ref 缺"),
+            _ok("ceo_review", bool(ctx.get("ceo_review_ref")), "审阅 ref 缺"),
+            _ok("verify_pass", bool(ctx.get("verify_pass")), "验证读数未 pass"),
+            _ok("version_form_ok", bool(_re_vt.match(r"^\d+\.\d+\.\d+$", _ver)),
+                "1.0.0 号形缺（rc→prod 须 1.0.0 形）"),
+        ]
+    else:
+        checks.append(_ok("version_gate_known", False, f"version_gate 未知 {gate!r}（∈ dev_to_rc|rc_to_prod）"))
+    bad = _validate_version_manifest(vm)
+    if bad:
+        checks.append(_ok("version_manifest_form", False, "; ".join(bad[:3])))
+    else:
+        checks.append(_ok("version_manifest_form", True, ""))
+    return checks
+
+
 STAGE_ASSERTERS = {
     1: assert_stage1_discovery, 2: assert_stage2_intelligence, 3: assert_stage3_designing,
     4: assert_stage4_coding, 5: assert_stage5_verify, 6: assert_stage6_redteam,

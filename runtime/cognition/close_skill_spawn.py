@@ -43,6 +43,11 @@ _CLOSE_PROMPT_HEAD = (
 
 _DS_BALANCE_URL = "https://api.deepseek.com/user/balance"
 _COST_LOG_NAME = "cost-log.jsonl"
+# CTO 2026-12-06 7008b0559 §二（版本层成本门·正式）：两账隔离——mock run 写 mock-cost.jsonl
+# （物理文件隔离·CFO 记账读真面 cost-log 仅真 run 写）
+_MOCK_COST_LOG_NAME = "mock-cost.jsonl"
+_COST_PREAUTH_NAME = "cost-preauth.json"
+_SINGLE_RUN_CAP_CNY = 10.0   # 单次 ≤10 CNY 版本层闸（超=即停等批 cost_cap_exceeded）
 _ROUND_CAP_CNY = 1.0
 _TOTAL_CAP_CNY = 10.0
 _BALANCE_FLOOR_CNY = 20.0
@@ -129,6 +134,44 @@ def _consecutive_null_balance(run_dir: Path) -> int:
     return n
 
 
+def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
+    """CTO 2026-12-06 7008b0559 §二（成本门·正式）：预发布 run 无 CFO 预授权面=拒
+    （cost_preauth_missing）；单次 ≤10 CNY（run 累计超=即停等批 cost_cap_exceeded）。"""
+    fp = run_dir / _COST_PREAUTH_NAME
+    if not fp.is_file():
+        return {"ok": False, "code": "cost_preauth_missing",
+                "detail": f"{_COST_PREAUTH_NAME} 缺（预发布 run 须 CFO 预授权面）"}
+    try:
+        doc = _json.loads(fp.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "code": "cost_preauth_missing", "detail": f"预授权件不可解析: {e}"}
+    if not isinstance(doc, dict) or not str(doc.get("approved_by") or "").strip():
+        return {"ok": False, "code": "cost_preauth_missing", "detail": "预授权面 approved_by 缺"}
+    total = 0.0
+    try:
+        for name in (_COST_LOG_NAME, _MOCK_COST_LOG_NAME):
+            lf = run_dir / name
+            if not lf.is_file():
+                continue
+            for line in lf.read_text(encoding="utf-8").splitlines():
+                try:
+                    rec = _json.loads(line)
+                except Exception:
+                    continue
+                try:
+                    total += float(rec.get("cost_cny") or rec.get("cost") or 0)
+                except Exception:
+                    pass
+    except Exception:  # noqa: BLE001
+        total = 0.0
+    cap = float(doc.get("cap_cny") if isinstance(doc.get("cap_cny"), (int, float)) else _SINGLE_RUN_CAP_CNY)
+    cap = min(cap, _SINGLE_RUN_CAP_CNY)   # 版本层闸不可由预授权面放大超 10
+    if total > cap:
+        return {"ok": False, "code": "cost_cap_exceeded",
+                "detail": f"run 累计 {total:.4f} CNY > 上限 {cap:.2f}（即停等批）", "total_cny": total}
+    return {"ok": True, "code": "ok", "total_cny": total, "cap_cny": cap}
+
+
 def _write_cost_line(run_dir: Path, rec: dict) -> None:
     """DP-033 cfo-1: cost-log related fields auto-fill.
 
@@ -164,7 +207,10 @@ def _write_cost_line(run_dir: Path, rec: dict) -> None:
     }
     meta.update(rec)
     rec = meta
-    with (run_dir / _COST_LOG_NAME).open("a", encoding="utf-8") as f:
+    # 两账隔离（CTO 7008b0559 §二）：mock run→mock-cost.jsonl；真 cost-log 仅真 run 写
+    _is_mock = str(_os.environ.get("FADE_MOCK", "")) in ("1", "true", "yes") or str(_runid).startswith("devmock-")
+    _log_name = _MOCK_COST_LOG_NAME if _is_mock else _COST_LOG_NAME
+    with (run_dir / _log_name).open("a", encoding="utf-8") as f:
         f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
 
 

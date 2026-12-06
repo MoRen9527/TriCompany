@@ -213,3 +213,57 @@ class TestV1BadStateExitCode(unittest.TestCase):
                                             "stage_receipts": [1, 2, 3]})
         self.assertFalse(all(r["ok"] for r in rs_bad))   # 回执不齐=fail
 
+
+
+class VersionTierGateTest(unittest.TestCase):
+    """CTO 2026-12-06 7008b0559 §一（正式门）：门一/门二四断+mock_not_promotable 共用。"""
+
+    def test_dev_to_rc_all_ok(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        ctx = {"version_gate": "dev_to_rc",
+               "version_manifest": {"tier": "dev", "version": "1.0.0-dev.7", "mock": False, "dirs": []},
+               "stable_count": 5, "ceo_approval_ref": "r1"}
+        r = assert_version_tier(ctx)
+        self.assertTrue(all(c["ok"] for c in r), [c for c in r if not c["ok"]])
+
+    def test_dev_to_rc_version_form_rejected(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        ctx = {"version_gate": "dev_to_rc",
+               "version_manifest": {"tier": "dev", "version": "1.0.0", "mock": False, "dirs": []},
+               "stable_count": 5, "ceo_approval_ref": "r1"}
+        r = assert_version_tier(ctx)
+        self.assertFalse(all(c["ok"] for c in r))
+        self.assertIn("version_form_ok", [c["name"] for c in r if not c["ok"]])
+
+    def test_rc_to_prod_all_ok(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        ctx = {"version_gate": "rc_to_prod",
+               "version_manifest": {"tier": "rc", "version": "1.0.0", "mock": False, "dirs": []},
+               "qualified_run_ref": "x", "ceo_review_ref": "y", "verify_pass": True}
+        r = assert_version_tier(ctx)
+        self.assertTrue(all(c["ok"] for c in r), [c for c in r if not c["ok"]])
+
+    def test_mock_not_promotable_both_gates(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        for gate in ("dev_to_rc", "rc_to_prod"):
+            ctx = {"version_gate": gate,
+                   "version_manifest": {"tier": "dev", "version": "1.0.0-dev.1", "mock": True, "dirs": []},
+                   "stable_count": 9, "ceo_approval_ref": "r", "qualified_run_ref": "x",
+                   "ceo_review_ref": "y", "verify_pass": True}
+            r = assert_version_tier(ctx)
+            self.assertIn("mock_not_promotable", [c["name"] for c in r if not c["ok"]], gate)
+
+    def test_devmock_prefix_rejected(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        ctx = {"version_gate": "dev_to_rc", "run_id": "devmock-123",
+               "version_manifest": {"tier": "dev", "version": "1.0.0-dev.1", "mock": False, "dirs": []},
+               "stable_count": 9, "ceo_approval_ref": "r"}
+        r = assert_version_tier(ctx)
+        self.assertIn("mock_not_promotable", [c["name"] for c in r if not c["ok"]])
+
+    def test_manifest_form_rejected(self):
+        from runtime.cognition.ipd_stage_machine import assert_version_tier
+        ctx = {"version_gate": "dev_to_rc", "version_manifest": {"tier": "xx", "version": "", "mock": "yes", "dirs": "no"},
+               "stable_count": 1, "ceo_approval_ref": ""}
+        r = assert_version_tier(ctx)
+        self.assertIn("version_manifest_form", [c["name"] for c in r if not c["ok"]])
