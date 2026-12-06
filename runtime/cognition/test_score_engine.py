@@ -1421,3 +1421,22 @@ class RubricV231TextAlignTest(unittest.TestCase):
             self.assertIn(name, rule)          # rubric 声明面
             self.assertIn(name, src)           # 实现面
         self.assertEqual(score_engine.RUBRIC_VERSION, "2.3.1")
+
+
+class RunIdRegexT11Test(unittest.TestCase):
+    """CTO 2026-12-06 19:17 T1-1 扩段：rc.<n>-ignite 形并列分支（run_id 保 CFO 锚零动）。"""
+
+    def test_rc_ignite_form_hit(self):
+        from runtime.cognition.score_engine import _RUN_ID_RE
+        self.assertTrue(_RUN_ID_RE.match("rc.1-ignite-20261206T095359Z"))
+        self.assertTrue(_RUN_ID_RE.match("rc.12-ignite-20261206T095359Z"))
+
+    def test_shift_form_unchanged(self):
+        from runtime.cognition.score_engine import _RUN_ID_RE
+        self.assertTrue(_RUN_ID_RE.match("shift-W49-ignite-20261201T230000Z"))
+        self.assertTrue(_RUN_ID_RE.match("shift-W47-loop-20261121T120000Z"))
+
+    def test_other_form_rejected(self):
+        from runtime.cognition.score_engine import _RUN_ID_RE
+        self.assertFalse(_RUN_ID_RE.match("foo-bar-20261201T230000Z"))
+        self.assertFalse(_RUN_ID_RE.match("rc.1-ignite-2026-12-06"))   # 时戳形不合
