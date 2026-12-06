@@ -319,6 +319,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             print(f"[close][WARN] 七席门降级（{_ss.get('reason')}）", file=sys.stderr)
         # v8 run_state 权威化（①）：TC 判定覆盖席自判（degraded 亦 ok·覆盖 partial/failed）
         _apply_run_state_authority(sheet, out, _ss)
+        # CTO 12-06 13:39 裁：run_state_source 接源（score 派生面·manifest/pending 两值）
+        sheet["run_state_source"] = _derive_run_state_source(run_dir, sheet)
         if not _ss["ok"]:
             print(f"[close][WARN] 七席未齐（{_ss['detail']}）→ run_state=partial·不发 notify_done",
                   file=sys.stderr)
@@ -1288,6 +1290,24 @@ def _check_joint_review(run_dir: Path) -> dict:
     if n != 7:
         return {"ok": False, "reason": "opinions_in=%r != 7" % (n,), "opinions_in": n}
     return {"ok": True, "reason": None, "opinions_in": n}
+
+
+def _derive_run_state_source(run_dir: Path, sheet: dict) -> str:
+    """CTO 2026-12-06 13:39 裁：run_state_source 接源——从 score.json 的 run_state 派生面赋值。
+    值域照 close_cli 断言 ∈{manifest,pending}（单值源强制）：score 面 run_state 与 close 面一致
+    →manifest；缺失（score 未及/写序未达）→pending（合法序·write-order 承认面）；异面→pending。"""
+    try:
+        fp = run_dir / "score.json"
+        if fp.is_file():
+            doc = _json.loads(fp.read_text(encoding="utf-8"))
+            root = (doc.get("score") or doc) if isinstance(doc, dict) else {}
+            rs = str((root or {}).get("run_state") or "") if isinstance(root, dict) else ""
+            cur = str(sheet.get("run_state") or "")
+            if rs and rs == cur:
+                return "manifest"
+    except Exception:  # noqa: BLE001 — 派生面零阻断（缺=pending 合法序）
+        pass
+    return "pending"
 
 
 def _apply_run_state_authority(sheet: dict, out: dict, seven: dict) -> dict:

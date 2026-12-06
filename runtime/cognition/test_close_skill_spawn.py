@@ -616,3 +616,19 @@ class FourPieceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunStateSourceTest(unittest.TestCase):
+    """CTO 2026-12-06 13:39 裁：run_state_source 接源（score 派生面·manifest/pending 两值）。"""
+
+    def test_match_manifest(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "score.json").write_text(json.dumps({"score": {"run_state": "succeeded"}}), encoding="utf-8")
+        self.assertEqual(m._derive_run_state_source(d, {"run_state": "succeeded"}), "manifest")
+
+    def test_mismatch_or_absent_pending(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "score.json").write_text(json.dumps({"score": {"run_state": "succeeded"}}), encoding="utf-8")
+        self.assertEqual(m._derive_run_state_source(d, {"run_state": "partial"}), "pending")
+        (d / "score.json").unlink()
+        self.assertEqual(m._derive_run_state_source(d, {"run_state": "succeeded"}), "pending")
