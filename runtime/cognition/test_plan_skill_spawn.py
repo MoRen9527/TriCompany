@@ -719,3 +719,8 @@ class TreeNamesPromptTest(unittest.TestCase):
             self.assertIn("keep 与 migrate 为必填列", p)
             self.assertIn("空列无理由=verify 红停", p)
 
+    def test_prompt_embeds_verdict_rule(self):
+        p = m._build_plan_prompt("cos", "r1", "/nonexistent-run", tmv_root=None)
+        self.assertIn("verdict 判定", p)
+        self.assertIn("禁保守 fail", p)
+
