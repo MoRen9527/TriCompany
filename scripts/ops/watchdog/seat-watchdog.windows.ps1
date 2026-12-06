@@ -39,6 +39,21 @@ function Test-StopFlag { Test-Path $stopFlag }
 
 if (Test-StopFlag) { Write-Log 'stop-flag 在位，本轮跳过'; exit }
 
+# 窗壳卫生（CEO 令 2026-12-07 00:2x·D-103 窗态核验延伸·BOD 施工）：无主席窗壳自动清
+#   背景：本件逐席 `wt new-tab` 拉起，旧窗壳（pwsh -NoExit）不随进程死而关 → 窗壳逐轮累积（CEO 观测实锚）
+#   判据：cmdline 含 launch-seat.ps1/seat-launch.ps1 的 pwsh/powershell 且无 claude.exe 子进程=无主壳
+$aliveParents = @{}
+Get-CimInstance Win32_Process -Filter "Name='claude.exe'" -ErrorAction SilentlyContinue | ForEach-Object { $aliveParents[[int]$_.ParentProcessId] = $true }
+$seatShells = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { ($_.Name -eq 'pwsh.exe' -or $_.Name -eq 'powershell.exe') -and ($_.CommandLine -match 'launch-seat\.ps1|seat-launch\.ps1') }
+$shellCleaned = 0
+foreach ($sh in @($seatShells)) {
+  if (-not $aliveParents.ContainsKey([int]$sh.ProcessId)) {
+    Stop-Process -Id $sh.ProcessId -Force -ErrorAction SilentlyContinue
+    $shellCleaned++
+  }
+}
+if ($shellCleaned -gt 0) { Write-Log "窗壳清理: 关闭 $shellCleaned 个无主席窗壳" }
+
 $procs = Get-CimInstance Win32_Process -Filter "Name='claude.exe'" -ErrorAction SilentlyContinue
 # 在岗判定（TASK-WATCHDOG-JUDGE-FIX-01 双特征版）：(-n|--resume) <席名>(\s|$) 任一命中即在岗
 $missing = @()
