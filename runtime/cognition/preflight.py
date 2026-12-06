@@ -332,6 +332,21 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
     产物=自然排除）。
     """
     reading: dict = {"ok": True, "state": "skip", "detail": ""}
+    # CTO 2026-12-06 16:34 裁（第三免·同形三免）：研发 mock 豁免——FADE_MOCK=1／run_dir 名 devmock-
+    # 前缀／version-manifest.mock=true → skip（mock run 不产真裁决件·journal 注 preflight_mock_skipped）
+    _env_mock = str(os.environ.get("FADE_MOCK", "")).lower() in ("1", "true", "yes")
+    _rd_name = Path(str(current_run_dir)).name if current_run_dir else ""
+    _man_mock = False
+    try:
+        if current_run_dir:
+            _vm_p = Path(str(current_run_dir)) / "version-manifest.json"
+            if _vm_p.is_file():
+                _man_mock = bool(_json.loads(_vm_p.read_text(encoding="utf-8")).get("mock")) is True
+    except Exception:
+        _man_mock = False
+    if _env_mock or _rd_name.startswith("devmock-") or _man_mock:
+        reading["detail"] = "preflight_mock_skipped: mock run 免（FADE_MOCK/devmock-/manifest.mock·同形三免）"
+        return reading
     if not runs_root:
         reading["detail"] = "no runs_root（可选 gate 缺省 skip·向后兼容）"
         return reading

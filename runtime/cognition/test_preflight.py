@@ -1026,3 +1026,32 @@ class ModelSupplyProbeTest(unittest.TestCase):
             r = pf.check_model_supply("http://127.0.0.1:8710/internal/v1/agent")
         self.assertTrue(r["ok"])
         self.assertEqual(r["state"], "skip-no-token")
+
+
+class PreflightMockExemptTest(unittest.TestCase):
+    """CTO 2026-12-06 16:34 裁（第三免）：ceo_ruling mock 豁免（FADE_MOCK/devmock-/manifest.mock）。"""
+
+    def test_mock_env_skip(self):
+        import os as _os
+        from runtime.cognition.preflight import check_ceo_ruling
+        _os.environ["FADE_MOCK"] = "1"
+        try:
+            r = check_ceo_ruling(None)
+        finally:
+            _os.environ.pop("FADE_MOCK", None)
+        self.assertEqual(r["state"], "skip")
+        self.assertIn("preflight_mock_skipped", r["detail"])
+
+    def test_devmock_dir_name_skip(self):
+        import tempfile as _tf
+        from pathlib import Path as _P
+        from runtime.cognition.preflight import check_ceo_ruling
+        td = _P(_tf.mkdtemp()) / "devmock-run-1"
+        td.mkdir(parents=True)
+        r = check_ceo_ruling(None, current_run_dir=str(td))
+        self.assertIn("preflight_mock_skipped", r["detail"])
+
+    def test_non_mock_passthrough(self):
+        from runtime.cognition.preflight import check_ceo_ruling
+        r = check_ceo_ruling(None)
+        self.assertNotIn("preflight_mock_skipped", r["detail"])
