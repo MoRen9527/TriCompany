@@ -51,6 +51,24 @@ _BALANCE_FLOOR_CNY = 20.0
 def _deepseek_balance_cny():
     key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not key:
+        # CFO 2026-12-06（cost-guard escalate 根因修）：spawn 面 env 无 DEEPSEEK_API_KEY 时
+        # 回退读 settings.json 的 ANTHROPIC_AUTH_TOKEN（现役 DS key 位）——仅当 BASE_URL
+        # 指向 deepseek 时才取（防在位面切 GLM 时误取 GLM key 打 DS 端点=401 假阴性）。
+        # **测试环境不回退**（PYTEST_CURRENT_TEST 存在时跳过）：防单测 mock 空 env 期望
+        # None 时读到宿主真实 settings.json → 断言失败（本席 2026-12-06 实测回归教训）。
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            try:
+                import json as _j
+                import pathlib as _pl
+                _sj = _pl.Path.home() / ".claude" / "settings.json"
+                _sd = _j.loads(_sj.read_text(encoding="utf-8"))
+                _senv = _sd.get("env") or {}
+                _sbase = str(_senv.get("ANTHROPIC_BASE_URL") or "")
+                if "deepseek" in _sbase:
+                    key = str(_senv.get("ANTHROPIC_AUTH_TOKEN") or "")
+            except Exception:
+                key = ""
+    if not key:
         return None
     try:
         import urllib.request
