@@ -1,6 +1,6 @@
 """charter_draft_gen — M2-1 循环自生成器（P2·CTO 骨架 TMV cf2210aee §三）。
 
-test 态 loop 在 evolve_attempts<8 且无已签任务书时，从**联审意见**生成 1 件任务书草稿
+test 态 loop 在 evolve_attempts<8 且无已签进化意见书（fade-001 侧称谓·CEO 12-06 裁；外包 IPD 入口形=需求说明书）时，从**联审意见**生成 1 件需求说明书草稿
 （74 条件形·过本地预检 C1-C6+C4-b）→ 落 charter-staging/<run_id>/ → 报签（COS 代批+
 CAO 形检）→ 本轮不施工（等签）。生成与施工**跨轮**（签批是人/半自动动作·一轮装不下）。
 
