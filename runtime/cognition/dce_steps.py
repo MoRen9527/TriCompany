@@ -358,8 +358,8 @@ def run_dce(args: argparse.Namespace) -> tuple[int, dict]:
 
     for s in steps:
         entry: dict = {"step": s["step"], "cmd": s["cmd"]}
-        # CTO 2026-12-06 16:45 裁（同形第四免）：dce pull=mock 豁免——mock 不产真迁移（语义 skip）
-        if s["step"] == "pull" and not args.dry_run:
+        # CTO 2026-12-06 16:45/16:49 裁（同形第四/五免）：dce pull+migrate=mock 豁免——mock 不产真迁移
+        if s["step"] in ("pull", "migrate") and not args.dry_run:
             _env_m = str(os.environ.get("FADE_MOCK", "")).lower() in ("1", "true", "yes")
             _rd_m = str(getattr(args, "run_dir", "") or "")
             _rd_n = Path(_rd_m).name if _rd_m else ""
@@ -373,7 +373,7 @@ def run_dce(args: argparse.Namespace) -> tuple[int, dict]:
                 _man_m = False
             if _env_m or _rd_n.startswith("devmock-") or _man_m:
                 entry.update({"rc": 0, "mode": "mock_skip",
-                              "note": "dce_mock_pull_skipped: mock run 免 pull（同形第四免）"})
+                              "note": ("dce_mock_pull_skipped: mock run 免 pull（同形第四免）" if s["step"] == "pull" else "dce_mock_migrate_skipped: mock run 免 migrate（同形第五免）")})
                 step_results.append(entry)
                 continue
         if args.dry_run:

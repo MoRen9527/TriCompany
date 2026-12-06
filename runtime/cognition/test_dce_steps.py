@@ -497,3 +497,25 @@ class MockPullSkipTest(unittest.TestCase):
         self.assertTrue(pull)
         self.assertEqual(pull[0].get("mode"), "mock_skip")
         self.assertIn("dce_mock_pull_skipped", pull[0].get("note") or "")
+
+    def test_mock_env_migrate_skipped(self):
+        import argparse as _ap
+        import os as _os
+        import tempfile as _tf
+        from pathlib import Path as _P
+        td = _P(_tf.mkdtemp())
+        (td / "plan.json").write_text("{}", encoding="utf-8")
+        args = _ap.Namespace(dry_run=False, run_dir=str(td), tmv_root=str(_P(_tf.mkdtemp())),
+                             from_week="W49", to_week="W50", start_date="2026-12-07",
+                             operating_root="", step_timeout=20, plan_file=str(td / "plan.json"),
+                             run_id="devmock-x")
+        _os.environ["FADE_MOCK"] = "1"
+        try:
+            rc, dce = dce_steps.run_dce(args)
+        finally:
+            _os.environ.pop("FADE_MOCK", None)
+        mig = [s for s in (dce.get("steps") or []) if s.get("step") == "migrate"]
+        self.assertTrue(mig)
+        self.assertEqual(mig[0].get("mode"), "mock_skip")
+        self.assertIn("dce_mock_migrate_skipped", mig[0].get("note") or "")
+
