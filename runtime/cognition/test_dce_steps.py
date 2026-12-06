@@ -381,6 +381,9 @@ class ExecutionDiffTest(unittest.TestCase):
         r = dce_steps._execution_diff(d)
         self.assertEqual(r["extra"], ["t9"])
         self.assertEqual(r["missing"], [])
+        # CTO 12-06 12:28 裁（软化）：extra-only 不判 fail·observation 记观察项
+        self.assertEqual(r["observation"], "extra_only_non_blocking")
+        self.assertIn("观察项非 fail", r["note"])
 
     def test_missing(self):
         d = self._mk(["t1", "t2"], ["t1"])           # t2 少做

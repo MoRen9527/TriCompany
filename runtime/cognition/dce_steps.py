@@ -327,12 +327,17 @@ def _execution_diff(run_dir: Path) -> dict:
     common_p = [x for x in planned if x in actual]
     common_a = [x for x in actual if x in planned]
     wrong_order = [x for i, x in enumerate(common_p) if i < len(common_a) and common_a[i] != x]
+    # CTO 2026-12-06 12:28 裁（软化·源差面）：extra 非空 ∧ missing==[] ∧ wrong_order==[] → 不判 fail，
+    # extra 记 observation（源差=plan 源 OP 索引 vs actual 树面全扫·missing/wrong 空=plan 无漏无错序）
+    _extra_only = bool(extra) and not missing and not wrong_order
     return {"checked": bool(plan is not None),
             "planned": len(planned), "actual": len(actual),
             "extra": extra, "missing": missing, "wrong_order": wrong_order,
+            "observation": ("extra_only_non_blocking" if _extra_only else None),
             "cost": _stage_cost(run_dir),
             "note": ("一致" if not (extra or missing or wrong_order)
-                     else "执行不偏 diff：见 extra/missing/wrong_order")}
+                     else ("一致（extra=观察项非 fail）" if _extra_only
+                           else "执行偏 diff：见 missing/wrong_order"))}
 
 
 def run_dce(args: argparse.Namespace) -> tuple[int, dict]:
