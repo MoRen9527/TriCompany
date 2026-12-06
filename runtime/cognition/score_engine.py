@@ -1037,6 +1037,53 @@ def _cross_check_planes(run_dir: Path | None, score_keys: set | None = None) -> 
             "note": "score=迁移质量/完整度（families）·joint=进化维度·交集为空（E5 边界；字段级断言含指针桩单侧）"}
 
 
+def _c2_p2_p3_gates(rd: Path | None) -> list[str]:
+    reasons_c2: list[str] = []
+    if rd is None or not Path(rd).is_dir():
+        return reasons_c2
+    # ①ab_columns（joint-review.json 面）——卷缺席=非联审 run·门不判（不造拒因）
+    jr_path = Path(rd) / "joint-review.json"
+    if not jr_path.is_file():
+        return reasons_c2
+    try:
+        jr = json.loads(jr_path.read_text(encoding="utf-8"))
+        ab = jr.get("ab_columns") or {}
+        if not ab:
+            reasons_c2.append("ab_column_null:ab_columns 卷缺/空（每席 a/b 必填）")
+        else:
+            for seat, cols in sorted(ab.items()):
+                if not isinstance(cols, dict) or cols.get("a") is None or cols.get("b") is None:
+                    reasons_c2.append(f"ab_column_null:{seat}")
+    except Exception as e:  # noqa: BLE001
+        reasons_c2.append(f"ab_column_null:read_error:{type(e).__name__}")
+    # ②seven_seats（close.json 七席面·close_skill_spawn 产出同键）——卷缺席=门不判
+    close_path = Path(rd) / "close.json"
+    if not close_path.is_file():
+        return reasons_c2
+    try:
+        close_doc = json.loads(close_path.read_text(encoding="utf-8"))
+        ss = close_doc.get("seven_seats") or {}
+        src = str(ss.get("source") or "")
+        if src == "prev-borrow":
+            reasons_c2.append("prev_borrow_seats:prev 借记席（版本分层红线·禁 prev-borrow）")
+        elif ss.get("degraded") is True:
+            reasons_c2.append("prev_borrow_seats:degraded（七席降级=verdict≠pass）")
+    except Exception:
+        pass  # close.json 缺席=非本门域（close 面 own）
+    # ③score/score-skill 双账对表（两卷都在才判·单卷=非双账）
+    try:
+        sc = json.loads((Path(rd) / "score.json").read_text(encoding="utf-8"))
+        sk = json.loads((Path(rd) / "score-skill.json").read_text(encoding="utf-8"))
+        _t_sc = ((sc.get("score") or {}).get("total_score")) if isinstance(sc.get("score"), dict) else sc.get("total_score")
+        _t_sk = ((sk.get("score") or {}).get("total_score")) if isinstance(sk.get("score"), dict) else sk.get("total_score")
+        if isinstance(_t_sc, (int, float)) and isinstance(_t_sk, (int, float)) and float(_t_sc) != float(_t_sk):
+            reasons_c2.append(f"dual_ledger_score:score={_t_sc}/score-skill={_t_sk}（双账·同源对表一账派生）")
+    except Exception:
+        pass
+    return reasons_c2
+
+
+
 def _regime_check(run_dir: Path | None) -> dict:
     """S6a（r36 任务书·CTO 令 2026-11-25）：单一 100 制（65+35）为唯一制式——
     rubric 权和须=100；run 内旧制痕（weight_face 旧 basis/subjective 权重 10/14/11/10 形）=violation。"""
@@ -1275,7 +1322,16 @@ def run_score(run_id: str, run_dir, from_week: str = "", to_week: str = "") -> d
                 {"family_id": f["family_id"], "cap": cap, "before": total, "after": float(cap)}
             )
             total = float(cap)
-    verdict = "fail" if any(f["state"] == "fail" for f in families_out) else "pass"
+
+    # ── DP-第二轮 C2（P2/P3 fail-closed 门·拒因具名·判据源=PRD 卷 P2/P3+归并清单）──
+    # ①ab_columns 每席 a/b 必填（null=fail·拒因 ab_column_null:<seat>）
+    # ②seven_seats：source 须本轮 joint 且 degraded=false——prev-borrow→prev_borrow_seats
+    #   （版本分层红线落码·P3②）·degraded→verdict≠pass（P2）
+    # ③score/score-skill 双账对表（同源一账派生·账差→dual_ledger_score）
+    c2_reasons = _c2_p2_p3_gates(rd)
+
+    c2_run_id = run_id
+    verdict = "fail" if (any(f["state"] == "fail" for f in families_out) or c2_reasons) else "pass"
 
     out: dict = {
         "score_engine_version": SCORE_ENGINE_VERSION,
@@ -1322,7 +1378,8 @@ def run_score(run_id: str, run_dir, from_week: str = "", to_week: str = "") -> d
                                  if f.get("state") == "fail"
                                  for r in (f.get("reasons") or [])
                                  for d in (["T1-1_run_id_form"] if "T1-1 正则" in str(r) else [])}),
-        "redline_caps_applied": caps_applied,
+                "redline_caps_applied": caps_applied,
+        "p2_p3_gates": {"reasons": c2_reasons},   # DP-第二轮 C2 拒因具名面
         "verdict": verdict,
         "check_time": datetime.now(timezone.utc).isoformat(),
     }

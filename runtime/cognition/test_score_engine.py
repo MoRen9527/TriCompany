@@ -1440,3 +1440,63 @@ class RunIdRegexT11Test(unittest.TestCase):
         from runtime.cognition.score_engine import _RUN_ID_RE
         self.assertFalse(_RUN_ID_RE.match("foo-bar-20261201T230000Z"))
         self.assertFalse(_RUN_ID_RE.match("rc.1-ignite-2026-12-06"))   # 时戳形不合
+
+
+class DpC2P2P3GatesTest(unittest.TestCase):
+    """DP-第二轮 C2：P2/P3 fail-closed 门直测（负路径案必过·拒因具名）。"""
+
+    def setUp(self):
+        self.td = tempfile.mkdtemp()
+        self.rd = Path(self.td)
+        # 基础卷：joint-review（ab_columns 全席齐）+ close.json（source=joint ok）
+        seats = ["cos", "coo", "cao", "cpo", "cto", "cho", "cfo"]
+        self.jr = {"ab_columns": {s: {"a": 96, "b": 95} for s in seats},
+                   "run_id": "run-c2"}
+        (self.rd / "joint-review.json").write_text(json.dumps(self.jr), encoding="utf-8")
+        (self.rd / "close.json").write_text(json.dumps({
+            "seven_seats": {"ok": True, "source": "joint", "run_id": "run-c2",
+                             "degraded": False, "present": seats, "missing": []}}), encoding="utf-8")
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_gate_pass_when_all_seats_ab_non_null_and_joint(self):
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertEqual(reasons, [], f"全席齐=零拒因（got {reasons}）")
+
+    def test_gate_ab_column_null_named_per_seat(self):
+        jr = json.loads((self.rd / "joint-review.json").read_text(encoding="utf-8"))
+        jr["ab_columns"]["cto"] = {"a": 90, "b": None}
+        (self.rd / "joint-review.json").write_text(json.dumps(jr), encoding="utf-8")
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertTrue(any(r.startswith("ab_column_null:cto") for r in reasons),
+                        f"拒因具名到席（got {reasons}）")
+
+    def test_gate_prev_borrow_seats_reject(self):
+        close = json.loads((self.rd / "close.json").read_text(encoding="utf-8"))
+        close["seven_seats"]["source"] = "prev-borrow"
+        (self.rd / "close.json").write_text(json.dumps(close), encoding="utf-8")
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertTrue(any("prev_borrow_seats" in r for r in reasons), f"got {reasons}")
+
+    def test_gate_seven_seats_degraded_verdict_not_pass(self):
+        close = json.loads((self.rd / "close.json").read_text(encoding="utf-8"))
+        close["seven_seats"]["degraded"] = True
+        (self.rd / "close.json").write_text(json.dumps(close), encoding="utf-8")
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertTrue(any("degraded" in r for r in reasons), f"got {reasons}")
+
+    def test_gate_dual_ledger_score_reject(self):
+        (self.rd / "score.json").write_text(json.dumps(
+            {"score": {"total_score": 65.0}}), encoding="utf-8")
+        (self.rd / "score-skill.json").write_text(json.dumps(
+            {"score": {"total_score": 89.5}}), encoding="utf-8")
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertTrue(any("dual_ledger_score" in r for r in reasons), f"got {reasons}")
+
+    def test_gate_no_joint_review_no_ab_reason(self):
+        # 卷缺席=非联审 run·ab 门不判（零拒因——不造拒因面）
+        (self.rd / "joint-review.json").unlink()
+        reasons = score_engine._c2_p2_p3_gates(self.rd)
+        self.assertFalse(any("ab_column_null" in r for r in reasons))
