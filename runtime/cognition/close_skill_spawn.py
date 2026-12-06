@@ -146,6 +146,10 @@ def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
         doc = _json.loads(fp.read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "code": "cost_preauth_missing", "detail": f"预授权件不可解析: {e}"}
+    # CTO 2026-12-06 18:09 裁（形差假拒闭环）：兼容嵌套 {cost_preauth:{…}}/平铺两形
+    _inner = doc.get("cost_preauth")
+    if isinstance(_inner, dict):
+        doc = _inner
     if not isinstance(doc, dict) or not str(doc.get("approved_by") or "").strip():
         return {"ok": False, "code": "cost_preauth_missing", "detail": "预授权面 approved_by 缺"}
     # expired 态（expires_at ISO 形·坏形保守=mismatch 面拒）

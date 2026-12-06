@@ -673,3 +673,14 @@ class CostPreauthTest(unittest.TestCase):
             _os.environ.pop("FADE_MOCK", None)
         self.assertTrue((d / "mock-cost.jsonl").is_file())
         self.assertFalse((d / "cost-log.jsonl").is_file())
+
+
+class CostPreauthNestedTest(unittest.TestCase):
+    """CTO 2026-12-06 18:09 裁（形差假拒闭环）：嵌套 {cost_preauth:{…}}/平铺两形兼容。"""
+
+    def test_nested_and_flat(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "cost-preauth.json").write_text(json.dumps({"cost_preauth": {"approved_by": "CFO", "cap_cny": 10}}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
+        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
