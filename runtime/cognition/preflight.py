@@ -244,6 +244,37 @@ def check_diverge(repo: Path, remote: str = "sg-bare", branch: str = "dev") -> d
 _ESCALATE_AFTER_H = 72  # 3 天无裁决→升级催办（BOD 缺位缓存协议形·挂起保持不自行推进）
 
 
+def _check_cost_preauth_reading(run_dir: str | None) -> dict:
+    """DP-第二轮 C6/P10②③（kickoff 2026-12-07·assert_cost_preauth 接线入链）：预授权闸读数。
+    preflight=链段 1 断言位（红=exit 2 止链·零花费前置）；mock 三免照现役研发 mock 豁免同形
+    （run-dir 名 devmock- 前缀/FADE_MOCK/version-manifest.mock）。零 throw（读数族语义·红=如实）。"""
+    reading: dict = {"ok": False, "state": "unknown", "detail": ""}
+    try:
+        rd_name = Path(run_dir).name if run_dir else ""
+        _env_mock = str(os.environ.get("FADE_MOCK", "")).lower() in ("1", "true", "yes")
+        _man_mock = False
+        if run_dir:
+            try:
+                _vmf = Path(run_dir) / "version-manifest.json"
+                if _vmf.is_file():
+                    _man_mock = bool(_json.loads(_vmf.read_text(encoding="utf-8")).get("mock")) is True
+            except Exception:  # noqa: BLE001
+                _man_mock = False
+        if _env_mock or rd_name.startswith("devmock-") or _man_mock:
+            return {"ok": True, "state": "mock_exempt",
+                    "detail": "cost_preauth_mock_skipped: mock run 免（FADE_MOCK/devmock-/manifest.mock·同形三免）"}
+        if not run_dir:
+            return {"ok": True, "state": "skip-no-run-dir",
+                    "detail": "run_dir 缺（dev/test 面·skip 注）"}
+        from runtime.cognition.close_skill_spawn import assert_cost_preauth
+        r = assert_cost_preauth(Path(run_dir), run_id="")
+        return {"ok": bool(r.get("ok")), "state": str(r.get("code")),
+                "detail": str(r.get("detail") or ""),
+                "total_cny": r.get("total_cny"), "cap_cny": r.get("cap_cny")}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "state": "check-failed", "detail": f"{type(e).__name__}: {e}"}
+
+
 def check_flag_gate(queue_root: str | None) -> dict:
     """DP-038/T4 ⑤（任务书 v2·CEO 批 D3 两级形）：preflight flag 门**恒在**——
     缺 flag.json：strict（缺省）→ fail-closed 拒点火；lenient（env TRICO_FLAG_GATE=lenient）
@@ -627,17 +658,15 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             # dry_run=True 判 continue 但**不写消费戳**（探针面与消费面分离·真根裁决件保全）。
             reading["detail"] += "（dry-run·不写消费戳·探针只读面）"
             return _mk_note(reading)
-        try:
-            _consumed_marker.write_text(_json.dumps({
-                "consumed_by": _self_name,
-                "consumed_at": datetime.now(timezone.utc).isoformat(),
-                "ruling_run_id": _rid, "round_count": _rc, "signed_at": _sig,
-            }, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
-        except OSError as _e:  # 写戳失败=保守拦（一纸一轮不可降级）
-            reading["state"] = "awaiting-ruling"
-            reading["ok"] = False
-            reading["detail"] = f"消费戳写入失败（保守拦·DP-030）: {_e}"
-            return _mk_note(reading)
+        # DP-第二轮 C5/v1.5（CTO 2026-12-07 裁修向·周拍 shift-W49-20261206T155001Z 实锚）：
+        # **消费戳后移**——本函数只判+挂 pending_consumption 载荷·落戳权移交 run_preflight
+        # 收口位（exit_code==0 全断言过后才写·任一断言红=裁决件保全下窗复用）。
+        # 原形=ceo_ruling 段（前）写戳·model_supply 判在后→拍失败也耗件=一纸一轮设计缺口。
+        reading["pending_consumption"] = {
+            "marker": str(_consumed_marker), "consumed_by": _self_name,
+            "ruling_run_id": _rid, "round_count": _rc, "signed_at": _sig,
+            "deferred": "commit-after-all-assertions（C5/v1.5 消费戳后移·run_preflight 收口位落戳）",
+        }
         return _mk_note(reading)
     if decision == "terminate":
         reading["state"] = "terminated"
@@ -759,6 +788,13 @@ def run_preflight(args: argparse.Namespace, today: date | None = None) -> tuple[
         "flag_gate": ({"ok": True, "mode": "skip", "detail": "no-diverge escape 形（dev/test）"}
                       if args.no_diverge
                       else check_flag_gate(getattr(args, 'queue_root', None))),
+        # DP-第二轮 C6/P10②③（assert_cost_preauth 接线入链）：预授权闸——preflight=链段 1
+        # 断言位（红=exit 2 止链·零花费前置·「≤10 CNY 单次上限」码面强制落位）；mock 三免同形。
+        "cost_preauth": (
+            {"ok": True, "state": "skip", "detail": "no-diverge escape 形（dev/test）"}
+            if args.no_diverge
+            else _check_cost_preauth_reading(getattr(args, 'run_dir', '') or None)
+        ),
         # 供给探针断言（notice-219 修 C·A2-2 供给面同构·A 线第三项并轨归一形）——
         # 一发活体探针（8710 零 override·maxTurns=1）·供给红=断言红（断言族 exit 2）；
         # TRICO_SUPPLY_PROBE=off 跳过（向后兼容/省调用面·缺省 on）。
@@ -793,6 +829,35 @@ def run_preflight(args: argparse.Namespace, today: date | None = None) -> tuple[
         exit_code = 0
 
     _VERDICT_BY_EXIT = {4: "awaiting-ruling", 5: "terminated"}
+    # DP-第二轮 C5/v1.5 收口位（CTO 裁修向·消费戳后移）：exit_code==0（全断言绿）才落戳；
+    # 任一断言红=不落（候裁件保全·下窗复用）。落戳失败=保守拦改判 exit 4（一纸一轮不可降级·原形同语义）。
+    _pc15 = (readings.get("ceo_ruling") or {}).get("pending_consumption")
+    if _pc15:
+        _consumption15: dict = {"deferred_to": "post-assertions", "committed": None}
+        if exit_code == 0:
+            try:
+                Path(_pc15["marker"]).write_text(_json.dumps({
+                    "consumed_by": _pc15.get("consumed_by"),
+                    "consumed_at": datetime.now(timezone.utc).isoformat(),
+                    "ruling_run_id": _pc15.get("ruling_run_id"),
+                    "round_count": _pc15.get("round_count"),
+                    "signed_at": _pc15.get("signed_at"),
+                    "committed_after": "all-assertions-pass（C5/v1.5 消费戳后移）",
+                }, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+                _consumption15["committed"] = True
+            except OSError as _e15:
+                _consumption15["committed"] = False
+                _consumption15["error"] = f"{type(_e15).__name__}: {_e15}"
+                readings["ceo_ruling"]["state"] = "awaiting-ruling"
+                readings["ceo_ruling"]["ok"] = False
+                readings["ceo_ruling"]["detail"] = f"消费戳写入失败（保守拦·DP-030）: {_e15}"
+                reasons.append("ceo_ruling: 消费戳写入失败（保守拦·DP-030）")
+                exit_code = 4
+        else:
+            _consumption15["committed"] = False
+            _consumption15["preserved_reason"] = (
+                f"exit_code={exit_code}（断言红=裁决件保全·C5/v1.5 消费戳后移语义）")
+        readings["ceo_ruling"]["consumption"] = _consumption15
     out = {
         "preflight_version": PREFLIGHT_VERSION,
         "verdict": _VERDICT_BY_EXIT.get(

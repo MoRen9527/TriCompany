@@ -181,3 +181,39 @@ class NotifyDoneWriteTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class P4NotifyGateTest(unittest.TestCase):
+    """DP-第二轮 C1/P4（kickoff 2026-12-07·断言源 PRD P4）：partial 禁发+to 非空才 sent。
+    负路径案=故意留缺陷→断言必须报错·拒因具名（skipped_partial/notify_empty_recipient）。"""
+
+    def test_partial_state_skipped_never_sends(self) -> None:
+        """P4 断言 2：run_state==partial → notify 不生成（status=skipped_partial·零 send）。"""
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            (run / "manifest.json").write_text(json.dumps({"run_state": "partial"}),
+                                               encoding="utf-8")
+            calls: list = []
+            from runtime.cognition import notify as notify_mod  # patch 前显式载（延迟 import 面）
+            with mock.patch.object(notify_mod, "send_notification",
+                                   side_effect=lambda **kw: calls.append(kw)):
+                code, done = run_notify_done(_ns(run, notify_to="", dry_run_only=False))
+            self.assertEqual(code, 0)
+            self.assertEqual(done["notify_result"]["status"], "skipped_partial")
+            self.assertEqual(calls, [], "partial 禁发=零 send（P4 断言 2）")
+
+    def test_empty_recipient_skipped_named_reason(self) -> None:
+        """P4 断言 1：to 空=不 sent（status=skipped_empty_recipient·拒因 notify_empty_recipient）。"""
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            calls: list = []
+            from runtime.cognition import notify as notify_mod
+            with mock.patch.dict("os.environ", {
+                "WEEKLY_SHIFT_NOTIFY_TO": "", "WEEKLY_SHIFT_SMTP_TO": "",
+            }), mock.patch.object(notify_mod, "send_notification",
+                                  side_effect=lambda **kw: calls.append(kw)):
+                code, done = run_notify_done(_ns(run, notify_to="", dry_run_only=False))
+            self.assertEqual(code, 0)
+            self.assertEqual(done["notify_result"]["status"], "skipped_empty_recipient")
+            self.assertEqual(done["notify_result"]["reject_reason"], "notify_empty_recipient")
+            self.assertEqual(calls, [], "空收件=零 send（P4 断言 1）")

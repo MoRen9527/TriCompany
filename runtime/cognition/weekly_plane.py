@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json as _json
+import shutil
 import sys
 import textwrap
 from dataclasses import dataclass, field
@@ -281,14 +282,117 @@ def _carry_live_family(from_dir: Path, to_dir: Path, from_week: str, to_week: st
     return out
 
 
+# ── DP-第二轮 C9（kickoff 2026-12-07·CTO c9580c83b M2–M7·COO 054936079 §七）─────────
+
+def _sha16_file(path: Path) -> str | None:
+    """C9/M5：sha256_16（P10⑤ 全仓统一形）。零 throw。"""
+    try:
+        import hashlib as _hl
+        return _hl.sha256(path.read_bytes()).hexdigest()[:16]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _pre_image_dir(operating_root: Path, to_week: str, start_date: str | None = None) -> Path:
+    """C9/M3：pre-image 独立目录=<to_week>/.migration-pre-image/。"""
+    return _week_dir(operating_root, to_week, start_date) / ".migration-pre-image"
+
+
+def _journal_skip(run_dir: str | None, entry: dict) -> None:
+    """C9/M2：chain-journal weekly_plane_skip 留痕（run-dir 面·零 run_dir=零写）。"""
+    if not run_dir:
+        return
+    try:
+        p = Path(run_dir) / "chain-journal.jsonl"
+        with p.open("a", encoding="utf-8") as f:
+            f.write(_json.dumps({"ts": _check_time(), **entry}, ensure_ascii=False) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def snapshot_pre_image(operating_root: Path, from_week: str, to_week: str,
+                       start_date: str | None = None, run_id: str = "") -> dict:
+    """C9/M3+M5：迁移前三件快照（from/to OP 索引+.shift-ade.json 在时）→pre-image 独立目录
+    +manifest 清单（逐件 sha256_16/bytes+run_id+at=快照带 run_id/dest_sha256 面）。
+    零 throw（快照败=如实 error·迁移主流程零阻）。"""
+    from_path = _index_path(operating_root, from_week)
+    to_path = _index_path(operating_root, to_week)
+    pdir = _pre_image_dir(operating_root, to_week, start_date)
+    files: list[dict] = []
+    try:
+        pdir.mkdir(parents=True, exist_ok=True)
+        for src, name in ((from_path, "from-index.json"), (to_path, "to-index.json"),
+                          (from_path.parent / ".shift-ade.json", "shift-ade.json")):
+            if not isinstance(src, Path) or not src.is_file():
+                continue
+            dst = pdir / name
+            shutil.copy2(src, dst)
+            files.append({"name": name, "source": str(src), "dest_sha256_16": _sha16_file(dst),
+                          "bytes": dst.stat().st_size})
+        doc = {"run_id": run_id or None, "at": _check_time(),
+               "from_week": from_week, "to_week": to_week, "files": files}
+        (pdir / "manifest.json").write_text(
+            _json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return doc
+    except Exception as e:  # noqa: BLE001
+        return {"run_id": run_id or None, "error": f"{type(e).__name__}: {e}", "files": files}
+
+
+def rollback_weekly_plane(operating_root: Path, to_week: str, run_id: str,
+                          start_date: str | None = None) -> ADEResult:
+    """C9/M3：单命令回滚——`weekly_plane.py rollback --to-week W49 --run-id <RID>`（COO 令五⑥）。
+    恢复 pre-image 三件→逐件 sha256_16 验（mismatch=拒）→rollback-record 落卷。"""
+    check_time = _check_time()
+    pdir = _pre_image_dir(operating_root, to_week, start_date)
+    man_p = pdir / "manifest.json"
+    if not man_p.is_file():
+        return ADEResult(status="fail", summary={"rolled_back": False, "errors": 1},
+            errors=[{"item": str(man_p), "reason": "pre_image_manifest_not_found"}],
+            check_time=check_time)
+    man = _load_json(man_p) or {}
+    changes: list[dict] = []
+    errors: list[dict] = []
+    for f in man.get("files") or []:
+        name, src, want = f.get("name"), f.get("source"), f.get("dest_sha256_16")
+        dst = pdir / str(name or "")
+        if not dst.is_file():
+            errors.append({"item": name, "reason": "pre_image_file_missing"})
+            continue
+        got = _sha16_file(dst)
+        if want and got != want:
+            errors.append({"item": name, "reason": "pre_image_sha_mismatch"})
+            continue
+        try:
+            target = Path(str(src))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(dst, target)
+            changes.append({"action": "rolled_back", "target": str(target), "from": str(dst)})
+        except Exception as e:  # noqa: BLE001
+            errors.append({"item": name, "reason": f"{type(e).__name__}: {e}"})
+    rec = {"run_id": run_id or None, "at": check_time,
+           "restored": len(changes), "errors": len(errors)}
+    try:
+        (pdir / "rollback-record.json").write_text(
+            _json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    return ADEResult(status=("pass" if not errors else "fail"),
+        summary={"rolled_back": not errors, "restored": len(changes)},
+        changes=changes, errors=errors, check_time=check_time)
+
+
 def migrate_weekly_plane(
     operating_root: Path,
     from_week: str,
     to_week: str,
     *,
     dry_run: bool = True,
+    run_id: str = "",
+    run_dir: str | None = None,
+    start_date: str | None = None,
 ) -> ADEResult:
-    """Migrate done trees from previous week to new week, retire previous week."""
+    """Migrate done trees from previous week to new week, retire previous week.
+    DP-第二轮 C9 扩形：M2 幂等 skip 留痕／M3+M5 pre-image 快照／M6 OP 刷新／M7 原地退休显式面。"""
     check_time = _check_time()
     changes: list[dict] = []
     errors: list[dict] = []
@@ -332,6 +436,33 @@ def migrate_weekly_plane(
     from_data.setdefault("metadata", {})
     from_data.setdefault("activeTrees", [])
 
+    # DP-第二轮 C9/M2：幂等 skip——from 索引已 retired（status=closed）且 to 已挂 previousWeekRef
+    # →零重迁（already_exists·留痕=migration-pre-snapshot.json skip 段 {skipped,week,at}
+    # +chain-journal weekly_plane_skip）。
+    _prev_ref = str((to_data.get("metadata") or {}).get("previousWeekRef") or "")
+    if str(from_data.get("status") or "") == "closed" and from_path.name in _prev_ref:
+        skip_doc = {"skipped": "already_exists", "week": from_week, "at": check_time,
+                    "run_id": run_id or None, "note": "M2 幂等 skip（重入零重迁·C9/M2）"}
+        try:
+            (to_path.parent / "migration-pre-snapshot.json").write_text(
+                _json.dumps({"skip": skip_doc, "at": check_time},
+                            ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        _journal_skip(run_dir, {"event": "weekly_plane_skip", **skip_doc})
+        return ADEResult(status="pass",
+            summary={"migrated": False, "skipped": "already_exists",
+                "from_week": from_week, "to_week": to_week},
+            changes=[{"action": "skipped", "reason": "already_exists", "week": from_week}],
+            check_time=check_time)
+
+    # DP-第二轮 C9/M3+M5：迁移前 pre-image 快照（三件+sha256_16 清单+run_id）
+    _pre = snapshot_pre_image(operating_root, from_week, to_week, start_date, run_id)
+    changes.append({"action": "pre_image_snapshot",
+                    "target": str(_pre_image_dir(operating_root, to_week, start_date)),
+                    "files": len(_pre.get("files") or []),
+                    "run_id": run_id or None})
+
     # Move trees: from_week doneTreesThisWeek → to_week doneTreesFromPreviousWeek
     to_data["doneTreesFromPreviousWeek"] = previous_done + done_trees
     to_data["metadata"]["previousWeekRef"] = f"docs/workflow/operating-records/{from_path.parent.name}/{from_path.name}"
@@ -341,12 +472,18 @@ def migrate_weekly_plane(
         if co_field in from_data:
             to_data.setdefault(co_field, from_data[co_field])
 
+    # DP-第二轮 C9/M6：OP 随迁移刷新（to 侧 lastUpdated=迁移时点·OP/索引同窗新）
+    to_data["metadata"]["lastUpdated"] = check_time
+
     # Retire source week
     from_data["status"] = "closed"
     from_data["activeTrees"] = []
     from_data["metadata"]["latestActiveWeek"] = False
     from_data["metadata"]["nextWeekRef"] = f"docs/workflow/operating-records/{to_path.parent.name}/{to_path.name}"
     from_data["metadata"]["lastUpdated"] = check_time
+    # DP-第二轮 C9/M7：原地退休显式面（retired_at/retired_by 载·c9580c83b M7）
+    from_data["metadata"]["retired_at"] = check_time
+    from_data["metadata"]["retired_by"] = run_id or "weekly_plane.migrate"
 
     # must_migrate 活件族承接（判据卷 §二·根因修 2026-11-23·#3）：活随人带走
     try:
@@ -362,7 +499,7 @@ def migrate_weekly_plane(
 
     return ADEResult(status="pass",
         summary={"migrated": True, "from_week": from_week, "to_week": to_week,
-            "trees_migrated": len(done_trees)},
+            "trees_migrated": len(done_trees), "run_id": run_id or None},
         changes=changes, check_time=check_time)
 
 
@@ -487,6 +624,18 @@ def main() -> None:
     p_migrate.add_argument("--operating-root", default="docs/workflow/operating-records", help="Operating records root")
     p_migrate.add_argument("--sync", action="store_true", default=False, help="Execute writes (default: dry-run)")
     p_migrate.add_argument("--format", default="json", choices=["json", "text"])
+    # DP-第二轮 C9（M2/M3/M5/M6/M7）：run-id（快照/退休归因面）+run-dir（chain-journal skip 留痕位）
+    # +start-date（pre-image 目录定位·周目录年段推算）
+    p_migrate.add_argument("--run-id", default="", help="Run id（pre-image/retire 归因·C9）")
+    p_migrate.add_argument("--run-dir", default="", help="Run dir（weekly_plane_skip journal 留痕·C9/M2）")
+    p_migrate.add_argument("--start-date", default=None, help="Week start date（pre-image 目录定位·C9/M3）")
+
+    # DP-第二轮 C9/M3：单命令回滚（COO 令五⑥·`weekly_plane.py rollback --to-week W49 --run-id <RID>`）
+    p_rb = sub.add_parser("rollback", help="Rollback weekly plane migration from pre-image (C9/M3)")
+    p_rb.add_argument("--to-week", required=True, help="Target week whose pre-image to restore (e.g. W50)")
+    p_rb.add_argument("--run-id", default="", help="Run id（rollback-record 归因）")
+    p_rb.add_argument("--operating-root", default="docs/workflow/operating-records", help="Operating records root")
+    p_rb.add_argument("--format", default="json", choices=["json", "text"])
 
     # close
     p_close = sub.add_parser("close", help="Close current week")
@@ -516,7 +665,12 @@ def main() -> None:
         result = create_weekly_plane(op_root, args.week, start_date=args.start_date,
             previous_week=getattr(args, "previous_week", None), dry_run=dry_run)
     elif args.command == "migrate":
-        result = migrate_weekly_plane(op_root, args.from_week, args.to_week, dry_run=dry_run)
+        result = migrate_weekly_plane(op_root, args.from_week, args.to_week, dry_run=dry_run,
+            run_id=getattr(args, "run_id", "") or "",
+            run_dir=(getattr(args, "run_dir", "") or None),
+            start_date=getattr(args, "start_date", None))
+    elif args.command == "rollback":
+        result = rollback_weekly_plane(op_root, args.to_week, args.run_id)
     elif args.command == "close":
         result = close_weekly_plane(op_root, args.week, dry_run=dry_run)
     elif args.command == "validate":

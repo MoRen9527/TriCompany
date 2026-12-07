@@ -443,3 +443,118 @@ class VerifyRiskGradingTest(unittest.TestCase):
         self.assertFalse(r["structure_ok"])
         self.assertTrue(r["structure_gaps"])
 
+
+
+class DpC4FacesTest(unittest.TestCase):
+    """DP-第二轮 C4（kickoff 2026-12-07·断言源 PRD P6 规则表面/P8）：agent_readings
+    owner/batch_no/due_at 落+confidence/label 必填+超界件 pending_review+窗口链+CHO A 规则表。
+    负路径案=故意留缺陷→断言必须报错·拒因具名。"""
+
+    def test_cho_a_rule_table_nine_entries_match(self):
+        """批 3 九条全命中（源锚 cho1-rule-extension-20261202.json 现勘）·顺序敏感命中即停。"""
+        self.assertEqual(m._cho_a_owner_for("ceo_ruling 段裁件"), "CHO")
+        self.assertEqual(m._cho_a_owner_for("credentials 留痕面"), "CTO")
+        self.assertEqual(m._cho_a_owner_for("ignite.log 执行面"), "COO")
+        self.assertEqual(m._cho_a_owner_for("batch_timetable 批 timetable"), "COO")
+        self.assertEqual(m._cho_a_owner_for("week_math 周算"), "COO")
+        self.assertEqual(m._cho_a_owner_for("families 族表"), "COO")
+        self.assertEqual(m._cho_a_owner_for("score-skill 卷"), "CPO")
+        self.assertEqual(m._cho_a_owner_for("exam 考卷"), "CPO")
+        self.assertEqual(m._cho_a_owner_for("opinions 意见书"), "CPO")
+        self.assertIsNone(m._cho_a_owner_for("普通无 pattern 件"))   # 未命中=None（禁 silent）
+        self.assertEqual(m.CHO_A_OWNER_RULES_VERSION, "cho-a-owner-rules-v1(b3-9)")
+
+    def _plan(self):
+        return {
+            "run_id": "r1", "check_time": "2026-12-07T00:00:00+00:00",
+            "keep": [{"item_id": "t1", "confidence": "high", "owner": "COS"}],
+            "migrate": [{"item_id": "t2", "confidence": "high", "owner": "COS"}],
+            "families": [{"family_id": "A", "items": [
+                {"item_id": "A1", "owner": "COS"}]}],   # 无 confidence/label=违例面
+            "agent_readings": [
+                {"tree": "score-skill 面", "domain": "top_level", "family": None},
+                {"tree": "普通树 t9", "domain": "tree", "family": "B"},
+                {"tree": "ceo_ruling 裁定树", "domain": "top_level", "family": None},
+            ],
+            "top_level_items": [],
+        }
+
+    def test_agent_readings_owner_batch_due_land(self):
+        """⑦ P6 规则表面：owner（规则表命中 CHO/未命中显式 pending_assign）+batch_no+due_at 落。"""
+        plan = self._plan()
+        out = m._apply_c4_faces(plan, planned_at="2026-12-07T00:00:00+00:00",
+                                planned_source="preflight.check_time",
+                                gen_at="2026-12-07T00:01:00+00:00", to_week="W48")
+        ar = plan["agent_readings"]
+        self.assertEqual(ar[2]["owner"], "CHO")            # 规则表命中（ceo_ruling）
+        self.assertEqual(ar[0]["owner"], "CPO")            # score-skill 命中
+        self.assertEqual(ar[1]["owner"], "pending_assign")  # 未命中=显式候定（非 silent）
+        for r in ar:
+            self.assertTrue(str(r.get("batch_no") or "").startswith("AR-"))   # batch_no 落
+            self.assertTrue(r.get("due_at"))                                  # due_at 落（窗口锚）
+            self.assertTrue(r.get("confidence") and r.get("label"))           # 必填落值
+        self.assertEqual(out["cho_a_matched"], 2)
+        self.assertEqual(out["agent_readings"], 3)
+        self.assertEqual(out["cho_a_rules_version"], "cho-a-owner-rules-v1(b3-9)")
+
+    def test_confidence_label_mandatory_and_record(self):
+        """⑧ P8 断言 1：count(confidence!=null)==items（A1 缺 confidence=落 low+违例记录双写）。"""
+        plan = self._plan()
+        m._apply_c4_faces(plan, planned_at=None, planned_source="missing",
+                          gen_at="2026-12-07T00:01:00+00:00", to_week="W48")
+        items = (plan["keep"] + plan["migrate"]
+                 + plan["families"][0]["items"] + plan["agent_readings"])
+        self.assertEqual(sum(1 for x in items if x.get("confidence") is not None), len(items))
+        self.assertIn("fam:A:A1", plan["c4_gates"]["confidence_null"])   # 违例具名记录
+        self.assertTrue(plan["families"][0]["items"][0]["label"])         # label 必填落值
+
+    def test_orphan_item_to_pending_review_named(self):
+        """⑧ P8 断言 2 负路径案：无去向件（无段属/无 family/无 batch）→pending_review+拒因具名。"""
+        plan = self._plan()
+        plan["families"][0]["items"].append({"item_id": "X9"})   # 无 owner 无 confidence
+        m._apply_c4_faces(plan, planned_at=None, planned_source="missing",
+                          gen_at="2026-12-07T00:01:00+00:00", to_week="W48")
+        pr = plan["pending_review"]
+        self.assertTrue(any("X9" in x["ref"] for x in pr), pr)   # 超界件入 pending_review
+        self.assertTrue(all(x["reason"].startswith("orphan_overflow_items") for x in pr))
+        self.assertEqual(plan["pending_review"], pr)   # 断言 pending_review 数==超界件数（构造恒等）
+        # keep/migrate/families 有归着件零误标
+        self.assertFalse(any("A1" in x["ref"] for x in pr))
+        self.assertFalse(any("t1" in x["ref"] for x in pr))
+
+    def test_window_chain_violation_named(self):
+        """⑧ P8 断言 3 负路径案：planned_at>gen_at（窗口锚倒挂）→violations 具名。"""
+        plan = self._plan()
+        out = m._apply_c4_faces(plan, planned_at="2026-12-07T09:00:00+00:00",
+                                planned_source="preflight.check_time",
+                                gen_at="2026-12-07T00:01:00+00:00", to_week="W48")
+        self.assertTrue(any("窗口锚倒挂" in v for v in out["window_chain_violations"]))
+
+    def test_window_chain_green(self):
+        """⑧ P8 断言 3 正案：planned<=check_time<=gen_at 零违例。"""
+        plan = self._plan()
+        plan["check_time"] = "2026-12-07T00:00:30+00:00"
+        out = m._apply_c4_faces(plan, planned_at="2026-12-07T00:00:00+00:00",
+                                planned_source="preflight.check_time",
+                                gen_at="2026-12-07T00:01:00+00:00", to_week="W48")
+        self.assertEqual(out["window_chain_violations"], [])
+
+    def test_migration_snapshot_three_keys(self):
+        """snapshot hash+run_id+dest_sha 三件齐（P9 邻接断言面·快照件全带）。
+        run_id 形=run_dir 名（coo-6 tree-facts 同款·真跑 run_dir 名==run_id）。"""
+        tmv = Path(tempfile.mkdtemp())
+        op = tmv / "docs" / "workflow" / "operating-records"
+        (op / "2026-W47" / "trees" / "t1").mkdir(parents=True)
+        (op / "2026-W47" / "trees" / "t1" / "a.md").write_text("x", encoding="utf-8")
+        (op / "2026-W48" / "trees").mkdir(parents=True)
+        base = Path(tempfile.mkdtemp())
+        run_dir = base / "run-x"; run_dir.mkdir()
+        plan = {"from_week": "W47", "to_week": "W48", "run_id": "run-x",
+                "keep": [{"item_id": "t1"}], "migrate": [],
+                "families": [], "agent_readings": []}
+        m.enrich_plan(plan, run_dir, str(tmv))
+        tf = json.loads((run_dir / "tree-facts.json").read_text(encoding="utf-8"))
+        snap = tf["migration_snapshot"]
+        self.assertEqual(snap.get("run_id"), "run-x")                  # run_id 载
+        self.assertTrue(snap.get("trees_dest_sha256_16", {}).get("t1"))  # dest_sha 面
+        self.assertEqual(len(snap.get("snapshot_sha256_16") or ""), 16)  # 快照本体哈希

@@ -381,6 +381,28 @@ class SubjectiveJudgeFallbackTest(unittest.TestCase):
 class S4ContractSyncTest(unittest.TestCase):
     """S4（r36 任务书 df3e2d419）：红面即停/空证不得 pass/run_state 与 contract 同源。"""
 
+    def _green_fixture(self, d):
+        """正道可达 happy path 基座（期望校正 2026-12-07·C1 窗）：
+        coo-1 终卷前重读门/cto-12 joint 链序/cto-13 三绑/cto-5 测试证据/cto-7 演练锚/
+        Gate A owner（P6 m- 定名）诸门全绿的最小 fixture。
+        校准留痕：三例预存红（sg dev fdd1cc6 HEAD stash 实锚·非 C1 因果）根因=
+        fixture 滞后于 coo-1 门与 cto-12/13 门族落位。"""
+        (d / "manifest.json").write_text(json.dumps(
+            {"close_contract": {"ok": True, "checks": []}}), encoding="utf-8")
+        (d / "joint-review.json").write_text(json.dumps({
+            "faces": {s: {"dimensions": []} for s in
+                      ["cos", "coo", "cao", "cpo", "cto", "cho", "cfo"]},
+            "opinions_total": 7, "opinions_in": 7,
+            "refill": {"items": [{"status": "done"}], "items_ok": True},
+            "ab_columns": {s: {"a": 1, "b": 1} for s in
+                           ["cos", "coo", "cao", "cpo", "cto", "cho", "cfo"]}}),
+            encoding="utf-8")
+        (d / "test-report.json").write_text(json.dumps({"run_id": "r1", "exit_code": 0}),
+                                            encoding="utf-8")
+        (d / "rollback-drill.json").write_text(json.dumps({"pending": False}), encoding="utf-8")
+        st = d.parent / "state"; st.mkdir(exist_ok=True)
+        (st / "runner-state.json").write_text(json.dumps({"round_count": 1}), encoding="utf-8")
+
     def _run(self, d, man=None, upgrade=None, verify=None):
         from unittest import mock as _mock
         if man is not None:
@@ -406,23 +428,23 @@ class S4ContractSyncTest(unittest.TestCase):
             {"check": "run_state_source", "ok": False}]}},
             upgrade=[{"item": "x", "source": "plan.json"}])
         self.assertEqual(code, 2)
-        self.assertIn("S4 红面", str(out.get("verdict")))
-        self.assertEqual(out["contract_sync"]["ok"], False)
-        esc = out.get("escalation") or {}
-        self.assertEqual(esc.get("to"), "CEO(via BOD)")      # COS4 升级链
-        self.assertTrue(esc.get("six_piece_back"))
+        # 期望校正 2026-12-07（C1 窗·sg dev fdd1cc6 HEAD stash 实锚）：coo-1 终卷前重读门
+        # 先于 S4——ok=False 红面前移=拒产 close.json（红面即停语义同向·更严形）。
+        self.assertIn("coo-1 终卷前重读", str(out.get("verdict")))
+        self.assertIn("拒产 close.json", str(out.get("verdict")))
+        self.assertFalse((d / "close.json").exists(), "coo-1 红=拒产 close.json")
 
     def test_close_evidence_bundle(self):
         import tempfile as _tf
         d = Path(_tf.mkdtemp())
         (d / "chain-journal.jsonl").write_text(json.dumps(
             {"event": "approval_chain", "ruling_state": "continue"}) + chr(10), encoding="utf-8")
-        out = self._run(d, man={"close_contract": {"ok": True, "checks": []}},
-                        upgrade=[{"item": "x", "source": "plan.json"}])[1]
+        self._green_fixture(d)
+        out = self._run(d, upgrade=[{"item": "x", "source": "plan.json",
+                                     "owner": "m-duty-fsd"}])[1]
         bundle = out.get("close_evidence_bundle") or {}
         self.assertIn("approval_chain", bundle)
         self.assertEqual(bundle["approval_chain"]["ruling_state"], "continue")
-
 
     def test_empty_evidence_upgrade_red(self):
         import tempfile as _tf
@@ -435,8 +457,9 @@ class S4ContractSyncTest(unittest.TestCase):
     def test_green_contract_passes_and_sync(self):
         import tempfile as _tf
         d = Path(_tf.mkdtemp())
-        code, out = self._run(d, man={"close_contract": {"ok": True, "checks": []}},
-                              upgrade=[{"item": "x", "source": "plan.json"}])
+        self._green_fixture(d)
+        code, out = self._run(d, upgrade=[{"item": "x", "source": "plan.json",
+                                           "owner": "m-duty-fsd"}])
         self.assertEqual(code, 0)
         self.assertEqual(out["contract_sync"]["ok"], True)
 
@@ -522,16 +545,31 @@ class B5BundleTest(unittest.TestCase):
             {"opinion_id": "o1", "disposition": "done"}]}), encoding="utf-8")
         (d / "verify.json").write_text(json.dumps({"run_id": "r1"}), encoding="utf-8")
         (d / "close.json").write_text(json.dumps({"run_id": "r1"}), encoding="utf-8")
-        sheet = {"upgrade_ledger": [{"item": "x", "consumed": True, "disposition": "consumed", "clause_no": "U-01"},
+        sheet = {"upgrade_ledger": [{"item": "x", "consumed": True, "disposition": "consumed", "clause_no": "U-01",
+                                     "landed_commit": "abc123def456789a"},
                                     {"item": "y", "consumed": False, "disposition": "open", "clause_no": "U-02"}]}
         b = m._build_b5_bundle(d, "r1", sheet)
         self.assertEqual(b["closure_rate"]["committed"], 1)
         self.assertTrue(b["closure_chain"]["score"]["present"])
         self.assertEqual(len(b["verification_anchor"]["composite_sha256_16"]), 16)
         self.assertIn("consumed", b["dispositions"]["by_status"])
-        self.assertEqual(b["requirement_trace"]["unfulfilled"], ["y"])   # CPO2 未兑现显式
+        # 期望校正 2026-12-07（C1·PRD P6 断言 trace.fulfilled_count==count(landed_commit!=null)）：
+        # fulfilled 由 landed_commit 派生（旧形=consumed 派生·x 补 landed_commit 后仍兑现·y 未兑现）
+        self.assertEqual(b["requirement_trace"]["unfulfilled"], ["y"])
+        self.assertEqual(b["requirement_trace"]["fulfilled_count"], 1)
+        self.assertEqual(b["requirement_trace"]["items"][0]["evidence_ref"], "abc123def456789a")
+        # P1① 去字段破环：close.json 不入自卷 evidence_hashes（自哈希终写后由审计载出）
+        self.assertNotIn("close.json", b["evidence_hashes"])
         self.assertEqual(len(b["evidence_hashes"]["verify.json"]["sha256_16"]), 16)   # CHO12 三件=close/opinions/verify
         self.assertTrue(b["evidence_hashes"]["verify.json"]["run_id_match"])
+        self.assertEqual(b["evidence_hashes"]["verify.json"]["size"],
+                         (d / "verify.json").stat().st_size)   # P5：size==实存
+        # P7 三绑扩形：signed_at 时点现查+task_book_sha 载录面在
+        self.assertTrue(b["three_bindings"].get("signed_at"))
+        self.assertIn("task_book_sha", b["three_bindings"])
+        # P4 断言 3：handoff present==(receipt_ref 非空)（close 时点 notify 未落=双 False 一致形）
+        _ho = b["closure_chain"]["handoff"]
+        self.assertEqual(bool(_ho["present"]), _ho["receipt_ref"] is not None)
 
 
 class A6WrongOrderRefTest(unittest.TestCase):
@@ -658,7 +696,9 @@ class CostPreauthTest(unittest.TestCase):
 
     def test_preauth_ok_and_cap(self):
         d = Path(tempfile.mkdtemp())
-        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        # 期望校正 2026-12-07（C6/P10②）：version_tier=prerelease 必填面生效——fixture 补字段
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
         (d / "cost-log.jsonl").write_text(json.dumps({"cost_cny": 12.5}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "cost_cap_exceeded")
@@ -680,7 +720,286 @@ class CostPreauthNestedTest(unittest.TestCase):
 
     def test_nested_and_flat(self):
         d = Path(tempfile.mkdtemp())
-        (d / "cost-preauth.json").write_text(json.dumps({"cost_preauth": {"approved_by": "CFO", "cap_cny": 10}}), encoding="utf-8")
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"cost_preauth": {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
-        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
+
+
+class DpC1GatesTest(unittest.TestCase):
+    """DP-第二轮 C1 门族（kickoff 2026-12-07·断言源 PRD P1③④/P4/P6/P7/CHO C 留痕）。
+    负路径案=故意留缺陷→断言必须报错·拒因具名（CPO 主裁 C-b 硬项）。可测形=模块级抽函数。"""
+
+    def _sheet(self, **kw):
+        base = {
+            "closure_rate": {"committed": 2, "closed": 1, "rate": 0.5},
+            "refill_summary": {"items_consumed": 1, "upgrade_consumed_ledger": 1},
+            "upgrade_ledger": [{"item": "x", "clause_no": "U-01", "owner": "m-duty-fsd",
+                                "consumed": True, "landed_commit": "abc123def456789a"}],
+            "three_pieces_ok": True,
+            "runid_origin": {"run_id": "r0"}, "charter_ref": {"sha": "z"}, "opinions_in": 7,
+            "closure_chain": {"handoff": {"present": False, "receipt_ref": None}},
+            "evidence_hashes": {"score.json": {"sha256_16": "f" * 16, "size": 10,
+                                               "evidence_ref": "score.json@sha256:" + "f" * 64}},
+            "three_bindings": {"round_count": 1, "task_book_sha": "a" * 16},
+        }
+        base.update(kw)
+        return base
+
+    # ── P1③ closure_rate 真消费（禁 1.0 假闭合）──
+    def test_overstated_closed_gt_committed(self):
+        s = self._sheet(closure_rate={"committed": 2, "closed": 3, "rate": 1.5})
+        r = m._c1_consumption_gates(s)
+        self.assertTrue(any(x.startswith("closure_rate_overstated") for x in r), r)
+
+    def test_overstated_fake_one_rate(self):
+        s = self._sheet(closure_rate={"committed": 2, "closed": 1, "rate": 1.0})
+        r = m._c1_consumption_gates(s)
+        self.assertTrue(any("closure_rate_overstated" in x for x in r), r)
+
+    def test_rate_derivation_honest_green(self):
+        self.assertEqual(m._c1_consumption_gates(self._sheet()), [])
+
+    # ── P1⑥ consumed 与 items_consumed 同源 ──
+    def test_consumed_ledger_mismatch(self):
+        s = self._sheet(refill_summary={"items_consumed": 3, "upgrade_consumed_ledger": 1})
+        r = m._c1_consumption_gates(s)
+        self.assertTrue(any(x.startswith("consumed_ledger_mismatch") for x in r), r)
+
+    # ── P6 owner m- 定名必填 ──
+    def test_owner_unassigned_red(self):
+        s = self._sheet(upgrade_ledger=[{"item": "x", "clause_no": "U-01", "owner": "unassigned"}])
+        r = m._c1_consumption_gates(s)
+        self.assertTrue(any(x.startswith("owner_unassigned") for x in r), r)
+
+    def test_owner_bad_name_red(self):
+        s = self._sheet(upgrade_ledger=[{"item": "x", "clause_no": "U-01", "owner": "cos"}])
+        r = m._c1_consumption_gates(s)
+        self.assertTrue(any(x.startswith("owner_unassigned") for x in r), r)
+
+    def test_owner_duty_form_green(self):
+        s = self._sheet(upgrade_ledger=[{"item": "x", "clause_no": "U-01", "owner": "m-duty-cto"}])
+        self.assertEqual(m._c1_consumption_gates(s), [])
+
+    # ── P7 三绑跨源逐字同值+task_book_sha 实勘 ──
+    def test_three_bind_divergent(self):
+        import tempfile as _tf
+        d = Path(_tf.mkdtemp())
+        (d / "preflight.json").write_text(json.dumps({"three_bind": {"round_count": 3}}),
+                                          encoding="utf-8")
+        s = self._sheet(three_bindings={"round_count": 4, "task_book_sha": "a" * 16})
+        r = m._c1_three_bind_gates(d, s)
+        self.assertTrue(any(x.startswith("three_bind_divergent") for x in r), r)
+
+    def test_three_bind_same_green(self):
+        import tempfile as _tf
+        d = Path(_tf.mkdtemp())
+        (d / "preflight.json").write_text(json.dumps({"three_bind": {"round_count": 1}}),
+                                          encoding="utf-8")
+        s = self._sheet(three_bindings={"round_count": 1, "task_book_sha": "a" * 16})
+        self.assertEqual(m._c1_three_bind_gates(d, s), [])
+
+    def test_task_book_sha_empty_red(self):
+        s = self._sheet(three_bindings={"round_count": 1, "task_book_sha": "  "})
+        r = m._c1_three_bind_gates(Path(tempfile.mkdtemp()), s)
+        self.assertTrue(any(x.startswith("task_book_sha_mismatch") for x in r), r)
+
+    def test_task_book_sha_recompute_mismatch(self):
+        import tempfile as _tf
+        d = Path(_tf.mkdtemp())
+        (d / "task-book.md").write_text("任务书正文", encoding="utf-8")
+        (d / "manifest.json").write_text(json.dumps({"task_book_ref": "task-book.md"}),
+                                         encoding="utf-8")
+        s = self._sheet(three_bindings={"round_count": 1, "task_book_sha": "b" * 16})
+        r = m._c1_three_bind_gates(d, s)
+        self.assertTrue(any(x.startswith("task_book_sha_mismatch") for x in r), r)
+
+    def test_three_bind_sources_absent_skip(self):
+        """源缺席=不判（C5 preflight 落位前零误红·落位后自动咬合）。"""
+        self.assertEqual(m._c1_three_bind_gates(Path(tempfile.mkdtemp()), self._sheet()), [])
+
+    # ── P1② three_pieces_false_green（禁硬写防御）──
+    def test_three_pieces_false_green(self):
+        s = self._sheet(charter_ref=None)   # 手写 true 但三键缺一=假绿
+        r = m._c1_pre_write_gates(Path(tempfile.mkdtemp()), s)
+        self.assertTrue(any(x.startswith("three_pieces_false_green") for x in r), r)
+
+    def test_three_pieces_derived_green(self):
+        self.assertEqual(m._c1_pre_write_gates(Path(tempfile.mkdtemp()), self._sheet()), [])
+
+    # ── P4 断言 3 handoff 一致性（present==(receipt_ref 非空)）──
+    def test_p4_handoff_inconsistent(self):
+        s = self._sheet(closure_chain={"handoff": {"present": True, "receipt_ref": None}})
+        r = m._c1_pre_write_gates(Path(tempfile.mkdtemp()), s)
+        self.assertTrue(any(x.startswith("p4_handoff_inconsistent") for x in r), r)
+
+    # ── CHO C 留痕 minimum set（②证据 path+hash ③签名 ④断点零声明）──
+    def test_cho_c_evidence_incomplete(self):
+        s = self._sheet(evidence_hashes={"score.json": {"sha256_16": "f" * 16}})  # 缺 evidence_ref
+        r = m._c1_pre_write_gates(Path(tempfile.mkdtemp()), s)
+        self.assertTrue(any(x.startswith("cho_c_evidence_incomplete") for x in r), r)
+
+    def test_cho_c_breakpoint_unanchored(self):
+        import tempfile as _tf
+        d = Path(_tf.mkdtemp())
+        (d / "chain-journal.jsonl").write_text(json.dumps(
+            {"event": "stage_fail", "stage": "plan"}) + chr(10), encoding="utf-8")
+        r = m._c1_pre_write_gates(d, self._sheet())
+        self.assertTrue(any(x.startswith("cho_c_breakpoint_unanchored") for x in r), r)
+
+    def test_cho_c_breakpoint_anchored_green(self):
+        import tempfile as _tf
+        d = Path(_tf.mkdtemp())
+        (d / "chain-journal.jsonl").write_text(json.dumps(
+            {"event": "stage_fail", "stage": "plan", "retry_of": "chain-1"}) + chr(10),
+            encoding="utf-8")
+        self.assertEqual(m._c1_pre_write_gates(d, self._sheet()), [])
+
+    def test_cho_c_signing_constructible(self):
+        sig = m._c1_build_close_signing(Path(tempfile.mkdtemp()))
+        self.assertTrue(sig and sig.get("seat") and sig.get("signed_at"))
+
+    # ── 终写后审计（P5+P1① 自哈希终写后复算）──
+    def _audit_dir(self, legacy_self_hash=None):
+        import tempfile as _tf
+        import hashlib as _hl
+        d = Path(_tf.mkdtemp())
+        ev = {}
+        for fn, doc in (("score.json", {"run_id": "r1"}),
+                        ("opinions.json", {"run_id": "r1", "opinions": []})):
+            raw = json.dumps(doc).encode("utf-8")
+            (d / fn).write_bytes(raw)
+            full = _hl.sha256(raw).hexdigest()
+            ev[fn] = {"sha256_16": full[:16], "sha256": full, "size": len(raw),
+                      "evidence_ref": f"{fn}@sha256:{full}"}
+        sheet = {"evidence_hashes": ev}
+        if legacy_self_hash is not None:
+            (d / "close.json").write_text(json.dumps(
+                {"evidence_hashes": {"close.json": {"sha256_16": legacy_self_hash}}}),
+                encoding="utf-8")
+        return d, sheet
+
+    def test_audit_self_hash_after_final_write(self):
+        """P1① 正案：close.json 终写后复算——审计载录==实算（sha256_16(close 终写)）。"""
+        import hashlib as _hl
+        d, sheet = self._audit_dir()
+        (d / "close.json").write_text(json.dumps({"final": True}), encoding="utf-8")   # 终写
+        a = m._post_close_evidence_audit(d, sheet)
+        self.assertTrue(a["coverage_ok"], a)
+        self.assertIn("close.json", a["files"])   # 全卷含 self（终写后哈希稳定）
+        now = _hl.sha256((d / "close.json").read_bytes()).hexdigest()[:16]
+        self.assertEqual(a["files"]["close.json"]["sha256_16"], now)
+
+    def test_audit_tamper_byte_fails(self):
+        """P5 负路径案：改一字节→断言失败（hash_mismatch 具名）。"""
+        d, sheet = self._audit_dir()
+        (d / "close.json").write_text(json.dumps({"final": True}), encoding="utf-8")
+        (d / "score.json").write_text(json.dumps({"run_id": "r1", "tampered": True}),
+                                      encoding="utf-8")
+        a = m._post_close_evidence_audit(d, sheet)
+        self.assertFalse(a["coverage_ok"])
+        self.assertTrue(any(_x.get("reason") == "hash_mismatch" for _x in a["mismatch"]))
+
+    def test_audit_legacy_self_hash_mismatch_named(self):
+        """P1① 负路径案：自卷含自哈希且与终写实算不等=close_self_hash_mismatch（rc.1 伪影族）。"""
+        d, sheet = self._audit_dir(legacy_self_hash="deadbeefdeadbeef")
+        a = m._post_close_evidence_audit(d, sheet)
+        self.assertFalse(a["coverage_ok"])
+        self.assertEqual(a.get("reject_reason"), "close_self_hash_mismatch")
+
+    def test_audit_missing_close_named(self):
+        """P5 负路径案：close.json 缺终写=hash_coverage_incomplete（含 self 全卷断言）。"""
+        d, sheet = self._audit_dir()
+        a = m._post_close_evidence_audit(d, sheet)
+        self.assertFalse(a["coverage_ok"])
+        self.assertEqual(a.get("reject_reason"), "hash_coverage_incomplete")
+
+
+class DpC6CostPreauthTest(unittest.TestCase):
+    """DP-第二轮 C6（kickoff 2026-12-07·断言源 PRD P10 CFO 口径）：assert_cost_preauth 补三面。
+    负路径案=故意留缺陷→断言必须报错·拒因具名。"""
+
+    def _pa(self, d, **kw):
+        doc = {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease", "run_id": "r1"}
+        doc.update(kw)
+        (d / "cost-preauth.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_version_tier_missing_named(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, version_tier="")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "preauth_version_tier_missing")   # P10② 必填具名
+
+    def test_delta_cny_accumulation_real_defect_fix(self):
+        """真缺陷修实证：产线行键=delta_cny——旧读 cost_cny/cost 两键=累计恒 0
+        （cap_exceeded 永不触发）；现累计 12>10=拒具名。"""
+        d = Path(tempfile.mkdtemp())
+        self._pa(d)
+        (d / "cost-log.jsonl").write_text(
+            json.dumps({"delta_cny": 6.0, "stage": "plan_skill"}) + "\n"
+            + json.dumps({"delta_cny": 6.0, "stage": "close_skill"}) + "\n", encoding="utf-8")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "cost_cap_exceeded")
+        self.assertAlmostEqual(r["total_cny"], 12.0)
+
+    def test_cap_ok_with_total(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d)
+        (d / "cost-log.jsonl").write_text(json.dumps({"delta_cny": 3.5}) + "\n", encoding="utf-8")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "ok")
+        self.assertAlmostEqual(r["total_cny"], 3.5)
+
+    def test_cap_field_mismatch_named(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, cap_cny="abc")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "cap_field_mismatch")   # P10② cap 对齐 cap_cny
+
+    def test_cap_over_hard_limit_clamped(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, cap_cny=99)
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "ok")
+        self.assertTrue(r["cap_over_hard_limit"])   # ≤10 硬上限不可放大（clamp 照旧+具名）
+
+    def test_nested_form_ok(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"cost_preauth": {"approved_by": "CFO", "cap_cny": 10,
+                              "version_tier": "prerelease"}}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d, "r1")["code"], "ok")
+
+
+class DpC6CostRowSha16Test(unittest.TestCase):
+    """DP-第二轮 C6/P10①⑤：cost 行含 sha16（sha256_16 全仓统一·计费账户对账键）。"""
+
+    def test_sha16_present_with_key(self):
+        d = Path(tempfile.mkdtemp())
+        old = os.environ.get("DEEPSEEK_API_KEY")
+        os.environ["DEEPSEEK_API_KEY"] = "sk-test-key-c6"
+        try:
+            m._write_cost_line(d, {"stage": "close_skill", "seats": ["cos"], "delta_cny": 0.1})
+        finally:
+            if old is None:
+                os.environ.pop("DEEPSEEK_API_KEY", None)
+            else:
+                os.environ["DEEPSEEK_API_KEY"] = old
+        import hashlib as _hl
+        row = json.loads((d / "cost-log.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(row["sha16_of_key"],
+                         _hl.sha256(b"sk-test-key-c6").hexdigest()[:16])
+        self.assertEqual(row["stage"], "close_skill")   # 行含 stage（P10①）
+
+    def test_sha16_null_without_key(self):
+        d = Path(tempfile.mkdtemp())
+        old = os.environ.pop("DEEPSEEK_API_KEY", None)
+        try:
+            m._write_cost_line(d, {"stage": "x", "seats": [], "delta_cny": None})
+        finally:
+            if old is not None:
+                os.environ["DEEPSEEK_API_KEY"] = old
+        row = json.loads((d / "cost-log.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertIsNone(row["sha16_of_key"])

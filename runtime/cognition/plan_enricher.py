@@ -215,6 +215,120 @@ def _resolve_planned_window(run_dir: Path) -> tuple[str | None, str]:
     return None, "missing"
 
 
+# ── DP-第二轮 C4（kickoff 2026-12-07·断言源 PRD P6 规则表面/P8）─────────────────────
+# CHO A 规则表版本化入正身（owner 指派机械面）——源锚=cho1-rule-extension-20261202.json
+# （CHO 批 3·9 条·2026-12-02 22:38 +0800 现勘全录）。顺序敏感：specific 在前·general 在后·
+# 命中即停（CHO note 原文）。批 1 18 条卷全域实勘不可得=候 CHO 补供（如实标注·零编造）——
+# 列表形扩展接口在（append 即扩·版本号随批升）。
+CHO_A_OWNER_RULES_VERSION = "cho-a-owner-rules-v1(b3-9)"
+CHO_A_OWNER_RULES = [
+    {"pattern": "ceo_ruling",      "face": "批权", "owner": "CHO"},
+    {"pattern": "credentials",     "face": "留痕", "owner": "CTO"},
+    {"pattern": "ignite.log",      "face": "执行", "owner": "COO"},
+    {"pattern": "batch_timetable", "face": "迁移", "owner": "COO"},
+    {"pattern": "week_math",       "face": "迁移", "owner": "COO"},
+    {"pattern": "families",        "face": "迁移", "owner": "COO"},
+    {"pattern": "score-skill",     "face": "评审", "owner": "CPO"},
+    {"pattern": "exam",            "face": "评审", "owner": "CPO"},
+    {"pattern": "opinions",        "face": "评审", "owner": "CPO"},
+]
+
+
+def _cho_a_owner_for(text: str) -> str | None:
+    """CHO A 规则表 owner 指派机械面：pattern 子串命中（顺序敏感·命中即停）→owner；
+    未命中=None（候定形·禁 silent 默认——CHO「非 silent 合法」形）。零 throw。"""
+    try:
+        t = str(text or "")
+        for r in CHO_A_OWNER_RULES:
+            p = str(r.get("pattern") or "")
+            if p and p in t:
+                return str(r.get("owner") or "")
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _apply_c4_faces(plan: dict, planned_at, planned_source, gen_at, to_week: str) -> dict:
+    """DP-第二轮 C4 门族（可测形模块级抽函数·照 C1/C2 先例）：
+    ⑦ agent_readings owner/batch_no/due_at 落（owner=CHO A 规则表机械面·未命中=显式
+      pending_assign）+confidence/label 必填落值。
+    ⑧ P8 三断言面：count(confidence!=null)==items（必填落值+违例记录双写）／超界件入
+      pending_review（拒因 orphan_overflow_items）／窗口链 planned_at<=check_time<=gen_at
+      （violations 具名）。plan.c4_gates 载荷面（可查）。零 throw。"""
+    out: dict = {"agent_readings": 0, "confidence_null": [], "orphans": [],
+                 "pending_review_n": 0, "window_chain_violations": [],
+                 "cho_a_rules_version": CHO_A_OWNER_RULES_VERSION, "cho_a_matched": 0}
+    try:
+        # ⑦ agent_readings：owner（规则表）+batch_no（域-序稳定形）+due_at（窗口锚源·fallback to_week）
+        for i, r in enumerate(plan.get("agent_readings") or []):
+            if not isinstance(r, dict):
+                continue
+            _probe = " ".join(str(r.get(k) or "") for k in ("tree", "family", "domain"))
+            _owner = _cho_a_owner_for(_probe)
+            if _owner:
+                r.setdefault("owner", _owner)
+                out["cho_a_matched"] += 1
+            r.setdefault("owner", "pending_assign")   # 未命中=显式候定（CHO 非 silent 形）
+            r.setdefault("batch_no", f"AR-{str(r.get('domain') or 'x')[:1].upper()}-{i + 1:02d}")
+            r.setdefault("due_at", planned_at or str(to_week or ""))
+            r.setdefault("confidence", "low")
+            r.setdefault("label", str(r.get("family") or r.get("domain") or "unlabeled-explicit"))
+            out["agent_readings"] += 1
+        # ⑧ 必填面：keep/migrate/families items 全件族 confidence/label 必填（P8 断言 1）
+        items_plan: list = []
+
+        def _collect(section_items, tag):
+            for it in section_items:
+                if isinstance(it, dict):
+                    items_plan.append((tag, it))
+
+        for _s in ("keep", "migrate"):
+            _collect(plan.get(_s) or [], _s)
+        for fam in plan.get("families") or []:
+            if isinstance(fam, dict):
+                _fam_tag = str(fam.get("family_id") or fam.get("id") or "?")
+                for _it in fam.get("items") or []:
+                    if isinstance(_it, dict):
+                        _it.setdefault("family", _fam_tag)   # 族归着标注入（成员面在父族·去向判据）
+                _collect(fam.get("items") or [], f"fam:{_fam_tag}")
+        _collect(plan.get("agent_readings") or [], "agent_readings")
+        for tag, it in items_plan:
+            if it.get("confidence") is None:
+                it["confidence"] = "low"   # 必填落值（显式 low·非 null）+违例记录双写
+                out["confidence_null"].append(f"{tag}:{it.get('item_id') or it.get('tree') or '?'}")
+            if it.get("label") is None:
+                it["label"] = tag   # 必填落值（显式族标·非 null）
+        # 超界件判（P8 断言 2）：无去向=不属 keep/migrate 段∧无 family 归着∧无 batch 分批
+        # →pending_review（拒因 orphan_overflow_items·disposition 显式）
+        for tag, it in items_plan:
+            _addressed = tag in ("keep", "migrate") or bool(
+                str(it.get("family") or it.get("family_id") or "").strip()
+                or str(it.get("batch_no") or "").strip())
+            _owner_missing = not str(it.get("owner") or "").strip()
+            if (not _addressed) or _owner_missing:
+                _ref = f"{tag}:{it.get('item_id') or it.get('tree') or '?'}"
+                out["orphans"].append(_ref)
+                it.setdefault("disposition", "pending_review")
+        plan["pending_review"] = [{"ref": o, "reason": "orphan_overflow_items（P8·超界件入 pending_review）"}
+                                  for o in out["orphans"]]
+        out["pending_review_n"] = len(plan["pending_review"])
+        # 窗口链（P8 断言 3·plan 面）：planned_at<=check_time<=gen_at
+        _pa = _parse_iso_ts(planned_at)
+        _pc = _parse_iso_ts(plan.get("check_time"))
+        _ga = _parse_iso_ts(gen_at)
+        if _pa is not None and _ga is not None and _pa > _ga:
+            out["window_chain_violations"].append(
+                f"planned_at({planned_at})>gen_at({gen_at})（窗口锚倒挂·P8 断言 3）")
+        if _pa is not None and _pc is not None and _pa > _pc:
+            out["window_chain_violations"].append(
+                f"planned_at({planned_at})>check_time({plan.get('check_time')})（时标倒挂）")
+        plan["c4_gates"] = out
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"{type(e).__name__}: {e}"
+        plan["c4_gates"] = out
+    return out
+
+
 def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
     """原地增强 plan 并写 run_dir/tree-facts.json；返回读数 stats。调用面 fail-open 包裹。"""
     stats: dict = {"tree_facts": 0, "observed_injected": 0, "families_items": 0,
@@ -263,10 +377,20 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
             _gap = None
         _hhmm = _tfa[11:16] if len(_tfa) >= 16 else ""
         _in_win = ("23:50" <= _hhmm) or (_hhmm <= "00:10") if _hhmm else None
+        # DP-第二轮 C4/P9 邻接（snapshot hash+run_id+dest_sha）：快照三件齐——run_id/
+        # trees dest_sha256_16（源树快照哈希面）/snapshot_sha256_16（快照本体 canonical
+        # 哈希·键序无关）。拒因 snapshot_hashless 断言面（快照件全带三键）。
+        _trees_sha = {k: v.get("sha256_16") for k, v in facts.items()}
+        _snap_hash = hashlib.sha256(_json.dumps(
+            {"run_id": tf_doc.get("run_id"), "trees": _trees_sha},
+            ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
         tf_doc["migration_snapshot"] = {
+            "run_id": tf_doc.get("run_id"),
             "plan_check_time": _pct or None,
             "tree_facts_at": _tfa or None,
             "gap_s": _gap,
+            "trees_dest_sha256_16": _trees_sha,
+            "snapshot_sha256_16": _snap_hash,
             "silent_window": {"expect": "23:50-00:10", "observed_at": _hhmm or None, "window_hit": _in_win},
             "chain_basis": "coo-3 独立时点链（两时点各载·不混）",
         }
@@ -588,6 +712,10 @@ def enrich_plan(plan: dict, run_dir: Path, tmv_root: str | None) -> dict:
     for i, co in enumerate(plan.get("carry_over") or []):
         if isinstance(co, dict):
             co.setdefault("evidence_ref", f"plan.json#/carry_over/{i}")
+
+    # DP-第二轮 C4（⑦agent_readings 落+⑧P8 必填/超界/窗口链门族·断言源 P6 规则表面/P8）
+    stats["c4"] = _apply_c4_faces(plan, planned_at=planned_at, planned_source=planned_source,
+                                  gen_at=_gen_at, to_week=to_week)
 
     return stats
 

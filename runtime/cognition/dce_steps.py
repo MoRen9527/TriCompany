@@ -301,7 +301,7 @@ def _append_stage_cost_line(run_dir: Path, stage: str, duration_s=None, seats=No
     except Exception:
         pass
 
-def _execution_diff(run_dir: Path) -> dict:
+def _execution_diff(run_dir: Path, ade_dir: Path | None = None) -> dict:
     """件C（CEO 批·协议 v2.1.0）：plan vs 实际 diff 三型机判——
     多做（actual 有 plan 无）/少做（plan 有 actual 无）/错序（共同项相对序变化）。
     planned=plan.keep+migrate 序；actual=tree-facts.trees 按 mtime 升序。"""
@@ -331,10 +331,29 @@ def _execution_diff(run_dir: Path) -> dict:
     # CTO 2026-12-06 12:28 裁（软化·源差面）：extra 非空 ∧ missing==[] ∧ wrong_order==[] → 不判 fail，
     # extra 记 observation（源差=plan 源 OP 索引 vs actual 树面全扫·missing/wrong 空=plan 无漏无错序）
     _extra_only = bool(extra) and not missing and not wrong_order
+    # DP-第二轮 C9/M4（CTO c9580c83b·P9 断言面）：execution_diff 纳 .shift-ade 实变更——
+    # 周目录 .shift-ade.json/.prev 轮转面入 diff 观测域（拒因 execution_diff_leak 断言源；
+    # ade_dir 未供=skip 如实注零阻断）。
+    _ade: dict = {"checked": False, "shift_ade_present": None, "prev_rotated": None,
+                  "note": "ade_dir 未供（skip 注）"}
+    try:
+        if ade_dir is not None:
+            _wk = Path(ade_dir)
+            _ade_p = _wk / ".shift-ade.json"
+            _ade_prev = _wk / ".shift-ade.prev.json"
+            _ade = {"checked": True,
+                    "shift_ade_present": _ade_p.is_file(),
+                    "prev_rotated": _ade_prev.is_file(),
+                    "shift_ade_bytes": (_ade_p.stat().st_size if _ade_p.is_file() else None),
+                    "note": ".shift-ade 实变更入 diff（C9/M4）"}
+    except Exception as _e4:  # noqa: BLE001
+        _ade = {"checked": False, "error": type(_e4).__name__,
+                "note": "ade 面读败如实注（零阻断）"}
     return {"checked": bool(plan is not None),
             "planned": len(planned), "actual": len(actual),
             "extra": extra, "missing": missing, "wrong_order": wrong_order,
             "observation": ("extra_only_non_blocking" if _extra_only else None),
+            "shift_ade": _ade,
             "cost": _stage_cost(run_dir),
             "note": ("一致" if not (extra or missing or wrong_order)
                      else ("一致（extra=观察项非 fail）" if _extra_only
@@ -436,7 +455,19 @@ def run_dce(args: argparse.Namespace) -> tuple[int, dict]:
     else:
         dce["verdict"] = "pass"      # 三前提齐：execute+all checked+all ok+无 failed_step
     try:
-        dce["execution_diff"] = _execution_diff(Path(args.run_dir))
+        # DP-第二轮 C9/M4：ade_dir=当周目录（.shift-ade 实变更入 diff·P9 断言面）——
+        # operating_root+start_date 供时解析周目录·缺=零供（skip 注·零阻断）。
+        _ade_dir = None
+        try:
+            _op = str(getattr(args, "operating_root", "") or "")
+            _tw = str(getattr(args, "to_week", "") or "")
+            _sd = str(getattr(args, "start_date", "") or "")
+            if _op and _tw and _sd:
+                from runtime.cognition.weekly_plane_shift import _week_dir as _wd9
+                _ade_dir = _wd9(Path(_op), _tw, _sd)
+        except Exception:  # noqa: BLE001
+            _ade_dir = None
+        dce["execution_diff"] = _execution_diff(Path(args.run_dir), ade_dir=_ade_dir)
     except Exception as e:  # noqa: BLE001
         dce["execution_diff"] = {"checked": False, "error": f"{type(e).__name__}: {e}"}
     return exit_code, dce

@@ -258,3 +258,19 @@ describe('PA-1 / P0-3 content matching hardening (matchesContent)', () => {
     );
   });
 });
+
+// ── DP-第二轮 (B) 白盒：DS 名族对齐 anthropic 面名谱（2026-12-07 08:22 令）──
+// getFallbackModel(deepseek-flash)=deepseek-v4-pro + FALLBACK_MAP v4 系两键核对
+// （loop.ts getFallbackModel/FALLBACK_MAP 已 export·白盒面挂出）
+import { FALLBACK_MAP as DS_FALLBACK_MAP, getFallbackModel as dsGetFallback } from '../src/loop.js';
+
+it('DS 名族对齐：getFallbackModel(deepseek-flash)=deepseek-v4-pro（R2 白名单真值）', () => {
+  assert.equal(dsGetFallback('deepseek-flash'), 'deepseek-v4-pro');
+});
+it('DS 名族对齐：FALLBACK_MAP v4 系两键核对', () => {
+  assert.equal(DS_FALLBACK_MAP['deepseek-v4-pro'], 'deepseek-flash');
+  assert.equal(DS_FALLBACK_MAP['deepseek-v4-flash'], 'deepseek-flash');
+});
+it('DS 名族对齐：unknown 兜底=deepseek-v4-pro', () => {
+  assert.equal(dsGetFallback('unknown-model-x'), 'deepseek-v4-pro');
+});
