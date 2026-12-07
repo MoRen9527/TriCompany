@@ -33,7 +33,7 @@
 - [FADE 小白教程（零基础入门）](fade-beginner-course.md)
 - [FADE 产品版教程（使用方操作指南）](fade-product-guide.md)
 - [FADE 代码深潜（研发实现地图）](fade-code-deep-dive.md)
-- [FADE-008 导读（受控压缩×治理闭环双形态·编号缠绕如实注，2026-12-07）](fade-008-guide.md)
+- [FADE-008 四文档教程（入门/产品面〔受控压缩五步+PACE 四段〕/代码地图〔散件族落点实锚〕/深研〔v3 改判+首跑复盘+取舍逻辑〕——双形态·编号缠绕如实注·DEM-027 暂缓现势，2026-12-07 目录标准化批·原单文件拆分）](fade-008/beginner-guide.md)
 - [TriCompany OS 四文档教程（入门/产品面/代码地图/深研——OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07 目录标准化批·原单文件拆分）](tricompany-os/beginner-guide.md)
 - [FADE-002 发布域四版教程（小白/产品/代码/深度研究，2026-09-05）](fade-002/README.md)
 - [FADE-001 周平面迁移教程（四标准文档形 v2.4.0·2026-12-07 目录标准化批：beginner-guide/product-guide〔附录A=原07触发章〕/code-map〔附录A=原05十段主卷〕/deep-research〔附录A=原06 deep-dive·附录B=原08 loop章〕——原 01-08 八篇全文合入零丢失；v2.3.4=debug→test 门槛 95 勘正注；v2.3.1=DP-022 已对表·触发隐形第 0 道；v2.3.0=三如实注闭环；v2.2.0=触发+loop 补编；v2.0.0=重写令十阶段链终态·纯迁移域零混装；原维护域②拆出 FADE-012，registry v2.2.0/0c54864 候 CEO 追认）](fade-001/README.md)

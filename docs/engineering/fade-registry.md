@@ -176,6 +176,7 @@ v2.0 同步注记（2026-08-28）：上位规范重构迁移 ade-pattern-spec.md
 8. **全程留痕**：各段时刻＋工件路径＋msg id 入台账镜像；本条目为登记真源。
 
 - owner：小贾（COS，流程执行/自证/回声）＋BOD（代敲/diff 核验/转正令）；上位规范=fade-protocol-spec.md（FADE-008 治理闭环章候补，见补齐项）
+- 培训教程（域①）：`TriCompany/docs/training/fade-008/` 四标准文档（beginner-guide/product-guide/code-map/deep-research·2026-12-07 目录标准化批·CEO 追令自 fade-008-guide.md 单文件拆分——双形态导读+散件族地图（半程序现势活体锚）+DEM-027 暂缓取舍逻辑并入）
 - 补齐项：①spec 正身尚无 FADE-008 治理闭环章（编号系 CEO 令二立法位）——补章候协议维护链（CTO 面）；②评分卷未建（首跑以董事会 diff 核验 PASSED 代验收锚，评分模板候周检补）；③迁移窗段工件=操作留痕在 BOD 侧 transcript（本席持自证段与回声段工件，跨席段如实低计）
 
 ## FADE-009 sg 反向自动推 GitHub（席内闭环路径×反向自动推·确定性脚本档）——2026-09-20 入册
