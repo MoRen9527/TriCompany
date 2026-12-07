@@ -1500,3 +1500,114 @@ class DpC2P2P3GatesTest(unittest.TestCase):
         (self.rd / "joint-review.json").unlink()
         reasons = score_engine._c2_p2_p3_gates(self.rd)
         self.assertFalse(any("ab_column_null" in r for r in reasons))
+
+
+class DpC3ImprovementGateTest(unittest.TestCase):
+    """DP-第二轮 C3（kickoff 2026-12-07·断言源 PRD P3+任务书 C3④）：改进率 prev 排 mock 轮
+    +min_rate 改形（1.0 恒红→0.8 可表达改进·env 可覆不变）。
+    负路径案=故意留缺陷→断言必须报错。"""
+
+    def _mk_pair(self, prev_doc, cur_doc, mock_prev=False):
+        import tempfile as _tf
+        import os as _os
+        base = Path(_tf.mkdtemp())
+        prev = base / ("devmock-mockprev-20261206T090000Z" if mock_prev else "shift-real-20261206T010000Z")
+        prev.mkdir()
+        (prev / "joint-review.json").write_text(json.dumps(prev_doc), encoding="utf-8")
+        cur = base / "cur"; cur.mkdir()
+        (cur / "joint-review.json").write_text(json.dumps(cur_doc), encoding="utf-8")
+        _os.utime(prev / "joint-review.json", (9999999999, 9999999999))   # mock 更新仍须排除
+        return cur
+
+    def test_mock_prev_excluded_from_improvement(self):
+        """P3① 负路径案：devmock prev mtime 更新仍不得作改进基线（唯一 prev 为 mock=
+        改进率不可算·checked False+如实注——对照 test_real_prev_still_used 的 checked True）。"""
+        prev_doc = {"seat_means": {"a": 50, "b": 60}, "faces": {"cos": {"dimensions": [
+            {"dimension_id": "d1", "score": 50}]}}}
+        cur_doc = {"seat_means": {"a": 55, "b": 65}, "faces": {"cos": {"dimensions": [
+            {"dimension_id": "d1", "score": 60}]}}}
+        b = score_engine._improvement_block(self._mk_pair(prev_doc, cur_doc, mock_prev=True))
+        self.assertFalse(b["checked"], "mock prev 不得驱动改进率计算")
+        self.assertIn("prev run 缺", str(b.get("note")))
+
+    def test_real_prev_still_used(self):
+        prev_doc = {"seat_means": {"a": 50, "b": 60}, "faces": {"cos": {"dimensions": [
+            {"dimension_id": "d1", "score": 50}]}}}
+        cur_doc = {"seat_means": {"a": 55, "b": 65}, "faces": {"cos": {"dimensions": [
+            {"dimension_id": "d1", "score": 60}]}}}
+        b = score_engine._improvement_block(self._mk_pair(prev_doc, cur_doc))
+        per = b["improvement_rate"]["per_dim"]
+        self.assertEqual(len(per), 1)
+        self.assertEqual(per[0]["delta"], 10.0)
+
+    def test_min_rate_default_reformed_08(self):
+        """C3④：缺省 min_rate=0.8（1.0 恒红形废止·改进可表达）。"""
+        import os as _os
+        old = _os.environ.pop("IMPROVE_MIN_RATE", None)
+        try:
+            b = score_engine._improvement_block(None)
+            self.assertEqual(b["params"]["min_rate"], "0.8")
+        finally:
+            if old is not None:
+                _os.environ["IMPROVE_MIN_RATE"] = old
+
+    def _repair_block(self, fixed_cnt, total_deferred):
+        import os as _os
+        base = Path(tempfile.mkdtemp())
+        prev = base / "prev"; prev.mkdir()
+        cur = base / "cur"; cur.mkdir()
+        (prev / "joint-review.json").write_text(json.dumps({
+            "seat_means": {"a": 50, "b": 60},
+            "refill": {"items": [{"status": "deferred", "defer_kind": None,
+                                  "prev_opinion_id": f"p{i}"} for i in range(total_deferred)]}}),
+            encoding="utf-8")
+        (cur / "joint-review.json").write_text(json.dumps({
+            "seat_means": {"a": 55, "b": 65},
+            "refill": {"items": [{"status": "fixed", "prev_opinion_id": f"p{i}"}
+                                 for i in range(fixed_cnt)]}}), encoding="utf-8")
+        old = _os.environ.pop("IMPROVE_MIN_RATE", None)
+        try:
+            return score_engine._improvement_block(cur)
+        finally:
+            if old is not None:
+                _os.environ["IMPROVE_MIN_RATE"] = old
+
+    def test_repair_08_reform_expresses_improvement(self):
+        """C3④ 正案：repair_rate=0.875≥0.8 → below False（1.0 恒红形下此态必红=不可表达）。"""
+        b = self._repair_block(fixed_cnt=7, total_deferred=8)
+        self.assertAlmostEqual(b["repair"]["repair_rate"], 0.875)
+        self.assertFalse(b["below_threshold"]["below"])
+        self.assertEqual(b["threshold"]["min_rate"], 0.8)
+
+    def test_repair_below_08_still_red(self):
+        """C3④ 负路径案：repair_rate=0.75<0.8 → below True（拒面仍在）。"""
+        b = self._repair_block(fixed_cnt=3, total_deferred=4)
+        self.assertAlmostEqual(b["repair"]["repair_rate"], 0.75)
+        self.assertTrue(b["below_threshold"]["below"])
+
+    def test_env_override_still_wins(self):
+        """env 可覆不变：IMPROVE_MIN_RATE=0.7 → 0.75 达线（可表达改进）。"""
+        import os as _os
+        base = Path(tempfile.mkdtemp())
+        prev = base / "prev"; prev.mkdir()
+        cur = base / "cur"; cur.mkdir()
+        (prev / "joint-review.json").write_text(json.dumps({
+            "seat_means": {"a": 50, "b": 60},
+            "refill": {"items": [{"status": "deferred", "defer_kind": None,
+                                  "prev_opinion_id": f"p{i}"} for i in range(4)]}}),
+            encoding="utf-8")
+        (cur / "joint-review.json").write_text(json.dumps({
+            "seat_means": {"a": 55, "b": 65},
+            "refill": {"items": [{"status": "fixed", "prev_opinion_id": f"p{i}"}
+                                 for i in range(3)]}}), encoding="utf-8")
+        old = _os.environ.get("IMPROVE_MIN_RATE")
+        _os.environ["IMPROVE_MIN_RATE"] = "0.7"
+        try:
+            b = score_engine._improvement_block(cur)
+        finally:
+            if old is None:
+                _os.environ.pop("IMPROVE_MIN_RATE", None)
+            else:
+                _os.environ["IMPROVE_MIN_RATE"] = old
+        self.assertFalse(b["below_threshold"]["below"])   # 0.75≥0.7 env 覆后达线
+        self.assertEqual(b["threshold"]["min_rate"], 0.7)

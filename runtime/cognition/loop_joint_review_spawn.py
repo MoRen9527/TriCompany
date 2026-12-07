@@ -573,6 +573,34 @@ def _dimension_sets(jr: dict) -> dict:
     return out
 
 
+# ── DP-第二轮 C3/P3（kickoff 2026-12-07·轮间隔离·与 preflight 0b3bd91 同形）──
+
+def _c3_is_mock_run(d: Path) -> bool:
+    """mock 轮判（与 preflight 0b3bd91 同形三免之目录形）：run_dir 名 devmock- 前缀/
+    version-manifest.json mock=true → mock 轮（不作真跑 prev）。零 throw。"""
+    try:
+        if d.name.startswith("devmock-"):
+            return True
+        _vmf = d / "version-manifest.json"
+        if _vmf.is_file():
+            return bool(_json.loads(_vmf.read_text(encoding="utf-8")).get("mock")) is True
+    except Exception:  # noqa: BLE001
+        pass
+    return False
+
+
+def _c3_mock_refill_gate(refill: dict) -> str | None:
+    """DP-第二轮 C3/P3③（拒因具名·可测形防御门）：refill.prev_run 禁指 mock 轮——
+    devmock-* 形 prev=mock_refill_source 拒（refill 基线取真意见书）。零 throw。"""
+    try:
+        _pr = str((refill or {}).get("prev_run") or "")
+        if _pr.startswith("devmock-"):
+            return f"mock_refill_source:prev_run={_pr} 禁指 mock 轮（P3③·基线取真意见书）"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def _comparability_coefficient(run_dir: Path, jr: dict) -> dict:
     """可比性系数（CTO 裁 2026-11-23·附卷不并入判级）：本轮 vs 最近一轮的 per-object
     维度名 Jaccard（交集/并集）。LLM 每轮自创维度名 ⇒ 系数低=跨轮绝对值近乎不可比，
@@ -582,8 +610,14 @@ def _comparability_coefficient(run_dir: Path, jr: dict) -> dict:
         cands = [p for p in parent.iterdir()
                  if p.is_dir() and p.resolve() != run_dir.resolve()
                  and (p / "joint-review.json").is_file()]
+        # DP-第二轮 C3/P3①（轮间隔离·0b3bd91 同形）：mock 轮不入 prev 候选（留痕不静默）
+        _mock_skipped = [p.name for p in cands if _c3_is_mock_run(p)]
+        cands = [p for p in cands if not _c3_is_mock_run(p)]
         if not cands:
-            return {"prev_run": None, "note": "no previous round to compare"}
+            _note = "no previous round to compare"
+            if _mock_skipped:
+                _note += f"（mock 轮 {_mock_skipped[:3]} 排除·C3 轮间隔离）"
+            return {"prev_run": None, "note": _note, "mock_prev_skipped": _mock_skipped}
         # 前轮取序（CTO 建议 2026-11-23·当日外部件 mtime 污染教训应用）：
         # 优先按目录名内 runId 时戳（不可外写伪造的时序锚）·不可解析才回落 mtime。
         import re as _re
@@ -606,6 +640,7 @@ def _comparability_coefficient(run_dir: Path, jr: dict) -> dict:
         if cur_ver != "legacy" and cur_ver == prev_ver:
             return {"prev_run": prev.name, "jaccard_a": 1.0, "jaccard_b": 1.0,
                     "dimension_table_version": cur_ver,
+                    "mock_prev_skipped": _mock_skipped,
                     "note": "same dimension-table version => comparability 1.0 by construction"}
         cur, old = _dimension_sets(jr), _dimension_sets(prev_jr)
 
@@ -617,6 +652,7 @@ def _comparability_coefficient(run_dir: Path, jr: dict) -> dict:
         return {"prev_run": prev.name,
                 "jaccard_a": _jac(cur["a"], old["a"]),
                 "jaccard_b": _jac(cur["b"], old["b"]),
+                "mock_prev_skipped": _mock_skipped,
                 "note": "dimension-name Jaccard vs previous round; analysis only, not in scoring"}
     except Exception as e:  # noqa: BLE001 — 附卷面零阻断
         return {"error": f"{type(e).__name__}: {e}"}
@@ -913,6 +949,12 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
         _cands = [d for d in _parent.iterdir()
                   if d.is_dir() and d.resolve() != run_dir.resolve()
                   and (d / "joint-review.json").is_file()]
+        # DP-第二轮 C3/P3①③（轮间隔离·0b3bd91 同形）：mock 轮不入 refill prev 候选
+        # （基线取真意见书·留痕不静默）
+        _mock_skipped = [d.name for d in _cands if _c3_is_mock_run(d)]
+        if _mock_skipped:
+            _refill["mock_prev_skipped"] = _mock_skipped
+        _cands = [d for d in _cands if not _c3_is_mock_run(d)]
         if _cands:
             _cands.sort(key=lambda d: d.stat().st_mtime, reverse=True)
             _prev = _cands[0]
@@ -989,6 +1031,20 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             _refill["missing"] = _missing
             if _prev_ops:
                 _refill["items_ok"] = not _missing
+            # DP-第二轮 C3/P3②：refill 基线取真意见书面（prev opinions.json 件·非 mock 非合成）
+            _refill["baseline"] = {"source": "opinions.json", "prev_run": _prev.name,
+                                   "ok": bool(_prev_ops),
+                                   "reason": (None if _prev_ops
+                                              else "prev opinions.json 缺/不可解析=基线不可用（C3 取真意见书）")}
+            # DP-第二轮 C3/P3③ 防御门（拒因具名·负路径可测）：prev_run 仍 mock 形=mock_refill_source 拒
+            _mg = _c3_mock_refill_gate(_refill)
+            if _mg:
+                _refill["reject_reason"] = _mg
+                _refill["prev_run"] = None
+                _refill["prev_total"] = None
+                _refill["ok"] = None
+                _refill["items"] = []
+                _refill["items_ok"] = False
     except Exception as e:  # noqa: BLE001
         _refill["error"] = f"{type(e).__name__}: {e}"
 

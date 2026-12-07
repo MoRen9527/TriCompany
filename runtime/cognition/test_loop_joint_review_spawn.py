@@ -989,5 +989,59 @@ class E2JrAttachTest(unittest.TestCase):
             self.assertIn(k, ib)                              # 迁入形面齐
 
 
+class DpC3MockIsolationTest(unittest.TestCase):
+    """DP-第二轮 C3/P3（kickoff 2026-12-07·轮间隔离 0b3bd91 同形）：joint prev 排 mock 轮
+    +refill.prev_run 禁指 devmock（拒因 mock_refill_source）+基线取真意见书。
+    负路径案=故意留缺陷→断言必须报错·拒因具名。"""
+
+    def _jr(self):
+        return {"faces": _faces([{"object": "a", "dimension": "x"}])}
+
+    def test_mock_run_detector_three_forms(self):
+        root = Path(tempfile.mkdtemp())
+        dm = root / "devmock-shift-X"; dm.mkdir()
+        self.assertTrue(m._c3_is_mock_run(dm))                      # 前缀形
+        vm = root / "vm-run"; vm.mkdir()
+        (vm / "version-manifest.json").write_text(json.dumps({"mock": True}), encoding="utf-8")
+        self.assertTrue(m._c3_is_mock_run(vm))                      # manifest.mock 形
+        ok = root / "real-run"; ok.mkdir()
+        self.assertFalse(m._c3_is_mock_run(ok))                     # 真轮形
+
+    def test_mock_refill_gate_named_reason(self):
+        r = m._c3_mock_refill_gate({"prev_run": "devmock-shift-W49-20261206T090709Z"})
+        self.assertIsNotNone(r)
+        self.assertTrue(r.startswith("mock_refill_source"), r)      # 拒因具名
+        self.assertIsNone(m._c3_mock_refill_gate({"prev_run": "shift-W49-ignite-20261206T044550Z"}))
+        self.assertIsNone(m._c3_mock_refill_gate({}))
+
+    def test_comparability_excludes_mock_prev(self):
+        """P3① 负路径案：devmock 轮 mtime 更新仍不得入选 prev（mock 轮留痕）。"""
+        root = Path(tempfile.mkdtemp())
+        real = root / "shift-real-20261206T010000Z"; real.mkdir()
+        (real / "joint-review.json").write_text(json.dumps(self._jr()), encoding="utf-8")
+        mockd = root / "devmock-fake-20261206T090000Z"; mockd.mkdir()
+        (mockd / "joint-review.json").write_text(json.dumps(self._jr()), encoding="utf-8")
+        os_mod = __import__("os")
+        os_mod.utime(mockd / "joint-review.json", (9999999999, 9999999999))   # mock 更新
+        os_mod.utime(real / "joint-review.json", (8888888888, 8888888888))
+        cur = root / "cur"; cur.mkdir()
+        (cur / "joint-review.json").write_text(json.dumps(self._jr()), encoding="utf-8")
+        r = m._comparability_coefficient(cur, self._jr())
+        self.assertNotEqual(str(r.get("prev_run") or ""), mockd.name, "mock 轮禁作 prev")
+        self.assertEqual(r.get("prev_run"), real.name)              # 真轮入选
+        self.assertIn(mockd.name, r.get("mock_prev_skipped") or []) # 留痕不静默
+
+    def test_comparability_all_mock_prev_none_named(self):
+        """全 mock 轮=prev_run None+注（与 preflight 0b3bd91 全 mock skip 同形）。"""
+        root = Path(tempfile.mkdtemp())
+        mockd = root / "devmock-only-20261206T090000Z"; mockd.mkdir()
+        (mockd / "joint-review.json").write_text(json.dumps(self._jr()), encoding="utf-8")
+        cur = root / "cur"; cur.mkdir()
+        (cur / "joint-review.json").write_text(json.dumps(self._jr()), encoding="utf-8")
+        r = m._comparability_coefficient(cur, self._jr())
+        self.assertIsNone(r.get("prev_run"))
+        self.assertIn("mock", str(r.get("note")))
+
+
 if __name__ == "__main__":
     unittest.main()

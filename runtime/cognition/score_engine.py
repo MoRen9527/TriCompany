@@ -835,12 +835,29 @@ def _dim_means_from_jr(doc: dict) -> dict:
     return {k: round(sum(v) / len(v), 2) for k, v in per_dim.items()}, per_seat
 
 
+def _c3_is_mock_run(d) -> bool:
+    """DP-第二轮 C3/P3①（与 preflight 0b3bd91/loop_joint_review_spawn 同形·轮间隔离）：
+    devmock- 前缀/version-manifest.json mock=true → mock 轮（不入改进率 prev）。零 throw。
+    （独立小函数零跨模块 import——loop spawn 亦 import 本模块·反向 import 成环。）"""
+    try:
+        if d.name.startswith("devmock-"):
+            return True
+        _vmf = Path(d) / "version-manifest.json"
+        if _vmf.is_file():
+            return bool(json.loads(_vmf.read_text(encoding="utf-8")).get("mock")) is True
+    except Exception:
+        pass
+    return False
+
+
 def _improvement_block(run_dir: Path | None) -> dict:
     """S2-2/3/4（CEO 三问方案 §二）：改进率（Δ/上轮）+逐席逐维表+双轨分。
-    prev run=兄弟目录最新含 joint-review；参数化：IMPROVE_MIN_RATE（门槛·占位 None）/IMPROVE_K（k·占位 None）。"""
+    prev run=兄弟目录最新含 joint-review（C3/P3① mock 轮排除·基线取真）；
+    参数化：IMPROVE_MIN_RATE（门槛·C3④ 改形缺省 0.8）/IMPROVE_K（k·占位 None）。"""
     out: dict = {"checked": False, "params": {
-        # ②（CEO 定谳 2026-11-26）：min_rate 缺省 1.0（修复率 100% 门·env 可覆）
-        "min_rate": os.environ.get("IMPROVE_MIN_RATE", "1.0"),
+        # DP-第二轮 C3④（任务书 C3 行·min_rate=1.0 恒红→可表达改进）：缺省 1.0 废止→0.8
+        # （修复率 ≥0.8=达线·改进可表达·恒红形根除；env IMPROVE_MIN_RATE 可覆不变）
+        "min_rate": os.environ.get("IMPROVE_MIN_RATE", "0.8"),
         "k": os.environ.get("IMPROVE_K")}}
     if run_dir is None or not Path(run_dir).is_dir():
         return out
@@ -853,7 +870,8 @@ def _improvement_block(run_dir: Path | None) -> dict:
     prev_doc = None
     try:
         prevs = [d for d in rd.parent.iterdir()
-                 if d.is_dir() and d.resolve() != rd.resolve() and (d / "joint-review.json").is_file()]
+                 if d.is_dir() and d.resolve() != rd.resolve() and (d / "joint-review.json").is_file()
+                 and not _c3_is_mock_run(d)]   # C3/P3①：mock 轮排除（轮间隔离）
         if prevs:
             prevs.sort(key=lambda d: d.stat().st_mtime, reverse=True)
             prev_doc = json.loads((prevs[0] / "joint-review.json").read_text(encoding="utf-8"))
@@ -971,7 +989,7 @@ def _improvement_block(run_dir: Path | None) -> dict:
     threshold = {"min_rate": (float(min_rate) if min_rate is not None and str(min_rate).strip() != "" else None),
                  "below": (None if below_repair is None else bool(below_repair.get("below"))),
                  "below_count": _below_count,
-                 "note": "repair_rate < min_rate → below（低于 1.0 即 RED）"}
+                 "note": "repair_rate < min_rate → below（低于阈值即 RED·缺省 0.8=C3④ 改形·1.0 恒红形废止=改进可表达）"}
     out.update({"checked": True,
                 "improvement_rate": {"per_dim": per_dim, "total_rate": total_rate,
                                      "prev_run": None},
