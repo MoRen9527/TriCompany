@@ -627,17 +627,15 @@ def check_ceo_ruling(runs_root: str | None, now_ts: datetime | None = None,
             # dry_run=True 判 continue 但**不写消费戳**（探针面与消费面分离·真根裁决件保全）。
             reading["detail"] += "（dry-run·不写消费戳·探针只读面）"
             return _mk_note(reading)
-        try:
-            _consumed_marker.write_text(_json.dumps({
-                "consumed_by": _self_name,
-                "consumed_at": datetime.now(timezone.utc).isoformat(),
-                "ruling_run_id": _rid, "round_count": _rc, "signed_at": _sig,
-            }, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
-        except OSError as _e:  # 写戳失败=保守拦（一纸一轮不可降级）
-            reading["state"] = "awaiting-ruling"
-            reading["ok"] = False
-            reading["detail"] = f"消费戳写入失败（保守拦·DP-030）: {_e}"
-            return _mk_note(reading)
+        # DP-第二轮 C5/v1.5（CTO 2026-12-07 裁修向·周拍 shift-W49-20261206T155001Z 实锚）：
+        # **消费戳后移**——本函数只判+挂 pending_consumption 载荷·落戳权移交 run_preflight
+        # 收口位（exit_code==0 全断言过后才写·任一断言红=裁决件保全下窗复用）。
+        # 原形=ceo_ruling 段（前）写戳·model_supply 判在后→拍失败也耗件=一纸一轮设计缺口。
+        reading["pending_consumption"] = {
+            "marker": str(_consumed_marker), "consumed_by": _self_name,
+            "ruling_run_id": _rid, "round_count": _rc, "signed_at": _sig,
+            "deferred": "commit-after-all-assertions（C5/v1.5 消费戳后移·run_preflight 收口位落戳）",
+        }
         return _mk_note(reading)
     if decision == "terminate":
         reading["state"] = "terminated"
@@ -793,6 +791,35 @@ def run_preflight(args: argparse.Namespace, today: date | None = None) -> tuple[
         exit_code = 0
 
     _VERDICT_BY_EXIT = {4: "awaiting-ruling", 5: "terminated"}
+    # DP-第二轮 C5/v1.5 收口位（CTO 裁修向·消费戳后移）：exit_code==0（全断言绿）才落戳；
+    # 任一断言红=不落（候裁件保全·下窗复用）。落戳失败=保守拦改判 exit 4（一纸一轮不可降级·原形同语义）。
+    _pc15 = (readings.get("ceo_ruling") or {}).get("pending_consumption")
+    if _pc15:
+        _consumption15: dict = {"deferred_to": "post-assertions", "committed": None}
+        if exit_code == 0:
+            try:
+                Path(_pc15["marker"]).write_text(_json.dumps({
+                    "consumed_by": _pc15.get("consumed_by"),
+                    "consumed_at": datetime.now(timezone.utc).isoformat(),
+                    "ruling_run_id": _pc15.get("ruling_run_id"),
+                    "round_count": _pc15.get("round_count"),
+                    "signed_at": _pc15.get("signed_at"),
+                    "committed_after": "all-assertions-pass（C5/v1.5 消费戳后移）",
+                }, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+                _consumption15["committed"] = True
+            except OSError as _e15:
+                _consumption15["committed"] = False
+                _consumption15["error"] = f"{type(_e15).__name__}: {_e15}"
+                readings["ceo_ruling"]["state"] = "awaiting-ruling"
+                readings["ceo_ruling"]["ok"] = False
+                readings["ceo_ruling"]["detail"] = f"消费戳写入失败（保守拦·DP-030）: {_e15}"
+                reasons.append("ceo_ruling: 消费戳写入失败（保守拦·DP-030）")
+                exit_code = 4
+        else:
+            _consumption15["committed"] = False
+            _consumption15["preserved_reason"] = (
+                f"exit_code={exit_code}（断言红=裁决件保全·C5/v1.5 消费戳后移语义）")
+        readings["ceo_ruling"]["consumption"] = _consumption15
     out = {
         "preflight_version": PREFLIGHT_VERSION,
         "verdict": _VERDICT_BY_EXIT.get(

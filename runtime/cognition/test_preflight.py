@@ -215,7 +215,14 @@ class Dp030RulingThreeBindTest(unittest.TestCase):
             r = check_ceo_ruling(td, now_ts=datetime.now(timezone.utc), current_run_dir=str(Path(td) / "shift-W46-next"))
             self.assertTrue(r["ok"])
             self.assertEqual(r["state"], "continue")
-            self.assertTrue((rd / ".ceo-ruling-consumed.json").is_file())   # 消费戳落卷
+            # 期望校正 2026-12-07（C5/v1.5 消费戳后移·CTO 裁修向）：check_ceo_ruling 只判
+            # +挂 pending_consumption 载荷·**不在函数内落戳**（落戳权=run_preflight 收口位
+            # exit==0 全断言过后——原形 ceo_ruling 段（前）写戳·model_supply 判在后→拍失败也耗件）。
+            self.assertFalse((rd / ".ceo-ruling-consumed.json").is_file())   # 后移=函数内零落戳
+            _pc = r.get("pending_consumption")
+            self.assertIsInstance(_pc, dict)
+            self.assertEqual(_pc["ruling_run_id"], "shift-W46-r")
+            self.assertEqual(_pc["round_count"], 1)
 
     def test_legacy_rejected(self):
         with tempfile.TemporaryDirectory() as td:
