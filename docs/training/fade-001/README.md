@@ -44,6 +44,8 @@ FADE-001 现役=**十阶段链**：bash payload 触发（段 1 preflight/段 2 q
 
 **2026-11-23 增补（触发+loop 补编）**：FADE-001 长出第二条触发路=**进化环点火**（`TriRMC/scripts/fade001-ignite.ts`→round_runner 单进程 while）——十段链之外新增 loop 层：四态状态机（debug/test/prod/joint_review）/FUSE 仅 test/轮末七席联审（两对象 A/B·31 维冻结表·comparability）/improvements→charter→呈 CEO 批（M4-v2）→施工→自动再点火（M7-v2）闭环；M1-M9 九条款完备。专章见 [07 触发章](07-trigger-and-ignition.md) 与 [08 loop 章](08-loop-evolution.md)。
 
+**2026-12-07 增补（rc.2 预发布点火现势）**：rc.1（十段全过·dce dry_run 形）→ **rc.2（12-07·dce execute 真检 verdict=pass·score 89.5 pass·九 attempt 闸矩阵全拦对全解·轮间纸消费闭环实证·形甲 test 态收口）**——链面 COS 验收 PASS（W50 树 `20261207-rc2-ignite-closeout/cos-acceptance-20261207.md`）；close partial=test 态设计内（joint_review=debug 执行子态缺=正形拦非缺陷·候定形）；debug→test 状态门槛已改 **A>95 且 B>95**（12-06 CEO 勘正·[08 章](08-loop-evolution.md) 勘注齐）。rc.3 无自动触发=下轮新批面（候批归 CEO）。
+
 ## 这套教程讲什么
 
 FADE-001（周平面迁移，登记册在册完整档·迁移域首评 PASS 90/100）是 TriCompany 的"工作台自动翻页"实例：

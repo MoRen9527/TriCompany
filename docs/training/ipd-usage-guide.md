@@ -1,12 +1,14 @@
 # IPD 使用教程（面向 RAndDTrainer 与技术研发新人）
 
-版本：1.0.0
+版本：1.1.0
 
-日期：2026-07-09
+日期：2026-07-09（原立）/ 2026-12-07（现势段增补·IPD 入口 TriMMC 形+DEM-007 先例）
 
-状态：当前可用最小教程（诚实化：标注 [planned] 功能，删除不存在的 rollback/discovery/intelligence/autopilot 命令）
+状态：当前可用最小教程（诚实化：标注 [planned] 功能，删除不存在的 rollback/discovery/intelligence/autopilot 命令；§12 现势段为 2026-12-07 增补）
 
 > 勘误 as-of 2026-11-05（环 3 轮 3 勘定）：原文「当前 Copilot-host live 阶段」系 2026-07-09 时点宿主面叙述——现势宿主面=claude 主力运行位+`.github/` Copilot 入口位+claude-session 会话面（2026-09-04 立）三宿主位；本教程命令面未随宿主面演进复勘，实质滞后面候 RDT 培训域排程。
+>
+> **现势段增补（2026-12-07·§12）**：IPD 入口已落 **TriMMC 侧 `ipd_stage_machine`** 形（需求说明书→IPD 入口·资产 TriMMC 侧）+DEM-007 先例（批→需求说明书→IPD·18:00 闸）——见文末 §12；IPD/FADE/OS 统一规划=DEM-030 入池待审（批前零动工），规划落定后本教程再随批大版更新。
 
 ## 文档同步元信息
 
@@ -391,7 +393,25 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 5. `completed` 只表示当前 case 在当前 scope 下完成了一轮公司级交付闭环，不表示“自动化公司已全部完成”。
 6. CLI / 代码流程教学应回到 [IPD CLI 与代码工作流程教程（小白版）](ipd-cli-and-code-workflow-beginner-course.md)，避免把概览教程写成源码逐行讲解。
 
-## 11. 真源回链
+## 11. 现势段：IPD 入口 TriMMC 形与 DEM-007 先例（2026-12-07 增补）
+
+本节补 2026-12-07 时点 IPD 执行线现势——正文 §1-§10 的命令面/流程面仍以真源为准，本节讲"入口现在长在哪、最近一次真跑怎么走的"。
+
+**入口形态**：IPD 资产与入口现在 **TriMMC 侧**（sg 面）——`ipd_stage_machine` 入口件（BOD 2026-12-07 验资产齐全·台账 2475）；需求从"批"到"进 IPD"的接驳形=**批 → 需求说明书（PM 形·IPD 十段字段）→ IPD 入口（stage_machine 接纳/信号落卷）**。
+
+**DEM-007 先例（最近一次真跑·2026-12-07）**：
+
+1. 周日需求评审裁 DEM-007=**批**（demand-review-rulings-20261207）；
+2. CEO 安排「18:00 后交 TriMMC 上各席处理」→ COS 18:00 闸派工（W50 树 `20261207-dem007-ipd-gate/dispatch-order-20261207.md`）；
+3. D1=需求说明书生产（m-duty-pm·IPD 十段形·形参照 fe-1 先例）→ D2=IPD 入口接入（m-duty-cto/fsd·入口接纳读数+回执）；
+4. 护栏四族照载（命名规则本体定稿权=CAO 治理面·零 daemon 重启·纯文档无不可逆·跨域动资产经 COS 链）。
+
+**对培训的含义**：新人接手 IPD 相关活时，先辨"流程面（本文 §1-§10）"与"入口执行面（本节·TriMMC stage_machine）"——流程语义不变，承载位与接驳形以现势卷为准。
+
+**候审面（如实注）**：IPD、FADE 协议与 TriCompany OS 的统一规划=DEM-030（入池待审·批前零动工）——规划落定后入口形可能再变，本教程随批更新。
+
+## 12. 真源回链
+
 
 - `TriCompany-host-assets/docs/workflow/integrated-product-development-flow.md`
 - `TriCompany-host-assets/docs/workflow/chief-of-staff-rd-orchestration.md`
