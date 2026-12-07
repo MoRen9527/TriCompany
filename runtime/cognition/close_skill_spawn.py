@@ -1428,7 +1428,17 @@ def _enrich_upgrade_list(sheet: dict, run_id: str) -> dict:
         it.setdefault("clause_no", f"U-{i + 1:02d}")
         it.setdefault("landed_commit", os.environ.get("FADE_LANDED_COMMIT", "pending"))
         it.setdefault("effective_at", _now)
-        _owner = str(it.get("owner") or it.get("owner_seat") or "unassigned")
+        # DP-第二轮 C4（CHO A 规则表 owner 指派机械面消费·表正身=plan_enricher.CHO_A_OWNER_RULES）：
+        # owner 缺失时规则表 pattern 命中→机械指派；未命中=unassigned（C1 P6 owner 门 fail-closed 把住）
+        _owner = str(it.get("owner") or it.get("owner_seat") or "")
+        if not _owner:
+            try:
+                from runtime.cognition.plan_enricher import _cho_a_owner_for as _cho_of
+                _owner = str(_cho_of(str(it.get("item") or "")) or "")
+            except Exception:  # noqa: BLE001 — 规则表面异常=如实回落 unassigned（门照红）
+                _owner = ""
+        if not _owner:
+            _owner = "unassigned"
         _face = str(it.get("responsibility_face") or "close")
         _disp = str(it.get("disposition") or ("consumed" if str(it.get("source") or "").strip() else "open"))
         ledger.append({"item": it.get("item"), "clause_no": it["clause_no"],
