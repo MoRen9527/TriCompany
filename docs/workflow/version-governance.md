@@ -83,13 +83,13 @@
 
 | 仓 | remote | 目标 URL | 形 | 执行面 | 验真命令 |
 |---|---|---|---|---|---|
-| TriCompany | origin | `https://github.com/MoRen9527/TriCompany.git` | GitHub 单腿（只读镜像） | SDE | `git remote get-url --all origin`（应=1 URL） |
+| TriCompany | origin | `https://github.com/MoRen9527/TriCompany.git` | GitHub 单腿（fetch+push·主推显式走 sg-server） | SDE | `git remote get-url --all origin`（应=1 URL） |
 | TriCompany | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriCompany.git` | IP 形 fetch+push | SDE | `git remote get-url --all sg-server`（应=IP 形）+`git ls-remote sg-server refs/heads/dev` |
 | TriMetaverse | origin | `https://github.com/MoRen9527/TriMetaverse.git` | GitHub 单腿 | SDE | 同上两式 |
 | TriMetaverse | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriMetaverse.git` | IP 形 | SDE | 同上两式 |
 | TriRMC | origin | `https://github.com/MoRen9527/TriRMC.git` | GitHub 单腿 | SDE | 同上两式 |
 | TriRMC | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriRMC.git` | IP 形 | SDE | 同上两式 |
-| TriModel | origin | `https://github.com/MoRen9527/TriModel.git` | GitHub 单腿（建仓后） | SDE | 同上两式 |
+| TriModel | origin | `https://github.com/MoRen9527/TriModel.git` | GitHub 单腿（fetch+push·建仓后·主推显式走 sg-server） | SDE | 同上两式 |
 | TriModel | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriModel.git` | IP 形（建仓后） | SDE | 同上两式 |
 
 **实探现势（CAO 2026-12-07T16:25:51 本机四仓 git remote -v·SDE 执行前态如实录）**：
