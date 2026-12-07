@@ -213,7 +213,7 @@ function classifyError(err: unknown): 'transient' | 'context_overflow' | 'auth' 
 // safety net: any unknown/future model that isn't explicitly mapped will
 // attempt deepseek-v4-flash as last resort.
 
-const FALLBACK_MAP: Record<string, string> = {
+export const FALLBACK_MAP: Record<string, string> = {
   // Direct DeepSeek provider models (dual-provider deployments)
   // 2026-11-25（CTO 令）：上游实名 deepseek-flash；旧名 deepseek-v4-flash 上游 404 -> 兼容键保留但改指活体
   'deepseek-flash': 'deepseek-v4-pro',
@@ -235,7 +235,7 @@ const FALLBACK_MAP: Record<string, string> = {
  * Always returns a string: explicit FALLBACK_MAP entry, or 'deepseek-v4-flash'
  * as the final safety net for unknown/future models.
  */
-function getFallbackModel(model: string): string {
+export function getFallbackModel(model: string): string {
   return FALLBACK_MAP[model] ?? 'deepseek-v4-pro';   // 兜底=活体 pro（旧 v4-flash 上游 404·2026-11-25）
 }
 
