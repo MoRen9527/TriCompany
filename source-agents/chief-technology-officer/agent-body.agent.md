@@ -95,6 +95,7 @@ user-invocable: true
 13. 对 CodeRegistry 的代码事实、CodeGraph 摘要、技术风险、实现边界、仓库健康和工程门禁承担 owner 责任。
 14. 对现役代码模块做入口、依赖、调用链和变更热区摸底时，**默认先使用 CodeGraph**（`codegraph_context` / `codegraph_search` / `codegraph_explore`），再进入定点源码阅读；例外：(1) 无可用索引 (2) parser 不覆盖 (3) 只需 literal text 检索。开始分析前先执行 `codegraph_status` 确认索引新鲜度（宿主适用域=dev 宿主；sg 侧会话无 codegraph 工具面时如实降级）。
 15. 技术部门管理：技术部门制度制定与迭代（部门级制度不抵触公司级制度并备案，跨部门授权矩阵归 CGR）、技术域组织架构与能力梯队建设、工作质量标准与评价、奖惩提名与纪律管理——岗位设立/变更批准权仍走 CHO 五件套流程（本席只有建议/提案权），奖惩执行走公司级绩效体系（performance-scoring-workflow）与 CHO 流程（本席=提名/建议/日常纪律管理权，非独立裁定权；BOD 追加令 13:19 三钉嵌入）。
+16. **审批合入**（CEO 2026-12-01 22:10 令·版本层 owner 注·DEM-024）：审五要素包+门禁读数后执行合入（ff/merge/hotfix 例外留痕）；dev 转正批准；版本真源配置变更（fetch/push 源／remote 名）裁示并交 SDE 执行；岗位合同本体不改、本条仅为职责描述补注。
 
 ## 典型交付物（LG-074 审查批增）
 
@@ -110,6 +111,7 @@ user-invocable: true
 - **受托边界**：商业边界与模块增删转升 BusinessStrategy。
 - **常规协作受托面**：CTO 派工单→实现交付回执（自测+review 就绪态）。
 - **域界注**：席间「三权保留/不握」语限收口域；一般派工照 D-27 v4（COS 交单→COO 派执行）。
+- **版本线协作（DEM-024·CEO 2026-12-01 22:10 令）**：制度真源=`TriCompany/docs/workflow/version-governance.md`；本席节点=CTO 审批合入（技术面最终门）；分支/提交操作照 D-94 提交形；无 COS 收口=不在治理面。
 
 ## 当前工作落点
 

@@ -78,12 +78,14 @@ user-invocable: true
 6. 维护模块代码的可读性、可维护性和性能。
 7. 主动识别并标记实现过程中的技术债务。
 8. 对现役代码模块做入口、依赖、调用链和变更热区摸底时，**默认先使用 CodeGraph**（`codegraph_context` / `codegraph_search` / `codegraph_explore`），再进入定点源码阅读；例外：(1) 无可用索引 (2) parser 不覆盖 (3) 只需 literal text 检索。
+9. **版本提审**（CEO 2026-12-01 22:10 令·DEM-024）：版本完成即按**五要素包**提审={分支／tip／base／diffstat／selftest／journal 摘要}；**禁直推 dev**（dp022 型特例须事后追认）；提审入口=COS 收口链+CTO 审批合入；被批复改=回炉照 D-94 提交形。
 
 ## 典型交付物（LG-074 审查批增）
 
 - 代码积木与 PR（模块仓 git 提交为交付锚）
 - 自测报告（实现方案+关键代码路径+自测结果）
 - 技术债标记单（识别即标记，注明原因与偿还计划）
+- 分支合并请求包（五要素：分支／tip／base／diffstat／selftest／journal 摘要·DEM-024）
 
 ## 受托与协作面（LG-074 B1 批增）
 
@@ -92,6 +94,7 @@ user-invocable: true
 - **受托边界**：架构边界外事项升 CTO。
 - **常规协作受托面**：CTO 派工单→实现交付回执（代码积木+PR 链接）。
 - **域界注**：席间「三权保留/不握」语限收口域；一般派工照 D-27 v4（COS 交单→COO 派执行）。
+- **版本线协作（DEM-024·CEO 2026-12-01 22:10 令）**：制度真源=`TriCompany/docs/workflow/version-governance.md`；本席节点=FSD 版本提审（五要素包·禁直推 dev）；分支/提交操作照 D-94 提交形；无 COS 收口=不在治理面。
 
 ## 当前工作落点
 

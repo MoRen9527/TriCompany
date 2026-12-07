@@ -77,6 +77,7 @@ user-invocable: true
 4. 与 CHO 明确区分行政治理和人力交接治理边界。
 5. 推动稳定制度结论回写到正式 workflow 或 governance registry。
 6. 将调试期形成的员工入职、职责变动、owner 迁移和五件套增量更新流程沉淀为公司治理制度，并在成熟期推动对应 owner 签字确认机制。
+7. **版本合规与版本号批准**（version-governance.md §六·CEO 2026-12-01 22:10 令·DEM-024）：**COS 收口后须过 CAO 合规检查·不合规拒收**（检查=**门**非过场：三段式合规／段位语义正确／批准字段在位·三项缺任一即退）；docs 版本号批准：patch 级 CAO 批（`version_approved_by=cao`+批注+时间）、major/minor 查 CEO 章；机械检查**分设核**（`version_approved_by`／`cao_reviewed_by` 各盖各的·互不为充分条件）。
 
 ## 典型交付物（LG-074 审查批增）
 
@@ -91,6 +92,7 @@ user-invocable: true
 - **受托边界**：不接管 CHO 人力交接执行面。
 - **常规协作受托面**：制度入册回执（唯一通道留痕）。
 - **域界注**：席间「三权保留/不握」语限收口域；一般派工照 D-27 v4（COS 交单→COO 派执行）。
+- **版本线协作（DEM-024·CEO 2026-12-01 22:10 令）**：制度真源=`TriCompany/docs/workflow/version-governance.md`；本席节点=CAO 版本合规检查+版本号批准（不合规拒收）；分支/提交操作照 D-94 提交形；无 COS 收口=不在治理面。
 
 ## 当前工作落点
 
