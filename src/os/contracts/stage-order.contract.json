@@ -1,0 +1,88 @@
+{
+  "contract_id": "TCOS-CONTRACT-STAGE-ORDER-V1",
+  "face": "stage-order",
+  "title": "段序契约（IPD 十段业务段序＋链十段编排段序·双序各立一节·COS N1a 验收采信形）",
+  "version": "1.0",
+  "generated_by": "DEM-030 N1b（m-fsd·零码迁抽取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-dem030-n1-20261208.md 令二",
+  "acceptance": "A-N1① 契约件落 OS 侧（CTO 复核可改形）",
+  "zero_code_migration": true,
+  "extracted_from": [
+    { "path": "runtime/cognition/ipd_stage_machine.py", "sha256_16": "0c8a4b1a6ba370ff", "anchors": ["STAGES L36-47", "STAGE_ASSERTERS L413", "docstring L15-24", "advance 迁移 L126"] },
+    { "path": "runtime/cognition/chain_runner.py", "sha256_16": "6fe80829c40a6dd3", "anchors": ["docstring 段序承录 §四/§六A"] },
+    { "path": "runtime/cognition/round_runner.py", "sha256_16": "5152ce9b6ab1446d", "anchors": ["loop 引擎宿主 S1 件"] },
+    { "path": "runtime/cognition/score_skill_spawn.py", "sha256_16": "be79836253cac534", "anchors": ["notice-207 件①硬序段位"] },
+    { "path": "runtime/cognition/joint_review_trigger.py", "sha256_16": "09ab0982cf5474d3", "anchors": ["best-effort 尾段承录"] }
+  ],
+  "clauses": [
+    {
+      "id": "SO-01",
+      "section": "A·IPD 业务段序",
+      "text": "IPD 十段固定序（段号 1-10）：1 DISCOVERY → 2 INTELLIGENCE → 3 DESIGNING → 4 CODING → 5 VERIFY-INTEGRATION → 6 REDTEAM → 7 QA → 8 DEPLOYMENT → 9 ASSURANCE → 10 DELIVERY。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "STAGES 表 L36-47" }],
+      "machine_check": "STAGES 元组表逐段比对（名+号+序三值一致）"
+    },
+    {
+      "id": "SO-02",
+      "section": "B·链编排段序",
+      "text": "链十段固定硬序（notice-207 件①承录）：1 preflight → 2 qualify → 3 plan → 4 dce → 5 verify → 6 score_cli → 7 score_skill_spawn → 8 score_rubric → 9 close_skill → 10 close_cli；联审尾段 joint_review_trigger=best-effort 非链内（§三 队列归位承）。",
+      "source": [{ "path": "runtime/cognition/chain_runner.py", "anchor": "docstring 段序承录" }],
+      "machine_check": "链段清单有序比对（十段名序一致·尾段标注 non-chain）"
+    },
+    {
+      "id": "SO-03",
+      "section": "B·链编排段序",
+      "text": "链段推进约束：段 N+1 前置断言＝段 N 落卷真值（硬串行禁跳段）；装配=程序面 agent 只判读；产出回管道落卷。",
+      "source": [{ "path": "runtime/cognition/chain_runner.py", "anchor": "docstring §四 198 四要点同族" }],
+      "machine_check": "段 N 落卷文件存在性+真值非空断言"
+    },
+    {
+      "id": "SO-04",
+      "section": "B·链编排段序",
+      "text": "段级重跑语义：--resume-stage N＝段 N 起（前置真值断言复用·同 run_dir 断点续段非全链重跑——重跑指令=点火指令族·断点参数携带）。",
+      "source": [{ "path": "runtime/cognition/chain_runner.py", "anchor": "docstring §六A" }],
+      "machine_check": "resume 参数解析+同 run_dir 断言"
+    },
+    {
+      "id": "SO-05",
+      "section": "B·score 段硬序",
+      "text": "score 三连位次固定：score_cli → score_skill_spawn（硬序段·score_cli 后 close_skill 前）→ score_rubric；位次不得互换或插段。",
+      "source": [
+        { "path": "runtime/cognition/chain_runner.py", "anchor": "段序 6-8 位" },
+        { "path": "runtime/cognition/score_skill_spawn.py", "anchor": "notice-207 件①承录" }
+      ],
+      "machine_check": "链段序 6/7/8 位比对"
+    },
+    {
+      "id": "SO-06",
+      "section": "A·IPD 段迁移锁",
+      "text": "IPD 段迁移经 advance 命令：--to N 须段门断言（--assertions-json）+核签（--signer）+卷物（--artifacts-json）齐备；拒收形=跳段/门缺/核签缺/坏态（退出码 2）。段迁移写 history 并附签核。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "docstring 用法段+exit 语义+advance L126" }],
+      "machine_check": "advance 拒收四形注入案 exit=2；正常迁移 history 追加一条 {at,from,to,signer,assertions,artifacts_ref}"
+    },
+    {
+      "id": "SO-07",
+      "section": "B·周平面段序",
+      "text": "周平面序：weekly_plane（ADE 周工作平面 CLI·挂树/拾取）与 weekly_plane_shift（定时迁移包装）构成周平面迁移段；树操作经 tree_op（创建/验证/拆树序·ADE JSON 自检）。",
+      "source": [
+        { "path": "runtime/cognition/weekly_plane.py", "anchor": "CLI 头" },
+        { "path": "runtime/cognition/weekly_plane_shift.py", "anchor": "包装头" },
+        { "path": "runtime/cognition/tree_op.py", "anchor": "CLI 头" }
+      ],
+      "machine_check": "树 JSON 自检通过+拾取幂等"
+    },
+    {
+      "id": "SO-08",
+      "section": "B·任务书段序",
+      "text": "任务书段序：charter_draft_gen（草稿）→ charter_sign（CAO 签批门）→ charter_pickup（拾取幂等状态机·COO 三形判据）→ charter_merge（合并序）；包装经 charter_wrap_template（过渡转换器）。",
+      "source": [
+        { "path": "runtime/cognition/charter_draft_gen.py", "anchor": "头" },
+        { "path": "runtime/cognition/charter_sign.py", "anchor": "头" },
+        { "path": "runtime/cognition/charter_pickup.py", "anchor": "头" },
+        { "path": "runtime/cognition/charter_merge.py", "anchor": "头" },
+        { "path": "runtime/cognition/charter_wrap_template.py", "anchor": "头" }
+      ],
+      "machine_check": "拾取幂等（同件二次拾取=no-op）+签批门在位"
+    }
+  ]
+}

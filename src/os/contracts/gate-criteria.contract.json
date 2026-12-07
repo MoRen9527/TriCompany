@@ -1,0 +1,114 @@
+{
+  "contract_id": "TCOS-CONTRACT-GATE-CRITERIA-V1",
+  "face": "gate-criteria",
+  "title": "门判据契约（各段门禁判据面·从实码抽·条目形照 030 §三）",
+  "version": "1.0",
+  "generated_by": "DEM-030 N1b（m-fsd·零码迁抽取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-dem030-n1-20261208.md 令二",
+  "acceptance": "A-N1① 契约件落 OS 侧（CTO 复核可改形）",
+  "zero_code_migration": true,
+  "extracted_from": [
+    { "path": "runtime/cognition/preflight.py", "sha256_16": "6c0aa74c780943ac", "anchors": ["四断言+算周双闸 docstring L3", "断言族 L87-342", "_check_cost_preauth_reading L247"] },
+    { "path": "runtime/cognition/qualify.py", "sha256_16": "5a3452be9c9ba9bb", "anchors": ["五资格断言 docstring"] },
+    { "path": "runtime/cognition/close_skill_spawn.py", "sha256_16": "ec5aea9bd31e6438", "anchors": ["assert_cost_preauth 四态", "两账隔离", "charter_ref_pending 软化"] },
+    { "path": "runtime/cognition/score_cli.py", "sha256_16": "dea8a092650407da", "anchors": ["threshold 90 L250", "retry 双>95 L239"] },
+    { "path": "runtime/cognition/score_engine.py", "sha256_16": "ef1357676e954d62", "anchors": ["families A-I"] },
+    { "path": "runtime/cognition/rubric-firstshoot.json", "sha256_16": "719725fefbb56de2", "anchors": ["标尺判据面"] },
+    { "path": "runtime/cognition/close_retry_gate.py", "sha256_16": "de5d26b6866e10f0", "anchors": ["D5 retry 分叉门"] },
+    { "path": "runtime/cognition/activation_gate.py", "sha256_16": "af9ae47a0e317eb8", "anchors": ["D6 激活判据"] },
+    { "path": "runtime/cognition/evolution_gate.py", "sha256_16": "bec9d68eec141aa4", "anchors": ["进化闸"] },
+    { "path": "runtime/cognition/cos_decision_gate.py", "sha256_16": "67badc5112e499af", "anchors": ["D3 层 2 COS 进化判决门"] },
+    { "path": "runtime/cognition/tree_mount_gate.py", "sha256_16": "07fc907268a519cb", "anchors": ["CAO 批门·一源三处第三处"] },
+    { "path": "runtime/cognition/charter_sign.py", "sha256_16": "f35c4fd2ba88ce2d", "anchors": ["CAO 签批门 DP-057"] },
+    { "path": "runtime/cognition/clock_skew_check.py", "sha256_16": "4c94e4c3a2dbadcd", "anchors": ["时钟偏移判据"] },
+    { "path": "runtime/cognition/ceo_ruling_probe.py", "sha256_16": "3308e1273786f398", "anchors": ["在场探测"] },
+    { "path": "runtime/cognition/gate_probe_production.py", "sha256_16": "33d73864c375b205", "anchors": ["D3 层 3 生产探针薄适配"] },
+    { "path": "runtime/cognition/dce_steps.py", "sha256_16": "f9bb2f259991c056", "anchors": ["mock 双免态"] },
+    { "path": "runtime/cognition/verify.py", "sha256_16": "40a827624c671ecd", "anchors": ["同族退出码形"] },
+    { "path": "runtime/cognition/plan_scope.py", "sha256_16": "2e9bb42e3c60b1da", "anchors": ["APPROVE 判据"] },
+    { "path": "runtime/cognition/plan_skill_spawn.py", "sha256_16": "3503956d405a828f", "anchors": ["树名清单/verdict 判据"] },
+    { "path": "runtime/cognition/dispatch/failure_policy.py", "sha256_16": "2164ecb4ca9fc309", "anchors": ["freeze/fail 判定"] }
+  ],
+  "clauses": [
+    {
+      "id": "GC-01",
+      "gate": "preflight·周平面迁移线",
+      "text": "四断言+算周双闸（γ 主闸；γ 二道闸=weekly_plane_shift validate 步旁挂对表断言）：①算周（触发日必须周日+三值重算比对）②hostname 对配置常数比对（防 job 误落他机）③git_hygiene（工作区脏=拦）④healthz（8710 前移切片）；另有 diverge 分叉检。退出码：0=全过 / 2=断言族拦（hostname/工作区脏/healthz/算周）→本拍不执行。",
+      "source": [{ "path": "runtime/cognition/preflight.py", "anchor": "docstring L3-24+check_* L90-246" }],
+      "machine_check": "各 check_* 返回 reading dict（ok+读数+失败 reason）逐项断言"
+    },
+    {
+      "id": "GC-02",
+      "gate": "preflight·链段 1 断言位",
+      "text": "FADE-001 链 preflight 断言位：①cost_preauth 预授权闸接线（assert_cost_preauth 读数·红=exit 2 止链·零花费前置；mock 三免照现役研发 mock 豁免同形）②flag_gate（round_runner 队列旗门）③d91_marker 起止断言（chain-journal 起止·run_dir 缺/journal 缺=absent 如实标）④ceo_ruling 在场探测（notice-202 探测机制）。",
+      "source": [{ "path": "runtime/cognition/preflight.py", "anchor": "check_flag_gate L278/check_d91_marker_range L310/check_ceo_ruling L342/_check_cost_preauth_reading L247-269" }],
+      "machine_check": "四判据注入红案 exit=2·mock 三免豁免面 skip 留痕"
+    },
+    {
+      "id": "GC-03",
+      "gate": "qualify·载体资格",
+      "text": "五资格断言（preflight 放行后、迁移器接棒前·判执行环境资格）：①执行身份（getpass.getuser() 对期望值·默认 fleet·env TRICO_QUALIFY_EXPECTED_USER 覆·--skip-identity=dev escape）②run dir 可写（probe 写+删）③git 身份在位（user.name/email nonempty·值面零回显）④告警凭据在位（notify config 或 env 回退·bool 面 D-46 零回显）⑤磁头余量 ≥MIN_FREE_MB（默认 500·env TRICO_QUALIFY_MIN_FREE_MB 覆）。边界：8710 healthz 已前移触发段——本模块零重复探针（单点探针防双告警）。退出码同族 0/2。",
+      "source": [{ "path": "runtime/cognition/qualify.py", "anchor": "五资格断言 docstring" }],
+      "machine_check": "五断言逐项注入负案 exit=2+qualify.json 落卷"
+    },
+    {
+      "id": "GC-04",
+      "gate": "plan·段 3",
+      "text": "plan 段门：迁移范围预审 APPROVE 判据（plan_scope）+spawn cos 化形三判据（树名清单嵌入/输出格式要求/verdict 判定·plan_skill_spawn）。",
+      "source": [
+        { "path": "runtime/cognition/plan_scope.py", "anchor": "APPROVE 判据" },
+        { "path": "runtime/cognition/plan_skill_spawn.py", "anchor": "三判据" }
+      ],
+      "machine_check": "verdict 判定=APPROVE 方过·树名清单格式机械验"
+    },
+    {
+      "id": "GC-05",
+      "gate": "dce·段 4",
+      "text": "DCE 确定执行段：mock 双免态（pull/migrate 两步 mock_skip 分支·note 按步分码+extra_only_non_blocking observation）——真跑面照确定性执行规程序。",
+      "source": [{ "path": "runtime/cognition/dce_steps.py", "anchor": "mock_skip 分支" }],
+      "machine_check": "mock 案 skip+journal 留痕不静默"
+    },
+    {
+      "id": "GC-06",
+      "gate": "verify·段 5",
+      "text": "verify 迁移验证段：同族退出码形（与 preflight/qualify 一致 0/2 消费面）。",
+      "source": [{ "path": "runtime/cognition/verify.py", "anchor": "同族退出码承录" }],
+      "machine_check": "exit 0/2 形注入案"
+    },
+    {
+      "id": "GC-07",
+      "gate": "score·段 6-8",
+      "text": "score 门值面（TC cognition 版·分仓实锚非 TriRLC JGT）：migration_verdict.total_score 阈=90（score_cli migration_verdict_basis L250）；retry 动作只在 a/b 双>95 时触发（进化优先·P3-v2 债·L239）；判据族=families A-I（score_engine）+标尺=rubric-firstshoot.json（collection_cmd/runs-root 判据面）。",
+      "source": [
+        { "path": "runtime/cognition/score_cli.py", "anchor": "L239/L250" },
+        { "path": "runtime/cognition/score_engine.py", "anchor": "families A-I" },
+        { "path": "runtime/cognition/rubric-firstshoot.json", "anchor": "标尺" }
+      ],
+      "machine_check": "total_score≥90 过；retry 触发条件=a>95 且 b>95 双真"
+    },
+    {
+      "id": "GC-08",
+      "gate": "close·段 9",
+      "text": "close 段门（spawn cos 化形·CTO 定谳 7c389cac3）：①assert_cost_preauth 四态=cost_preauth_missing/cost_preauth_expired/cost_preauth_run_id_mismatch/cost_cap_exceeded（金额面 cap_cny·单跑 ≤10 CNY 版本层闸不可放大·嵌套 {cost_preauth:{…}} 双形解包）②两账隔离（mock run→mock-cost.jsonl·真 cost-log 仅真 run）③charter_ref_pending 软化（cto-13·待批 Charter 不硬拦）。",
+      "source": [{ "path": "runtime/cognition/close_skill_spawn.py", "anchor": "assert_cost_preauth/两账隔离/软化面" }],
+      "machine_check": "四态注入案各归码·金额闸 ≤10 不可放大·mock/真分账断言"
+    },
+    {
+      "id": "GC-09",
+      "gate": "通用门族",
+      "text": "横切门族：close_retry_gate（D5 retry 分叉门）/activation_gate（D6 激活判据·挡位边）/evolution_gate（进化闸）/cos_decision_gate（D3 层 2 COS 进化判决门）/gate_probe_production（D3 层 3 生产探针薄适配）/tree_mount_gate（树挂载 CAO 批门·一源三处同判据第三处·规范 v1.1）/charter_sign（CAO 签批门·复核退修五处落定）/clock_skew_check（时钟偏移判据）/dispatch failure_policy（freeze→frozen 状态判定）。",
+      "source": [
+        { "path": "runtime/cognition/close_retry_gate.py", "anchor": "头" },
+        { "path": "runtime/cognition/activation_gate.py", "anchor": "头" },
+        { "path": "runtime/cognition/evolution_gate.py", "anchor": "头" },
+        { "path": "runtime/cognition/cos_decision_gate.py", "anchor": "头" },
+        { "path": "runtime/cognition/gate_probe_production.py", "anchor": "头" },
+        { "path": "runtime/cognition/tree_mount_gate.py", "anchor": "头" },
+        { "path": "runtime/cognition/charter_sign.py", "anchor": "头" },
+        { "path": "runtime/cognition/clock_skew_check.py", "anchor": "头" },
+        { "path": "runtime/cognition/dispatch/failure_policy.py", "anchor": "decide_failure_status" }
+      ],
+      "machine_check": "各门注入红/绿双向案判态"
+    }
+  ]
+}

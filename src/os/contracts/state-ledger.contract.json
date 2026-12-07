@@ -1,0 +1,59 @@
+{
+  "contract_id": "TCOS-CONTRACT-STATE-LEDGER-V1",
+  "face": "state-ledger",
+  "title": "状态账契约（记账形·ipd-state.json/ipd-journal.jsonl 写面独占实锚+队列账/幂等账）",
+  "version": "1.0",
+  "generated_by": "DEM-030 N1b（m-fsd·零码迁抽取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-dem030-n1-20261208.md 令二",
+  "acceptance": "A-N1① 契约件落 OS 侧（CTO 复核可改形）",
+  "zero_code_migration": true,
+  "extracted_from": [
+    { "path": "runtime/cognition/ipd_stage_machine.py", "sha256_16": "0c8a4b1a6ba370ff", "anchors": ["docstring 状态形 L15-24", "_journal_append L56-63", "StateCorrupt L65-69", "load_state L70/save_state L80"] },
+    { "path": "runtime/cognition/round_runner.py", "sha256_16": "5152ce9b6ab1446d", "anchors": ["save_state queue_root/state/flag.json temp+rename", "set_flag"] },
+    { "path": "runtime/cognition/charter_pickup.py", "sha256_16": "4c6b985dac7e0f21", "anchors": ["幂等状态机·COO 三形判据表"] }
+  ],
+  "clauses": [
+    {
+      "id": "SL-01",
+      "ledger": "ipd-state.json",
+      "text": "IPD 段状态形（<batch>/ipd-state.json）：{project, prd_branch, current_stage, history: [{at, from, to, signer, assertions, artifacts_ref}]}——写面独占=ipd_stage_machine.py save_state（全 cognition 源码 grep 唯一写者实锚·N1a 卷 §三）。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "docstring L15-16+save_state L80" }],
+      "machine_check": "state JSON schema 五字段形校验+写者唯一性（零他件写面）"
+    },
+    {
+      "id": "SL-02",
+      "ledger": "ipd-journal.jsonl",
+      "text": "IPD 事件账（<batch>/ipd-journal.jsonl）：JSONL append-only（open 'a' 单行+换行尾）·事件形=ev dict（含 ts）——写面独占=ipd_stage_machine.py _journal_append；batch_dir 缺省=None 时零落盘（静默跳账=显式语义非缺陷）。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "_journal_append L56-63" }],
+      "machine_check": "逐行 JSON 可解析+append-only（无改写）断言"
+    },
+    {
+      "id": "SL-03",
+      "ledger": "坏卷语义",
+      "text": "StateCorrupt 具名异常（JSON 解析失败/结构非法）＝设计码 exit 2+具名 state_corrupt（CTO 2026-12-05 判 a）——与未捕获异常（exit 1 真 bug 信号）区分：编排器读码可分派「业务拒」与「程序 bug」。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "StateCorrupt L65-69" }],
+      "machine_check": "坏卷注入案 exit=2 且具名 state_corrupt·非 StateCorrupt 异常 exit=1"
+    },
+    {
+      "id": "SL-04",
+      "ledger": "CLI 命令面",
+      "text": "ipd_stage_machine CLI 四命令：init（--state --project [--prd-branch]）/ status（--state [--batch-dir]）/ advance（--state --to N --assertions-json --signer --artifacts-json [--batch-dir]）/ receipt（--state --stage [--batch-dir]）。退出码：0=ok / 2=拒（跳段/门缺/核签缺/坏态）。",
+      "source": [{ "path": "runtime/cognition/ipd_stage_machine.py", "anchor": "docstring 用法 L19-24" }],
+      "machine_check": "四命令 help 可探+退出码语义注入案"
+    },
+    {
+      "id": "SL-05",
+      "ledger": "round_runner 队列旗账",
+      "text": "loop 队列旗门账（round_runner·S1 件）：queue_root/state/flag.json·原子写形=temp+os.replace（零半写态）·set_flag(flag, authority_ref)→(bool, str)；旗门为 preflight flag_gate 判据消费面（GC-02②）。",
+      "source": [{ "path": "runtime/cognition/round_runner.py", "anchor": "save_state/set_flag" }],
+      "machine_check": "原子写断言（tmp 不残留）+set_flag 返回值形"
+    },
+    {
+      "id": "SL-06",
+      "ledger": "任务书幂等账",
+      "text": "任务书拾取幂等状态机（charter_pickup·P2 止损·COO 2026-12-01 硬要求三形判据表）：同件二次拾取=no-op（幂等）·拾取态落账可查。",
+      "source": [{ "path": "runtime/cognition/charter_pickup.py", "anchor": "头承录" }],
+      "machine_check": "同件双拾取第二拾取 no-op 断言"
+    }
+  ]
+}
