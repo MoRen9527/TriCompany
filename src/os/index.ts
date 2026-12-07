@@ -19,4 +19,6 @@ export {
   buildSnapshot, verifySnapshot, selfConsistent, canonicalJson, sha256Hex,
   type SinkManifest, type ConfigSnapshot,
 } from './config-snapshot.js';
-export { createOsServer, OS_DEFAULT_PORT, type OsServerOptions } from './server.js';
+export { createOsServer, OS_DEFAULT_PORT, resolveOsExecutorEnv, resolveOsAuditPath, type OsServerOptions } from './server.js';
+export { AuditJournal } from './audit-journal.js';
+export type { AuditEntry, AuditEventName } from './audit-journal.js';

@@ -25,6 +25,9 @@ export interface AuditEntry {
   ok?: boolean;
   elapsed_ms?: number;
   error_code?: string;
+  /** 对账锚双域（TCOS 接通令 2026-12-07 件①）：daemon 侧 task 对象 id
+   *  （trilc-executor onAudit 同名段·task_id=OS 域 / daemon_task_id=daemon 域）。 */
+  daemon_task_id?: string;
 }
 
 export class AuditJournal {

@@ -20,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
 import { AuditJournal } from './audit-journal.js';
+import { DaemonDispatchExecutor } from './trilc-executor.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -30,6 +31,26 @@ export function resolveOsAuditPath(env: Record<string, string | undefined> = pro
   const fromEnv = typeof rawAudit === 'string' ? rawAudit.trim() : '';
   if (fromEnv) return fromEnv;
   return path.resolve('data', 'os', 'audit.jsonl');
+}
+
+/**
+ * OS→daemon executor 装配参数解析（TCOS 接通令 2026-12-07 件①·CTO 派工单）：
+ * daemonBaseUrl+internalToken env 双读形（TCOS_* 优先·TRIRMC_OS_* 兜底——照
+ * resolveOsAuditPath 同族形）；token 第三读现役裸名 TRIRMC_INTERNAL_TOKEN（executor
+ * 内部同键·部署面零改）。值面零回显（D-46）——调用方只报有无不报值。
+ */
+export function resolveOsExecutorEnv(env: Record<string, string | undefined> = process.env): {
+  daemonBaseUrl: string;
+  internalToken: string;
+} {
+  const rawBase = env.TCOS_DAEMON_BASE_URL ?? env.TRIRMC_OS_DAEMON_BASE_URL;
+  const rawTok = env.TCOS_INTERNAL_TOKEN ?? env.TRIRMC_OS_INTERNAL_TOKEN ?? env.TRIRMC_INTERNAL_TOKEN;
+  const fromBase = typeof rawBase === 'string' ? rawBase.trim() : '';
+  const fromTok = typeof rawTok === 'string' ? rawTok.trim() : '';
+  return {
+    daemonBaseUrl: fromBase || 'http://127.0.0.1:8710',
+    internalToken: fromTok,
+  };
 }
 
 export interface OsServerOptions {
@@ -184,7 +205,18 @@ if (IS_MAIN) {
     // 验收④生产形（CTO 补笔令）：start:os 起法 /v1/audit 可读——auditPath 注入
     auditPath: resolveOsAuditPath(),
   });
+  // TCOS 接通令件①（CTO 2026-12-07）：OS 起 server 即装配 daemon executor（构造参数
+  // 接线·影子运行期无编排循环=接线就绪零调用·「8710 零触」仍真）。audit journal 与
+  // server 内 audit 同路径双实例（append-only JSONL 单行 append·事件面互补：server 记
+  // register/publish、executor 记 task_dispatched）。token 只报有无不报值（D-46）。
+  const execEnv = resolveOsExecutorEnv();
+  const execAudit = new AuditJournal(resolveOsAuditPath());
+  new DaemonDispatchExecutor(execEnv.daemonBaseUrl, undefined, {
+    ...(execEnv.internalToken ? { internalToken: execEnv.internalToken } : {}),
+    onAudit: (entry) => execAudit.record({ event: 'task_dispatched', ...entry }),
+  });
   srv.listen().then(() => {
     console.log(`[tri-company-os] listening on http://127.0.0.1:${osPort}（影子运行·daemon 8710 零触）`);
+    console.log(`[tri-company-os] daemon executor wired: base=${execEnv.daemonBaseUrl} token=${execEnv.internalToken ? 'set' : 'absent'}`);
   });
 }
