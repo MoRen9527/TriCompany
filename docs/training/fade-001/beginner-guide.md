@@ -4,7 +4,7 @@
 
 ## 文档同步元信息
 
-- sourceOfTruth: TriCompany/docs/training/fade-001/01-beginner-guide.md
+- sourceOfTruth: TriCompany/docs/training/fade-001/beginner-guide.md
 - syncMode: source-only
 - lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）
 
@@ -116,7 +116,7 @@ python -m runtime.cognition.weekly_plane_shift --from <旧周号> --to <新周�
 可能会撞上——所以有**迁移冻结窗口**纪律：周日首拍前把 operating-records 的改动全部 commit 并推送，首拍到周一回流完成期间冻结对 operating-records 的本地写入。反面教材真实发生过（W34→W35：本地超前 101 个 commit 没推，翻页落在旧底座上，周一回流被迫人工合并）——纪律是用那次的痛换来的。
 
 **Q4：教程表里的 preflight.json 这七件段产物卷面，我在真 run 目录里怎么没看到？**
-问得好——这正是「契约形×实走形」的现势差。教程讲的七件段产物独立件族=**契约形**（协议 §2.7 段产物合同的方向）；目前实走 run 卷=**单文件 `.shift-ade.json`**（五 steps 字段面——段产物族落契约独立件形、runId 字段承载、dry_run 语义等六缺口候链面施工收敛，挂账在 CTO/FSD 实现域）。所以：读教程按契约形学，读真 run 卷按单文件读，两边别混——差异不是教程写错，是实现在路上。六缺口对表细目见 [deep-dive 06 §三](06-deep-dive.md)（2026-11-15 七席联审实锚）。
+问得好——这正是「契约形×实走形」的现势差。教程讲的七件段产物独立件族=**契约形**（协议 §2.7 段产物合同的方向）；目前实走 run 卷=**单文件 `.shift-ade.json`**（五 steps 字段面——段产物族落契约独立件形、runId 字段承载、dry_run 语义等六缺口候链面施工收敛，挂账在 CTO/FSD 实现域）。所以：读教程按契约形学，读真 run 卷按单文件读，两边别混——差异不是教程写错，是实现在路上。六缺口对表细目见 [deep-dive 06 §三（见 deep-research.md 附录 A）（2026-11-15 七席联审实锚）。
 
 ## 八、带走的三句话心智模型
 
@@ -126,18 +126,18 @@ python -m runtime.cognition.weekly_plane_shift --from <旧周号> --to <新周�
 
 ## 九、往下读哪
 
-- 想知道十段各自的流程细节、使用旅程与值守判读 → [产品版 02-product-guide.md](02-product-guide.md)
-- 想接手十阶段链代码 → 先产品版，再 [代码版 03-code-map.md](03-code-map.md)
-- 想知道这条链怎么从五步链长成十阶段、设计理据与真实事件复盘 → [深度研究版 04-deep-research.md](04-deep-research.md)
-- 想看十段逐段的现役终态完整叙事（正文最细的一篇）→ [05 稿](05-trigger-chain-draft.md)
-- 想深读协议立法对照、契约形×实走形对表、run 卷读卷指南与段×席位 owner 草表 → [专属 deep-dive 06-deep-dive.md](06-deep-dive.md)
-- 想知道**什么时候能点火、以什么号跑、点火前要齐什么**（runId 四形/COS 签发/点火前四件/双门/三件前置）→ [07 触发章](07-trigger-and-ignition.md)
-- 想知道**跑完一轮之后怎么自己变好**（round_runner/FUSE/七席联审/31 维冻结表/charter 闭环/M1-M9）→ [08 loop 章](08-loop-evolution.md)
+- 想知道十段各自的流程细节、使用旅程与值守判读 → [产品版 product-guide.md](product-guide.md)
+- 想接手十阶段链代码 → 先产品版，再 [代码版 code-map.md](code-map.md)
+- 想知道这条链怎么从五步链长成十阶段、设计理据与真实事件复盘 → [深度研究版 deep-research.md](deep-research.md)
+- 想看十段逐段的现役终态完整叙事（正文最细的一篇）→ [05 稿（见 code-map.md 附录 A）
+- 想深读协议立法对照、契约形×实走形对表、run 卷读卷指南与段×席位 owner 草表 → [专属 deep-dive deep-research.md（附录 A）（见 deep-research.md 附录 A）
+- 想知道**什么时候能点火、以什么号跑、点火前要齐什么**（runId 四形/COS 签发/点火前四件/双门/三件前置）→ [07 触发章（见 product-guide.md 附录 A）
+- 想知道**跑完一轮之后怎么自己变好**（round_runner/FUSE/七席联审/31 维冻结表/charter 闭环/M1-M9）→ [08 loop 章（见 deep-research.md 附录 B）
 - **每日工作进度兜底（抄表员/patrol/评分 shadow）已拆出为 FADE-012**——草稿卷见 [../fade-012/](../fade-012/README.md)，本教程族不再混讲。
 
 ## 使用依据
 
-- 十阶段链现役终态八锚+段 2-10 正文：[05-trigger-chain-draft.md](05-trigger-chain-draft.md)（本篇十阶段全景的内容基准源）
+- 十阶段链现役终态八锚+段 2-10 正文：[code-map.md（附录 A）（见 code-map.md 附录 A）（本篇十阶段全景的内容基准源）
 - 十件 CLI 与行数：`TriCompany/runtime/cognition/`（preflight/qualify/plan_scope 405 行/dce_steps 242 行/verify 276 行/score_cli 117 行/score_rubric 192 行/close_skill 171 行/close_cli 99 行/notify_done 117 行·2026-11-14 实读）
 - 全链自测读数：2026-11-14 实勘 `python -m pytest runtime/cognition/ -q`（184 passed·smoke 口径·TriCompany 仓根；discover 口径 181=不含 smoke_test 3 案·口径差双真）
 - payload 现役形：cmd_len=2750/md5=4e1c7df5·2026-11-13 22:12 换锚在役（判据锚卷 `值守预期形-十阶段形判据锚-20261113.md`·TriMetaverse W46 树 fade001-phase1-build-20261114）

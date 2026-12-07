@@ -22,6 +22,8 @@
 
 ## 当前培训入口
 
+> 目标结构=**每主题一文件夹×四标准文档**（beginner-guide/product-guide/code-map/deep-research）·迁移中（2026-12-07 CEO 令：fade-001 与 tricompany-os 本批达标，其余单文件主题候窗迁移不强制）。
+
 - [四 daemon 角色矩阵导读（TriMMC/TriMLC/TriRMC/TriRLC）](../../../TriMetaverse/docs/training/four-daemon-matrix-guide.md)——TriMetaverse 侧静态架构第一站（四格/命名语源/端口/保活/常见误区，2026-09-18 定谳基线）；三角优化循环现势版同目录 `trimc-trilc-devrepo-triangle-loop.md`
 - [Project Onboarding For Beginners](project-onboarding-for-beginners.md)
 - [Virtual Company Module Employee Onboarding And Enablement Flow](chief-human-resources-officer-enablement-training.md)
@@ -34,9 +36,9 @@
 - [FADE 产品版教程（使用方操作指南）](fade-product-guide.md)
 - [FADE 代码深潜（研发实现地图）](fade-code-deep-dive.md)
 - [FADE-008 导读（受控压缩×治理闭环双形态·编号缠绕如实注，2026-12-07）](fade-008-guide.md)
-- [TriCompany OS 概念导读（OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07）](tricompany-os-guide.md)
+- [TriCompany OS 四文档教程（入门/产品面/代码地图/深研——OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07 目录标准化批·原单文件拆分）](tricompany-os/beginner-guide.md)
 - [FADE-002 发布域四版教程（小白/产品/代码/深度研究，2026-09-05）](fade-002/README.md)
-- [FADE-001 周平面迁移教程（README+01-08 九篇·2026-11-23 v2.3.1 DP-022 对表补丁：07 §六 已对表〔CTO 卷 e642f6051·两轨 1-6/8-10 同名·唯一差=段 7 rubric↔score_skill 演进·口诀=触发隐形第 0 道〕；v2.3.0=三如实注闭环〔08 §2.2 双对象门槛主形 DP-027 5ade74f·48/48/§2.3 FUSE 按 test 态/§4.4 口径统一+分歧登记 CHO_B80.6 vs CAO_B60〕；v2.2.0=触发+loop 补编〔07/08·DP-20261123-025〕；v2.1.0=2026-11-15 栏 B 完善批〔06 deep-dive/族点名表/owner 草表/六缺口对表/九件协议对表 v2.0.6〕；v2.0.0=2026-11-14 重写令十阶段链终态·纯迁移域零混装；原维护域②拆出 FADE-012，registry v2.2.0/0c54864 候 CEO 追认）](fade-001/README.md)
+- [FADE-001 周平面迁移教程（四标准文档形 v2.4.0·2026-12-07 目录标准化批：beginner-guide/product-guide〔附录A=原07触发章〕/code-map〔附录A=原05十段主卷〕/deep-research〔附录A=原06 deep-dive·附录B=原08 loop章〕——原 01-08 八篇全文合入零丢失；v2.3.4=debug→test 门槛 95 勘正注；v2.3.1=DP-022 已对表·触发隐形第 0 道；v2.3.0=三如实注闭环；v2.2.0=触发+loop 补编；v2.0.0=重写令十阶段链终态·纯迁移域零混装；原维护域②拆出 FADE-012，registry v2.2.0/0c54864 候 CEO 追认）](fade-001/README.md)
 - [FADE-012 每日工作进度维护草稿卷（2026-11-14 CEO fade-001 重写令随批落位——机制面/工作流与理据两聚合稿+两历史档 git mv 迁入；草稿态·正式教程候编制；registry 条目候 CEO 追认）](fade-012/README.md)
 - [FADE-006 执行面自动拾取四版教程（小白/产品/代码/深度研究，2026-09-07）](fade-006/README.md)
 - [FADE-003 共学周记四版教程（小白/产品/代码/深度研究，2026-09-09）](fade-003/README.md)
