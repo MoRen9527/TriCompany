@@ -76,3 +76,28 @@
 **条目源**：PM 修订窗条目草案（TMV `27f1405b5`·三案+建议）；DEM-024 A6 验收单 §五2 命名观察（CHO `1cdf67c3a`）。
 
 —— CAO 修订窗定形（date 现查 2026-12-07T16:25:15+0800·见 commit）
+
+## 八、四仓远端配置表（2026-12-07 CTO 裁示入真源·**唯一真源=本表·禁各仓各形**）
+
+**CTO 裁示三条**（2026-12-07·PM 转）：①sg-server URL 统一 **IP 形**（fetch+push）`ssh://fleet@47.245.122.61/srv/git/<repo>.git`·**TC 先行**；②**origin 只留 GitHub 单腿**（sg 推显式 `git push sg-server`）；③四仓统一适用=TC／TMV／TriRMC／TriModel。
+
+| 仓 | remote | 目标 URL | 形 | 执行面 | 验真命令 |
+|---|---|---|---|---|---|
+| TriCompany | origin | `https://github.com/MoRen9527/TriCompany.git` | GitHub 单腿（只读镜像） | SDE | `git remote get-url --all origin`（应=1 URL） |
+| TriCompany | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriCompany.git` | IP 形 fetch+push | SDE | `git remote get-url --all sg-server`（应=IP 形）+`git ls-remote sg-server refs/heads/dev` |
+| TriMetaverse | origin | `https://github.com/MoRen9527/TriMetaverse.git` | GitHub 单腿 | SDE | 同上两式 |
+| TriMetaverse | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriMetaverse.git` | IP 形 | SDE | 同上两式 |
+| TriRMC | origin | `https://github.com/MoRen9527/TriRMC.git` | GitHub 单腿 | SDE | 同上两式 |
+| TriRMC | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriRMC.git` | IP 形 | SDE | 同上两式 |
+| TriModel | origin | `https://github.com/MoRen9527/TriModel.git` | GitHub 单腿（建仓后） | SDE | 同上两式 |
+| TriModel | sg-server | `ssh://fleet@47.245.122.61/srv/git/TriModel.git` | IP 形（建仓后） | SDE | 同上两式 |
+
+**实探现势（CAO 2026-12-07T16:25:51 本机四仓 git remote -v·SDE 执行前态如实录）**：
+- TMV／TriRMC 的 sg-server 已 IP 形 ✓（fetch=IP 形）
+- **TC 的 sg-server 仍 ssh 别名形**（`ssh://fleet@sg-ecs-server/srv/git/TriCompany.git`）——TC 先行=SDE 待改
+- 三仓（TC/TMV/TriRMC）origin 均残留**双 pushurl**（GitHub+IP 形·待按裁②删 IP 腿）
+- **TriModel 本机非 git 仓**（`D:/Code/ai/TriModel/` 无 `.git`）——建仓后照表配置
+
+**执行序**：SDE 面（快照→改→`ls-remote` 验→回执）；CAO 面=本表登记+执行后验真对表（改后回执附两式读数）。
+
+—— CAO 修订窗入表（date 现查 2026-12-07T16:25:51+0800·见 commit）
