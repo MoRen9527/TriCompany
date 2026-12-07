@@ -33,8 +33,8 @@ FADE-006（执行面自动拾取，公司唯一**完整实例标准档 91 分**�
 
 ## 与既有培训件的关系
 
-- [fade-006-deep-dive.md](../fade-006-deep-dive.md)（427 行，2026-08-29）：七篇系列中最长一篇，锚定 P0 战役（2026-08-26/27）时点——保留为历史档，版本差以本目录 ③④ 为现行（其注释记的编排机制演进，如通道勘定/harvest-rc 立法后形态，以登记册与现行代码为准）。
-- 协议通识课（[FADE 小白](../fade-beginner-course.md)/[产品版](../fade-product-guide.md)/[代码深潜](../fade-code-deep-dive.md)）：本实例是"runtime-owned durable + 多节点树"的标杆样本，§2.7 节点收口报告立法正出自它。
+- [fade-006-deep-dive.md（现本目录内归档）](fade-006-deep-dive.md)（427 行，2026-08-29）：七篇系列中最长一篇，锚定 P0 战役（2026-08-26/27）时点——保留为历史档，版本差以本目录 ③④ 为现行（其注释记的编排机制演进，如通道勘定/harvest-rc 立法后形态，以登记册与现行代码为准）。
+- 协议通识课（[FADE 小白](../fade/beginner-guide.md)/[产品版](../fade/product-guide.md)/[代码深潜](../fade/code-map.md)）：本实例是"runtime-owned durable + 多节点树"的标杆样本，§2.7 节点收口报告立法正出自它。
 - 姊妹篇：[fade-002/](../fade-002/README.md)（发布域管线）、[fade-001/](../fade-001/README.md)（平面维护）。
 
 ## 真源指针（教程不替代真源）

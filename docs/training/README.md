@@ -22,29 +22,31 @@
 
 ## 当前培训入口
 
-> 目标结构=**每主题一文件夹×四标准文档**（beginner-guide/product-guide/code-map/deep-research）·迁移中（2026-12-07 CEO 令：fade-001 与 tricompany-os 本批达标，其余单文件主题候窗迁移不强制）。
+> 目标结构=**每主题一文件夹×四标准文档**（beginner-guide/product-guide/code-map/deep-research）·**2026-12-07 全量归拢批达成**（CEO 令·浅卷如实注候扩勿注水·training 根散篇退役零残留）。标「四版」者=2026-09 早期四版系列（01-04 编号文件名·去前缀候窗）；标「浅卷」者=素材单薄如实注候扩。
 
 - [四 daemon 角色矩阵导读（TriMMC/TriMLC/TriRMC/TriRLC）](../../../TriMetaverse/docs/training/four-daemon-matrix-guide.md)——TriMetaverse 侧静态架构第一站（四格/命名语源/端口/保活/常见误区，2026-09-18 定谳基线）；三角优化循环现势版同目录 `trimc-trilc-devrepo-triangle-loop.md`
-- [Project Onboarding For Beginners](project-onboarding-for-beginners.md)
-- [Virtual Company Module Employee Onboarding And Enablement Flow](chief-human-resources-officer-enablement-training.md)
-- [IPD 四文档教程（入门〔CLI 与代码工作流程〕/产品面〔Usage Guide 含 §11 现势段〕/代码地图〔在役代码族+Case 字段详解附录〕/深研〔双线优化与 Merge 流程〕，2026-12-07 目录标准化批·原四散篇归拢）](ipd/beginner-guide.md)
-- [从 CEO Demand 到 Discovery 的产品与代码教程（小白版）](ceo-demand-to-discovery-beginner-course.md)
-- [项目真源文档同步 FADE 教程](project-source-document-sync-fade-tutorial.md)
-- [FADE 小白教程（零基础入门）](fade-beginner-course.md)
-- [FADE 产品版教程（使用方操作指南）](fade-product-guide.md)
-- [FADE 代码深潜（研发实现地图）](fade-code-deep-dive.md)
+- [FADE 框架总论（协议本体通识：小白入门/产品版/代码深潜+深研薄卷，2026-12-07 归拢·原根三散篇迁移）](fade/beginner-guide.md)
+- [FADE-001 周平面迁移教程（四标准文档形 v2.4.0·2026-12-07 目录标准化批：beginner-guide/product-guide〔附录A=原07触发章〕/code-map〔附录A=原05十段主卷〕/deep-research〔附录A=原06 deep-dive·附录B=原08 loop章〕——原 01-08 八篇全文合入零丢失；v2.3.4=debug→test 门槛 95 勘正注；v2.3.1=DP-022 已对表·触发隐形第 0 道；v2.3.0=三如实注闭环；v2.2.0=触发+loop 补编；v2.0.0=重写令十阶段链终态·纯迁移域零混装；原维护域②拆出 FADE-012）](fade-001/README.md)
+- [FADE-002 发布域四版教程（小白/产品/代码/深度研究·四版·2026-09-05；原根 deep-dive 342 行封存历史档随批归档入 fade-002/）](fade-002/README.md)
+- [FADE-003 共学周记四版教程（小白/产品/代码/深度研究·四版·2026-09-09；原根 deep-dive 532 行封存历史档随批归档入 fade-003/）](fade-003/README.md)
+- [FADE-004 员工域教程（主卷 deep-research=原根 deep-dive 418 行迁入·入门/产品/代码三卷浅卷候扩，2026-12-07 归拢）](fade-004/beginner-guide.md)
+- [FADE-005 roster-gating 教程（主卷 deep-research=原根 deep-dive 361 行迁入·三卷浅卷候扩，2026-12-07 归拢）](fade-005/beginner-guide.md)
+- [FADE-006 执行面自动拾取四版教程（小白/产品/代码/深度研究·四版·2026-09-07；原根 deep-dive 441 行封存历史档随批归档入 fade-006/）](fade-006/README.md)
+- [FADE-007 蓄水池教程（主卷 deep-research=原根 deep-dive 357 行迁入·三卷浅卷候扩，2026-12-07 归拢）](fade-007/beginner-guide.md)
 - [FADE-008 四文档教程（入门/产品面〔受控压缩五步+PACE 四段〕/代码地图〔散件族落点实锚〕/深研〔v3 改判+首跑复盘+取舍逻辑〕——双形态·编号缠绕如实注·DEM-027 暂缓现势，2026-12-07 目录标准化批·原单文件拆分）](fade-008/beginner-guide.md)
+- [FADE-011 event-watch 自动触发实例教程（四标准文档形 2026-12-07 规范化：01-04 去前缀·十阶段骨架 draft 合入 deep-research 附录 A）](fade-011/README.md)
+- [FADE-012 每日工作进度维护草稿卷（四标准文档形 2026-12-07 改造：beginner=原 mechanics-patrol/product=原 workflow-and-rationale/deep-research=原 maintenance-deep-dive+附录A=原 deep-dive/code-map 浅卷——草稿态·正式教程候编制·registry 条目候 CEO 追认）](fade-012/README.md)
+- [IPD 四文档教程（入门〔CLI 与代码工作流程〕/产品面〔Usage Guide 含 §11 现势段〕/代码地图〔在役代码族+Case 字段详解附录 A〕/深研〔双线优化与 Merge 流程〕，2026-12-07 目录标准化批·原四散篇归拢）](ipd/beginner-guide.md)
 - [TriCompany OS 四文档教程（入门/产品面/代码地图/深研——OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07 目录标准化批·原单文件拆分）](tricompany-os/beginner-guide.md)
-- [FADE-002 发布域四版教程（小白/产品/代码/深度研究，2026-09-05）](fade-002/README.md)
-- [FADE-001 周平面迁移教程（四标准文档形 v2.4.0·2026-12-07 目录标准化批：beginner-guide/product-guide〔附录A=原07触发章〕/code-map〔附录A=原05十段主卷〕/deep-research〔附录A=原06 deep-dive·附录B=原08 loop章〕——原 01-08 八篇全文合入零丢失；v2.3.4=debug→test 门槛 95 勘正注；v2.3.1=DP-022 已对表·触发隐形第 0 道；v2.3.0=三如实注闭环；v2.2.0=触发+loop 补编；v2.0.0=重写令十阶段链终态·纯迁移域零混装；原维护域②拆出 FADE-012，registry v2.2.0/0c54864 候 CEO 追认）](fade-001/README.md)
-- [FADE-012 每日工作进度维护草稿卷（2026-11-14 CEO fade-001 重写令随批落位——机制面/工作流与理据两聚合稿+两历史档 git mv 迁入；草稿态·正式教程候编制；registry 条目候 CEO 追认）](fade-012/README.md)
-- [FADE-006 执行面自动拾取四版教程（小白/产品/代码/深度研究，2026-09-07）](fade-006/README.md)
-- [FADE-003 共学周记四版教程（小白/产品/代码/深度研究，2026-09-09）](fade-003/README.md)
-- [Training 真源与目录分工](training-source-and-directory-allocation.md)
-- [CEOChiefOfStaff 与 RAndDTrainer 双向协作](ceo-chief-of-staff-and-rd-trainer-collaboration.md)
-- [Engineering Course Teaching Pattern](engineering-course-teaching-pattern.md)
-- [Employee Source Kit CLI Course](LearningToPractice/CLI/employee-source-kit-cli-course.md)
-- [Employee Source Kit CLI Lab Manual](LearningToPractice/CLI/employee-source-kit-cli-lab-manual.md)
+- [Project Onboarding（新人入门学习路径·beginner 52 行+三浅卷，2026-12-07 归拢）](project-onboarding/beginner-guide.md)
+- [项目真源文档同步 FADE 教程（FADE-002 发布域同步面·主卷 product=原 project-source-document-sync-fade-tutorial.md v2.0.0 迁入·三浅卷，2026-12-07 归拢）](source-doc-sync-fade/product-guide.md)
+- [CEO Demand→Discovery 教程（入门=原小白版 201 行+深研=原 deep-dive 大卷迁入·产品/代码浅卷，2026-12-07 归拢）](ceo-demand-to-discovery/beginner-guide.md)
+- [run_discovery_stage_automation 函数解读（主卷 code-map=原函数解读件迁入·三浅卷，2026-12-07 归拢）](run-discovery-stage-automation/code-map.md)
+- [CHO 启用案例教程（CHO 作为新员工启用案例·beginner=原 enablement-training 474 行迁入·三浅卷，2026-12-07 归拢）](chief-hrms-officer-enablement/beginner-guide.md)
+- [Training 真源与目录分工（beginner=原分配件 172 行迁入·三浅卷，2026-12-07 归拢）](training-source-and-directory-allocation/beginner-guide.md)
+- [COS×RDT 双向协作（beginner=原协作件 74 行迁入·三浅卷，2026-12-07 归拢）](ceo-cos-rdt-collaboration/beginner-guide.md)
+- [Engineering Course Teaching Pattern（工程课程教学范式·主卷 deep-research=原件 127 行迁入·三浅卷，2026-12-07 归拢）](engineering-course-teaching-pattern/deep-research.md)
+- [Employee Source Kit CLI（课程=beginner+实操 lab manual=product+CLI 拆解 html 资产随迁·代码/深研浅卷，2026-12-07 归拢·原 LearningToPractice/CLI 迁入）](employee-source-kit-cli/beginner-guide.md)
 
 ## 维护规则
 

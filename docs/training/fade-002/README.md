@@ -34,9 +34,9 @@ FADE-002（公司文档管理 / 真源-发布同步管线，登记册历史代�
 
 ## 与既有培训件的关系
 
-- [FADE 小白教程](../fade-beginner-course.md) / [FADE 产品版](../fade-product-guide.md) / [FADE 代码深潜](../fade-code-deep-dive.md)：讲 **FADE 协议本体**（十段生命周期、试卷评分），协议通识课——本目录讲 **FADE-002 实例**（发布域管线本身），实例专讲课。先通识后实例，交叉不重复。
-- [fade-002-deep-dive.md](../fade-002-deep-dive.md)（2026-08-29 版）：本实例上一代深度教程，保留为历史档；其代码行号锚基于当时 4344 行版 CLI（现行 4688 行），且不含 claude-session 渲染面、M-001 公共段注入通道与 2026-09-04/05 三案——以本目录 ③④ 为现行版。
-- [项目真源文档同步 FADE 教程](../project-source-document-sync-fade-tutorial.md)：早期同步域专讲课，读其流程思想，现行命令与合同以本目录 ③ 为准。
+- [FADE 小白教程](../fade/beginner-guide.md) / [FADE 产品版](../fade/product-guide.md) / [FADE 代码深潜](../fade/code-map.md)：讲 **FADE 协议本体**（十段生命周期、试卷评分），协议通识课——本目录讲 **FADE-002 实例**（发布域管线本身），实例专讲课。先通识后实例，交叉不重复。
+- [fade-002-deep-dive.md（现本目录内归档）](fade-002-deep-dive.md)（2026-08-29 版）：本实例上一代深度教程，保留为历史档；其代码行号锚基于当时 4344 行版 CLI（现行 4688 行），且不含 claude-session 渲染面、M-001 公共段注入通道与 2026-09-04/05 三案——以本目录 ③④ 为现行版。
+- [项目真源文档同步 FADE 教程（现 source-doc-sync-fade/product-guide.md）](../source-doc-sync-fade/product-guide.md)：早期同步域专讲课，读其流程思想，现行命令与合同以本目录 ③ 为准。
 
 ## 真源指针（教程不替代真源）
 

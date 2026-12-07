@@ -35,9 +35,9 @@ FADE-003（共学周记记录，**98/100 全场最高分**，完整档）把"对
 
 ## 与既有培训件的关系
 
-- [fade-003-deep-dive.md](../fade-003-deep-dive.md)（521 行，版本基准 2026-08-29 升档完成日）：七篇系列中最"新"的一篇，98 分弧线已是其核心内容——保留为历史档，版本差=08-29 后 run log 增量与 W36/W37 现势（见其头部注记）。
+- [fade-003-deep-dive.md（现本目录内归档）](fade-003-deep-dive.md)（521 行，版本基准 2026-08-29 升档完成日）：七篇系列中最"新"的一篇，98 分弧线已是其核心内容——保留为历史档，版本差=08-29 后 run log 增量与 W36/W37 现势（见其头部注记）。
 - 姊妹篇：[fade-002/](../fade-002/README.md)（发布域）、[fade-001/](../fade-001/README.md)（平面维护）、[fade-006/](../fade-006/README.md)（执行拾取）。四实例对照：003 是唯一**Agent-owned 手动触发 + 全链 CLI 化**的标本——触发最弱但链路最完整的升格样本。
-- 协议通识课：[FADE 小白](../fade-beginner-course.md)/[产品版](../fade-product-guide.md)/[代码深潜](../fade-code-deep-dive.md)。
+- 协议通识课：[FADE 小白](../fade/beginner-guide.md)/[产品版](../fade/product-guide.md)/[代码深潜](../fade/code-map.md)。
 
 ## 真源指针（教程不替代真源）
 

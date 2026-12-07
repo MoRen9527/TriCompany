@@ -21,22 +21,22 @@ FADE-012=**每日工作进度维护**实例（registry 已立条 v2.2.0/0c54864�
 
 拆分沿革：拆分前叙述为 FADE-001「维护域②」（双域时代）→ 2026-11-12 FADE-001 拆审四席一致、FADE-001 单域化（=周日翻页）→ 2026-11-14 本卷随重写令落位。
 
-## 卷内文件
+## 卷内文件（2026-12-07 目录标准化批后=四标准文档形）
 
-| 文件 | 性质 | 来源 |
+| 卷 | 文件 | 性质与来源 |
 | --- | --- | --- |
-| [mechanics-patrol.md](mechanics-patrol.md) | 机制面聚合（小白入门段落/双通道与安全设计/评分 shadow/patrol 代码地图/四大机制/评分实现/接手起步） | 从 fade-001/ 01/02/03 三篇拆出·2026-11-14 重写令 |
-| [workflow-and-rationale.md](workflow-and-rationale.md) | 工作流与设计理据聚合（双通道工作流/灾后重建/理据三题/演进档/案 a 分叉归账复盘/验证方式） | 从 fade-001/ 02/04 两篇拆出·2026-11-14 重写令 |
-| [maintenance-deep-dive.md](maintenance-deep-dive.md) | 历史档（788 行双稿合稿·08-28 基线·git mv 保历史） | 原 `fade-001-maintenance-deep-dive.md` 迁入 |
-| [deep-dive.md](deep-dive.md) | 历史档（324 行双域时代首作·08-28 基线·git mv 保历史） | 原 `fade-001-deep-dive.md` 迁入 |
-| 试卷 `TriCompany/docs/engineering/fade-papers/FADE-012-paper-maintenance.json` | 冻结卷（已随拆分迁移毕·git mv+冻结仪式重走 3f92dfc4） | CTO 出卷冻结链 |
+| ① 入门 | [beginner-guide.md](beginner-guide.md) | 机制面聚合（小白入门段落/双通道与安全设计/评分 shadow/patrol 代码地图/四大机制/评分实现/接手起步）——原 mechanics-patrol.md 迁入（从 fade-001/ 01/02/03 三篇拆出·2026-11-14 重写令） |
+| ② 产品面 | [product-guide.md](product-guide.md) | 工作流与设计理据聚合（双通道工作流/灾后重建/理据三题/演进档/案 a 分叉归账复盘/验证方式）——原 workflow-and-rationale.md 迁入（从 fade-001/ 02/04 两篇拆出） |
+| ③ 代码地图 | [code-map.md](code-map.md) | 执行体指路（daily_progress_patrol.py+自测+registry 锚·浅卷候扩） |
+| ④ 深研 | [deep-research.md](deep-research.md) | 历史档合稿（788 行双稿·08-28 基线·**附录 A=deep-dive.md 324 行双域时代首作全文合入**）——原 maintenance-deep-dive.md+deep-dive.md·git mv 保历史 |
+| 试卷 | `TriCompany/docs/engineering/fade-papers/FADE-012-paper-maintenance.json` | 冻结卷（已随拆分迁移毕·git mv+冻结仪式重走 3f92dfc4） |
 
 ## 学习路径（草稿态）
 
 1. 读本 README「一段话」定位。验证：能说出 FADE-012 与 FADE-001 的分工边界——012=每日进度兜底、001=周日翻页。
-2. 读 [mechanics-patrol.md](mechanics-patrol.md) 小白段落与四大机制。验证：能指出拓扑门限（commits_since）与 recovery push 的函数位置。
+2. 读 [beginner-guide.md](beginner-guide.md) 小白段落与四大机制。验证：能指出拓扑门限（commits_since）与 recovery push 的函数位置。
 3. 跑自测（TriCompany 仓根，沙箱安全）：`python -m runtime.cognition.daily_progress_patrol --self-test`——基线 30 用例全 ok、EXIT=0（2026-09-05 实测）。
-4. 深入：[workflow-and-rationale.md](workflow-and-rationale.md) 理据三题+案 a 复盘；历史档两篇按需读（08-28 基线，行号接手时以现行版实读为准）。
+4. 深入：[product-guide.md](product-guide.md) 理据三题+案 a 复盘；历史档合稿 [deep-research.md](deep-research.md) 及其附录 A 按需读（08-28 基线，行号接手时以现行版实读为准）。
 
 ## 真源指针（教程不替代真源）
 

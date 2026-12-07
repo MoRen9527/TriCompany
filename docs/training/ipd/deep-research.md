@@ -15,7 +15,7 @@
 读者：全体赛博公司岗位（CPO、CTO、CEOChiefOfStaff、CMO、COO、CFO），以及对 IPD 运作机制感兴趣的新成员。
 
 前置阅读：
-- [integrated-product-development-flow.md](../workflow/integrated-product-development-flow.md) — 公司级 IPD 主流程
+- [integrated-product-development-flow.md](../../workflow/integrated-product-development-flow.md) — 公司级 IPD 主流程
 - [product-guide.md](product-guide.md) — IPD CLI 使用指南
 
 ---

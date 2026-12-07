@@ -38,7 +38,7 @@
 
 **[planned] 以下功能在教程中描述但当前引擎尚未实现**：`rollback`（回退阶段）、`reopen-intake`（重开 intake）、`discovery`/`intelligence` 独立子命令（当前走手动 `reconcile`）、`autopilot` 自动推进、`freeze`/`unfreeze` 冻结控制
 
-当流程已经进入“长期 contract 联审与第一次真实审批回填”阶段时，培训应追加阅读 [../workflow/ipd-first-real-approval-backfill-runbook.md](../workflow/ipd-first-real-approval-backfill-runbook.md)，不要把审批演练、真实审批回填、主流程 merge hook 回写和 runtime 双写继续留在口头说明层。
+当流程已经进入“长期 contract 联审与第一次真实审批回填”阶段时，培训应追加阅读 [../workflow/ipd-first-real-approval-backfill-runbook.md](../../workflow/ipd-first-real-approval-backfill-runbook.md)，不要把审批演练、真实审批回填、主流程 merge hook 回写和 runtime 双写继续留在口头说明层。
 
 如果培训对象需要先理解 `.\tmv.cmd dev-task` 如何启动、PowerShell 如何切到 TriCompany、Python runtime 如何分发命令、Discovery / Intelligence 是否真的调用搜索工具、TriDev bridge 如何写 run / gate / evidence，请先读独立教程：[IPD CLI 与代码工作流程教程（小白版）](beginner-guide.md)。
 

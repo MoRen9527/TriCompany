@@ -31,12 +31,12 @@ FADE-011（event-watch 自动触发实例）是 TriCompany 十一个 FADE 实例
 
 | 版 | 文件 | 读者与目标 | 预计耗时 |
 |---|---|---|---|
-| ① 小白版 | [01-beginner-guide.md](01-beginner-guide.md) | 零基础：说清 EW 是什么、每天自动做什么、去哪看证据 | 20 分钟 |
-| ② 产品版 | [02-product-guide.md](02-product-guide.md) | 产品/管理视角：能力边界、现役形态、运维面与裁决口径 | 15 分钟 |
-| ③ 代码地图 | [03-code-map.md](03-code-map.md) | 要接手代码：文件地图+触发链七步+每步代码锚+亲手查证 | 30 分钟 |
-| ④ 深度研究 | [04-deep-research.md](04-deep-research.md) | 深读实现：幂等/去重/安全门设计+工程史+风险与改造面 | 45 分钟 |
+| ① 小白版 | [beginner-guide.md](beginner-guide.md) | 零基础：说清 EW 是什么、每天自动做什么、去哪看证据 | 20 分钟 |
+| ② 产品版 | [product-guide.md](product-guide.md) | 产品/管理视角：能力边界、现役形态、运维面与裁决口径 | 15 分钟 |
+| ③ 代码地图 | [code-map.md](code-map.md) | 要接手代码：文件地图+触发链七步+每步代码锚+亲手查证 | 30 分钟 |
+| ④ 深度研究 | [deep-research.md](deep-research.md) | 深读实现：幂等/去重/安全门设计+工程史+风险与改造面 | 45 分钟 |
 
-另有第五件 [improvement-draft](fade-011-improvement-draft.md)：FADE 规范十阶段骨架
+另有第五件（2026-12-07 目录标准化批已合入 [deep-research.md](deep-research.md) **附录 A**）：FADE 规范十阶段骨架
 （临时依据+记录形制·对位 fade-001 的 05 稿）——候 CEO×BOD 拆解推进至 fade-011 时逐段丰富，
 **当前只有骨架占位不预写**。
 

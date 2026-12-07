@@ -8,7 +8,7 @@
 - syncMode: source-only
 - lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）
 
-> **重写批注记（v2.0.0·2026-11-14·CEO 19:48:54 fade-001 重写令）**：①012 内容**已实际拆出**（不再保留导读）——§一 理据三题（双通道/拓扑门限/推送分级）、§二 时间轴 012 行、§三 案 a 及其共性、§四 012 开放问题，全部迁至 [../fade-012/workflow-and-rationale.md](../fade-012/workflow-and-rationale.md)；②本篇现纯迁移域：理据两题（幂等链+十段分立）+001 面拓扑演进（补现役批行）+案 b/c+演进后开放问题。修正留痕：v1.x（09-05 基线·双域）→ v1.9（11-12 拆分注记·012 保留导读）→ v2.0.0（11-14 重写令·012 全部拆出）。
+> **重写批注记（v2.0.0·2026-11-14·CEO 19:48:54 fade-001 重写令）**：①012 内容**已实际拆出**（不再保留导读）——§一 理据三题（双通道/拓扑门限/推送分级）、§二 时间轴 012 行、§三 案 a 及其共性、§四 012 开放问题，全部迁至 [../fade-012/product-guide.md（原 workflow-and-rationale.md·2026-12-07 更名）](../fade-012/product-guide.md)；②本篇现纯迁移域：理据两题（幂等链+十段分立）+001 面拓扑演进（补现役批行）+案 b/c+演进后开放问题。修正留痕：v1.x（09-05 基线·双域）→ v1.9（11-12 拆分注记·012 保留导读）→ v2.0.0（11-14 重写令·012 全部拆出）。
 
 读者：维护者/架构研究者。读法：§一 理据两题 → §二 拓扑演进（FADE-001 的"搬家史"·含现役十阶段批）→ **§三 核心=真实事件全弧线**（参照系误判/旗标体例）→ §四 教训收敛与开放问题。
 锚点纪律：commit 均可 `git log` 复核；台账原文=`TriMetaverse/.fade/hub-snapshots/ledger-mirror.md`。
@@ -50,7 +50,7 @@
 走向"十段分立全程留痕"——每一步搬家都由一次真实故障或竞态触发**。23:59→23:00 是留补救窗，
 去 runAs 是 runuser 必炸教训，五步→十段是深夜无人值守的"跑了≠跑对了"教训。
 这套系统的拓扑不是设计出来的，是被问题逼着长出来的，每次都留了锚。
-（012 面演进行——patrol 扩维/watcher 槽位错峰——已随拆分迁至 [fade-012 草稿卷](../fade-012/workflow-and-rationale.md)。）
+（012 面演进行——patrol 扩维/watcher 槽位错峰——已随拆分迁至 [fade-012 草稿卷](../fade-012/product-guide.md)。）
 
 ## 三、真实事件复盘（2026-09-05 晨检·真实教学素材·历史叙事冻结）
 
@@ -85,7 +85,7 @@ CTO 席即起旗标体例，COS 同步采纳。
 段=链路自己的"喊"）。读者在 FADE-002 深度版见过的"确定性门是新人的同事"，在这里再次
 成立：旗标就是转呈链的确定性门。
 
-（案 a 分叉 union 归账案属每日进度双写拓扑——已随拆分迁至 [fade-012 草稿卷](../fade-012/workflow-and-rationale.md)。）
+（案 a 分叉 union 归账案属每日进度双写拓扑——已随拆分迁至 [fade-012 草稿卷](../fade-012/product-guide.md)。）
 
 ### 本篇保留的共性教训（案 b/c 收敛）
 
@@ -105,7 +105,7 @@ CTO 席即起旗标体例，COS 同步采纳。
 - 现役批（十阶段链）：判据锚卷 `值守预期形-十阶段形判据锚-20261113.md`+payload 供形正形 `cto-fsd-payload-supply-20261113.md`+γ 定谳 `cto-gamma-impl-acceptance-20261114.md`+判读表 v2 `cto-firstshot-expected-state-brief-20261114.md`（TriMetaverse W46 树 fade001-\* 三树·git 在链卷）
 - 案 b/c：ledger-mirror.md 09-05 晨检节（三 ALERT 全弧线/CTO 三线反转/BOD 归档令/hosts 修复 27 笔清账）+M-004 段（relay 治理定谳）
 - commit 锚：TriCompany 34753ae（齿条③）/381a1886（去 runAs PATCH）/26eacb7b（晨检 cron 勘正）；TriMetaverse b8ed553 同批（runbook 时点注记）
-- 历史档：012 面案 a 与理据三题现=[fade-012/workflow-and-rationale.md](../fade-012/workflow-and-rationale.md)；双域时代深度教程两篇=[fade-012/deep-dive.md](../fade-012/deep-dive.md) 与 [fade-012/maintenance-deep-dive.md](../fade-012/maintenance-deep-dive.md)（08-28 基线·git mv 保历史·2026-11-14 迁入）
+- 历史档：012 面案 a 与理据三题现=[fade-012/product-guide.md](../fade-012/product-guide.md)；双域时代深度教程两篇=[fade-012/deep-research.md 附录 A](../fade-012/deep-research.md) 与 [fade-012/deep-research.md](../fade-012/deep-research.md)（08-28 基线·git mv 保历史·2026-11-14 迁入）
 
 ---
 

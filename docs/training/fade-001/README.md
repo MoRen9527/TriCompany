@@ -101,5 +101,5 @@ FADE-001（周平面迁移，登记册在册完整档·迁移域首评 PASS 90/1
 
 - 本目录现役基线=**2026-11-14 十阶段链终态**（深研附录 A=2026-11-15 栏 B 补编·联审当日实锚；产品附录 A＋深研附录 B=2026-11-23 触发+loop 补编·DP-025 实锚）；code-map.md 附录 A（原 05 稿）为依据源，四文档以其为基准下沉。
 - 2026-12-07 目录结构标准化批后本目录=**四标准文档形**，旧八篇文件名（01-十阶段入门.md 等）退役（映射见版本行下方批注）。
-- 双域时代两篇深度教程已迁 [../fade-012/](../fade-012/README.md)（deep-dive/maintenance-deep-dive·08-28 基线历史档）。
-- 姊妹篇 [fade-002/](../fade-002/README.md)：FADE-002 讲发布域管线（源侧→发布面同步）；本目录讲 FADE-001 平面迁移实例。两实例共用 FADE 协议通识课（[FADE 小白](../fade-beginner-course.md)/[产品版](../fade-product-guide.md)/[代码深潜](../fade-code-deep-dive.md)）。
+- 双域时代两篇深度教程已迁 [../fade-012/](../fade-012/README.md)（deep-research.md 合稿+附录 A·08-28 基线历史档·2026-12-07 目录标准化批更形）。
+- 姊妹篇 [fade-002/](../fade-002/README.md)：FADE-002 讲发布域管线（源侧→发布面同步）；本目录讲 FADE-001 平面迁移实例。两实例共用 FADE 协议通识课（[FADE 小白](../fade/beginner-guide.md)/[产品版](../fade/product-guide.md)/[代码深潜](../fade/code-map.md)）。

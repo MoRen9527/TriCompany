@@ -23,7 +23,7 @@
 
 本教程是 `TriCompany` 模块内的 training 真源，不替代以下真源：
 
-1. 流程真源：[../workflow/integrated-product-development-flow.md](../workflow/integrated-product-development-flow.md)
+1. 流程真源：[../workflow/integrated-product-development-flow.md](../../workflow/integrated-product-development-flow.md)
 2. 运行时代码：`TriCompany-host-assets/runtime/cognition/chief_of_staff_ipd_case.py`
 3. IPD case engine：`TriCompany-host-assets/runtime/cognition/ipd_case_engine.py`
 
@@ -621,9 +621,9 @@ TriDev 已有最小 run / gate / evidence 执行层，但完整岗位 adapter、
 ## 17. 真源回链
 
 - [IPD 使用教程](product-guide.md)
-- [从 CEO Demand 到 Discovery 的产品与代码教程（小白版）](ceo-demand-to-discovery-beginner-course.md)
-- [集成产品开发流程（IPD 流程）](../workflow/integrated-product-development-flow.md)
-- [完整模型 API 平台产品主链切换说明](../workflow/platform-product-mainline-cutover.md)
+- [从 CEO Demand 到 Discovery 的产品与代码教程（小白版）](../ceo-demand-to-discovery/beginner-guide.md)
+- [集成产品开发流程（IPD 流程）](../../workflow/integrated-product-development-flow.md)
+- [完整模型 API 平台产品主链切换说明](../../workflow/platform-product-mainline-cutover.md)
 - `TriMetaverse/tmv.cmd`
 - `TriMetaverse/tmv.ps1`
 - `TriMetaverse/scripts/dev-task.ps1`
