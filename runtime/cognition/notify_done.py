@@ -53,7 +53,9 @@ def _notify_to_chain(cli_value: str) -> list[str]:
 
 
 def run_notify_done(args: argparse.Namespace) -> tuple[int, dict]:
-    """结论路由并返回 (exit_code, notify_done dict)。notify best-effort 永不拦。"""
+    """结论路由并返回 (exit_code, notify_done dict)。notify best-effort 永不拦。
+    DP-第二轮 C1/P4（2026-12-07 kickoff）：**to 非空才 sent**（空收件=notify_empty_recipient
+    拒因·status=skipped）+**run_state=partial 禁发**（notify 不生成·记 skipped_partial）。"""
     manifest_path = Path(args.run_dir) / "manifest.json"
     if manifest_path.is_file():
         try:
@@ -67,7 +69,25 @@ def run_notify_done(args: argparse.Namespace) -> tuple[int, dict]:
     subject_prefix, note = route_conclusion(run_state)
     run_id = args.run_id
     result: dict | None = None
+    # DP-第二轮 C1/P4（kickoff 2026-12-07·拒因 notify_empty_recipient）：
+    # ①to 非空才 sent——收件链解析空=status=skipped_empty_recipient（不调 send·拒因具名）
+    # ②run_state=partial → notify 不生成（记 skipped_partial·P4 断言 2）
+    if run_state == "partial":
+        done = {"notify_done_version": NOTIFY_DONE_VERSION, "run_id": run_id,
+                "run_state": run_state, "notify_result": {"status": "skipped_partial",
+                "note": "run_state=partial 禁发（P4 断言 2）"},
+                "check_time": datetime.now(timezone.utc).isoformat()}
+        return 0, done
     if not args.dry_run_only:
+        recipients = _notify_to_chain(args.notify_to)
+        if not recipients:
+            done = {"notify_done_version": NOTIFY_DONE_VERSION, "run_id": run_id,
+                    "run_state": run_state,
+                    "notify_result": {"status": "skipped_empty_recipient",
+                                       "reject_reason": "notify_empty_recipient",
+                                       "note": "to 空=不 sent（P4 断言 1·拒因具名）"},
+                    "check_time": datetime.now(timezone.utc).isoformat()}
+            return 0, done
         try:
             from runtime.cognition.notify import send_notification
 

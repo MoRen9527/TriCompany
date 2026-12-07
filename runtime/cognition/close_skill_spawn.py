@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json as _json
 import os
+import re
 import subprocess
 import sys
 
@@ -589,7 +590,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
         try:
             _jr12p = run_dir / "joint-review.json"
             if not _jr12p.is_file():
-                _reds.append("cto-12: joint-review.json 缺席（joint 未先于 close）")
+                _reds.append("close_before_joint: joint-review.json 缺席（joint 未先于 close·cto-12 链序锁）")
             else:
                 _jr12 = _json.loads(_jr12p.read_text(encoding="utf-8"))
                 _op12 = _jr12.get("opinions_total")
@@ -637,6 +638,11 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
                     _reds.append("cto-7: drill.pending 非 false")
         except Exception as _e7:  # noqa: BLE001
             _reds.append(f"cto-7 check error: {type(_e7).__name__}")
+        # DP-第二轮 C1（Gate A·P1③/P6/P7）：真消费/owner 定名/三绑跨源红面入列（拒因具名）
+        for _rga in _c1_consumption_gates(sheet):
+            _reds.append(_rga)
+        for _rgb in _c1_three_bind_gates(run_dir, sheet):
+            _reds.append(_rgb)
         if _reds:
             sheet["run_state"] = "failed"
             # COS4（B2）：升级链——reds→六项回呈字段+BOD→CEO 升级位（notify 失败零阻断）
@@ -728,16 +734,51 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
             "opinions_in": sheet.get("opinions_in"),
             "approval_chain": _ac2,
             "approve": _ap2,
-            "three_pieces_ok": bool(sheet.get("runid_origin") is not None),
+            # DP-第二轮 C1/P1②（cto-3/cto-14 同向）：三件 ok 由字段派生禁硬写单键——
+            # 三件=runid_origin/charter_ref/opinions_in 全在才 ok（假绿根修）
+            "three_pieces_ok": bool(sheet.get("runid_origin") is not None
+                                    and sheet.get("charter_ref") is not None
+                                    and (sheet.get("opinions_in") is not None)),
             "assembled_after_close_fields": True,
         }
         out["close_evidence_bundle"] = sheet["close_evidence_bundle"]
     except Exception as e:  # noqa: BLE001
         out["close_evidence_error"] = f"{type(e).__name__}: {e}"
+    # DP-第二轮 C1（Gate B·终写前判面·P1②/P4 断言 3/CHO C 留痕四件套 ③②④）：
+    # 签名面先入 sheet（随终写留痕入卷·CHO C ③）→红面即不写（fail-closed·拒因具名）
+    try:
+        sheet["close_signing"] = _c1_build_close_signing(run_dir) or {}
+        _gb = _c1_pre_write_gates(run_dir, sheet)
+        if _gb:
+            sheet["run_state"] = "failed"
+            out["c1_pre_write_gates"] = _gb[:6]
+            out["verdict"] = "fail: C1 pre-write gate（" + "；".join(_gb[:2]) + "）"
+            print("[close][C1] 终写前红面即停：" + "；".join(_gb[:2]), file=sys.stderr)
+            return 2, out
+        out["c1_pre_write_gates"] = []
+    except Exception as e:  # noqa: BLE001
+        out["c1_pre_write_gate_error"] = f"{type(e).__name__}: {e}"
     try:
         close_path.write_text(_json.dumps(sheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except Exception as e:  # noqa: BLE001
         out["close_write_error"] = f"{type(e).__name__}: {e}"
+    # DP-第二轮 C1（P5+P1①+CHO C ①②）：**终写后全卷复算**（含 close.json——终写后哈希稳定）
+    # fail-closed：coverage/mismatch 任一非零→run_state=failed（收口卷已落但判红·树不得 closed）
+    try:
+        _pca = _post_close_evidence_audit(run_dir, sheet)
+        out["post_close_evidence_audit"] = {"checked": _pca.get("checked"),
+                                            "json_files_total": _pca.get("json_files_total"),
+                                            "coverage_ok": _pca.get("coverage_ok"),
+                                            "reject_reason": _pca.get("reject_reason"),
+                                            "mismatch_n": len(_pca.get("mismatch") or [])}
+        if not _pca.get("coverage_ok"):
+            sheet["run_state"] = "failed"
+            out["verdict"] = ("fail: post-close evidence audit（"
+                              + str(_pca.get("reject_reason")) + "·P5/CHO C fail-closed）")
+            print("[close][C1] 终写后审计红面：" + str(_pca.get("reject_reason")), file=sys.stderr)
+            return 2, out
+    except Exception as e:  # noqa: BLE001
+        out["post_close_audit_error"] = f"{type(e).__name__}: {e}"
     if _v8_gate_fail:
         out["verdict"] = "fail: v8 close gate（" + "；".join(_v8_gate_fail[:2]) + "）"
         return 2, out
@@ -748,6 +789,224 @@ def run(args: argparse.Namespace) -> tuple[int, dict]:
 _STRUCT_KINDS = ("structural_defect", "architecture_gap", "protocol_defect")   # 白名单（双机械形①·语义判读禁入）
 _STRUCT_EVIDENCE_PREFIXES = ("tree-facts.json", "plan.json", "joint-review.json",
                              "verify.json", "score.json", "score-skill.json")     # 锚共识机械证据②
+
+
+
+
+def _post_close_evidence_audit(run_dir: Path, sheet: dict) -> dict:
+    """DP-第二轮 C1（P5+P1①·终写后复算面）：close.json 终写后全卷复算——
+    覆盖 run dir 全部 JSON 件（**含 close.json**·终写后哈希已稳定）+逐件 sha256_16/size。
+    P5 断言：evidence_hashes 条目数==run dir JSON 件数；全件复算匹配；size==实存。
+    拒因：hash_coverage_incomplete/hash_mismatch。零 throw（审计面不破 close 主流程）。"""
+    import hashlib as _hl
+    out: dict = {"checked": 0, "mismatch": [], "missing": [], "files": {}}
+    try:
+        json_files = sorted(p.name for p in run_dir.glob("*.json") if p.is_file())
+        out["json_files_total"] = len(json_files)
+        for fn in json_files:
+            fp = run_dir / fn
+            try:
+                raw = fp.read_bytes()
+                full = _hl.sha256(raw).hexdigest()
+                rec = {"sha256_16": full[:16], "sha256": full, "size": len(raw)}
+                try:
+                    rec["run_id"] = _json.loads(raw.decode("utf-8")).get("run_id")
+                except Exception:
+                    rec["run_id"] = None
+                out["files"][fn] = rec
+                out["checked"] += 1
+            except Exception as e:
+                out["missing"].append({"file": fn, "err": type(e).__name__})
+        # P1①：close.json 自哈希=终写后复算（"close.json" 必在 files——刚写毕）
+        if "close.json" not in out["files"]:
+            out["missing"].append("close.json")
+        # P5 全件复算对表：close.json 内 evidence_hashes 逐条重算（破环面不含 self——
+        # self 由本审计终写后复算载出）·hash+size 双同比（改一字节=断言失败）
+        _evh2 = sheet.get("evidence_hashes") if isinstance(sheet.get("evidence_hashes"), dict) else {}
+        for _fn2, _rec2 in (_evh2 or {}).items():
+            if not isinstance(_rec2, dict):
+                continue
+            _fp2 = run_dir / _fn2
+            if not _fp2.is_file():
+                out["missing"].append(_fn2)
+                continue
+            try:
+                _raw2 = _fp2.read_bytes()
+            except Exception as _e2:
+                out["missing"].append({"file": _fn2, "err": type(_e2).__name__})
+                continue
+            _got2 = _hl.sha256(_raw2).hexdigest()
+            if _rec2.get("sha256_16") and _rec2["sha256_16"] != _got2[:16]:
+                out["mismatch"].append({"file": _fn2, "reason": "hash_mismatch",
+                                        "rec": _rec2["sha256_16"], "now": _got2[:16]})
+            if _rec2.get("size") is not None and _rec2["size"] != len(_raw2):
+                out["mismatch"].append({"file": _fn2, "reason": "size_mismatch",
+                                        "rec": _rec2["size"], "now": len(_raw2)})
+        # P1① rc.1 伪影检测：终写后 close.json 自卷若含 legacy 自哈希条目（破环违规族）——
+        # 与本审计终写实算比对·不等=close_self_hash_mismatch（去字段破环定义后自卷不该再有）
+        try:
+            _cj2 = _json.loads((run_dir / "close.json").read_bytes().decode("utf-8"))
+            _lh2 = _cj2.get("evidence_hashes") if isinstance(_cj2.get("evidence_hashes"), dict) else {}
+            _legacy2 = _lh2.get("close.json")
+            if isinstance(_legacy2, dict) and "close.json" in out["files"]:
+                _now_self = out["files"]["close.json"].get("sha256_16")
+                if _legacy2.get("sha256_16") and _legacy2["sha256_16"] != _now_self:
+                    out["mismatch"].append({"file": "close.json", "reason": "close_self_hash_mismatch",
+                                            "rec": _legacy2.get("sha256_16"), "now": _now_self,
+                                            "note": "自卷含自哈希（P1① 破环违规）且与终写实算不等"})
+        except Exception:  # noqa: BLE001
+            pass
+        out["coverage_ok"] = (not out["missing"]) and (not out["mismatch"]) and (
+            out["checked"] == out["json_files_total"])
+        # P5/P1 拒因具名面（优先序：coverage>self_hash>mismatch·fail-closed 由调用方 consume）
+        if out["missing"]:
+            out["reject_reason"] = "hash_coverage_incomplete"
+        elif any(_m.get("reason") == "close_self_hash_mismatch" for _m in out["mismatch"]):
+            out["reject_reason"] = "close_self_hash_mismatch"
+        elif out["mismatch"]:
+            out["reject_reason"] = "hash_mismatch"
+    except Exception as e:  # noqa: BLE001
+        out["audit_error"] = f"{type(e).__name__}: {e}"
+    return out
+
+
+# ── DP-第二轮 C1 门族（kickoff 2026-12-07·断言源 PRD P1③④/P4/P6/P7/CHO C·可测形模块级抽函数）──
+
+_C1_OWNER_RE = re.compile(r"^m-(duty-)?[a-z]+$")   # P6：ledger.owner m- 定名规则
+
+
+def _c1_consumption_gates(sheet: dict) -> list[str]:
+    """DP-第二轮 C1（P1③/P6·S4 红面 Gate A·可测形）：closure_rate 真消费禁 1.0 假闭合
+    +consumed 与 items_consumed 同源对表+ledger owner m- 定名必填。
+    拒因具名：closure_rate_overstated／consumed_ledger_mismatch／owner_unassigned。零 throw。"""
+    reasons: list[str] = []
+    try:
+        cr = sheet.get("closure_rate") or {}
+        if isinstance(cr, dict) and cr.get("committed"):
+            _committed = cr.get("committed")
+            _closed = cr.get("closed")
+            _rate = cr.get("rate")
+            if isinstance(_closed, int) and _closed > _committed:
+                reasons.append(f"closure_rate_overstated:closed={_closed}>committed={_committed}（真消费禁·P1③）")
+            if isinstance(_rate, (int, float)) and not isinstance(_rate, bool):
+                if _rate > 1.0:
+                    reasons.append(f"closure_rate_overstated:rate={_rate}>1（禁 1.0 假闭合·P1③）")
+                elif isinstance(_closed, int):
+                    _expect = round(_closed / _committed, 3)
+                    if abs(float(_rate) - _expect) > 1e-9:
+                        reasons.append(f"closure_rate_overstated:rate={_rate}≠closed/committed={_expect}（派生失真·P1③）")
+        rs = sheet.get("refill_summary") or {}
+        _ic, _ulg = rs.get("items_consumed"), rs.get("upgrade_consumed_ledger")
+        if _ic is not None and _ulg is not None and _ic != _ulg:
+            reasons.append(f"consumed_ledger_mismatch:items_consumed={_ic} vs ledger_consumed={_ulg}（P1⑥ 同源）")
+        _bad_owner = [str(_it.get("clause_no")) for _it in (sheet.get("upgrade_ledger") or [])
+                      if isinstance(_it, dict) and not _C1_OWNER_RE.match(str(_it.get("owner") or ""))]
+        for _no in _bad_owner[:3]:
+            reasons.append(f"owner_unassigned:{_no}（owner 非 m- 定名·P6 必填）")
+    except Exception:  # noqa: BLE001
+        pass
+    return reasons
+
+
+def _c1_three_bind_gates(run_dir: Path, sheet: dict) -> list[str]:
+    """DP-第二轮 C1（P7·S4 红面 Gate A）：三绑跨源逐字对表+task_book_sha 实勘。
+    拒因具名：three_bind_divergent／task_book_sha_mismatch。源缺席=不判（C5 preflight
+    落位后自动咬合）。零 throw。"""
+    reasons: list[str] = []
+    try:
+        _tb = sheet.get("three_bindings") or {}
+        for _src in ("preflight.json", "plan.json"):
+            _fp = run_dir / _src
+            if not _fp.is_file():
+                continue
+            try:
+                _d = _json.loads(_fp.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            _src_tb = _d.get("three_bind") if isinstance(_d.get("three_bind"), dict) else {}
+            for _k in ("round_count", "task_book_sha"):
+                _sv = _src_tb.get(_k) or (_d.get(_k) if isinstance(_d, dict) else None)
+                if _sv is not None and _tb.get(_k) is not None and _sv != _tb.get(_k):
+                    reasons.append(f"three_bind_divergent:{_src}.{_k}={_sv!r}≠close={_tb.get(_k)!r}（P7 逐字同值）")
+        _tbk = _tb.get("task_book_sha")
+        if _tbk is not None:
+            if not str(_tbk).strip():
+                reasons.append("task_book_sha_mismatch:载录空串（P7 非空断言）")
+            else:
+                _tbr = None
+                try:
+                    _mf = run_dir / "manifest.json"
+                    if _mf.is_file():
+                        _tbr = _json.loads(_mf.read_text(encoding="utf-8")).get("task_book_ref")
+                except Exception:  # noqa: BLE001
+                    _tbr = None
+                if _tbr:
+                    _tp = Path(_tbr)
+                    if not _tp.is_absolute():
+                        _tp = run_dir / _tbr
+                    if _tp.is_file():
+                        import hashlib as _hl4
+                        _got4 = _hl4.sha256(_tp.read_bytes()).hexdigest()[:16]
+                        if _got4 != str(_tbk):
+                            reasons.append(f"task_book_sha_mismatch:载录={_tbk}≠实算={_got4}（P7==任务书件 sha16）")
+    except Exception:  # noqa: BLE001
+        pass
+    return reasons
+
+
+def _c1_build_close_signing(run_dir: Path) -> dict | None:
+    """DP-第二轮 C1（CHO C 留痕 minimum set ③责任席签名·时点现查）：
+    seat=close spawn 执行席（SEATS[0]）·signed_at=现查 UTC ISO（D-47 形）。
+    入 close.json 终写面（留痕入卷）。零 throw。"""
+    try:
+        import datetime as _dt3
+        return {"seat": SEATS[0], "signed_at": _dt3.datetime.now(_dt3.timezone.utc).isoformat(),
+                "basis": "close spawn 执行席（CHO C 留痕 minimum set ③·责任席签名时点现查）"}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _c1_pre_write_gates(run_dir: Path, sheet: dict) -> list[str]:
+    """DP-第二轮 C1（Gate B·close_evidence_bundle 装配后·终写前判面·可测形）：
+    P1② three_pieces_false_green（禁硬写防御）/P4 断言 3 p4_handoff_inconsistent/
+    CHO C 留痕 minimum set（①收口卷=至本门即达终写 ②证据 path+hash ③责任席签名
+    时点现查 ④断点零声明——stage_fail 无锚=未声明断点）。拒因具名返回·零 throw。"""
+    reasons: list[str] = []
+    try:
+        _derive = (sheet.get("runid_origin") is not None and sheet.get("charter_ref") is not None
+                   and sheet.get("opinions_in") is not None)
+        if bool(sheet.get("three_pieces_ok")) != _derive:
+            reasons.append(f"three_pieces_false_green:three_pieces_ok={sheet.get('three_pieces_ok')!r}"
+                           f"≠三键派生={_derive}（P1② 禁硬写）")
+        _cc = (sheet.get("closure_chain") or {}).get("handoff") or {}
+        if bool(_cc.get("present")) != (_cc.get("receipt_ref") is not None):
+            reasons.append(f"p4_handoff_inconsistent:present={_cc.get('present')!r}"
+                           f" receipt_ref={_cc.get('receipt_ref')!r}（P4 断言 3 present==receipt_ref 非空）")
+        _evh = sheet.get("evidence_hashes") or {}
+        _bad_ev = [k for k, v in _evh.items()
+                   if not (isinstance(v, dict) and str(v.get("evidence_ref") or "").strip()
+                           and str(v.get("sha256_16") or "").strip())]
+        if _bad_ev:
+            reasons.append(f"cho_c_evidence_incomplete:{_bad_ev[:3]}（CHO C minimum set ②证据 path+hash）")
+        if not _c1_build_close_signing(run_dir):
+            reasons.append("cho_c_signing_missing:签名面不可构造（CHO C minimum set ③责任席签名）")
+        _jp = run_dir / "chain-journal.jsonl"
+        if _jp.is_file():
+            try:
+                for _ln in _jp.read_text(encoding="utf-8").splitlines():
+                    try:
+                        _r4 = _json.loads(_ln)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if _r4.get("event") == "stage_fail" and not any(
+                            _r4.get(k) for k in ("retry_of", "retry_seq", "resolved_ref", "next_anchor")):
+                        reasons.append("cho_c_breakpoint_unanchored:stage_fail 无锚（CHO C ④断点零声明·销项有锚）")
+                        break   # 具名一条即红·防刷屏
+            except Exception:  # noqa: BLE001
+                pass
+    except Exception:  # noqa: BLE001
+        pass
+    return reasons
 
 
 def _apply_structure_export_gate(sheet: dict, run_dir: Path) -> dict:
@@ -989,6 +1248,8 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
     """B5 四件（COO3/COO4/COS1/COS2/CPO1/CPO2/CPO3/CFO12/CHO12）的卷面装配面：
     closure_rate / closure_chain / verification_anchor / dispositions / requirement_trace / evidence_hashes + round_count。"""
     import hashlib as _hl
+    import datetime as _dtb
+    _now_b5 = _dtb.datetime.now(_dtb.timezone.utc).isoformat()   # 时点现查（D-47 形·P7 signed_at close 侧签发时刻）
     out: dict = {}
     plan: dict = {}
     try:
@@ -1003,27 +1264,36 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
     except Exception:
         _rc = None
     out["round_count"] = _rc
-    # CHO12：evidence hashes（close/opinions/verify 逐件 sha16 + run_id）
+    # CHO12→DP-第二轮 C1/P5：evidence hashes **扩全卷**——run dir 全部 JSON 件逐件
+    # sha256_16/sha256/size/evidence_ref（path+hash）。**close.json 破环排除**
+    # （P1① 修法「去字段破环定义」：自哈希不入自卷——终写后由 _post_close_evidence_audit
+    # 复算载出·防 rc.1 自指伪影 404dda4e≠a8a63769 型缺陷复发）。
     _evh: dict = {}
-    for _fn in ("close.json", "opinions.json", "verify.json"):
-        _fp = run_dir / _fn
-        if _fp.is_file():
+    for _fp0 in sorted(run_dir.glob("*.json")):
+        _fn = _fp0.name
+        if _fn == "close.json":
+            continue
+        if not _fp0.is_file():
+            continue
+        try:
+            _raw = _fp0.read_bytes()
             try:
-                _raw = _fp.read_bytes()
-                _rid = (_json.loads(_raw.decode("utf-8")).get("run_id")
-                        if _fn != "close.json" else sheet.get("run_id"))
-                _full5 = _hl.sha256(_raw).hexdigest()
-                _evh[_fn] = {"sha256_16": _full5[:16],
-                             "sha256": _full5,   # coo-5: 全量 64 hex（证据 hash 面）
-                             "run_id": _rid, "run_id_match": (str(_rid or "") == run_id) if _rid else None,
-                             "evidence_ref": f"{_fn}@sha256:{_full5}",   # coo-5: 件级证据引用
-                             }
+                _rid = _json.loads(_raw.decode("utf-8")).get("run_id")
             except Exception:
-                continue
+                _rid = None
+            _full5 = _hl.sha256(_raw).hexdigest()
+            _evh[_fn] = {"sha256_16": _full5[:16],
+                         "sha256": _full5,   # coo-5: 全量 64 hex（证据 hash 面）
+                         "size": len(_raw),   # P5：size==实存（逐件）
+                         "run_id": _rid, "run_id_match": (str(_rid or "") == run_id) if _rid else None,
+                         "evidence_ref": f"{_fn}@sha256:{_full5}",   # coo-5/P5：件级证据引用（path+hash·CHO C ②）
+                         }
+        except Exception:
+            continue
     out["evidence_hashes"] = _evh
     # cfo-3（dp021 树·CFO 2026-12-02）：sha256_16 复算校验——重算全部索引件与记录对表
-    # （树 verify: 重算与索引全等·missing=[]）。**排除 close.json**（本文件正在写·
-    # 其 hash 在写后才稳定=自指伪影）。
+    # （树 verify: 重算与索引全等·missing=[]）。close.json 破环排除面照上（P1① 去字段破环
+    # 定义——自哈希终写后由 _post_close_evidence_audit 全卷复算含 self）。P5 扩：size 同比。
     try:
         _rc3 = {"ok": True, "mismatch": [], "missing": [], "checked": 0, "excluded": ["close.json"]}
         for _fn3, _rec3 in (_evh or {}).items():
@@ -1033,10 +1303,14 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
             if not _fp3.is_file():
                 _rc3["missing"].append(_fn3)
                 continue
-            _got3 = _hl.sha256(_fp3.read_bytes()).hexdigest()[:16]
+            _raw3 = _fp3.read_bytes()
+            _got3 = _hl.sha256(_raw3).hexdigest()[:16]
             _rc3["checked"] += 1
             if isinstance(_rec3, dict) and _rec3.get("sha256_16") != _got3:
                 _rc3["mismatch"].append({"file": _fn3, "rec": _rec3.get("sha256_16"), "now": _got3})
+            if isinstance(_rec3, dict) and _rec3.get("size") is not None and _rec3.get("size") != len(_raw3):
+                _rc3["mismatch"].append({"file": _fn3, "kind": "size", "rec": _rec3.get("size"),
+                                         "now": len(_raw3)})   # P5：size==实存同比
         _rc3["ok"] = not (_rc3["missing"] or _rc3["mismatch"])
         out["evidence_hash_recheck"] = _rc3
     except Exception as _e3:  # noqa: BLE001 — 复算失败不阻断 close（如实标）
@@ -1060,9 +1334,16 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
     out["closure_rate"]["retro_closure"] = {"present": _retro2.is_file(),
                                             "ref": "retro.json" if _retro2.is_file() else None}
     # COS1：order→ledger 五段闭链（件在位面）
+    # DP-第二轮 C1/P4 断言 3：closure_chain.handoff.present==(receipt_ref 非空)——handoff 以
+    # receipt_ref 指向 notify 回执（notify_done.json）。close 时点 notify 通常未落=present False
+    # 一致形；hand 写 present=True 而 receipt_ref 空→_c1_pre_write_gates 判 p4_handoff_inconsistent。
+    _receipt_ref = "notify_done.json" if (run_dir / "notify_done.json").is_file() else None
     out["closure_chain"] = {k: {"present": (run_dir / fn).is_file(), "ref": fn} for k, fn in (
         ("order", "plan.json"), ("dispatch", "opinions.json"), ("score", "score.json"),
-        ("close", "close.json"), ("handoff", "close.json#handoff_items"))}
+        ("close", "close.json"))}
+    out["closure_chain"]["handoff"] = {"present": _receipt_ref is not None,
+                                       "receipt_ref": _receipt_ref,
+                                       "ref": "close.json#handoff_items"}
     # coo-7（COO 卡）：**三绑补齐+D-91 审批链接通**——close.json 落三个绑定字段（round_count/
     # charter_ref/runid_origin·null=缺绑显式）与审批链接通面（chain-journal approval_chain 回链）。
     _ap7 = None
@@ -1074,10 +1355,24 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
                         "prev_run": _r7.get("prev_run")}
     except Exception:  # noqa: BLE001
         _ap7 = None
+    # DP-第二轮 C1/P7：三绑派生扩形——三绑（round_count/signed_at/task_book_sha）由
+    # preflight/plan/close 三处同源写（P7 修法）。close 侧=派生（round_count←runner-state·
+    # signed_at←时点现查·task_book_sha←manifest 载录）；跨源对表面=_c1_three_bind_gates
+    # （preflight.json/plan.json 三绑在位时逐字比对·divergent→three_bind_divergent 红面；
+    # 源缺席=不判·C5 preflight 落位后自动咬合）。signed_at 跨源不可比（各侧签发时刻）→仅 close 侧记录。
+    _tb_task_sha = None
+    try:
+        _mf3 = run_dir / "manifest.json"
+        if _mf3.is_file():
+            _tb_task_sha = _json.loads(_mf3.read_text(encoding="utf-8")).get("task_book_sha")
+    except Exception:  # noqa: BLE001
+        _tb_task_sha = None
     out["three_bindings"] = {
         "round_count": sheet.get("round_count"),
         "charter_ref": sheet.get("charter_ref"),
         "runid_origin": sheet.get("runid_origin"),
+        "signed_at": _now_b5,
+        "task_book_sha": _tb_task_sha,
         "all_bound": all(sheet.get(k) is not None for k in ("round_count", "charter_ref", "runid_origin")),
     }
     out["approval_link"] = {"chain": _ap7, "linked": _ap7 is not None, "source": "chain-journal.approval_chain"}
@@ -1103,13 +1398,18 @@ def _build_b5_bundle(run_dir: Path, run_id: str, sheet: dict) -> dict:
         if isinstance(c, dict):
             _disp[c.get("disposition") or "open"] = _disp.get(c.get("disposition") or "open", 0) + 1
     out["dispositions"] = {"by_status": _disp, "dual_domain": _dual}
-    # CPO2：requirement_trace（逐条兑现 + 未兑现显式）
+    # CPO2→DP-第二轮 C1/P6：requirement_trace fulfilled 由 landed_commit 派生
+    # （断言 trace.fulfilled_count==count(landed_commit!=null)·"pending" 占位=未兑现；
+    # evidence_ref 指 commit/件〔P6 修法〕·缺 landed 时退 clause_no）
     rt: list = []
     for c in (sheet.get("upgrade_ledger") or []):
         if isinstance(c, dict):
-            rt.append({"requirement": c.get("item"), "fulfilled": bool(c.get("consumed")),
-                       "evidence": c.get("clause_no")})
+            _lc = c.get("landed_commit")
+            _ful = bool(_lc and str(_lc).strip() and str(_lc) != "pending")
+            rt.append({"requirement": c.get("item"), "fulfilled": _ful,
+                       "evidence_ref": _lc if _ful else c.get("clause_no")})
     out["requirement_trace"] = {"items": rt,
+                                "fulfilled_count": sum(1 for x in rt if x["fulfilled"]),
                                 "unfulfilled": [x["requirement"] for x in rt if not x["fulfilled"]]}
     return out
 
