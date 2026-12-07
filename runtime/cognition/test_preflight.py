@@ -237,6 +237,13 @@ class Dp030RulingThreeBindTest(unittest.TestCase):
             nxt = str(Path(td) / "shift-W46-next")
             r1 = check_ceo_ruling(td, now_ts=datetime.now(timezone.utc), current_run_dir=nxt)
             self.assertTrue(r1["ok"])
+            # 期望校正 2026-12-07（C5/v1.5 消费戳后移）：check_ceo_ruling 只判+挂 pending——
+            # 落戳权=run_preflight 收口位。二次消费拒面=戳读守卫（已消费=absent fail-closed）——
+            # 本案模拟 run_preflight 已按 pending_consumption 落戳后的二次判读形。
+            _pc = r1["pending_consumption"]
+            Path(_pc["marker"]).write_text(json.dumps({
+                "consumed_by": _pc["consumed_by"], "ruling_run_id": _pc["ruling_run_id"],
+                "round_count": _pc["round_count"], "signed_at": _pc["signed_at"]}), encoding="utf-8")
             r2 = check_ceo_ruling(td, now_ts=datetime.now(timezone.utc), current_run_dir=nxt + "2")
             self.assertFalse(r2["ok"])
             self.assertIn("已消费", r2["detail"])
@@ -1185,3 +1192,70 @@ class TierIsolationPrevTest(unittest.TestCase):
         self.assertEqual(r.get("state"), "skip")
         self.assertTrue(r.get("ok"))
 
+
+
+class DpC6CostPreauthWiringTest(unittest.TestCase):
+    """DP-第二轮 C6/P10②③（kickoff 2026-12-07）：cost_preauth 断言接线入链（preflight=链段 1
+    断言位·红=exit 2 止链零花费前置）。负路径案=零 preauth→红具名；mock 三免=skip。"""
+
+    def _args(self, run_dir=""):
+        return argparse.Namespace(
+            repo=".", from_week="W46", to_week="W47", start_date="2026-11-16",
+            daemon_url="http://127.0.0.1:1", skip_hostname=True,
+            no_diverge=False, diverge_remote="origin", loop_window=True,
+            expected_host=None, prev_runs_root="", run_dir=run_dir,
+            queue_root=None)
+
+    def _run(self, args):
+        from runtime.cognition import preflight as pf
+        with mock.patch.object(pf, "check_git_hygiene", return_value={"ok": True}), \
+             mock.patch.object(pf, "check_diverge", return_value={"ok": True}), \
+             mock.patch.object(pf, "check_healthz", return_value={"ok": True}), \
+             mock.patch.object(pf, "check_ceo_ruling", return_value={"ok": True, "state": "skip", "detail": "t"}), \
+             mock.patch.object(pf, "check_model_supply", return_value={"ok": True, "state": "skip", "detail": "t"}):
+            return pf.run_preflight(args, today=date(2026, 11, 16))
+
+    def test_missing_preauth_red_exit2_named(self):
+        """负路径案：run_dir 在而零 preauth 件 → cost_preauth 红=exit 2（拒因具名）。"""
+        import tempfile as _tf
+        rd = Path(_tf.mkdtemp()) / "shift-r1"
+        rd.mkdir(parents=True)
+        code, out = self._run(self._args(str(rd)))
+        self.assertEqual(code, 2)
+        r = out["assertions"]["cost_preauth"]
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["state"], "cost_preauth_missing")
+
+    def test_mock_exempt_three_forms(self):
+        """mock 三免（FADE_MOCK/devmock- 前缀/version-manifest.mock）→ ok·skip。"""
+        import tempfile as _tf
+        old = os.environ.get("FADE_MOCK")
+        os.environ["FADE_MOCK"] = "1"
+        try:
+            code, out = self._run(self._args(str(Path(_tf.mkdtemp()) / "shift-r1")))
+            self.assertEqual(code, 0)
+            self.assertEqual(out["assertions"]["cost_preauth"]["state"], "mock_exempt")
+        finally:
+            if old is None:
+                os.environ.pop("FADE_MOCK", None)
+            else:
+                os.environ["FADE_MOCK"] = old
+
+    def test_devmock_prefix_exempt(self):
+        import tempfile as _tf
+        rd = Path(_tf.mkdtemp()) / "devmock-shift-r1"
+        rd.mkdir(parents=True)
+        code, out = self._run(self._args(str(rd)))
+        self.assertEqual(code, 0)
+        self.assertEqual(out["assertions"]["cost_preauth"]["state"], "mock_exempt")
+
+    def test_valid_preauth_green(self):
+        """正案：有效 preauth 件（prerelease/cap 10）→ cost_preauth 绿=链续。"""
+        import tempfile as _tf
+        rd = Path(_tf.mkdtemp()) / "shift-r1"
+        rd.mkdir(parents=True)
+        (rd / "cost-preauth.json").write_text(json.dumps(
+            {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}), encoding="utf-8")
+        code, out = self._run(self._args(str(rd)))
+        self.assertEqual(code, 0)
+        self.assertEqual(out["assertions"]["cost_preauth"]["state"], "ok")

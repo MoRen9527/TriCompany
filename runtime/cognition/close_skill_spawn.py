@@ -138,7 +138,13 @@ def _consecutive_null_balance(run_dir: Path) -> int:
 def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
     """CTO 2026-12-06 7008b0559 §二+16:26 对齐（CFO 件形 3f386717e）：预授权面**四态判**——
     missing（件缺/approved_by 缺）／expired（expires_at 过期）／run_id_mismatch（件 run_id 与 run 不符）／
-    cap_exceeded（run 累计 > cap_cny·单次 ≤10 CNY 版本层闸不可放大）。金额字段统一读 cap_cny。"""
+    cap_exceeded（run 累计 > cap_cny·单次 ≤10 CNY 版本层闸不可放大）。金额字段统一读 cap_cny。
+    DP-第二轮 C6（kickoff 2026-12-07·P10 CFO 口径）补三面：
+    ①run 累计读键修真缺陷——产线 cost 行写 **delta_cny**（spawn writer 形）·原读 cost_cny/cost
+      两键=累计恒 0=cap_exceeded 永不触发；现读 delta_cny→cost_cny→cost 三键序。
+    ②version_tier=prerelease 必填（P10②·缺=preauth_version_tier_missing 具名）。
+    ③cap_cny 坏形=cap_field_mismatch 具名（缺省=10 clamp 形照 CTO 16:26·>10=cap_over_hard_limit
+      具名+clamp 照旧·「≤10 硬上限不可放大」）。"""
     fp = run_dir / _COST_PREAUTH_NAME
     if not fp.is_file():
         return {"ok": False, "code": "cost_preauth_missing",
@@ -153,6 +159,10 @@ def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
         doc = _inner
     if not isinstance(doc, dict) or not str(doc.get("approved_by") or "").strip():
         return {"ok": False, "code": "cost_preauth_missing", "detail": "预授权面 approved_by 缺"}
+    # DP-第二轮 C6/P10②：version_tier=prerelease 必填
+    if str(doc.get("version_tier") or "").strip() != "prerelease":
+        return {"ok": False, "code": "preauth_version_tier_missing",
+                "detail": f"version_tier={doc.get('version_tier')!r} ≠ prerelease（P10② 必填）"}
     # expired 态（expires_at ISO 形·坏形保守=mismatch 面拒）
     _exp = str(doc.get("expires_at") or "").strip()
     if _exp:
@@ -182,18 +192,29 @@ def assert_cost_preauth(run_dir: Path, run_id: str = "") -> dict:
                 except Exception:
                     continue
                 try:
-                    total += float(rec.get("cost_cny") or rec.get("cost") or 0)
+                    # DP-第二轮 C6 真缺陷修：产线行键=delta_cny（spawn writer 形）——
+                    # 原读 cost_cny/cost 两键=累计恒 0（cap_exceeded 永不触发）·三键序兼容旧 mock 面
+                    total += float(rec.get("delta_cny") or rec.get("cost_cny") or rec.get("cost") or 0)
                 except Exception:
                     pass
     except Exception:  # noqa: BLE001
         total = 0.0
     _cap_v = doc.get("cap_cny")   # CTO 16:26：金额字段统一 cap_cny
+    if _cap_v is not None and not isinstance(_cap_v, (int, float)):
+        # DP-第二轮 C6/P10②：cap_cny 坏形（含 max_cny 错名族——件面无 cap_cny 键=缺省形；
+        # 有 cap_cny 键但非数值=具名拒）
+        return {"ok": False, "code": "cap_field_mismatch",
+                "detail": f"cap_cny={_cap_v!r} 非数值（P10② cap 对齐 cap_cny·错名/坏形族）"}
     cap = float(_cap_v if isinstance(_cap_v, (int, float)) else _SINGLE_RUN_CAP_CNY)
+    _over_hard = cap > _SINGLE_RUN_CAP_CNY
     cap = min(cap, _SINGLE_RUN_CAP_CNY)   # 版本层闸不可由预授权面放大超 10
     if total > cap:
         return {"ok": False, "code": "cost_cap_exceeded",
-                "detail": f"run 累计 {total:.4f} CNY > 上限 {cap:.2f}（即停等批）", "total_cny": total}
-    return {"ok": True, "code": "ok", "total_cny": total, "cap_cny": cap}
+                "detail": f"run 累计 {total:.4f} CNY > 上限 {cap:.2f}（即停等批）",
+                "total_cny": total, "cap_over_hard_limit": _over_hard}
+    return {"ok": True, "code": "ok", "total_cny": total, "cap_cny": cap,
+            "cap_over_hard_limit": _over_hard,
+            **({"note": "cap_cny 缺省=10（CTO 16:26 clamp 形）"} if _cap_v is None else {})}
 
 
 def _write_cost_line(run_dir: Path, rec: dict) -> None:
@@ -221,6 +242,11 @@ def _write_cost_line(run_dir: Path, rec: dict) -> None:
             except Exception:
                 _task = ""
     _runid = _os.environ.get("FADE_RUN_ID", "").strip() or run_dir.name
+    _sha16 = None
+    _k16 = _os.environ.get("DEEPSEEK_API_KEY", "")
+    if _k16:
+        import hashlib as _hl16
+        _sha16 = _hl16.sha256(_k16.encode("utf-8")).hexdigest()[:16]   # P10⑤ sha256_16 全仓统一
     meta = {
         "ts": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "run_id": _runid,
@@ -228,6 +254,7 @@ def _write_cost_line(run_dir: Path, rec: dict) -> None:
         "task_id": _task or _runid,
         "seat_count": len(rec.get("seats") or []),
         "cost_channel": "ok" if _os.environ.get("DEEPSEEK_API_KEY") else "unavailable",
+        "sha16_of_key": _sha16,   # DP-第二轮 C6/P10①⑤：计费账户对账键（DS 面·行含 sha16）
     }
     meta.update(rec)
     rec = meta

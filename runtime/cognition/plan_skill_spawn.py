@@ -146,6 +146,11 @@ def _write_cost_line(run_dir: Path, rec: dict) -> None:
             except Exception:
                 _task = ""
     _runid = _os.environ.get("FADE_RUN_ID", "").strip() or run_dir.name
+    _sha16 = None
+    _k16 = _os.environ.get("DEEPSEEK_API_KEY", "")
+    if _k16:
+        import hashlib as _hl16
+        _sha16 = _hl16.sha256(_k16.encode("utf-8")).hexdigest()[:16]   # P10⑤ sha256_16 全仓统一
     meta = {
         "ts": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "run_id": _runid,
@@ -153,6 +158,7 @@ def _write_cost_line(run_dir: Path, rec: dict) -> None:
         "task_id": _task or _runid,
         "seat_count": len(rec.get("seats") or []),
         "cost_channel": "ok" if _os.environ.get("DEEPSEEK_API_KEY") else "unavailable",
+        "sha16_of_key": _sha16,   # DP-第二轮 C6/P10①⑤：计费账户对账键（DS 面·行含 sha16）
     }
     meta.update(rec)
     rec = meta

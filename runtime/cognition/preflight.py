@@ -244,6 +244,37 @@ def check_diverge(repo: Path, remote: str = "sg-bare", branch: str = "dev") -> d
 _ESCALATE_AFTER_H = 72  # 3 天无裁决→升级催办（BOD 缺位缓存协议形·挂起保持不自行推进）
 
 
+def _check_cost_preauth_reading(run_dir: str | None) -> dict:
+    """DP-第二轮 C6/P10②③（kickoff 2026-12-07·assert_cost_preauth 接线入链）：预授权闸读数。
+    preflight=链段 1 断言位（红=exit 2 止链·零花费前置）；mock 三免照现役研发 mock 豁免同形
+    （run-dir 名 devmock- 前缀/FADE_MOCK/version-manifest.mock）。零 throw（读数族语义·红=如实）。"""
+    reading: dict = {"ok": False, "state": "unknown", "detail": ""}
+    try:
+        rd_name = Path(run_dir).name if run_dir else ""
+        _env_mock = str(os.environ.get("FADE_MOCK", "")).lower() in ("1", "true", "yes")
+        _man_mock = False
+        if run_dir:
+            try:
+                _vmf = Path(run_dir) / "version-manifest.json"
+                if _vmf.is_file():
+                    _man_mock = bool(_json.loads(_vmf.read_text(encoding="utf-8")).get("mock")) is True
+            except Exception:  # noqa: BLE001
+                _man_mock = False
+        if _env_mock or rd_name.startswith("devmock-") or _man_mock:
+            return {"ok": True, "state": "mock_exempt",
+                    "detail": "cost_preauth_mock_skipped: mock run 免（FADE_MOCK/devmock-/manifest.mock·同形三免）"}
+        if not run_dir:
+            return {"ok": True, "state": "skip-no-run-dir",
+                    "detail": "run_dir 缺（dev/test 面·skip 注）"}
+        from runtime.cognition.close_skill_spawn import assert_cost_preauth
+        r = assert_cost_preauth(Path(run_dir), run_id="")
+        return {"ok": bool(r.get("ok")), "state": str(r.get("code")),
+                "detail": str(r.get("detail") or ""),
+                "total_cny": r.get("total_cny"), "cap_cny": r.get("cap_cny")}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "state": "check-failed", "detail": f"{type(e).__name__}: {e}"}
+
+
 def check_flag_gate(queue_root: str | None) -> dict:
     """DP-038/T4 ⑤（任务书 v2·CEO 批 D3 两级形）：preflight flag 门**恒在**——
     缺 flag.json：strict（缺省）→ fail-closed 拒点火；lenient（env TRICO_FLAG_GATE=lenient）
@@ -757,6 +788,13 @@ def run_preflight(args: argparse.Namespace, today: date | None = None) -> tuple[
         "flag_gate": ({"ok": True, "mode": "skip", "detail": "no-diverge escape 形（dev/test）"}
                       if args.no_diverge
                       else check_flag_gate(getattr(args, 'queue_root', None))),
+        # DP-第二轮 C6/P10②③（assert_cost_preauth 接线入链）：预授权闸——preflight=链段 1
+        # 断言位（红=exit 2 止链·零花费前置·「≤10 CNY 单次上限」码面强制落位）；mock 三免同形。
+        "cost_preauth": (
+            {"ok": True, "state": "skip", "detail": "no-diverge escape 形（dev/test）"}
+            if args.no_diverge
+            else _check_cost_preauth_reading(getattr(args, 'run_dir', '') or None)
+        ),
         # 供给探针断言（notice-219 修 C·A2-2 供给面同构·A 线第三项并轨归一形）——
         # 一发活体探针（8710 零 override·maxTurns=1）·供给红=断言红（断言族 exit 2）；
         # TRICO_SUPPLY_PROBE=off 跳过（向后兼容/省调用面·缺省 on）。

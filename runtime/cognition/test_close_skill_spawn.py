@@ -696,7 +696,9 @@ class CostPreauthTest(unittest.TestCase):
 
     def test_preauth_ok_and_cap(self):
         d = Path(tempfile.mkdtemp())
-        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        # 期望校正 2026-12-07（C6/P10②）：version_tier=prerelease 必填面生效——fixture 补字段
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
         (d / "cost-log.jsonl").write_text(json.dumps({"cost_cny": 12.5}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "cost_cap_exceeded")
@@ -718,9 +720,11 @@ class CostPreauthNestedTest(unittest.TestCase):
 
     def test_nested_and_flat(self):
         d = Path(tempfile.mkdtemp())
-        (d / "cost-preauth.json").write_text(json.dumps({"cost_preauth": {"approved_by": "CFO", "cap_cny": 10}}), encoding="utf-8")
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"cost_preauth": {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
-        (d / "cost-preauth.json").write_text(json.dumps({"approved_by": "CFO", "cap_cny": 10}), encoding="utf-8")
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease"}), encoding="utf-8")
         self.assertEqual(m.assert_cost_preauth(d)["code"], "ok")
 
 
@@ -911,3 +915,91 @@ class DpC1GatesTest(unittest.TestCase):
         a = m._post_close_evidence_audit(d, sheet)
         self.assertFalse(a["coverage_ok"])
         self.assertEqual(a.get("reject_reason"), "hash_coverage_incomplete")
+
+
+class DpC6CostPreauthTest(unittest.TestCase):
+    """DP-第二轮 C6（kickoff 2026-12-07·断言源 PRD P10 CFO 口径）：assert_cost_preauth 补三面。
+    负路径案=故意留缺陷→断言必须报错·拒因具名。"""
+
+    def _pa(self, d, **kw):
+        doc = {"approved_by": "CFO", "cap_cny": 10, "version_tier": "prerelease", "run_id": "r1"}
+        doc.update(kw)
+        (d / "cost-preauth.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_version_tier_missing_named(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, version_tier="")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "preauth_version_tier_missing")   # P10② 必填具名
+
+    def test_delta_cny_accumulation_real_defect_fix(self):
+        """真缺陷修实证：产线行键=delta_cny——旧读 cost_cny/cost 两键=累计恒 0
+        （cap_exceeded 永不触发）；现累计 12>10=拒具名。"""
+        d = Path(tempfile.mkdtemp())
+        self._pa(d)
+        (d / "cost-log.jsonl").write_text(
+            json.dumps({"delta_cny": 6.0, "stage": "plan_skill"}) + "\n"
+            + json.dumps({"delta_cny": 6.0, "stage": "close_skill"}) + "\n", encoding="utf-8")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "cost_cap_exceeded")
+        self.assertAlmostEqual(r["total_cny"], 12.0)
+
+    def test_cap_ok_with_total(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d)
+        (d / "cost-log.jsonl").write_text(json.dumps({"delta_cny": 3.5}) + "\n", encoding="utf-8")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "ok")
+        self.assertAlmostEqual(r["total_cny"], 3.5)
+
+    def test_cap_field_mismatch_named(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, cap_cny="abc")
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "cap_field_mismatch")   # P10② cap 对齐 cap_cny
+
+    def test_cap_over_hard_limit_clamped(self):
+        d = Path(tempfile.mkdtemp())
+        self._pa(d, cap_cny=99)
+        r = m.assert_cost_preauth(d, "r1")
+        self.assertEqual(r["code"], "ok")
+        self.assertTrue(r["cap_over_hard_limit"])   # ≤10 硬上限不可放大（clamp 照旧+具名）
+
+    def test_nested_form_ok(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "cost-preauth.json").write_text(json.dumps(
+            {"cost_preauth": {"approved_by": "CFO", "cap_cny": 10,
+                              "version_tier": "prerelease"}}), encoding="utf-8")
+        self.assertEqual(m.assert_cost_preauth(d, "r1")["code"], "ok")
+
+
+class DpC6CostRowSha16Test(unittest.TestCase):
+    """DP-第二轮 C6/P10①⑤：cost 行含 sha16（sha256_16 全仓统一·计费账户对账键）。"""
+
+    def test_sha16_present_with_key(self):
+        d = Path(tempfile.mkdtemp())
+        old = os.environ.get("DEEPSEEK_API_KEY")
+        os.environ["DEEPSEEK_API_KEY"] = "sk-test-key-c6"
+        try:
+            m._write_cost_line(d, {"stage": "close_skill", "seats": ["cos"], "delta_cny": 0.1})
+        finally:
+            if old is None:
+                os.environ.pop("DEEPSEEK_API_KEY", None)
+            else:
+                os.environ["DEEPSEEK_API_KEY"] = old
+        import hashlib as _hl
+        row = json.loads((d / "cost-log.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(row["sha16_of_key"],
+                         _hl.sha256(b"sk-test-key-c6").hexdigest()[:16])
+        self.assertEqual(row["stage"], "close_skill")   # 行含 stage（P10①）
+
+    def test_sha16_null_without_key(self):
+        d = Path(tempfile.mkdtemp())
+        old = os.environ.pop("DEEPSEEK_API_KEY", None)
+        try:
+            m._write_cost_line(d, {"stage": "x", "seats": [], "delta_cny": None})
+        finally:
+            if old is not None:
+                os.environ["DEEPSEEK_API_KEY"] = old
+        row = json.loads((d / "cost-log.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertIsNone(row["sha16_of_key"])
