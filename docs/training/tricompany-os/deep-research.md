@@ -24,7 +24,7 @@
 
 | 对象 | 在规划中的位置 |
 | --- | --- |
-| IPD 流程 | 流程层——需求说明书→IPD 入口（TriMMC stage_machine 现役形·见 ipd-usage-guide §11） |
+| IPD 流程 | 流程层——需求说明书→IPD 入口（TriMMC stage_machine 现役形·见 ipd/product-guide.md §11） |
 | FADE 协议 | 协议层——FADE-XXX 实例族（含 008/012 等的标准化议题=DEM-027 关联） |
 | TriCompany OS | 平台层——注册/调度/路由/派发/成本/审计（8714·四域联通前置=DEM-029） |
 | 需求评审定时器 | `demand-review-trigger.mjs`（8713·周日 14:00+每日 17:00）——**已实现面纳入规划范围**（防规划另起炉灶重复建） |

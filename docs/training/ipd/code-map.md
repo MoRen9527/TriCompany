@@ -1,3 +1,55 @@
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/ipd/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+# IPD 代码地图——在役代码族与入口指路
+
+## 文档同步元信息
+
+- sourceOfTruth: TriCompany/docs/training/ipd/code-map.md
+- syncMode: source-only
+- lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）
+
+读者：要接手 IPD 相关代码的工程师。前置：已读 [beginner-guide.md](beginner-guide.md)（CLI/代码工作流程）与 [product-guide.md](product-guide.md)（流程语义）。
+
+## 一、在役代码族清单（TriCompany `runtime/cognition/` 锚·2026-12-07 实勘）
+
+| 件 | 角色 | 伴生测试 |
+| --- | --- | --- |
+| `ipd_stage_machine.py` | IPD 阶段机——stage 推进/信号落卷的机制面本体 | `test_ipd_stage_machine.py`·`test_ipd_stage_machine_ste_independent.py` |
+| `ipd_case_engine.py` | IPD case 引擎——case 字段清洗（`_ensure_case_defaults`）/caseId·status·currentStageKey 顶层语义/三入口定义（**详解见附录 A**） | （清洗语义面=附录 A 逐字段走读） |
+| `chief_of_staff_ipd_case.py` | COS 侧 IPD case 操作件 | `chief_of_staff_ipd_case_validation.py` |
+| `test_tenstage_pipeline.py` | 十段管线测试 | —— |
+
+**第一阅读序建议**：`ipd_stage_machine.py`（机制骨架）→ `ipd_case_engine.py`（数据语义·配附录 A 逐字段）→ `chief_of_staff_ipd_case.py`（席位操作面）→ 三测试件（行为断言即活文档）。
+
+## 二、跨仓关联件（实勘在盘）
+
+| 件 | 仓·路径 | 角色 |
+| --- | --- | --- |
+| `ipd_bridge.ts` | TriRMC `src/fade001/` | fade-001 loop 侧 IPD 桥——进化轮产物与 IPD 面的接驳件（内部接口细节候随批勘补） |
+| `employee-scheduler.ts` | TriMMC `src/orchestration/` | 值班调度 5 态机——PACE C 段关联散件（归属 fade-008 面·见 [../fade-008/code-map.md](../fade-008/code-map.md)） |
+
+## 三、TriMMC 侧入口（sg 面·账面锚如实注）
+
+IPD 入口现势形=**TriMMC 侧 `ipd_stage_machine` 入口件**（BOD 2026-12-07 验资产齐全·台账 2475；接驳形=批 → 需求说明书 → IPD 入口）——见 [product-guide.md](product-guide.md) §11 与 DEM-007 先例四步（W50 树 `20261207-dem007-ipd-gate/dispatch-order-20261207.md`）。
+
+> **如实注**：本地 TriMMC clone 12-07 实勘 `ipd_stage_machine` **零命中**（本地落后 sg 面现势）——sg 面活体为准，本篇候 sg 面同步窗勘补入口件路径与文件名。
+
+## 四、勘补义务
+
+- TriMMC 侧入口件实路径（候 sg 同步窗）。
+- `ipd_bridge.ts` 内部接口面（候随批）。
+- 统一规划变量：DEM-030（IPD/FADE/OS 统一规划）入池待审·批前零动工——落定后本篇随批大版更新。
+
+## 使用依据
+
+- 代码族实勘：TriCompany `runtime/cognition/` ls（2026-12-07）·TriRMC `src/fade001/` ls·TriMMC `src/orchestration/` find
+- 流程语义与入口现势：[product-guide.md](product-guide.md)（§11 现势段·DEM-007 先例）
+- CLI 启动链与代码走读：[beginner-guide.md](beginner-guide.md)
+
+---
+
+# 附录 A：IPD Case 字段详解（自 IPD CASE术语.md 全文合入·2026-12-07 目录标准化批）
+
 # IPD Case 详解
 
 ## 文档同步元信息
@@ -70,7 +122,7 @@
 
 ### 1.3.3 两者的关系
 
-**Case 状态是由 Stage 状态推导出来的**，核心逻辑在 `_recalculate_status` 附近（约 [L2444-L2497](../../runtime/cognition/ipd_case_engine.py#L2444-L2497)）：
+**Case 状态是由 Stage 状态推导出来的**，核心逻辑在 `_recalculate_status` 附近（约 [L2444-L2497](../../../runtime/cognition/ipd_case_engine.py#L2444-L2497)）：
 
 ```
 Case 状态推导规则：
@@ -95,7 +147,7 @@ Case 状态推导规则：
 ## 1.4 currentStageKey
 当前推进到哪个 stage。它决定自动化入口、审批入口、handoff 入口应该落到哪个阶段。
 
-根据代码分析，这三个"入口"是 IPD Case 流程中不同环节的**执行切入点**，由 `_entry_checkpoint_for_case` 函数（[L3873-L3901](../../runtime/cognition/ipd_case_engine.py#L3873-L3901)）动态决定。它们的作用和区别如下：
+根据代码分析，这三个"入口"是 IPD Case 流程中不同环节的**执行切入点**，由 `_entry_checkpoint_for_case` 函数（[L3873-L3901](../../../runtime/cognition/ipd_case_engine.py#L3873-L3901)）动态决定。它们的作用和区别如下：
 
 ---
 
@@ -230,15 +282,15 @@ constraints
 
 | 字段 | 代码位置 | 作用 |
 |------|----------|------|
-| **objective** | [L1549](../../runtime/cognition/ipd_case_engine.py#L1549) | **目标**：做这个 Case 要达成什么目的，一句话概括核心诉求 |
-| **taskDescription** | [L1550](../../runtime/cognition/ipd_case_engine.py#L1550) | **任务描述**：具体要做什么工作，详细描述任务内容 |
-| **expectedDelivery** | [L1567](../../runtime/cognition/ipd_case_engine.py#L1567) | **预期交付物**：最终要产出什么（文档、代码、产品等）|
-| **expectedOutcomes** | [L1560](../../runtime/cognition/ipd_case_engine.py#L1560) | **预期成果**：交付后预期产生什么效果/价值 |
-| **opportunitySignals** | [L1552](../../runtime/cognition/ipd_case_engine.py#L1552) | **机会信号**：市场/技术/业务上的机会点，说明为什么现在做 |
-| **businessModelFit** | [L1553](../../runtime/cognition/ipd_case_engine.py#L1553) | **商业模式匹配度**：与公司商业模式的契合程度 |
-| **stageFit** | [L1554](../../runtime/cognition/ipd_case_engine.py#L1554) | **阶段适配备注**：记录当前 Case 与既定推进方式的适配说明。当前实现里它只是 intake 下的字符串列表字段，不直接决定走哪套 stage 体系；真正决定流程的是 `caseCategory`。 |
-| **companyContext** | [L1555](../../runtime/cognition/ipd_case_engine.py#L1555) | **公司上下文**：公司当前战略、资源、优先级等背景信息 |
-| **constraints** | [L1551](../../runtime/cognition/ipd_case_engine.py#L1551) | **约束条件**：限制条件（预算、时间、技术栈等）|
+| **objective** | [L1549](../../../runtime/cognition/ipd_case_engine.py#L1549) | **目标**：做这个 Case 要达成什么目的，一句话概括核心诉求 |
+| **taskDescription** | [L1550](../../../runtime/cognition/ipd_case_engine.py#L1550) | **任务描述**：具体要做什么工作，详细描述任务内容 |
+| **expectedDelivery** | [L1567](../../../runtime/cognition/ipd_case_engine.py#L1567) | **预期交付物**：最终要产出什么（文档、代码、产品等）|
+| **expectedOutcomes** | [L1560](../../../runtime/cognition/ipd_case_engine.py#L1560) | **预期成果**：交付后预期产生什么效果/价值 |
+| **opportunitySignals** | [L1552](../../../runtime/cognition/ipd_case_engine.py#L1552) | **机会信号**：市场/技术/业务上的机会点，说明为什么现在做 |
+| **businessModelFit** | [L1553](../../../runtime/cognition/ipd_case_engine.py#L1553) | **商业模式匹配度**：与公司商业模式的契合程度 |
+| **stageFit** | [L1554](../../../runtime/cognition/ipd_case_engine.py#L1554) | **阶段适配备注**：记录当前 Case 与既定推进方式的适配说明。当前实现里它只是 intake 下的字符串列表字段，不直接决定走哪套 stage 体系；真正决定流程的是 `caseCategory`。 |
+| **companyContext** | [L1555](../../../runtime/cognition/ipd_case_engine.py#L1555) | **公司上下文**：公司当前战略、资源、优先级等背景信息 |
+| **constraints** | [L1551](../../../runtime/cognition/ipd_case_engine.py#L1551) | **约束条件**：限制条件（预算、时间、技术栈等）|
 
 #### `stageFit` 的当前真实含义
 
@@ -361,9 +413,9 @@ constraints
 这些字段在 Case 生命周期中被多次使用：
 
 1. **Intake 审批时** → 供审批者判断是否值得做
-2. **生成 Stage 上下文时**（[L2568-L2582](../../runtime/cognition/ipd_case_engine.py#L2568-L2582)）→ 传递给各阶段执行者
-3. **生成 CEO 简报时**（[L4917-L4968](../../runtime/cognition/ipd_case_engine.py#L4917-L4968)）→ 汇总展示 Case 全貌
-4. **Discovery/Intelligence 阶段** → 作为分析输入（[L2881-L2920](../../runtime/cognition/ipd_case_engine.py#L2881-L2920)）
+2. **生成 Stage 上下文时**（[L2568-L2582](../../../runtime/cognition/ipd_case_engine.py#L2568-L2582)）→ 传递给各阶段执行者
+3. **生成 CEO 简报时**（[L4917-L4968](../../../runtime/cognition/ipd_case_engine.py#L4917-L4968)）→ 汇总展示 Case 全貌
+4. **Discovery/Intelligence 阶段** → 作为分析输入（[L2881-L2920](../../../runtime/cognition/ipd_case_engine.py#L2881-L2920)）
 
 ---
 

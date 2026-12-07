@@ -195,7 +195,7 @@ python runtime\cognition\chief_of_staff_ipd_case.py discovery --case-id IPD-2026
 
 ## 11. Evidence Surface
 
-- [IPD Usage Guide](ipd-usage-guide.md)
+- [IPD Usage Guide](ipd/product-guide.md)
 - [Discovery Replay 验证角色脚本](../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/11-discovery-replay-role-script.md)
 - [CTO Focused Self-Test 实例](../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/09-cto-focused-self-test-001.md)
 - [Discovery Replay 结果实例](../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/10-discovery-replay-result-001.md)
