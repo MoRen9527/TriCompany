@@ -16,9 +16,12 @@ $statePath = Join-Path $dir 'state.json'
 $reportPath = Join-Path $dir 'liveness-report.json'
 
 # ---- thresholds (contract LP clauses) ----
-$chainStallSec = 1800          # LP-01: >30min no artifact = red
+$treeStallSec  = 300           # LP-01: 007-tree stall >5min = red (CEO 2026-12-08 11:37 order, 'hurry up')
 $daemonMissN   = 3             # LP-02: 3 consecutive missed ticks = red
-$clockSkewSec  = 60            # LP-05: |skew| > 60s = red
+$clockSkewSec   = 60           # LP-05: |skew| > 60s = red
+$cronFailThresh = 36           # LP-06: default (BOD sec-184) - overridden by env TRICO_OS_LP06_THRESHOLD (D-102 no hardcoded constants)
+$envT = $env:TRICO_OS_LP06_THRESHOLD
+if ($envT) { $cronFailThresh = [int]$envT }
 $capCny        = 10            # LP-04: hard cap, version-layer gate, non-amplifiable
 
 $sg = 'M-SG-47.245.122.61'
@@ -26,32 +29,48 @@ $nowEpoch = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $ts = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
 $probes = @()
+$state = [pscustomobject]@{}
+if (Test-Path $statePath) { try { $state = Get-Content $statePath -Raw | ConvertFrom-Json } catch {} }
+if (-not $state.miss) { $state | Add-Member -NotePropertyName miss -NotePropertyValue (@{}) -Force }
+$healthzOut = @{}
 
-# ---------- LP-01 in-flight chain artifact staleness ----------
-# Remote helper pre-deployed at /home/fleet/.fade/os-probes/lp01.sh (zero nested quotes over ssh).
+# ---------- LP-01 007-tree stall (CEO target, threshold 300s, escalation [m-cos,BOD]) ----------
+# Form replicated from bod-chain-watch (git epoch + journal mtime, take max). Silent-window guard embedded.
+$lp01Tree = 'docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate'
+$lp01State = 'lp01_007_stalled'
 try {
-  $raw = & ssh -o ConnectTimeout=10 -J sg-ecs-server R-HY-8.155.54.79 "bash /home/fleet/.fade/os-probes/lp01.sh" 2>$null
-  $line = ($raw | Select-Object -First 1)
-  if ($line -match '^INFLIGHT') {
-    $parts = $line -split '\|'
-    $runDir = $parts[1]; $epoch = [int64][double]$parts[2]
-    $stall = $nowEpoch - $epoch
-    $state = if ($stall -gt $chainStallSec) { 'red' } else { 'green' }
-    $probes += @{ id='LP-01'; state=$state; layer='L-chain'; anchors=@{ run_dir=$runDir; last_artifact_epoch=$epoch; stall_sec=$stall; threshold_sec=$chainStallSec } }
-  } elseif ($line -match '^NOINFLIGHT') {
-    $probes += @{ id='LP-01'; state='missing'; layer='L-chain'; anchors=@{ note='no in-flight chain' } }
+  $raw = & ssh -o ConnectTimeout=10 M-SG-47.245.122.61 "sudo -u fleet git -C /srv/fleet/TriMetaverse log -1 --format=%ct -- '$lp01Tree' 2>/dev/null; sudo -u fleet stat -c %Y '/srv/fleet/TriMetaverse/$lp01Tree/ipd-journal.jsonl' 2>/dev/null" 2>$null
+  $nums = @($raw | Where-Object { $_ -match '^\d{9,}$' } | ForEach-Object { [int64]$_ })
+  if ($nums.Count -ge 1) {
+    $last = ($nums | Measure-Object -Maximum).Maximum
+    $stall = $nowEpoch - $last
+    $u = (Get-Date).ToUniversalTime()
+    $inSilent = ($u.Year -eq 2026 -and $u.Month -eq 12 -and $u.Day -eq 8 -and $u.Hour -ge 6 -and $u.Hour -lt 10)
+    $st = if ($stall -gt $treeStallSec) { 'red' } else { 'green' }
+    if ($inSilent -and $st -eq 'red') { $st = 'expected' }
+    $probes += @{ id='LP-01'; state=$st; layer='L-chain'; anchors=@{ tree='007-dem007-ipd-gate'; last_epoch=$last; stall_sec=$stall; threshold_sec=$treeStallSec; silent_guard=$inSilent } }
+    $flagged = 0
+    if ($state.PSObject.Properties[$lp01State]) { $flagged = [int]$state.$lp01State }
+    if ($st -eq 'red' -and $flagged -eq 0) {
+      Add-Content -Path $log -Value "$ts LP01_STALL stall=$stall tree=007 WAKE_DISPATCHED m-cos+BOD" -Encoding UTF8
+      $claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+      if ($claude) {
+        $prompt = "Mechanical liveness event: 007 tree stall_sec=$stall (threshold $treeStallSec). Use SendMessage to 'm-cos' AND 'bod' with exactly this event line, then reply DONE and stop. No other actions."
+        Start-Process -FilePath 'powershell' -WindowStyle Hidden -ArgumentList @('-NoProfile','-Command', ("& '{0}' -p --permission-mode bypassPermissions -n tcos-liveness-wake '{1}'" -f $claude, ($prompt -replace "'", "''"))) | Out-Null
+      }
+      $state | Add-Member -NotePropertyName $lp01State -NotePropertyValue 1 -Force
+    } elseif ($st -eq 'green' -and $flagged -eq 1) {
+      Add-Content -Path $log -Value "$ts LP01_RECOVER stall=$stall" -Encoding UTF8
+      $state | Add-Member -NotePropertyName $lp01State -NotePropertyValue 0 -Force
+    }
   } else {
-    $probes += @{ id='LP-01'; state='missing'; layer='L-chain'; anchors=@{ note='probe unreachable'; raw=($line -replace '\s+', ' ') } }
+    $probes += @{ id='LP-01'; state='missing'; layer='L-chain'; anchors=@{ note='007 tree probe unreachable' } }
   }
 } catch {
   $probes += @{ id='LP-01'; state='missing'; layer='L-chain'; anchors=@{ note='probe exception' } }
 }
 
 # ---------- LP-02 daemon heartbeat (4 daemons, healthz probe, N=3 consecutive miss) ----------
-$state = @{ miss = @{} }
-if (Test-Path $statePath) { try { $state = Get-Content $statePath -Raw | ConvertFrom-Json } catch {} }
-if (-not $state.miss) { $state | Add-Member -NotePropertyName miss -NotePropertyValue (@{}) -Force }
-
 $daemonTargets = @(
   @{ name='trirlc'; port=8711; remote=$false },
   @{ name='trimlc'; port=8713; remote=$false },
@@ -59,6 +78,7 @@ $daemonTargets = @(
   @{ name='trimmc'; port=8712; remote='M-SG-47.245.122.61' }
 )
 foreach ($d in $daemonTargets) {
+  $key = $d.name
   $ok = $false
   try {
     if ($d.remote) {
@@ -67,8 +87,8 @@ foreach ($d in $daemonTargets) {
       $out = & curl.exe -s -m 5 ("http://127.0.0.1:{0}/healthz" -f $d.port) 2>$null | Out-String
     }
     $ok = ($out -match '"ok"\s*:\s*true')
+    $healthzOut[$key] = $out
   } catch { $ok = $false }
-  $key = $d.name
   $missN = 0
   if ($state.miss.PSObject.Properties[$key]) { $missN = [int]$state.miss.$key }
   if ($ok) {
@@ -141,6 +161,35 @@ try {
   }
 } catch {
   $probes += @{ id='LP-05'; state='missing'; layer='L-clock'; anchors=@{ note='probe exception' } }
+}
+
+# ---------- LP-06 cron degradation (TriMMC consecutiveFailures > 3, escalation [m-cos,BOD]) ----------
+try {
+  $cronOut = $healthzOut['trimmc']
+  $cronFail = -1
+  if ($cronOut -match '"consecutiveFailures"\s*:\s*(\d+)') { $cronFail = [int]$Matches[1] }
+  if ($cronFail -ge 0) {
+    $st6 = if ($cronFail -gt $cronFailThresh) { 'red' } else { 'green' }
+    $probes += @{ id='LP-06'; state=$st6; layer='L-daemon'; anchors=@{ daemon='trimmc'; consecutive_failures=$cronFail; threshold=$cronFailThresh } }
+    $flag6 = 0
+    if ($state.PSObject.Properties['lp06_flagged']) { $flag6 = [int]$state.lp06_flagged }
+    if ($st6 -eq 'red' -and $flag6 -eq 0) {
+      Add-Content -Path $log -Value "$ts LP06_CRON failures=$cronFail threshold=$cronFailThresh WAKE_DISPATCHED m-cos+BOD" -Encoding UTF8
+      $claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+      if ($claude) {
+        $prompt6 = "Mechanical liveness event: TriMMC consecutiveFailures=$cronFail (threshold $cronFailThresh). Frequent failures = mechanism problem, cron itself needs rework (CEO 11:37). Use SendMessage to 'm-cos' AND 'bod' with exactly this event line, then reply DONE and stop. No other actions."
+        Start-Process -FilePath 'powershell' -WindowStyle Hidden -ArgumentList @('-NoProfile','-Command', ("& '{0}' -p --permission-mode bypassPermissions -n tcos-liveness-wake '{1}'" -f $claude, ($prompt6 -replace "'", "''"))) | Out-Null
+      }
+      $state | Add-Member -NotePropertyName lp06_flagged -NotePropertyValue 1 -Force
+    } elseif ($st6 -eq 'green' -and $flag6 -eq 1) {
+      Add-Content -Path $log -Value "$ts LP06_RECOVER failures=$cronFail" -Encoding UTF8
+      $state | Add-Member -NotePropertyName lp06_flagged -NotePropertyValue 0 -Force
+    }
+  } else {
+    $probes += @{ id='LP-06'; state='missing'; layer='L-daemon'; anchors=@{ note='trimmc healthz consecutiveFailures absent' } }
+  }
+} catch {
+  $probes += @{ id='LP-06'; state='missing'; layer='L-daemon'; anchors=@{ note='probe exception' } }
 }
 
 # ---------- emit three-state report + persist state + log ----------
