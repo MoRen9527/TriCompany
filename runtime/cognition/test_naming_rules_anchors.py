@@ -41,13 +41,18 @@ class RulesManifestTest(unittest.TestCase):
 
 
 class NewFileHitTest(unittest.TestCase):
-    def test_all_six_hit_green(self):
-        r = m.check_new_file_hits("dem007-stage3-implementation-20261208.md", RULES)
-        # R1 ✓ R2（-20261208）✓ R6 依赖文本面——本案只证 R1/R2 命中面·全命中案见下
-        self.assertFalse([x for x in r["misses"] if x.startswith(("R1", "R2"))])
+    def test_applicable_faces_form(self):
+        """E2E 预检语义修正案：faces=按件类适用面（默认 R1·快照卷=R1+R2 两面）——
+        全件六面形=语义错（实卷 R3/R4/R5 假 miss 三连实证 2026-12-08）。"""
+        r = m.check_new_file_hits("fsd-stage3-implementation-20261208.md", RULES,
+                                  faces=("R1", "R2"))
+        self.assertTrue(r["ok"], r["misses"])                       # R1 kebab ✓+R2 日期尾缀 ✓
+        r2 = m.check_new_file_hits("BAD NAME.md", RULES, faces=("R1",))
+        self.assertFalse(r2["ok"])
+        self.assertTrue(any(x.startswith("R1:") for x in r2["misses"]))   # 拒因具名到面
 
     def test_one_miss_named(self):
-        r = m.check_new_file_hits("BAD NAME.md", RULES)
+        r = m.check_new_file_hits("BAD NAME.md", RULES, faces=("R1", "R2", "R3"))
         self.assertFalse(r["ok"])
         self.assertEqual(r["code"], "new_file_hit_miss")
         self.assertTrue(any(x.startswith("R1:") for x in r["misses"]))   # 拒因具名到面
@@ -80,7 +85,7 @@ class MachineMatchTest(unittest.TestCase):
     def test_regex_error_counts_exception(self):
         rules = dict(RULES)
         rules["R2"] = {"regex": "([broken"}
-        r = m.check_machine_match(["a-20261208.md"], rules)
+        r = m.check_machine_match(["a-20261208.md"], rules, faces=("R1", "R2"))
         self.assertFalse(r["ok"])
         self.assertEqual(r["code"], "machine_match_exception")   # 负路径案：例外计入具名
 

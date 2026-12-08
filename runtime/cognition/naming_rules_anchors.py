@@ -39,10 +39,16 @@ def load_rules_manifest(path: Path) -> dict:
     return doc
 
 
-def check_new_file_hits(name: str, rules: dict) -> dict:
-    """判据1 抽检器：新件名对 R1-R6 全数命中机判（regex search·任一 miss=fail 具名）。"""
+def check_new_file_hits(name: str, rules: dict, faces: tuple = ("R1",)) -> dict:
+    """判据1 抽检器：新件名对**适用面集**机判（faces=该件类适用面·默认仅 R1 通用面）。
+    面语义（CAO 初稿 v0.1 §二·条件适用非全件六面）：R2=快照/事件卷·R3=周常设件·
+    R4=时序滚动件·R5=run/实例目录·R6=树目录——E2E 预检实锚（全件六面形=语义错·
+    实卷 R3/R4/R5 假 miss 三连实证 2026-12-08）。任一适用面 miss=fail 具名。"""
     misses = []
-    for fid in R_FACE_IDS[:6]:
+    for fid in faces:
+        if fid not in R_FACE_IDS:
+            misses.append(f"{fid}:unknown_face")
+            continue
         pat = str((rules.get(fid) or {}).get("regex") or "")
         if not pat:
             misses.append(f"{fid}:rules_missing")
@@ -52,7 +58,7 @@ def check_new_file_hits(name: str, rules: dict) -> dict:
                 misses.append(f"{fid}:no_match")
         except re.error as e:
             misses.append(f"{fid}:regex_error:{e}")
-    return {"ok": not misses, "name": name, "misses": misses,
+    return {"ok": not misses, "name": name, "faces": list(faces), "misses": misses,
             "code": ("new_file_hit_ok" if not misses else "new_file_hit_miss")}
 
 
@@ -81,11 +87,11 @@ def legacy_trend_ok(prev_count: int, cur_count: int) -> dict:
             "code": ("legacy_trend_ok" if ok else "legacy_count_regression")}
 
 
-def check_machine_match(samples: list[str], rules: dict) -> dict:
+def check_machine_match(samples: list[str], rules: dict, faces: tuple = ("R1",)) -> dict:
     """判据3 机器匹配零例外：样例集对新规则 regex 全数可匹配且零解析异常（re.error=例外计入）。"""
     exceptions = []
     for name in samples or []:
-        r = check_new_file_hits(str(name), rules)
+        r = check_new_file_hits(str(name), rules, faces=faces)
         if not r["ok"]:
             exceptions.extend(r["misses"])
     return {"ok": not exceptions, "samples": len(samples or []),
