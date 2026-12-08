@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-08T23:04:00+08:00",
+  "updated_at": "2026-12-08T23:19:59+08:00",
   "trees": [
     {
       "tree_id": "20261207-dem007-ipd-gate",
@@ -33,10 +33,11 @@
         "node-status-007-stage6-redteam.jsonl"
       ],
       "cos_open_anchor": "3916bb454",
-      "cos_close_anchor": null,
-      "status": "active",
+      "cos_close_anchor": "72a96f0e4",
+      "status": "closed",
       "registered_at": "2026-12-08T23:04:00+08:00",
-      "note": "TR-01 挂载·007 stage6 跨域 REDTEAM·禁双树同工"
+      "note": "RT1-RT4 全 done·journal receipt 6→7 @2026-12-08T15:17:47Z·销账验证锚=721d759af+redteam-report de35089d0",
+      "closed_at": "2026-12-08T23:19:59+08:00"
     }
   ]
 }
