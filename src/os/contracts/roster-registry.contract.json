@@ -64,5 +64,11 @@
       "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§四 治理位不动红线五条+§五.1" }],
       "machine_check": "契约文本含本条款（presence·红线四条之②③照 COO 守形）"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T11:20:00+0800",
+    "review_ref": "制度化会签四项审查（红线②·同批 1 形）——①裁留席=RR-08 红线条全文（CHO=定义落笔权+五件套验收+roster 单席写权／CAO=制度化会签+入册／他席零直写·治理位不动五条含规则变更走生效链）=roster-registry 联合卷（9cb4ca9fb+d1ccf1871 联署+616ce46e9 第五条）契约化·双源一致 ✓②生效链=zcm+11 src 锚+5 extracted（含 CHO 认签卷 76492295a 链·RR-01 已按认签修注勘正八字段+aliases 扩展键）✓③治理本体零冲突：RR-02 三律=联合卷 §二照录／RR-03 kind 枚举 D-13 名址在册面外录／RR-04 idle≠死（单时点缺席≠任务死族同源）／RR-07 鬼席五步+OS 零自动杀权（claude rm 按 short id 禁按名=fleet-stale-job-cleanup-recipe 记忆条同源）／同窗双落条款在 ✓④schema 同构：11 keys·8 clauses（RR-01..08）·RR-08 红线条形（CB7/CB8 同形）·活投影 seed 19 行（452106b）对 RR-01 八字段 ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查（批 2 CC1）"
+  }
 }
