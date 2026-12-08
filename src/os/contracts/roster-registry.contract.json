@@ -1,0 +1,68 @@
+{
+  "contract_id": "TCOS-CONTRACT-ROSTER-REGISTRY-V1",
+  "face": "roster-registry",
+  "title": "花名册契约（统一注册·双层落位·探活三形·三源对账·OS 零自动杀权·CHO 单写治理位不动）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C2-B2 CC1（m-cos·零码迁抽取·2026-12-08·CB10/CB13 合一·CEO 11:14 批生效令）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-c2-batch2.json（COO 拆树 cdce5bef5·CC1=COS 自领·CHO 认签+CAO 会签）",
+  "acceptance": "批 2 拍面统一（C 档 §C-八 批 2·CEO 三裁批序②）·红线=影子期照守+OS 零自动杀权+CHO 单写+D-39 不随迁",
+  "zero_code_migration": true,
+  "source_root_note": "extracted_from 路径=机位 workspace 根（D:/Code/ai）仓名前缀形·sha256_16=写时现算（时点 2026-12-08T11:1x+08）",
+  "extracted_from": [
+    { "path": "TriCompany/docs/registry/employee-roster.json", "sha256_16": "3cde9d243290ccb1", "anchors": ["v1.2.1 headcount=14 现势（d0a7bea·2026-11-06）", "crewTopology dual-crew 段（dutyInstance=实例非编制·件2 定谳投影）"] },
+    { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "sha256_16": "75847a699d2d4d3e", "anchors": "联合卷终态（9cb4ca9fb→d1ccf1871→616ce46e9）§一~§六 全卷：三权威位/T1-T3 触发/三律/同窗双落/治理位红线五条/落地三件" },
+    { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "sha256_16": "9f23e5f58f11d5f9", "anchors": "CTO 卷（f2e14b395）§一~§四：契约状态分离形/探活三形分层/三源对账 diff/鬼席清理五步+OS 零自动杀权" },
+    { "path": "TriCompany/src/os/contracts/liveness-probes.contract.json", "sha256_16": "CB1-SIGNED", "anchors": ["LP-01 落卷时距/LP-02 心跳（TC c210b6c 铸·7eb4b97 CAO 签）——RR-05 探活直用零新原语"] },
+    { "path": "TriCompany/src/os/contracts/tree-registry.contract.json", "sha256_16": "CB7-SIGNED", "anchors": ["TR-02 开工门禁（TC 2ac5363·e6a1851 签）——RR-06 派工前只读校验伴生位"] }
+  ],
+  "clauses": [
+    {
+      "id": "RR-01",
+      "text": "双层落位形：契约件（本卷）＋活投影 src/os/state/roster.jsonl（八字段：id/kind/lifecycle/plane/instances_count/supply_track/anchors/updated_at）——活投影=OS 机械面（读 roster.json+三源实拉刷新）·编制结构权威面=docs/registry/employee-roster.json（CHO 单席写权）·岗位语义真源=source-agents 八件套。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§一 三权威位表" }, { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "anchor": "§一 落位（契约与状态分离）" }],
+      "machine_check": "roster.jsonl 逐行八字段 schema 校验+JSONL append 式刷新可解析"
+    },
+    {
+      "id": "RR-02",
+      "text": "投影律+锚律+对表律（三律照录）：roster 面不载岗位语义（source-side wins）／roster.json 变更笔必附源件 commit 锚（无锚=违例笔）／COS 树销账时席数对表（employees 数==source-agents 岗位目录数·现役 14==14）+reportsTo 链无环抽验·漂移即停回询。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§二 双写漂移防三律" }],
+      "machine_check": "席数对表 job（14==14 断言）+reportsTo 链无环校验（图无环判定）"
+    },
+    {
+      "id": "RR-03",
+      "text": "kind 枚举：persona（13 席编制+board 系治理席面外录）／board（BOD·D-13 名址在册·不入绩效评）／registry-agent（非人格化代理·manifest liveEntries 对表）／probe（机械拍·合法条目防误报）——「都有谁」一字段全录·含 CEO 问的四类成员。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§〇.3 治理位现状（BOD+registry 代理+机械拍）" }],
+      "machine_check": "kind 值域四枚举校验（越域值=拒录列报）"
+    },
+    {
+      "id": "RR-04",
+      "text": "lifecycle 四态：registered→alive→stale→retired——判读纪律：idle≠死（活死态徽标·状态与实例分列防误报·CPO 产品面照录）；retired 唯 CHO 笔可达（编制面变更 T1 链）；stale=探活判红候复核态（非终态）。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-roster-registry-20261208.md", "anchor": "活死态徽标 idle≠死+态与例分列" }],
+      "machine_check": "lifecycle 值域四态校验+retired 态变更必附 CHO 链锚（缺锚=拒）"
+    },
+    {
+      "id": "RR-05",
+      "text": "探活三形分层（CB1 直用零新原语）：L1 心跳=liveness-probes LP-02／L3 落卷时距=LP-01／L2 注册对表=主判形（活体 daemon roster 真值）——双层拍承载（宿主级+面域·宪法 CON-01 照守）。",
+      "source": [{ "path": "TriCompany/src/os/contracts/liveness-probes.contract.json", "anchor": "LP-01/LP-02" }, { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "anchor": "§二 探活三形分层并用" }],
+      "machine_check": "探活判红三形任一触发即 stale 候复核·升级链照 LP 各条 escalation"
+    },
+    {
+      "id": "RR-06",
+      "text": "三源对账+派工前只读校验：宿主级拍三源拉取（sg tmux／本地 sessions／TCOS executor GET）→与活投影 diff→三态列报（在册在活/在册死/野实例）；派工/唤醒/巡检消费面只读校验点=名在+alive 才派·禁盲派死席（CB7 树开工门禁伴生位）。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "anchor": "§三 对账（宿主级拍三源拉取→diff 三态）" }, { "path": "TriCompany/src/os/contracts/tree-registry.contract.json", "anchor": "TR-02（伴生校验位）" }],
+      "machine_check": "四型差值告警（多人/少人/错编野实例/假活僵尸）具名到实例 id"
+    },
+    {
+      "id": "RR-07",
+      "text": "鬼席清理五步+OS 零自动杀权红线：列报不杀→活体复核→席裁→claude rm 按 short id 禁按名→落账——OS 零自动杀权限（清理永远席令+机械执行）；野实例/僵尸处置全走此链。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "anchor": "§四 鬼席清理五步正形+红线" }],
+      "machine_check": "OS 侧无 rm/kill 类写接口（只读面 presence·列报只报不删）"
+    },
+    {
+      "id": "RR-08",
+      "text": "裁留席条款（红线·治理位不动）：CHO=岗位定义落笔权+五件套验收+roster.json 单席写权；CAO=制度化会签+入册；roster.json 变更笔+CAO 入册笔同窗双落随笔不压窗；人事裁决权零上移（设立/离退/tier/report 线/转正归 CHO 链·headcount 类升 BOD）；本契约规则变更走生效链（防机制上线即定局）；机械拍禁出建议结论字段（D-39 不随迁·只出读数）。",
+      "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§四 治理位不动红线五条+§五.1" }],
+      "machine_check": "契约文本含本条款（presence·红线四条之②③照 COO 守形）"
+    }
+  ]
+}
