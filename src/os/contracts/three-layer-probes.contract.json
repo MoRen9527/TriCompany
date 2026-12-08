@@ -49,5 +49,11 @@
       "escalation": { "notify": ["m-cos", "m-cto"], "payload": "锚五值" },
       "seat_clause": "消费面修复裁决归席·拍面只报消费层锚；探测面缺口本身=报 COS 的契约补全项"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:20:30+0800",
+    "review_ref": "制度化会签四项审查（红线②）——①裁留席条款 presence+语义成立（CB1 5/5·CB2 3/3+CON-01·拍面只出事实+锚·裁决归席一致）②生效链（zero_code_migration=true·现役形承录+source 锚齐·无规则变更）③治理本体零冲突（LP-01=monitoring-green 同判据/LP-03 引 D-04/TLP-03 同名族条/hub-ledger 销账权未涉）④schema 同构（TCOS-CONTRACT-*-V1·json.load 过·clauses 全带 id/text/source/machine_check/escalation/seat_clause）——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }
