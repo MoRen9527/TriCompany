@@ -66,5 +66,11 @@
       "text": "OS 只查锚「有没有」（AAT-01..03 机械面）·锚「严不严」（断言强度/走查深度/负路径案设计质量）=手艺活留席（STE/FSD/PM 各自域亲判）——如实定界句：查表绿≠验收严。",
       "machine_check": "OS 面零「锚质量评分」写权限断言（质量判定动作源=席位会话）"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:26:00+0800",
+    "review_ref": "制度化会签四项审查（红线②）——四项：①裁留席=顶 ruling_stays_with_seat（锚「有没有」机械入 OS·「严不严」手艺活留席）✓②生效链=zcm+extracted_from（cpo-c-tier a96b3eae·模板类契约件级锚）✓③零冲突（验收锚模板与 DP-018 anchor panel 同源不双写）✓④schema 同构·4 clauses·clauses 无逐条 source=模板类形如实记 ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }

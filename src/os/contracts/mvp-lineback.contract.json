@@ -48,5 +48,11 @@
       "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 收益行+§三红线（判断=本席活）" }],
       "machine_check": "OS 面零「划线判定」写权限断言（判定动作源=CPO 会话亲签）"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:26:00+0800",
+    "review_ref": "制度化会签四项审查（红线②）——四项：①裁留席=顶 ruling_stays_with_seat（查表齐不齐入 OS·回对表逐条判=产品判断留 CPO·查表绿≠划线对）✓②生效链=zcm+extracted_from sha 填实（CPO 独立现算同值互证 d98b884）✓③零冲突（MVP 划线纪律引 MD 同源·判留席不越）✓④schema 同构·5 clauses/5 src 锚/占位残留 0 ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }

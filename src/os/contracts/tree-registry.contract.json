@@ -44,5 +44,11 @@
       "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "受托与协作面（分派/升级/销账三权保留）" }],
       "machine_check": "契约文本含本条款（presence check·红线四条之②③照 COO 守形）"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:26:00+0800",
+    "review_ref": "制度化会签四项审查（红线②）——四项：①裁留席=clauses[0] 红线条（注册表只记与拦·开工/关树/销账裁决=COS·D-39 不随迁）✓②生效链=zcm+extracted_from（COS body 00213cbb+纪律册 3e826786·DEM-024 链序机械化）✓③零冲突（DEM-024 已入册 9201441·链序与 body 职责 9 同源）✓④schema 同构·5 clauses/6 src 锚 ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }

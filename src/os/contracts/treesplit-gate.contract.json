@@ -42,5 +42,11 @@
       "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#5 依赖即门槛机械化" }],
       "machine_check": "∀开工 item：depends[] 逐项 status∈{done,accepted}·违例=告警单"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:26:00+0800",
+    "review_ref": "制度化会签四项审查（红线②）——四项：①裁留席=顶 ruling_stays_with_seat（门只告警不阻塞·拆树联署权 D-27 COS+COO 永不入 OS·门绿灯≠授权）✓②生效链=zcm+tree-op sha 填实（b968500c015e5773）+叙述移 note·sha 显式 N-A ✓③零冲突（D-27 v4/D-39 分级互引不越）✓④schema 同构·4 clauses·N-A=1 显式 ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }

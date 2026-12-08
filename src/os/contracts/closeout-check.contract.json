@@ -34,5 +34,11 @@
       "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#7 销账仍 COS+§三红线" }],
       "machine_check": "OS 侧台账访问=只读断言（写操作零白名单）·销账动作源=COS 会话断言"
     }
-  ]
+  ],
+  "cao_review": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T10:26:00+0800",
+    "review_ref": "制度化会签四项审查（红线②）——四项：①裁留席=顶 ruling_stays_with_seat（对表绿≠验收过·验收=COS 亲读·销账唯 COS 三权）✓②生效链=zcm+node-status sha 填实（7b997a2025e28a00·C2 evidence 残留案实证锚）✓③零冲突（D-77 销账权界/台账治理定谳销账唯 COS 同向）✓④schema 同构·3 clauses ✓——CONFIRM 会签",
+    "gate": "红线②双签制度化合规审查"
+  }
 }
