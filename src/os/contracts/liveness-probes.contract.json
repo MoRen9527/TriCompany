@@ -56,8 +56,21 @@
       "machine_check": "|skew|>阈值 单值判；判红报锚={本机时戳, 基准时戳, skew值}",
       "escalation": { "notify": ["m-cao", "域值席"], "payload": "锚三值+层号 L-clock" },
       "seat_clause": "时钟校正动作归席·拍面只报偏移值"
+    },
+    {
+      "id": "LP-06",
+      "probe": "cron 连续失败计数",
+      "text": "daemon healthz consecutiveFailures 字段逐拍读：>阈值 判红（阈承录默认 36=BOD §一八四 扩容线·env TRICO_OS_LP06_THRESHOLD/card 可覆——禁码内硬编码固定常量·兜底三律）。BOD-Chain-Watch 撤拍后本条收编该探测面（降级计数字面监控空窗补位·healthz 活性不盲此面原盲）。",
+      "source": [
+        { "path": "2026-W50/trees/bod-tick/tick-log-2026-12-08.md", "anchor": "§一八四 扩容线 36 承录（TMV 仓）" },
+        { "path": "2026-W50/trees/20261207-dem007-ipd-gate/sde-cc3-checkpoint-20261208.md", "anchor": "LP-06 供形全文（SDE 核复·probes 8 条缺口实锚·2026-12-08 11:38 供形）" }
+      ],
+      "machine_check": "consecutiveFailures 单值判 >阈值；判红报锚={daemon, 计数, 阈, 时戳}",
+      "escalation": { "notify": ["m-cos", "BOD(知情抄送位)"], "payload": "锚四值+层号 L-cron" },
+      "seat_clause": "扩容/处置裁决归席（COS 分诊+CFO 成本面）·拍面只报计数与锚；BOD=知情位非裁决位（D-39）"
     }
   ],
+  "cao_review_addendum_pending": "LP-06 补条（2026-12-08 CTO 裁准入·两修正：阈 env/card 可覆+BOD=知情位）候 CAO 追签",
   "cao_review": {
     "reviewed_by": "m-cao",
     "reviewed_at": "2026-12-08T10:20:30+0800",
