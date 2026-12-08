@@ -131,6 +131,7 @@ CEOChiefOfStaff 保留公司级协调、催办、升级与收口职责；交接�
 5. 未完成风险已记录，且不影响当前阶段继续运行。
 6. 若事项会进入当前 live，source kit、support object、binding profile、live discovery、host object manifest 与 governance 回填已完成或明确不适用。
 7. 若已进入成熟期授权矩阵，相关 owner 已签字确认；当前调试期至少要有 CEO / 当前操作者的明确输入、CHO 验收口径和必要的专业 owner 确认。
+8. 【增补候选·CEO 2026-12-08 11:14 批②·候 BOD 呈批】**roster 对表锚**（CHO/CAO 联合卷 2026-12-08 §二.1 照录）：涉及员工编制结构（T1 类：设立/离退/tier/reportsTo/supervises 变）或职责增量（T2 类）的验收单，必含 roster 对表锚——roster diff 一行，或「roster 零改动判定」一行（T2 结构字段零变时）；无锚=验收单不齐（退 `ready-for-acceptance`）。
 
 若其中任一条件不成立，应继续保留在 `in-progress`、`blocked` 或 `ready-for-acceptance`。
 
