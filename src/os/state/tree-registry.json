@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-09T01:47:58+08:00",
+  "updated_at": "2026-12-09T01:55:56+08:00",
   "trees": [
     {
       "tree_id": "20261207-dem007-ipd-gate",
@@ -48,10 +48,11 @@
         "node-status-007-stage7-qa.jsonl"
       ],
       "cos_open_anchor": "63dfc042f",
-      "cos_close_anchor": null,
-      "status": "active",
+      "cos_close_anchor": "5a4780501",
+      "status": "closed",
       "registered_at": "2026-12-08T23:25:23+08:00",
-      "note": "TR-01 挂载·007 stage7 QA·CI push tag=CEO 保留面候 SDE 窗"
+      "note": "TR-01 挂载·007 stage7 QA·CI push tag=CEO 保留面候 SDE 窗 || CLOSED：段门 7→8 双签终形（STE 主责 b399f7a11+CTO 复核 5a4780501 条件形签+QA1 31212b431 到·C1/C2/C4 PASS+C3 挂起态收口·violations=0）·终聚合 d58fa1bc9·receipt 7→8",
+      "closed_at": "2026-12-09T01:56:00+08:00"
     },
     {
       "tree_id": "20261208-dem030-tcos-migrate",
