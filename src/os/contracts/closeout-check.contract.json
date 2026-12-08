@@ -10,7 +10,7 @@
   "ruling_stays_with_seat": "裁留席条款：本契约=机械对表+提示单·验收语义面（亲读锚/负路径案判「过不过」）与销账权（COS 三权）永不入 OS——对表绿≠验收过·验收=COS 亲读",
   "extracted_from": [
     { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "sha256_16": "35107aa4fca20ce3", "anchors": ["§二#5 收口节奏行", "§三 D-39 相容行"] },
-    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/node-status.jsonl", "sha256_16": "（落卷时现算）", "anchors": ["C2 evidence 残留案（status=done∧evidence 旧值=机械可查缺陷实锚）"] }
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/node-status.jsonl", "sha256_16": "7b997a2025e28a00（现算时点 2026-12-08T10:24）", "anchors": ["C2 evidence 残留案（status=done∧evidence 旧值=机械可查缺陷实锚）"] }
   ],
   "clauses": [
     {

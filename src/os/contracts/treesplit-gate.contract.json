@@ -10,8 +10,8 @@
   "ruling_stays_with_seat": "裁留席条款：本契约=机械校验+告警·拆树判断与联署权（D-27 COS+COO）永不入 OS——门绿灯不等于授权·派工令生效仍走 COS+COO 联署",
   "extracted_from": [
     { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "sha256_16": "35107aa4fca20ce3", "anchors": ["§二#3 派工正形行", "§三 D-27 相容行"] },
-    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/tree-op.json", "sha256_16": "（落卷时现算）", "anchors": ["拆树三件齐现役样形（dispensed_items[]/items[].status 初值/node-status）"] },
-    { "path": "docs/memory/open-items-ledger.md", "sha256_16": "（台账行号锚·B5 拆树规范 79b20fffa+12-07 节点账补建 2838e176e 案）", "anchors": ["拆树缺 status 面实锚案"] }
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/tree-op.json", "sha256_16": "b968500c015e5773（现算时点 2026-12-08T10:24）", "anchors": ["拆树三件齐现役样形（dispensed_items[]/items[].status 初值/node-status）"] },
+    { "path": "docs/memory/open-items-ledger.md", "sha256_16": "N-A（活台账·时点锚漂移预期·照 CB8 活文件锚议题候批 3 统一形）", "note": "实锚案=B5 拆树规范 79b20fffa+12-07 节点账补建 2838e176e 案（行号锚）", "anchors": ["拆树缺 status 面实锚案"] }
   ],
   "clauses": [
     {
