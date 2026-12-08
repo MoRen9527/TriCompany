@@ -363,3 +363,13 @@
 **注记**：version-governance「五要素包」命名观察（实列六项）归一入修订窗（候窗）。
 
 —— CAO 入册（date 现查 2026-12-07T16:23:05+0800）
+
+## 员工编制结构数据面变更登记（roster v1.2.2·2026-12-08·同窗双落）
+
+**变更**：`docs/registry/employee-roster.json` v1.2.1→**v1.2.2**（CHO 变更笔 TC `a0ae4d1`·sg 顶 11:40:15）——crewTopology.dutyInstance 扩 `instances[]`（**空数组初始化·候活体探笔补·不预填**）+`mutualCover` 两键（model=「1 编制 N 实例·实例互备不顶编制」／note=实例增减零编制变更 headcount 14 恒定·实例转正编制席=T1 类升 BOD+BusinessStrategy 协同）。
+
+**核（CAO 对象断言 11:41:23）**：version=1.2.2／rosterDate=2026-12-08／headcount=14 恒定 ✓／instances=[]／mutualCover 双键 camelCase ✓（照拟稿卷 4de84f607·字段名式我联署意见全采形）。
+
+**令源链**：CEO 2026-12-08 11:38 铸窗令→拟稿卷（49ddc7061/4de84f607）→CHO 变更笔 a0ae4d1→本入册笔（**同窗双落**·roster-registry 联合卷 §二防漏窗形首用）。
+
+—— CAO 入册（date 现查 2026-12-08T11:41:28+0800）
