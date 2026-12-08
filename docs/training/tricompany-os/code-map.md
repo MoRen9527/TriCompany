@@ -26,7 +26,9 @@
 | env 键族 | `TRIRMC_OS_URL`（缺省 `http://127.0.0.1:8714`）/`TRIRMC_OS_SINK_ENABLED`/`TCOS_AUDIT_PATH ?? TRIRMC_OS_AUDIT_PATH`（审计 journal 缺省 `data/os/audit.jsonl`·append-only）/`TCOS_ADMIN_TOKEN ?? TRIRMC_OS_ADMIN_TOKEN`——键名以代码面为准（河源 api-token.env 类文件现役部署面未见·`ls *.env` 空） | `src/config/env.ts` L41-43+`server.ts` L28-35 |
 | **活体（河源 R-HY 实探·2026-12-07）** | **8714 无监听**（`ss -tlnp` 仅 8710 node pid 476593）·`/healthz` 空响应·8710 进程 env **零 OS 族键**（/proc environ 无 TRIRMC_OS_*/TCOS_*）·**SINK=OFF**·`data/` 无 `os-sink/` 与 `os/` 目录（audit journal 未曾产出）→**活体连接现不存在** | ssh 河源活体探（本批执行） |
 
-**一句话结论**：「TriRMC 已连上 OS」现势=**码面嵌入形（骨架+消费面在仓在役·影子缺省）而非活体连接**——运行面未启未连；连接形的**设计态**=拉为主（boot+15min）+注册/派发/通知三面。初版教程「现役唯一已连上=TriRMC」表述据此勘正。
+**一句话结论**（12-07 时点读数·**12-08 晨勘正见下注**）：「TriRMC 已连上 OS」现势=**码面嵌入形（骨架+消费面在仓在役·影子缺省）而非活体连接**——运行面未启未连；连接形的**设计态**=拉为主（boot+15min）+注册/派发/通知三面。初版教程「现役唯一已连上=TriRMC」表述据此勘正。
+
+> **勘正注（2026-12-08 晨实勘·读数反转）**：上表活体行系 12-07 读数——**12-08 晨活体已在役**：8714 监听中（`127.0.0.1:8714`·healthz `ok:true`·`uptime_s≈45599`〔≈12.7h·昨 ~21:07 起〕·进程 `node dist/src/os/server.js` pid 526274）＋**N1 契约 v1 三件落 R-HY 快照位**（`/srv/fleet/tcos-contract-snapshots/`·stage-order/gate-criteria/state-ledger·sha256_16 双侧同值 3/3）＋**N1 收口成立**（00:42·`node-status-dem030-n1.jsonl` 四子节点全 accepted）并触发 DEM-007 复建、030 任务书 00:17 批生效（N1-N6 施工中）——「码面嵌入·活体未连」读数就此更新为「**活体在役·N1 契约落地·编排运行中**」。src/os 码面零变更（sg-server/dev 对比 160dcda 零 OS 族新 commit）——变的是运行态与契约件，非码。
 
 ## 二、真源文件位
 

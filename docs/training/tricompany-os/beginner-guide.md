@@ -1,6 +1,6 @@
 <!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany-os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
 
-# TriCompany OS 入门（新人第一课）
+# TriCompany OS 入门——最快看懂产品设计、代码地图、深度研究怎么做
 
 ## 文档同步元信息
 
@@ -8,43 +8,101 @@
 - syncMode: source-only
 - lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）
 
-> **成熟度声明（先读·2026-12-07 接入实勘勘正）**：TriCompany OS 现处**概念期+单域码面期**——需求已入池（DEM-029/DEM-030·批前零动工）；**单域版实现已嵌 TriRMC 仓**（`src/os/`=TCOS 骨架·影子纪律缺省 off），**活体连接现不存在**（河源实勘 8714 无监听·详 [code-map.md](code-map.md) 现势段）。本目录讲概念、现势边界与实勘读数，**不讲方案**（四域形制候批）。
+> **成熟度现势（2026-12-08 晨实勘）**：TCOS **活体在役**——河源 8714 监听中（healthz `ok:true`·uptime≈12.7h·进程 `node dist/src/os/server.js`）；030 任务书 00:17 CEO 批生效（N1-N6 施工中）；**N1 已收口**（00:42·契约 v1 三件落 R-HY 快照位·sha 双侧同值）并触发 DEM-007 复建；**IPD stage machine 正驱动 DEM-007**（活样板）。初版「码面嵌入·活体未连」读数（a72cf8c）已被本晨实勘取代。
 
-## 一、一句话
+> **本篇定位（CEO 2026-12-08 新标准）**：beginner-guide=**大白话讲解——让你最快速度了解该模块的①产品设计②代码地图③深度研究怎么做**。本卷=全教程 22 主题的模板卷（批量改造候 CEO 认可后启动）。
 
-**TriCompany OS = 赛博公司的操作系统面**——员工注册、调度、能力路由、派发、成本、审计的统一承载面，监听**端口 8714**（真源=DEM-029 需求陈述·W50 池）。
+## 三件事速览（先看这张表）
 
-## 二、五端口全景（背下这张表）
+| 你想知道 | 去哪 | 读完你能做到 |
+| --- | --- | --- |
+| ①产品设计（OS 管什么·架构长啥样·往哪走） | 本篇 §一＋§二 | 用大白话复述 OS 现役架构与 030 蓝图 |
+| ②代码地图（码在哪·每件干什么） | 本篇 §三 | 指着 TriRMC `src/os/` 每件说出用途 |
+| ③深度研究（按序读哪些卷·哪些码） | 本篇 §四 | 拿到一张按序阅读清单并开始读 |
 
-| 端口 | daemon | 面·域 | 与 OS 的关系 |
-| --- | --- | --- | --- |
-| 8710 | TriRMC | R 面服务域（河源） | **码面嵌入形**——TCOS 骨架嵌 TriRMC（影子缺省未启·活体未连） |
-| 8711 | TriRLC | R 面本地域（本机） | 候联通 |
-| 8712 | TriMMC | M 面服务域（sg） | 候联通 |
-| 8713 | TriMLC | M 面本地域（本机） | 候联通 |
-| **8714** | **TriCompany OS**（TCOS） | **OS 面（跨域）** | **概念期·活体未起·批前零动工** |
+## §一 一句话与大白话定位
 
-四 daemon 统称/机位正形=registry〈四控制器统称术语〉节。OS 与四 daemon 不是"第五个兄弟端口"——OS 是**它们共同的上游面**（注册/调度/路由/派发/成本/审计），四 daemon 是被 OS 编排的执行域。
+**TriCompany OS（短名 TCOS）=赛博公司的编排层**：管「活从哪来、派给谁、干到哪、有没有超时」；四域 daemon 是**干活的引擎**。分工口诀（CEO 令）：**编排归 OS 层、执行归面域**——OS 持契约、路由、状态账，**不持裁决权**（D-39 红线：OS 层是工具非权柄，代裁=违 D-39）。
 
-## 三、新人最常问三问
+它不是「第五个兄弟端口」——OS 是 8710-8713 四 daemon **共同的上游面**；8714 是它的端口（矩阵顺延）。
 
-**Q1：TriCompany OS 已经跑起来了吗？**
-**活体未跑**（2026-12-07 河源实勘：8714 无监听·daemon 侧消费开关 SINK=OFF）。现状=**码面嵌入形**——OS 单域版骨架（TCOS）嵌在 TriRMC 仓 `src/os/`（DEM-028 CTO 技术裁定窗产物·影子纪律缺省 off）；TriRLC/TriMMC/TriMLC 三域零接入；四域联通=DEM-029 入池候审。**批前零动工**——不要在任何 daemon 侧"顺手"写接入代码。
+## §二 ①产品设计怎么做（现役架构＋030 蓝图＋C 档图景）
 
-**Q2：它和 FADE 协议什么关系？**
-同属一盘但不同层：FADE=任务执行的**协议层**（怎么可靠地干活）；TriCompany OS=**平台层**（谁注册、谁调度、能力怎么路由、成本怎么记）。DEM-030 要求两者统一规划——未来 IPD 流程、FADE 实例都会作为 OS 面上的"被编排对象"运行。
+**现役架构三层（大白话）**：
 
-**Q3：我作为新人现在能做什么？**
-读真源等规划：W50 池 DEM-029/030 详情节、demand-review-rulings-20261207.md、registry 四 daemon 矩阵节。写代码层面的接入=批后另令。
+- **契约层**：OS 持三件契约——stage-order（段序：活分几步、先哪后哪）/gate-criteria（门判据：每步过没过怎么判）/state-ledger（状态账：干到哪了记账）。契约=机器可查的合同，v1 三件已落 R-HY 快照位（`/srv/fleet/tcos-contract-snapshots/`·sha 双侧同值 3/3）。
+- **执行器**：daemon 侧引擎照契约干活（如 IPD stage machine）——引擎留在面域，OS **不收编**。
+- **调度位**：注册面（谁在线·会什么能力）＋派发面（OS→daemon 调用出去）＋通知面（「立即拉」零配置体）。
 
-## 四、往下读
+**030 六节点蓝图**（任务书 `cos-dem030-os-orchestration-charter-20261208.md`·00:17 批生效）：
 
-- 概念与现势需求链 → [product-guide.md](product-guide.md)
-- 真源文件位指路 → [code-map.md](code-map.md)
-- 规划先行的取舍逻辑与候审边界 → [deep-research.md](deep-research.md)
+| 节点 | 一句话 | 现势 |
+| --- | --- | --- |
+| N1 契约先行 | 从 TC cognition 抽三件契约落 OS 侧+TriRMC 只读快照对表 | **已收口**（00:42·四子节点全 accepted·触发 007 复建） |
+| N2 拾取/收口上收 | fade-008 拾取/收口语义迁 OS 契约层 | 施工中 |
+| N3 链驱动上移 | fade-001 链段驱动从 RMC 上移 OS·rc.2 双跑期一字不动 | 施工中 |
+| N4 cron B 档 | 四域 cron 统一契约 | 候 N1 契约法复用 |
+| N5 BOD 上 OS | BOD executor 注册+spawn/message 走 OS router | 候 N1 |
+| N6 C 态 SDK 常驻 | executor 从「每次拉起 dsh」改「常驻进程嵌 SDK」·可回退 | 候 N5 |
+
+施工序（face 路由总则）：**R 域试点（TriRMC+OS 同机）→MMC（sg）→本地双子（MLC/RLC）**——每迁一域契约对表·一域一验。
+
+**与四域 daemon 关系**：8710 TriRMC（R 服务域·**TCOS 同机伴生·现役活体所在**）/8711 TriRLC/8712 TriMMC（sg）/8713 TriMLC——后三域候联通（DEM-029·按同序排期在手）。
+
+**C 档图景**（评估卷 `cos-dem030-c-tier-orchestration-plan-20261208.md`·§十二 候批）：把「盯活儿」从人脑搬进 OS 机械层——四席 19 条治理规则筛成 OS 契约、五套监视收敛成「一套机械拍原语」；**OS 只管查和报（机械拍管事实+锚·禁出建议结论），裁决与令全留席位**。四批迁移序候批中。
+
+## §三 ②代码地图怎么做（TriRMC `src/os/` 各件干什么）
+
+全部在 **TriRMC 仓**（OS 与 TriRMC 同机伴生·单机双进程）。每件一句大白话：
+
+| 件 | 干什么（大白话） |
+| --- | --- |
+| `server.ts` | OS 服务本体——8714 端口+六端点（healthz/注册/查注册/配置快照/改配置/通知）·头注一页读懂端点形与硬约束 |
+| `employee-registry.ts` | 花名册——谁注册进来了、带什么能力声明 |
+| `capability-router.ts` | 分活儿——按能力把任务路由给对的执行端 |
+| `employee-scheduler.ts` | 排班调度位 |
+| `dispatch-proxy.ts` ＋ `trilc-executor.ts` | 派活儿出门——OS 作调用方把任务打到 daemon（internal/v1 族形） |
+| `config-snapshot.ts` | 配置快照——三值（版本+双哈希）+配置体=单一真源·对表拒载的依据 |
+| `cost-controller.ts` | 成本闸（费用/额度） |
+| `audit-journal.ts` | 审计流水账——append-only JSONL·出事可对账 |
+| `types.ts` / `index.ts` / `README.md` | 类型定义 / 出口 / 身份说明 |
+| `src/config/sink-consumer.ts`（daemon 侧） | 拉配置的客户端——boot 拉一次+每 15 分钟周期拉；版本或哈希对不上就**拒载保现值**（fail-closed·零清空） |
+| `src/server/os-sink-wiring.ts`（daemon 侧） | 拉配置的挂接开关与护栏——挂接失败不阻塞 boot（fail-open）·影子纪律 |
+
+**活体验证**（河源机）：`curl http://127.0.0.1:8714/healthz` → `{"ok":true,"service":"tri-company-os",...}`。
+
+## §四 ③深度研究怎么做（按序读卷·按序读码）
+
+**先读卷（按序·全在 `TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/`）**：
+
+1. **030 施工任务书** `cos-dem030-os-orchestration-charter-20261208.md`——六节点全蓝图+硬约束七条+纪律六条（最短路径读懂全局）
+2. **C 档评估卷** `cos-dem030-c-tier-orchestration-plan-20261208.md`——治理规则上 OS 的完整规划+四席合流定稿（§C-八 汇总表+§C-九 大白话摘要）
+3. **CTO 常驻会话实勘卷**（`trees/os-resident-session-assessment-20261207/cto-os-resident-session-assessment-20261207.md`·锚 24bc53767）——三形态对比（dsh 拉起/SDK 常驻/codex·copilot）与 C 态采纳理据
+4. **§十一 三形态收口卷**（`trees/unified-cron-api-assessment-20261207/cpo-cto-os-orchestration-principle-assessment-20261207.md`·锚 500d71957）——C 态候裁→CEO 已批采纳的对表收口
+5. **W50 池** DEM-029/030 详情节＋四域差异稿＋cron 联席卷（任务书真源锚行所列）
+
+**再读码（按序）**：`server.ts` 头注（端点形+硬约束）→`sink-consumer.ts` 头注（拉形纪律+fail-closed）→`os-sink-wiring.ts`（护栏形）→`employee-registry.ts`+`capability-router.ts`（编排面本体）。
+
+**活样板：stage machine 驱动 DEM-007（现役进行中·第一活例）**——树内 `ipd-state.json`：`current_stage`/`history` 每 step 带 signer+assertions（如 12-07 18:10 m-cpo 签 stage1→2·断言 prd_version_signed 等）；它头上三件契约（stage-order/gate-criteria/state-ledger）就是 N1 产物。N1 收口（00:42）后 007 复建已启动——「**OS 持契约、daemon 执行**」的活例就在这条树上跑着。
+
+## 新人三问
+
+**Q1：我现在能动手写 OS 代码吗？**——读卷读码随时可以；写码=各节点任务书域（N1-N6 已分工到面·FSD/SDE）——候派工不走私活。批前零动工线仍适用四域接入改造（029 候批项）。
+
+**Q2：OS 会不会变成夺权的「太上皇」？**——不会，制度上写死了：OS 层是工具非权柄——D-27（COO 拆树）/D-39（裁决分级）/COS 三权全部照旧；每条 C 档规则文本自带「裁留席」条款；OS 规则变更走任务书生效链不静默改。
+
+**Q3：最快入手路径？**——§四 阅读序第 1 卷（任务书 74 行）→本篇 §三 码表→河源活体 curl 一发→挑一件 src/os 码读头注。半天可入门。
+
+## 真源指针（教程不替代真源）
+
+- 030 任务书/C 档卷/两评估卷：`TriMetaverse/docs/workflow/operating-records/2026-W50/trees/`（上文路径）
+- N1 状态账：同树 `node-status-dem030-n1.jsonl`＋`ipd-state.json`（DEM-007）
+- 码面：TriRMC `src/os/` 全家+`src/config/sink-consumer.ts`+`src/server/os-sink-wiring.ts`
+- 需求池：W50 `company-demand-pool.md` DEM-029/030；评审裁决链 `demand-review-rulings-20261207.md`
+- 姊妹卷：[product-guide.md](product-guide.md)（需求链）/[code-map.md](code-map.md)（实勘读数表 1.1.0）/[deep-research.md](deep-research.md)（取舍逻辑）
 
 ## 使用依据
 
-- DEM-029/030 详情：`TriMetaverse/docs/workflow/operating-records/2026-W50/company-demand-pool.md`（L46-47+L377-392）
-- 四 daemon 矩阵正形：`TriCompany/docs/engineering/fade-registry.md`〈四控制器统称术语〉节
-- 本篇=入门卷 1.0.0（2026-12-07 目录标准化批·自原 tricompany-os-guide.md 单文件拆分）
+- 活体实勘：ssh 河源 R-HY（ss/curl healthz/契约快照位 ls/ps·2026-12-08 晨）
+- 卷面：030 任务书（00:17 生效）·C 档评估卷 v1.0·500d71957/24bc53767 两评估卷·node-status-dem030-n1.jsonl（N1 收口 00:42）·ipd-state.json
+- 本篇=入门卷 2.0.0（2026-12-08 新定位标准批·模板卷——①产品设计②代码地图③深度研究三件事导航形）
