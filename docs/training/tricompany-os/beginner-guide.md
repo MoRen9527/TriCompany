@@ -28,6 +28,42 @@
 
 ## §二 ①产品设计怎么做（现役架构＋030 蓝图＋C 档图景）
 
+### 协作流程一图流（2026-12-08 as-built·实线=现役·虚线=图景·拍=独立哨兵）
+
+```mermaid
+flowchart TB
+  subgraph LIVE[现役实线链（今天真在跑）]
+    A["任务书挂周平面<br/>tree-registry 注册<br/>COS 开锚 5ae931592"] --> B["TCOS 编排层（8714）<br/>五问：有谁/活从哪来/派给谁/干到哪/有没有超时<br/>持 contracts/ 12 件契约 + roster + tree-registry"]
+    B -->|"执行器经桥（dispatch-proxy/trilc-executor）"| C["TriRMC（河源 8710）<br/>agents 端点"]
+    C --> D["dsh headless 会话执行<br/>030 契约 v1 驱动 stage machine<br/>（今日 007 stage1→5 实录）"]
+    D -->|"段读数/journal 回"| B
+    B -->|"验门 gate-criteria → 下一段"| D
+  end
+
+  subgraph PROBE[宿主级拍（独立哨兵·不属任何 daemon）]
+    P["TCOS-Liveness-Probes<br/>LP-01 树停滞阈 5min / LP-06 cron 阈 3<br/>部署位 .fade/os-probes/"]
+    P -.->|"越线 wake"| S["席（BOD/相关席）"]
+  end
+
+  subgraph PLAN[图景虚线（N2-N6 候施工·扇出批）]
+    C -.->|"N2-N6 扇出批"| M["TriMMC（sg 8712）"]
+    M -.-> L1["TriRLC（本地 8711）"]
+    M -.-> L2["TriMLC（本地 8713）"]
+  end
+```
+
+**四域机位小表**：
+
+| 域 | 机位 | 端口 | 现势 |
+| --- | --- | --- | --- |
+| TriRMC | 河源 | 8710 | **实线在跑**（今日唯一实战域） |
+| TriRLC | 本地 | 8711 | 图景·候扇出批 |
+| TriMMC | sg | 8712 | 图景·候扇出批 |
+| TriMLC | 本地 | 8713 | 图景·候扇出批 |
+| TCOS | 河源（与 TriRMC 同机·过渡态） | 8714 | **实线在跑** |
+
+**图例（大白话）**：**实线=今天真在跑的**；**虚线=030 计划里要接的**（未连接·N2-N6 候施工）；**拍=独立哨兵**——不属于任何 daemon，daemon 全停它照样拍（CON-01 立宪·已实证：河源 OS 停拍仍走）。
+
 **现役架构三层（大白话）**：
 
 - **契约层**：OS 持契约——**成真现势（2026-12-08）**：TriCompany 仓 `src/os/contracts/` 已落 **12 件契约**（N1 三件 stage-order/gate-criteria/state-ledger＋CB 八件：活体探测/三层探测〔含 CON-01 宿主级立宪〕/MVP 划线/验收锚模板/拆树闸/收口检查/树注册表/账本 schema＋roster-registry；38 clauses·双签全齐）；R-HY 快照位 `/srv/fleet/tcos-contract-snapshots/` 存证（sha 双侧同值）。契约=机器可查的合同——「活怎么干、过没过、记在哪」全部写成条目（id+判据+machine_check+sha 溯源）。
