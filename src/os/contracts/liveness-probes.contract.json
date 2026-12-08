@@ -1,0 +1,61 @@
+{
+  "contract_id": "TCOS-CONTRACT-LIVENESS-PROBES-V1",
+  "face": "liveness-probes",
+  "title": "断链判族五规则契约（CB1·活性/供给/成本/时钟五探测判据·机械拍管事实+锚）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB1（m-cto 铸·料源=本席 C 档梳理卷 §1.1 直取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem030-c1-batch1（COO 拆树 4665ab016·COS 投递 CB1）",
+  "acceptance": "CTO 自复核+CAO 会签双签（COS 验收后销账）",
+  "zero_code_migration": true,
+  "seat_clause": "裁留席宪法条款（每条自带·全局重申）：机械拍只出「事实+锚」（判红即报·带时戳带读数·禁出建议结论字段）——分诊（根因多假设）/裁决（停链扩面换道）/升级定性（候裁三类判）一律归席（D-39 裁决分级）。今晨链拍二犯根因形=判据非机械形拍必漂移+判读渗漏。",
+  "extracted_from": [
+    { "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "sha256_16": "b2fc001b1fd8bb8f", "anchor": "§1.1 断链判机械面表（TMV 仓·commit fa083f9f6）" }
+  ],
+  "clauses": [
+    {
+      "id": "LP-01",
+      "probe": "在途链落卷时距",
+      "text": "有在途链每拍必查链最后落卷时距：>30min 无落卷且无监督报文=断链判红。「看静默」禁用（静默照失利形：沉默既可能没事也可能层死——只有测落卷时距才把沉默变成信息）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.1 行1" }],
+      "machine_check": "时距=now-最后落卷时戳 单值判；判红报锚={链id, 最后落卷时戳, 时距值}；无监督报文=监督通道读数并列呈",
+      "escalation": { "notify": ["m-cos", "域值席"], "payload": "锚三值+层号 L-chain" },
+      "seat_clause": "判红事实+锚归拍·断链根因分诊（进程/调度/消费/上游四假设）归席"
+    },
+    {
+      "id": "LP-02",
+      "probe": "daemon 心跳",
+      "text": "daemon 活性=healthz+heartbeat 双读对表：连续 3 拍（默认 N=3·可配）双读缺失=判红。单拍缺失不定性（瞬态读数禁作终态定性）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.1 行2" }],
+      "machine_check": "连续缺失拍数计数器判 ≥N；判红报锚={daemon名, port, last_ok时戳, 缺失拍数}",
+      "escalation": { "notify": ["m-cos", "域值席"], "payload": "锚四值+层号 L-daemon" },
+      "seat_clause": "重启/换道等恢复裁决归席·拍面只报锚"
+    },
+    {
+      "id": "LP-03",
+      "probe": "供应商链路",
+      "text": "上游供给链读数对表：mc_link/上游探活状态漂移即报（healthz ok:true 不反映 mc_link——组合层假教训形·九天漂移实锚在案）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.1 行3" }],
+      "machine_check": "链状态值面逐拍对表·漂移即报；判红报锚={链名, 状态旧值, 状态新值, 漂移发现时戳}",
+      "escalation": { "notify": ["m-cfo", "m-cto"], "payload": "锚四值+层号 L-supply" },
+      "seat_clause": "供给面处置（凭据轮换/端点切道）归席·拍面只报状态对"
+    },
+    {
+      "id": "LP-04",
+      "probe": "成本阈",
+      "text": "quota 阈值触发（quota-watch 现役形升格）：用量过阈即报；超 cap_cny 硬线（≤10 CNY 版本层闸不可放大）=冻结拍（停新派工·现役闸形承录 GC-08 同源）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.1 行4" }],
+      "machine_check": "阈值单值判；判红报锚={用量值, 阈值, cap_cny, 触发时戳}；冻结拍=停新派工只停不回滚（可逆）",
+      "escalation": { "notify": ["m-cfo"], "payload": "锚四值+层号 L-cost" },
+      "seat_clause": "冻结后解冻/扩 cap 裁决归席（CFO+CTO）·拍面只执行停新派工"
+    },
+    {
+      "id": "LP-05",
+      "probe": "时钟对表",
+      "text": "skew 阈值判（clock_skew_check 现役形承录）：本机与基准时钟偏移过阈即报（报时纪律 D-04 机械面支撑）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.1 行5" }],
+      "machine_check": "|skew|>阈值 单值判；判红报锚={本机时戳, 基准时戳, skew值}",
+      "escalation": { "notify": ["m-cao", "域值席"], "payload": "锚三值+层号 L-clock" },
+      "seat_clause": "时钟校正动作归席·拍面只报偏移值"
+    }
+  ]
+}

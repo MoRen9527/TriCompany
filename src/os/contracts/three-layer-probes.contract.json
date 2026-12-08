@@ -1,0 +1,53 @@
+{
+  "contract_id": "TCOS-CONTRACT-THREE-LAYER-PROBES-V1",
+  "face": "three-layer-probes",
+  "title": "三层失效探测形契约（CB2·进程/调度/消费三层打点+宿主级拍宪法条款）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB2（m-cto 铸·料源=本席 C 档梳理卷 §1.3+§十二 立宪段直取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261208-dem030-c1-batch1（COO 拆树 4665ab016·COS 投递 CB2）",
+  "acceptance": "CTO 自复核+CAO 会签双签（COS 验收后销账）",
+  "zero_code_migration": true,
+  "constitutional_clauses": [
+    {
+      "id": "CON-01",
+      "title": "宿主级拍存活性独立（宪法级·CEO 2026-12-08 10:10:22 批立宪·274e9ac8c）",
+      "text": "宿主级拍独立于一切 daemon 存活——拍挂宿主机级调度器（schtasks/crontab/systemd timer），永不装进任何 daemon cron；daemon cron 只装业务定时件；违反即违宪。",
+      "source": [{ "path": "2026-W50/trees/unified-cron-api-assessment-20261207/cpo-cto-os-orchestration-principle-assessment-20261207.md", "anchor": "§十二 硬约束段（TMV 仓·commit 274e9ac8c）" }],
+      "machine_check": "拍件落点审查=宿主机级调度器登记面（schtasks/crontab/systemd timer 三形之一）；daemon cron 登记面出现拍件=违宪打回"
+    }
+  ],
+  "seat_clause": "裁留席宪法条款（全局）：机械拍只出「事实+锚」禁出建议结论字段；分诊/裁决/定性归席（D-39）。报锚必须带层号（L1/L2/L3）——今晨 cron 35 连败三层失效形实证：单层探测漏层即盲。",
+  "extracted_from": [
+    { "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "sha256_16": "b2fc001b1fd8bb8f", "anchor": "§1.3 TriMMC cron 机械拍承载体位（TMV 仓·commit fa083f9f6）" },
+    { "path": "2026-W50/trees/unified-cron-api-assessment-20261207/cpo-cto-os-orchestration-principle-assessment-20261207.md", "sha256_16": "2c85874fd8d89b77", "anchor": "§十二 立宪段（TMV 仓·commit 274e9ac8c）" }
+  ],
+  "clauses": [
+    {
+      "id": "TLP-01",
+      "layer": "L1·进程层",
+      "text": "进程层探测：pid 存在性+端口监听对表（daemon 名逐字对·机位断言 D-24 照役——探错端口空回≠服务停）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.3 失效分层探测·进程层" }],
+      "machine_check": "pid 存在+port 监听 双断言；判红报锚={对象名, 层号 L1, pid读数, port读数, 探测时戳}",
+      "escalation": { "notify": ["m-cos", "域值席"], "payload": "锚五值" },
+      "seat_clause": "重启裁决归席·拍面只报进程层锚"
+    },
+    {
+      "id": "TLP-02",
+      "layer": "L2·调度层",
+      "text": "调度层探测：cron job 真值=调度面 LastRun 时戳（活体直读对表·陈旧缓存不可信）；**禁单时点缺席定性**（单时点缺席≠任务死·防抖确认窗终态等待照役）。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.3 失效分层探测·调度层" }],
+      "machine_check": "LastRun 时距>预期周期×N 拍判（连续 N 拍缺席才判红·N 默认 3）；判红报锚={job名, 层号 L2, LastRun时戳, 时距值, 缺席拍数}",
+      "escalation": { "notify": ["m-cos", "域值席"], "payload": "锚五值" },
+      "seat_clause": "job 修复/重挂裁决归席·拍面只报调度层锚"
+    },
+    {
+      "id": "TLP-03",
+      "layer": "L3·消费层",
+      "text": "消费层探测：job 独立 bin/产出消费面探活（**构建绿≠运行时通**——最常漏消费面·TS2307 三连败实锚族）；判据=消费面读数非构建产物存在性。",
+      "source": [{ "path": "2026-W50/trees/20261207-dem007-ipd-gate/cto-c-tier-tech-rules-20261208.md", "anchor": "§1.3 失效分层探测·消费层" }],
+      "machine_check": "消费面探针读数判（每 job 声明消费面探针·无声明=探测面缺口报 COS 补契约）；判红报锚={job名, 层号 L3, 消费面名, 读数, 探测时戳}",
+      "escalation": { "notify": ["m-cos", "m-cto"], "payload": "锚五值" },
+      "seat_clause": "消费面修复裁决归席·拍面只报消费层锚；探测面缺口本身=报 COS 的契约补全项"
+    }
+  ]
+}
