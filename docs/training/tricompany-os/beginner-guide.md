@@ -8,7 +8,7 @@
 - syncMode: source-only
 - lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）
 
-> **成熟度现势（2026-12-08 晨实勘）**：TCOS **活体在役**——河源 8714 监听中（healthz `ok:true`·uptime≈12.7h·进程 `node dist/src/os/server.js`）；030 任务书 00:17 CEO 批生效（N1-N6 施工中）；**N1 已收口**（00:42·契约 v1 三件落 R-HY 快照位·sha 双侧同值）并触发 DEM-007 复建；**IPD stage machine 正驱动 DEM-007**（活样板）。初版「码面嵌入·活体未连」读数（a72cf8c）已被本晨实勘取代。
+> **成熟度现势（2026-12-08 午后·13:58 批对表）**：TCOS **活体在役**（8714 监听·healthz ok）；030 任务书生效·**N1 已收口·N2-N6 未动工（图景列）**；**契约层成真**——CB 八件契约已落 TriCompany `src/os/contracts/`（38 clauses·双签全齐·含 CON-01 宿主级立宪）+N1 三件+roster-registry 共 12 件在盘；**宿主级拍原语挂役**（TCOS-Liveness-Probes·部署位 `.fade/os-probes/`·独立性断言实证：河源 OS 停拍仍走）；**tree-registry 首录**（007/dem030 树挂册·TR-01 形·COS 单写者）；**roster v1.2.2 现役**（instances[]/mutualCover·headcount 14）；**stage machine 契约 v1 驱动 DEM-007 至 stage5**（五段过门·判据真跑 26/26）；C 档 批 1 收口/批 2 主体毕/CC5 影子期在跑。
 
 > **本篇定位（CEO 2026-12-08 新标准）**：beginner-guide=**大白话讲解——让你最快速度了解该模块的①产品设计②代码地图③深度研究怎么做**。本卷=全教程 22 主题的模板卷（批量改造候 CEO 认可后启动）。
 
@@ -30,26 +30,26 @@
 
 **现役架构三层（大白话）**：
 
-- **契约层**：OS 持三件契约——stage-order（段序：活分几步、先哪后哪）/gate-criteria（门判据：每步过没过怎么判）/state-ledger（状态账：干到哪了记账）。契约=机器可查的合同，v1 三件已落 R-HY 快照位（`/srv/fleet/tcos-contract-snapshots/`·sha 双侧同值 3/3）。
+- **契约层**：OS 持契约——**成真现势（2026-12-08）**：TriCompany 仓 `src/os/contracts/` 已落 **12 件契约**（N1 三件 stage-order/gate-criteria/state-ledger＋CB 八件：活体探测/三层探测〔含 CON-01 宿主级立宪〕/MVP 划线/验收锚模板/拆树闸/收口检查/树注册表/账本 schema＋roster-registry；38 clauses·双签全齐）；R-HY 快照位 `/srv/fleet/tcos-contract-snapshots/` 存证（sha 双侧同值）。契约=机器可查的合同——「活怎么干、过没过、记在哪」全部写成条目（id+判据+machine_check+sha 溯源）。
 - **执行器**：daemon 侧引擎照契约干活（如 IPD stage machine）——引擎留在面域，OS **不收编**。
 - **调度位**：注册面（谁在线·会什么能力）＋派发面（OS→daemon 调用出去）＋通知面（「立即拉」零配置体）。
 
 **030 六节点蓝图**（任务书 `cos-dem030-os-orchestration-charter-20261208.md`·00:17 批生效）：
 
-| 节点 | 一句话 | 现势 |
+| 节点 | 一句话 | 现势（2026-12-08 午后·如实列） |
 | --- | --- | --- |
-| N1 契约先行 | 从 TC cognition 抽三件契约落 OS 侧+TriRMC 只读快照对表 | **已收口**（00:42·四子节点全 accepted·触发 007 复建） |
-| N2 拾取/收口上收 | fade-008 拾取/收口语义迁 OS 契约层 | 施工中 |
-| N3 链驱动上移 | fade-001 链段驱动从 RMC 上移 OS·rc.2 双跑期一字不动 | 施工中 |
-| N4 cron B 档 | 四域 cron 统一契约 | 候 N1 契约法复用 |
-| N5 BOD 上 OS | BOD executor 注册+spawn/message 走 OS router | 候 N1 |
-| N6 C 态 SDK 常驻 | executor 从「每次拉起 dsh」改「常驻进程嵌 SDK」·可回退 | 候 N5 |
+| N1 契约先行 | 从 TC cognition 抽契约落 OS 侧+TriRMC 只读快照对表 | **done**（00:42 收口·契约已扩至 12 件） |
+| N2 拾取/收口上收 | fade-008 拾取/收口语义迁 OS 契约层 | **未动工**（图景） |
+| N3 链驱动上移 | fade-001 链段驱动从 RMC 上移 OS·rc.2 双跑期一字不动 | **未动工**（图景） |
+| N4 cron B 档 | 四域 cron 统一契约 | **未动工**（图景·契约法复用位） |
+| N5 BOD 上 OS | BOD executor 注册+spawn/message 走 OS router | **未动工**（图景） |
+| N6 C 态 SDK 常驻 | executor 从「每次拉起 dsh」改「常驻进程嵌 SDK」·可回退 | **未动工**（图景·CC5 影子期先行在跑） |
 
 施工序（face 路由总则）：**R 域试点（TriRMC+OS 同机）→MMC（sg）→本地双子（MLC/RLC）**——每迁一域契约对表·一域一验。
 
 **与四域 daemon 关系**：8710 TriRMC（R 服务域·**TCOS 同机伴生·现役活体所在**）/8711 TriRLC/8712 TriMMC（sg）/8713 TriMLC——后三域候联通（DEM-029·按同序排期在手）。
 
-**C 档图景**（评估卷 `cos-dem030-c-tier-orchestration-plan-20261208.md`·§十二 候批）：把「盯活儿」从人脑搬进 OS 机械层——四席 19 条治理规则筛成 OS 契约、五套监视收敛成「一套机械拍原语」；**OS 只管查和报（机械拍管事实+锚·禁出建议结论），裁决与令全留席位**。四批迁移序候批中。
+**C 档图景与现势**（评估卷 `cos-dem030-c-tier-orchestration-plan-20261208.md`·§十二）：把「盯活儿」从人脑搬进 OS 机械层——四席 19 条治理规则筛成 OS 契约、五套监视收敛成「一套机械拍原语」；**OS 只管查和报（机械拍管事实+锚·禁出建议结论），裁决与令全留席位**。**进度现势（2026-12-08）**：批 1（契约化·零码迁）已收口——CB 八件即其产物；批 2（拍面统一）主体毕——TCOS-Liveness-Probes 挂役+独立性断言实证；CC5（C 态影子）在跑；批 3/4 随 N4 与影子期后。
 
 ## §三 ②代码地图怎么做（TriRMC `src/os/` 各件干什么）
 
@@ -83,7 +83,7 @@
 
 **再读码（按序）**：`server.ts` 头注（端点形+硬约束）→`sink-consumer.ts` 头注（拉形纪律+fail-closed）→`os-sink-wiring.ts`（护栏形）→`employee-registry.ts`+`capability-router.ts`（编排面本体）。
 
-**活样板：stage machine 驱动 DEM-007（现役进行中·第一活例）**——树内 `ipd-state.json`：`current_stage`/`history` 每 step 带 signer+assertions（如 12-07 18:10 m-cpo 签 stage1→2·断言 prd_version_signed 等）；它头上三件契约（stage-order/gate-criteria/state-ledger）就是 N1 产物。N1 收口（00:42）后 007 复建已启动——「**OS 持契约、daemon 执行**」的活例就在这条树上跑着。
+**活样板：stage machine 契约 v1 驱动 DEM-007（现役至 stage5·第一活例）**——树内 `ipd-state.json`：`current_stage: 5`，**今日 stage1→5 五段过门全链**（PRD/DESIGNING/实现/门签/判据真跑 **26/26**）——history 每 step 带 signer+assertions（如 stage1→2 m-cpo 签·断言 prd_version_signed 等）；它头上的 stage-order/gate-criteria/state-ledger 三件契约就是 N1 产物（现扩至 12 件契约族）。007 树已挂 `tree-registry.json`（TR-01 形·cos_open_anchor=5ae931592·COS 单写者）——「**OS 持契约、daemon 执行、树挂册可查**」的活例就在这条树上跑着。
 
 ## 新人三问
 
@@ -105,4 +105,4 @@
 
 - 活体实勘：ssh 河源 R-HY（ss/curl healthz/契约快照位 ls/ps·2026-12-08 晨）
 - 卷面：030 任务书（00:17 生效）·C 档评估卷 v1.0·500d71957/24bc53767 两评估卷·node-status-dem030-n1.jsonl（N1 收口 00:42）·ipd-state.json
-- 本篇=入门卷 2.0.0（2026-12-08 新定位标准批·模板卷——①产品设计②代码地图③深度研究三件事导航形）
+- 本篇=入门卷 2.1.0（2026-12-08 13:58 批对表·新定位标准模板卷——①产品设计②代码地图③深度研究三件事导航形；N2-N6 图景列如实注·只写真落地件）
