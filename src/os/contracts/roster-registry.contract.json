@@ -18,7 +18,7 @@
   "clauses": [
     {
       "id": "RR-01",
-      "text": "双层落位形：契约件（本卷）＋活投影 src/os/state/roster.jsonl（八字段：id/kind/lifecycle/plane/instances_count/supply_track/anchors/updated_at）——活投影=OS 机械面（读 roster.json+三源实拉刷新）·编制结构权威面=docs/registry/employee-roster.json（CHO 单席写权）·岗位语义真源=source-agents 八件套。",
+      "text": "双层落位形：契约件（本卷）＋活投影 src/os/state/roster.jsonl（必备八字段：id/kind/lifecycle/plane/instances_count/supply_track/anchors/updated_at＋aliases 扩展键〔正名挂卡·CHO 认签 76492295a 修注勘正 2026-12-08〕）——活投影=OS 机械面（读 roster.json+三源实拉刷新）·编制结构权威面=docs/registry/employee-roster.json（CHO 单席写权）·岗位语义真源=source-agents 八件套。",
       "source": [{ "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cho-cao-roster-registry-20261208.md", "anchor": "§一 三权威位表" }, { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cto-roster-registry-20261208.md", "anchor": "§一 落位（契约与状态分离）" }],
       "machine_check": "roster.jsonl 逐行八字段 schema 校验+JSONL append 式刷新可解析"
     },
