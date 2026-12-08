@@ -1,0 +1,38 @@
+{
+  "contract_id": "TCOS-CONTRACT-CLOSEOUT-CHECK-V1",
+  "face": "closeout-check",
+  "title": "收口对表契约（节点收口机械对表·校验过发验收提示单·销账仍唯 COS）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB6（m-coo 自产·2026-12-08·料源=coo-c-tier-exec-rules §二#5 直取）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-c1-batch1.json CB6",
+  "acceptance": "CTO 复核签+CAO 会签签（红线双签）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁留席条款：本契约=机械对表+提示单·验收语义面（亲读锚/负路径案判「过不过」）与销账权（COS 三权）永不入 OS——对表绿≠验收过·验收=COS 亲读",
+  "extracted_from": [
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "sha256_16": "35107aa4fca20ce3", "anchors": ["§二#5 收口节奏行", "§三 D-39 相容行"] },
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/node-status.jsonl", "sha256_16": "（落卷时现算）", "anchors": ["C2 evidence 残留案（status=done∧evidence 旧值=机械可查缺陷实锚）"] }
+  ],
+  "clauses": [
+    {
+      "id": "COC-01",
+      "gate": "收口对表（三字段齐）",
+      "text": "节点收口机械对表：status=done ∧ status_evidence 非空（且非「候…」占位形）∧ status_updated_at 非空且为现查形——任一缺=收口缺陷告警（C2 残留案实锚：status=done 而 evidence 旧值残留·机械可查人工目检漏）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#5" }],
+      "machine_check": "∀done item：evidence 非空∧非「候」前缀∧updated_at 可解析——缺项=告警单具名到件"
+    },
+    {
+      "id": "COC-02",
+      "gate": "树收口前提（全件终态）",
+      "text": "树收口票前提机械核：树内 items[] 全部 status∈{done,accepted} ∧ dispensed_items[] 分流项全有归属单（B5 树收口核）——任一未达=树收口缺陷告警（收口票不得签出）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#5 校验过发验收提示单" }],
+      "machine_check": "树聚合校验（∀items 终态∧分流归属单齐）→过=发 COS 验收提示单·不过=缺陷告警单"
+    },
+    {
+      "id": "COC-03",
+      "gate": "销账权界（唯 COS）",
+      "text": "机械对表绿≠销账：销账唯 COS（三权不随迁·D-39）·台账销账必附树指针（树协议纪律）——OS 面台账读数为只读投影·写面零触。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#7 销账仍 COS+§三红线" }],
+      "machine_check": "OS 侧台账访问=只读断言（写操作零白名单）·销账动作源=COS 会话断言"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "contract_id": "TCOS-CONTRACT-TREESPLIT-GATE-V1",
+  "face": "treesplit-gate",
+  "title": "拆树 schema 门契约（拆树合格三件齐机械门·门只告警不阻塞·放行权留 COS）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB5（m-coo 自产·2026-12-08·料源=coo-c-tier-exec-rules §二#3 直取）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-c1-batch1.json CB5",
+  "acceptance": "CTO 复核签+CAO 会签签（红线双签）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁留席条款：本契约=机械校验+告警·拆树判断与联署权（D-27 COS+COO）永不入 OS——门绿灯不等于授权·派工令生效仍走 COS+COO 联署",
+  "extracted_from": [
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "sha256_16": "35107aa4fca20ce3", "anchors": ["§二#3 派工正形行", "§三 D-27 相容行"] },
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261206-second-round-sg-construction/tree-op.json", "sha256_16": "（落卷时现算）", "anchors": ["拆树三件齐现役样形（dispensed_items[]/items[].status 初值/node-status）"] },
+    { "path": "docs/memory/open-items-ledger.md", "sha256_16": "（台账行号锚·B5 拆树规范 79b20fffa+12-07 节点账补建 2838e176e 案）", "anchors": ["拆树缺 status 面实锚案"] }
+  ],
+  "clauses": [
+    {
+      "id": "TSG-01",
+      "gate": "拆树合格门（三件齐）",
+      "text": "tree-op.json 拆树合格判据三件齐：①items[] 每条含 dispensed 分流字段或全树 dispensed_items[] 字段在（B5 规范 79b20fffa）②items[].status 初值在（pending/in_progress/done/dispatched/blocked 任一·禁 null）③node-status.jsonl 镜像文件存在且逐节点一行（id/status/evidence/updated_at/owner 五键）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#3" }],
+      "machine_check": "json parse tree-op：∀items[].status!=null ∧ dispensed_items[] 键在 ∧ node-status.jsonl 存在 ∧ 逐行五键齐——任一缺=缺项告警（门红）"
+    },
+    {
+      "id": "TSG-02",
+      "gate": "门语义（告警不阻塞）",
+      "text": "门只告警不阻塞：门红（缺项）→告警单发 COS+COO（缺项清单具名）·不拦截树落卷与投递——放行权=COS（急件可放行后补件·补件时限随告警单）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#3 风险栏「门只告警不阻塞·放行权留 COS」" }],
+      "machine_check": "门红时产告警单（tree_id+缺项列表+时戳）投 COS/COO·无阻断行为断言（树文件照落）"
+    },
+    {
+      "id": "TSG-03",
+      "gate": "批次投递完整性（拆树后督辦机械腿）",
+      "text": "批次投递后逐件验拾取态：每件投递（SendMessage/tmux）后机械校验拾取证据（node-status status 变更/收卷回执）·未拾取超 30min=断链告警（与 CB1 断链判族衔接）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#3 收益栏「批次投递完整性机械检查」" }],
+      "machine_check": "投递时戳起 30min 窗内 node-status/done 回执零变更=断链告警单（具名到件）"
+    },
+    {
+      "id": "TSG-04",
+      "gate": "依赖即门槛校验",
+      "text": "续派合法性机械校验：item 开工前提=其 depends[] 全部 status∈{done,accepted}——依赖未清即开=顺序违例告警（零候门间隙语义·收卷即开由机械提示）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二#5 依赖即门槛机械化" }],
+      "machine_check": "∀开工 item：depends[] 逐项 status∈{done,accepted}·违例=告警单"
+    }
+  ]
+}
