@@ -70,7 +70,13 @@
       "seat_clause": "扩容/处置裁决归席（COS 分诊+CFO 成本面）·拍面只报计数与锚；BOD=知情位非裁决位（D-39）"
     }
   ],
-  "cao_review_addendum_pending": "LP-06 补条（2026-12-08 CTO 裁准入·两修正：阈 env/card 可覆+BOD=知情位）候 CAO 追签",
+  "cao_review_addendum": {
+    "reviewed_by": "m-cao",
+    "reviewed_at": "2026-12-08T11:42:18+0800",
+    "target_clause": "LP-06",
+    "review_ref": "追签四项（对 LP-06 补条·改文重签流程）——①裁留席：seat_clause 在（扩容/处置裁决归席 COS 分诊+CFO 成本面·拍面只报计数与锚·BOD=知情位非裁决位 D-39 同构）✓②生效链：阈 36=承录默认（BOD §一八四 扩容线源锚）·env TRICO_OS_LP06_THRESHOLD/card 可覆——**兜底三律形合规**（代码默认不覆盖显式配置·禁码内硬编码照 CEO 12-07 训话；CEO 现役指令值=3 由 env/card 供值·两值并存=默认/现役分层正形）✓③治理本体零冲突：兜底三律（fallback-configurable CEO 训话条）同源／BOD-Chain-Watch 撤拍后收编=监控面补位（monitoring-green 族互补·healthz 活性不盲此面）✓④schema：6 clauses·LP-06 全字段（probe/text/machine_check/seat_clause/source）·addendum_pending 字段正名本块 ✓——CONFIRM 追签",
+    "gate": "红线②双签制度化合规审查（CB1+LP-06 改文重签）"
+  },
   "cao_review": {
     "reviewed_by": "m-cao",
     "reviewed_at": "2026-12-08T10:20:30+0800",
