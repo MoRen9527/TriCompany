@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-08T11:49:00+0800",
+  "updated_at": "2026-12-08T23:04:00+08:00",
   "trees": [
     {
       "tree_id": "20261207-dem007-ipd-gate",
@@ -23,6 +23,20 @@
       "status": "active",
       "registered_at": "2026-12-08T11:49:00+0800",
       "note": "TR-01 注册（CEO 11:37 令 (d) 007 树挂注册表·COS 单写者）"
+    },
+    {
+      "tree_id": "20261208-007-stage6-redteam",
+      "charter_ref": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-007-stage6-redteam-20261208.md（COO 派工令 3916bb454·COS 授权开工）",
+      "week_plane_dir": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/",
+      "face": "m-face(sg TriMMC)+r-face(本机 TriMLC/TriRLC+河源 TriRMC)",
+      "nodes_reg": [
+        "node-status-007-stage6-redteam.jsonl"
+      ],
+      "cos_open_anchor": "3916bb454",
+      "cos_close_anchor": null,
+      "status": "active",
+      "registered_at": "2026-12-08T23:04:00+08:00",
+      "note": "TR-01 挂载·007 stage6 跨域 REDTEAM·禁双树同工"
     }
   ]
 }
