@@ -1,0 +1,70 @@
+{
+  "contract_id": "TCOS-CONTRACT-ACCEPTANCE-ANCHOR-TEMPLATE-V1",
+  "face": "acceptance-anchor-template",
+  "title": "验收锚模板契约（三类交付物锚类型清单+完整性检查+模板豁免出口·锚深浅留席）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB4（m-cpo 自产·2026-12-08·料源=cpo-c-tier-product-rules §一 R2 直取）",
+  "dispatch_order": "2026-W50/trees/20261208-dem030-c1-batch1（COO 拆树 4665ab016）CB4",
+  "acceptance": "CTO 复核签+CAO 会签签（红线双签）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁留席条款：本契约=查锚「有没有」（类型清单覆盖+完整性机械判）·锚「严不严」（断言深浅/走查质量/负路径案设计强度）=手艺活留席永不入 OS——如实定界：查表绿≠验收严·严=席亲判",
+  "extracted_from": [
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "sha256_16": "a96b3eae0d072e73", "anchors": ["§一 R2 四栏行", "§三 首批序 R2 行"] }
+  ],
+  "anchor_templates": [
+    {
+      "delivery_type": "ui-delivery",
+      "label": "UI 交付",
+      "required_anchors": [
+        { "id": "UIA-1", "name": "非作者手测", "desc": "交付物由非作者席位实机手测（作者自测=不计数）" },
+        { "id": "UIA-2", "name": "首启链冒烟", "desc": "jsdom/真环境首启链冒烟（首启 UX 全盲防线·第四型跨刷新持久案含）" },
+        { "id": "UIA-3", "name": "新端点真链路案", "desc": "新增端点须真链路验证案（构建绿≠运行时通）" }
+      ],
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R2 上 OS 形行（UI 交付清单）" }]
+    },
+    {
+      "delivery_type": "prd-delivery",
+      "label": "PRD 交付",
+      "required_anchors": [
+        { "id": "PRA-1", "name": "可机械判断言", "desc": "每验收条附机械可判断言（拒绝印象判·dp021 形）" },
+        { "id": "PRA-2", "name": "负路径案", "desc": "毒化输入→拒负路径案（防「修旧卷新卷复现」dp018 型·生成件防复现红线）" }
+      ],
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R2 上 OS 形行（PRD 交付清单）" }]
+    },
+    {
+      "delivery_type": "deploy-delivery",
+      "label": "部署交付",
+      "required_anchors": [
+        { "id": "DEA-1", "name": "值面探针", "desc": "目标变更值面探针（healthz 绿≠配置生效·完工锚=值面读数）" },
+        { "id": "DEA-2", "name": "回滚锚", "desc": "回滚方案与锚（revert commit/前镜像·不可逆操作护栏）" }
+      ],
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R2 上 OS 形行（部署交付清单）" }]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "AAT-01",
+      "gate": "锚类型清单强制",
+      "text": "交付卷必按 delivery_type 附对应 required_anchors 全类锚——缺任一类=锚完整性缺陷打回（机械判·不靠走查自觉）。",
+      "machine_check": "交付卷锚清单⊆模板 required_anchors 全集断言（缺类=打回单具名缺哪类）"
+    },
+    {
+      "id": "AAT-02",
+      "gate": "验收件不进生产位核",
+      "text": "验收/探针产物落点=探针目录·进生产落点=打回（「只是验收」不豁免定形纪律）。",
+      "machine_check": "锚产物路径前缀断言（生产落点前缀=红）"
+    },
+    {
+      "id": "AAT-03",
+      "gate": "模板豁免出口",
+      "text": "特殊交付物可申请模板豁免（豁免须附理由+审批席签）——豁免=显式走口·禁静默缺锚（静默缺=打回·与漏报毒于误报同构）。",
+      "machine_check": "豁免卷=reason 非空∧审批签在→豁免登记；无豁免登记∧锚缺类=打回"
+    },
+    {
+      "id": "AAT-04",
+      "gate": "锚深浅留席（裁留席红线条款）",
+      "text": "OS 只查锚「有没有」（AAT-01..03 机械面）·锚「严不严」（断言强度/走查深度/负路径案设计质量）=手艺活留席（STE/FSD/PM 各自域亲判）——如实定界句：查表绿≠验收严。",
+      "machine_check": "OS 面零「锚质量评分」写权限断言（质量判定动作源=席位会话）"
+    }
+  ]
+}

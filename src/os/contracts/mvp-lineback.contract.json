@@ -1,0 +1,52 @@
+{
+  "contract_id": "TCOS-CONTRACT-MVP-LINEBACK-V1",
+  "face": "mvp-lineback",
+  "title": "MVP 划线回对表契约（核心原始需求不划出首版·缺行机械打回·逐条判留 CPO 席）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C 档批 1 CB3（m-cpo 自产·2026-12-08·料源=cpo-c-tier-product-rules §一 R4 直取）",
+  "dispatch_order": "2026-W50/trees/20261208-dem030-c1-batch1（COO 拆树 4665ab016）CB3",
+  "acceptance": "CTO 复核签+CAO 会签签（红线双签）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁留席条款：本契约=机械查表齐不齐（行存在/字段非空/sha 对表）·回对表逐条判（划得对不对=核心需求是否被错误划出）=产品判断永不入 OS——查表绿≠划线对·判=CPO 亲裁",
+  "extracted_from": [
+    { "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "sha256_16": "a96b3eae0d072e73", "anchors": ["§一 R4 四栏行", "§三 首批序 R4 行"] },
+    { "path": "TriCompany/docs/workflow/engineering-disciplines.md", "sha256_16": "（落卷时现算）", "anchors": ["MVP 划线纪律条（核心原始需求不得划出首版·划线须对 CEO 原始令逐条回对）"] }
+  ],
+  "clauses": [
+    {
+      "id": "MLB-01",
+      "gate": "回对表强制附卷",
+      "text": "每份 MVP 定义（PRD 首版划线段/任务书 MVP 边界段）必附「CEO 原始令逐条回对表」——表随卷·无表=MVP 定义机械打回（缺表=缺行同罪）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 上 OS 形行" }],
+      "machine_check": "MVP 定义卷内回对表存在性断言（缺=打回单具名到卷）"
+    },
+    {
+      "id": "MLB-02",
+      "gate": "回对行六字段齐（N1 同形）",
+      "text": "回对表逐行必含六字段：id（CEO 令条目号）+text（原始令原文摘录）+source path（令源卷路径）+anchor（锚节号）+sha256_16（令源卷哈希对表）+machine_check（本行核对方式）——任一缺/空=该行缺失判（缺行=机械打回）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 上 OS 形行" }],
+      "machine_check": "∀行：六字段非空∧sha256_16 与 source path 实算对表——缺项=打回单逐行具名"
+    },
+    {
+      "id": "MLB-03",
+      "gate": "划线对表完整（无令外遗漏行）",
+      "text": "CEO 原始令条目数==回对表行数（逐条回对·禁抽样）——行数<令条目数=有令未回对=机械打回（抽样回对=对表不完整·同罪）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 现状行（划线须对 CEO 原始令逐条回对）" }],
+      "machine_check": "回对表行数==令条目清单数（清单=令源卷锚节枚举）·差值>0=打回单具名差额"
+    },
+    {
+      "id": "MLB-04",
+      "gate": "P2 销项超期列报",
+      "text": "P2 项被形态取代后超期未销账（超期阈值=两个周评审周期）→OS 面列报提醒（列报=只读投影·催办非裁）——销项动作仍归产品线评审程序（OS 不代销）。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 上 OS 形行（P2 被形态取代项及时销项提醒）" }],
+      "machine_check": "P2 项 inactivated_at+2×评审周期<now ∧状态未销→列报表生成（只读）"
+    },
+    {
+      "id": "MLB-05",
+      "gate": "逐条判留席（裁留席红线条款）",
+      "text": "OS 只查表齐不齐（MLB-01..04 机械面）·回对表逐条判（该令条是否被正确划出/划线理由是否成立）=产品判断留 CPO 席——查表绿≠划线对·打回单与通过单均须 CPO 亲签方生效。",
+      "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R4 收益行+§三红线（判断=本席活）" }],
+      "machine_check": "OS 面零「划线判定」写权限断言（判定动作源=CPO 会话亲签）"
+    }
+  ]
+}
