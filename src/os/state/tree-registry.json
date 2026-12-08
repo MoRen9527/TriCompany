@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-08T11:49:00+0800",
+  "trees": [
+    {
+      "tree_id": "20261207-dem007-ipd-gate",
+      "charter_ref": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md（030 任务书·CEO 00:17 批生效）+DEM-007 复建（030 N1 收口触发）",
+      "week_plane_dir": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/",
+      "face": "M-local+sg-duty",
+      "lines": [
+        "DEM-007 IPD 复建（stage4 CODING·时序锁内）",
+        "DEM-030 C1 批1（CB1-CB9·八件 done+CB9 影子）",
+        "DEM-030 C2 批2+CB10（CC1-CC5·CC5 影子期）"
+      ],
+      "nodes_reg": [
+        "node-status-dem030-c1-batch1.jsonl",
+        "node-status-dem030-c2-batch2.jsonl",
+        "node-status-dem030-n1.jsonl",
+        "node-status.jsonl"
+      ],
+      "cos_open_anchor": "5ae931592",
+      "cos_close_anchor": null,
+      "status": "active",
+      "registered_at": "2026-12-08T11:49:00+0800",
+      "note": "TR-01 注册（CEO 11:37 令 (d) 007 树挂注册表·COS 单写者）"
+    }
+  ]
+}
