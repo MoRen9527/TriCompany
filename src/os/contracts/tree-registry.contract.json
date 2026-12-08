@@ -1,0 +1,48 @@
+{
+  "contract_id": "TCOS-CONTRACT-TREE-REGISTRY-V1",
+  "face": "tree-registry",
+  "title": "树注册表契约（树开闭 COS 收口门禁·DEM-024 链序机械化·OS 只记与拦不裁）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C1-B1 CB7（m-cos·零码迁抽取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-c1-batch1.json（COO 拆树 4665ab016·CB7/CB8=COS 自领）",
+  "acceptance": "批 1 契约先行（CEO 2026-12-08 10:10:22 批）·红线=双签（CTO 复核+CAO 会签）+裁留席条款自带",
+  "zero_code_migration": true,
+  "source_root_note": "extracted_from 路径=机位 workspace 根（D:/Code/ai）仓名前缀形·sha256_16=写时现算",
+  "extracted_from": [
+    { "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "sha256_16": "00213cbb2e8cfe62", "anchors": ["核心职责 9 任务与树收口（DEM-024·CEO 2026-12-01 22:10 令）·L93 起", "受托与协作面（分派/升级/销账三权保留·销账分面）"] },
+    { "path": "TriCompany/docs/workflow/engineering-disciplines.md", "sha256_16": "3e82678623cb8baa", "anchors": ["D-94 提交形（树文件落卷操作）", "D-27 v10 任务书一等实体两段式读法（册管什么活·树管怎么记）"] },
+    { "path": "TriMetaverse/docs/memory/tree-file-path-convention.md", "sha256_16": "RUNTIME-MIRROR", "anchors": ["tree-op.json/briefs 必须写 operating-records 周目录·禁写仓库根"] }
+  ],
+  "clauses": [
+    {
+      "id": "TR-01",
+      "text": "树注册表字段形：每树一注册条目 {tree_id, charter_ref, week_plane_dir, face, nodes[], cos_open_anchor, cos_close_anchor, status}——注册时点=树协议首节点（任务书挂周平面）·注册写入=COS 单写者（对齐台账单 owner 形·D-53 值席销账权条款同构）。",
+      "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "核心职责 9" }, { "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "anchor": "§四 写序细则（单写者直写）·L41" }],
+      "machine_check": "注册条目 schema 八字段形校验+cos_open_anchor 为 git commit hash 形（7-10 hex 可机械验）"
+    },
+    {
+      "id": "TR-02",
+      "text": "开工门禁：无 cos_open_anchor 的树=不可开工（机械拦截）——DEM-024 链序第一环「COS 收口（启）」的机械化投影；拦截动作=报锚（tree_id+缺字段名）路由 COS。",
+      "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "核心职责 9（启动与关闭均经 COS）" }],
+      "machine_check": "开工动作前置查注册表 cos_open_anchor 非空·空=拒并报锚"
+    },
+    {
+      "id": "TR-03",
+      "text": "关树门禁：无 COS 收口（关）记录+销账验证锚=不可关树、不可销账（禁裸销）——DEM-024 链序末环「COS 收口（关·销账）」机械化投影；树协议阶段 6 验收销账=BOD 面（销账分面条款照旧不入本契约改写）。",
+      "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "核心职责 9+受托与协作面（销账分面：LG 台账销账=本席·树协议阶段 6 验收销账=BOD）" }],
+      "machine_check": "关树动作前置查 cos_close_anchor 非空且对应台账销账行含验证锚（commit hash/树指针可机械核）"
+    },
+    {
+      "id": "TR-04",
+      "text": "树指针投影：台账销账行必附树指针（tree_id→注册表条目机械可查）——「销账必附验证锚·禁裸销」的树域延伸；注册表与台账两面对表=机械 diff job（C 档批 3 承载）。",
+      "source": [{ "path": "TriMetaverse/docs/memory/open-items-ledger.md", "anchor": "销账必附验证锚·禁裸销（现役台账行实锚）" }],
+      "machine_check": "台账销账行缺树指针字段=机械列报（缺锚清单）"
+    },
+    {
+      "id": "TR-05",
+      "text": "裁留席条款（红线）：注册表只记与拦——是否开工/关树/销账的裁决=COS 席（D-39 裁决分级不随迁·D-27 拆树权=COO 不随迁）；本契约零裁决语义字段；规则变更走任务书生效链（CEO 保留面）不静默改。",
+      "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "受托与协作面（分派/升级/销账三权保留）" }],
+      "machine_check": "契约文本含本条款（presence check·红线四条之②③照 COO 守形）"
+    }
+  ]
+}

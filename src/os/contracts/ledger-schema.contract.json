@@ -1,0 +1,48 @@
+{
+  "contract_id": "TCOS-CONTRACT-LEDGER-SCHEMA-V1",
+  "face": "ledger-schema",
+  "title": "账本 schema 统一契约（LG 台账字段形+销账验证锚+真源镜像对表·OS 严格只读投影）",
+  "version": "1.0",
+  "generated_by": "DEM-030 C1-B1 CB8（m-cos·零码迁抽取·2026-12-08）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-c1-batch1.json（COO 拆树 4665ab016·CB7/CB8=COS 自领）",
+  "acceptance": "批 1 契约先行（CEO 2026-12-08 10:10:22 批）·红线=双签（CTO 复核+CAO 会签）+裁留席条款自带",
+  "zero_code_migration": true,
+  "source_root_note": "extracted_from 路径=机位 workspace 根（D:/Code/ai）仓名前缀形·sha256_16=写时现算",
+  "extracted_from": [
+    { "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "sha256_16": "8e509a045a3544a6", "anchors": ["§二 台账条目类型（LG-XXX/M-XXX 两族）·L18-19", "§三 记录字段（销账记录=完成时间+结果+证据引用）·L29", "§四 写序细则（真源唯一权威写点+写时镜像快照缓存）·L36/L41", "§五 销账规则（完成即销账附证据引用·不溯及既往）·L43-47" ] },
+    { "path": "TriCompany/docs/workflow/engineering-disciplines.md", "sha256_16": "3e82678623cb8baa", "anchors": ["状态条机械合同（M-001·五字段）·L762-766", "D-47 信面落款机械合同（时戳=现查原值禁手打）"] },
+    { "path": "TriMetaverse/docs/memory/open-items-ledger.md", "sha256_16": "19b586513207e33e", "anchors": "现役台账全卷（2548 行现势·写时镜像=.fade/hub-snapshots/ledger-mirror.md）" }
+  ],
+  "clauses": [
+    {
+      "id": "LS-01",
+      "text": "台账行字段形：状态条/巡检行五字段机械合同（M-001 投影）=①date 现查原样粘贴（UTC Z 后缀 +8）②无读数不报时③联审运行证据④水位自估⑤末次活动时刻——行级 schema 校验即按此五字段；LG-XXX=挂账事项（建账→销账/冻结）·M-XXX=元项（长期生效不销账）。",
+      "source": [{ "path": "TriCompany/docs/workflow/engineering-disciplines.md", "anchor": "M-001 段 L762" }, { "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "anchor": "§二 L18-19" }],
+      "machine_check": "行 schema 五字段 presence 校验+时戳形匹配（UTC Z 或 +08 形·禁模糊时点——FUZZY-TS 闸同形）"
+    },
+    {
+      "id": "LS-02",
+      "text": "销账验证锚 schema：销账行必附 {完成时间+结果+证据引用}，证据引用=机械可核锚（commit hash/树指针/文件路径·三者居一即可机械验证）；裸销（无锚）=机械拒账列报；不溯及既往（销账后不追改历史条目）。",
+      "source": [{ "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "anchor": "§三 L29+§五 L43-47" }],
+      "machine_check": "销账行证据引用字段 hash/路径形机械验证（hash 可对表·路径可存在性探）"
+    },
+    {
+      "id": "LS-03",
+      "text": "真源与镜像对表：真源=TriMetaverse/docs/memory/open-items-ledger.md（唯一权威写点·COS 单写者）；写时镜像=.fade/hub-snapshots/ledger-mirror.md（快照缓存·非权威·禁止其上发展权威内容——LG-086 写序细则条款照录）；两面对表=机械 diff（行数+尾行 hash）·分叉即报 COS。",
+      "source": [{ "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "anchor": "§四 写序细则 L41（LG-086 分裂根因条款）" }],
+      "machine_check": "两文件行数等+尾行 hash 等（不等=分叉报锚）"
+    },
+    {
+      "id": "LS-04",
+      "text": "OS 只读投影边界：OS 持账本读数投影（open-items 挂账态可查·CEO/C-level 一查即得）——治理动作（挂账/销账/督办结论）=COS 手写·OS 严格只读投影·写面唯 COS（越写面=违三权·红线）；台账治理规则本体=hub-ledger-governance.md（本契约=其 schema 声明形·零改写治理规则本体）。",
+      "source": [{ "path": "TriCompany/docs/workflow/hub-ledger-governance.md", "anchor": "全卷（治理规则本体）" }, { "path": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/coo-c-tier-exec-rules-20261208.md", "anchor": "§二 #7（OS 严格只读投影·写面唯 COS）" }],
+      "machine_check": "OS 侧账本接口无写方法（只读面 presence·schema 校验只报不写）"
+    },
+    {
+      "id": "LS-05",
+      "text": "裁留席条款（红线）：挂账/销账/督办结论=COS 席裁决（D-39 不随迁）；本契约零裁决语义字段；规则变更走任务书生效链不静默改；双签入册（CTO 复核+CAO 会签）。",
+      "source": [{ "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "受托与协作面（销账三权分面）" }],
+      "machine_check": "契约文本含本条款（presence check·红线四条之②③照 COO 守形）"
+    }
+  ]
+}
