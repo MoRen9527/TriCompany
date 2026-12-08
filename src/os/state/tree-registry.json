@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-08T23:19:59+08:00",
+  "updated_at": "2026-12-08T23:25:23+08:00",
   "trees": [
     {
       "tree_id": "20261207-dem007-ipd-gate",
@@ -38,6 +38,20 @@
       "registered_at": "2026-12-08T23:04:00+08:00",
       "note": "RT1-RT4 全 done·journal receipt 6→7 @2026-12-08T15:17:47Z·销账验证锚=721d759af+redteam-report de35089d0",
       "closed_at": "2026-12-08T23:19:59+08:00"
+    },
+    {
+      "tree_id": "20261208-007-stage7-qa",
+      "charter_ref": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-007-stage7-qa-20261208.md（COO 派工令 63dfc042f·COS 授权开工）",
+      "week_plane_dir": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/",
+      "face": "m-face(sg TriMMC)+r-face(本机 TriMLC/TriRLC+河源 TriRMC)",
+      "nodes_reg": [
+        "node-status-007-stage7-qa.jsonl"
+      ],
+      "cos_open_anchor": "63dfc042f",
+      "cos_close_anchor": null,
+      "status": "active",
+      "registered_at": "2026-12-08T23:25:23+08:00",
+      "note": "TR-01 挂载·007 stage7 QA·CI push tag=CEO 保留面候 SDE 窗"
     }
   ]
 }
