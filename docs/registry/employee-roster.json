@@ -1,7 +1,7 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "company": "TriCompany",
-  "rosterDate": "2026-11-06",
+  "rosterDate": "2026-12-08",
   "totalEmployees": 14,
   "employees": [
     {
@@ -210,7 +210,12 @@
       "segment": "服务域 sg 值班位实例（m-duty-*）",
       "semantics": "任务书执行班语义",
       "scorable": "其行为归本席 scorable 但执行班职能不混入本席编制正文",
-      "note": "duty 位系实例非编制·不入 employees 数组·headcount 14 恒定"
+      "note": "duty 位系实例非编制·不入 employees 数组·headcount 14 恒定·实例字段 v1.2.2 铸入（CEO 11:38 铸窗令·拟稿卷 4de84f607/49ddc7061）",
+      "instances": [],
+      "mutualCover": {
+        "model": "1编制N实例·实例互备不顶编制",
+        "note": "实例增减零编制变更（headcount 14 恒定）·实例面扩缩不升 BOD；实例转正为编制席=T1 类升 BOD+BusinessStrategy 协同；instances[] 初始化=活体现探后 CHO 笔补（拟稿卷 §二·不预填）"
+      }
     },
     "g4BatchAnchor": {
       "sourceChain": "TC e9ef08f..f908e4e 13席+CHO 486f880",
