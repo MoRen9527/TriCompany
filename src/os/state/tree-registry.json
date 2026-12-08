@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-08T23:25:23+08:00",
+  "updated_at": "2026-12-09T01:47:58+08:00",
   "trees": [
     {
       "tree_id": "20261207-dem007-ipd-gate",
@@ -52,6 +52,24 @@
       "status": "active",
       "registered_at": "2026-12-08T23:25:23+08:00",
       "note": "TR-01 挂载·007 stage7 QA·CI push tag=CEO 保留面候 SDE 窗"
+    },
+    {
+      "tree_id": "20261208-dem030-tcos-migrate",
+      "charter_ref": "TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261208-dem030-tcos-migrate/cos-tcos-migrate-charter-20261208.md（TCOS 迁移 M-SG 任务书·CEO 21:36:59 批生效）",
+      "week_plane_dir": "docs/workflow/operating-records/2026-W50/trees/20261208-dem030-tcos-migrate/",
+      "face": "sg(TCOS 8714)+hy(TriRMC 8710)+local(配合)",
+      "lines": [
+        "TCOS 迁移一期 TM1-TM6（七步为基·六节点形）"
+      ],
+      "nodes_reg": [
+        "（树开工早于 registry 落地·卷=sde-tm*-checkpoint-20261208.md 五卷+sde-tm6-closeout-readout-20261209.md）"
+      ],
+      "cos_open_anchor": "4d4ec5190",
+      "cos_close_anchor": "2e2fde6f0",
+      "status": "closed",
+      "registered_at": "2026-12-09T01:49:00+08:00",
+      "note": "TR-01 补注册（树开工 12-08 21:36 早于 registry 落地 23:04·COS 单写者补条）·销账验证锚=19789e5ae（TM6 读数包·四锚 4/4+活体复验零漂+五 TM 卷锚全链）·迁移链证据=task-1796740248697-1/elapsed 7768ms/RC=0",
+      "closed_at": "2026-12-09T01:49:00+08:00"
     }
   ]
 }
