@@ -28,19 +28,28 @@
 
 ## §二 ①产品设计怎么做（现役架构＋030 蓝图＋C 档图景）
 
-### 协作流程一图流（2026-12-08 as-built·实线=现役·虚线=图景·拍=独立哨兵）
+### 协作流程一图流（2026-12-08 as-built·嵌套包含形：编排⊃流水线⊃挂接工序·实线=现役·虚线=手工/图景·拍=独立哨兵）
 
 ```mermaid
 flowchart TB
-  subgraph LIVE[现役实线链（今天真在跑）]
-    A["需求说明书<br/>（需求评审批产件）"] --> B["IPD stage machine<br/>stage1 DISCOVERY 起·段序推进"]
-    B -->|"编排（典型入口链）"| C["TCOS 编排层（8714）<br/>五问：有谁/活从哪来/派给谁/干到哪/有没有超时<br/>持 contracts/ 12 件契约 + roster + tree-registry"]
-    C -->|"执行器经桥（dispatch-proxy/trilc-executor）"| D["TriRMC（河源 8710）<br/>agents 端点"]
-    D --> E["dsh headless 会话执行<br/>030 契约 v1 驱动<br/>（今日 007 stage1→5 实录）"]
-    E -->|"段读数/journal 回"| F["IPD 验门（gate-criteria）"]
-    F -->|"过门→下一段"| B
-    B -.->|"IPD 中段产物·任务书（现役手工形）"| G["fade-008 承接段<br/>任务书挂周平面<br/>tree-registry 注册·COS 开锚 5ae931592<br/>自动拾取=N2 候施工"]
+  A["需求说明书（需求评审批产件）"] -->|"从外框进入·编排层接单"| TCOS
+
+  subgraph TCOS["TCOS 编排层（8714）·五问：有谁/活从哪来/派给谁/干到哪/有没有超时·持 contracts/ 12 件契约+roster+tree-registry"]
+    subgraph IPD["IPD 十段流水线（stage machine 契约驱动）"]
+      S1["stage1 DISCOVERY"] --> SM["stage2…stage9（DESIGNING/实现/门签…）"]
+      SM --> S10["stage10 DELIVERY"]
+      SM -.->|"stage2/3 产出 PRD+实施方案后（现役手工形）"| F8
+      subgraph F8["fade-008 承接段（流水线中段的一道挂接工序）"]
+        F8N["生成任务书挂周平面<br/>tree-registry 注册·COS 开锚 5ae931592<br/>自动拾取=N2 候施工"]
+      end
+    end
+    GATE["OS 验门（gate-criteria）"]
   end
+
+  TCOS ==>|"执行手脚在外（执行器经桥 dispatch-proxy/trilc-executor）·编排归 OS·执行归面域"| C["TriRMC（河源 8710）<br/>agents 端点"]
+  C --> D["dsh headless 会话执行<br/>030 契约 v1 驱动<br/>（今日 007 stage1→5 实录）"]
+  D -->|"段读数/journal 回流"| GATE
+  GATE -->|"IPD 下一段"| IPD
 
   subgraph PROBE[宿主级拍（独立哨兵·不属任何 daemon）]
     P["TCOS-Liveness-Probes<br/>LP-01 树停滞阈 5min / LP-06 cron 阈 3<br/>部署位 .fade/os-probes/"]
@@ -64,7 +73,7 @@ flowchart TB
 | TriMLC | 本地 | 8713 | 图景·候扇出批 |
 | TCOS | 河源（与 TriRMC 同机·过渡态） | 8714 | **实线在跑** |
 
-**图例（大白话）**：**实线=今天真在跑的**；**虚线=030 计划里要接的**（未连接·N2-N6 候施工）；**拍=独立哨兵**——不属于任何 daemon，daemon 全停它照样拍（CON-01 立宪·已实证：河源 OS 停拍仍走）。
+**图例（大白话·嵌套包含形）**：**外框（TCOS）=编排层管全局**；**中框（IPD）=编排层里的一条流水线**；**小框（fade-008）=流水线中段的一道挂接工序**；**框外的（TriRMC/dsh）=干活的引擎**——编排归 OS·执行归面域；**拍=独立哨兵**——不属于任何 daemon，daemon 全停它照样拍（CON-01 立宪·已实证：河源 OS 停拍仍走）；**实线=今天真在跑的**；**虚线=现役手工形挂接或 030 计划里要接的**（未连接·候施工）。
 
 **as-built 注（CEO 19:27 入口链勘正随录）**：主入口=需求评审批产件（需求说明书）→ IPD stage machine stage1 DISCOVERY 起——这是 OS 编排的典型入口；「任务书挂周平面→自动拾取」=IPD 中段产物经 fade-008 的挂接件（现役手工形·自动拾取=N2 候施工），不是流程入口。**历史形保留注**：007 复建（今晨）确系任务书驱动触发（N1 收口→复建令）——历史形如实存照，与上图主入口并存不混。
 
