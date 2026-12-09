@@ -1,0 +1,34 @@
+{
+  "contract_id": "TCOS-CONTRACT-CHAIN-STAGE-ORDER-V1",
+  "face": "chain-stage-order",
+  "title": "fade-001 链段驱动契约（SO-02 链十段固定硬序上收 OS 编排语义层·N3a 构造件·实例执行留面域）",
+  "version": "1.0",
+  "generated_by": "N3a 施工（m-duty-fsd sg·2026-12-09·语义正身=TriRMC src/fade001/chain_runner.ts STAGES 表+SO-02 段序·零迁改只读抽取）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-n3n4n5.json N3a",
+  "acceptance": "A-N3 前半（构造+断言件在位·真跑对照=N3b 候）+§三.5/§十.c 护栏（rc.2 在役零变更）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁决留席条款：段序/门形/状态账=编排语义（OS 层承载）·段 CLI 算法与裁决=面域引擎（TriRMC/TriCompany cognition 现役·零收编）",
+  "extracted_from": [
+    {
+      "path": "TriRMC/src/fade001/chain_runner.ts",
+      "sha256_16": "R-SIDE-READ-ONLY（rc.2 在役零变更红线·§十.c）",
+      "anchors": ["STAGES 十段表", "rc_guard fail-closed（段 rc≠0 止链）", "charter 1/2/5 段门（非 pass 止链不 notify）", "chain-journal append-only 形"]
+    },
+    {
+      "path": "src/os/contracts/stage-order.contract.json",
+      "sha256_16": "运行时实算",
+      "anchors": ["SO-02 链十段固定硬序", "SO-03 段推进约束（段 N+1 前置断言=段 N 落卷真值）", "SO-04 段级重跑语义"]
+    }
+  ],
+  "clauses": [
+    {"id": "CSD-01", "text": "链十段固定硬序（SO-02 同源）：preflight→qualify→plan→dce→verify→score→score_skill→close_skill→close→notify_done（禁跳段禁倒序）"},
+    {"id": "CSD-02", "text": "段产物卷名映射：preflight.json/qualify.json/plan.json/dce.json/verify.json/score.json/score-skill.json/close.json/manifest.json/notify_done.json（段 N+1 前置断言=段 N 落卷真值·SO-03）"},
+    {"id": "CSD-03", "text": "redirect 族段（preflight/qualify）=CLI stdout 由驱动器落卷（段表 redirect 标志位）"},
+    {"id": "CSD-04", "text": "rc_guard fail-closed：段 rc≠0=止链（chain_end ok=false+failed_stage·零续段）；进程错=止链"},
+    {"id": "CSD-05", "text": "段门统一形：段产物含 verdict 键→pass 才续（非 pass 止链+不 notify·gate_fail 事件留痕）·inner score.verdict 优先（score 段嵌套形）"},
+    {"id": "CSD-06", "text": "journal 形=chain-journal.jsonl append-only（chain_start/stage_ok/stage_fail/gate_fail/chain_end·逐事件 ts+读数）"},
+    {"id": "CSD-07", "text": "resume 语义：resumeStage=N=段 N 起跑（段 1..N-1 产物真值前置断言·缺=fail 零静默跳段·SO-04 同源）"},
+    {"id": "CSD-08", "text": "spawn 面=段 CLI 经 pythonBin 调 TC cognition 现役（execution 留面域·OS 只持编排语义——cognition 算法零收编）"},
+    {"id": "CSD-09", "text": "双跑对照形：OS 驱动链与 RMC 在役链同输入→run_dir 产物逐件 sha256_16 对表（dual-run assert 件承载·真跑对照=N3b）"}
+  ]
+}
