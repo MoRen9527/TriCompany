@@ -39,6 +39,13 @@
    "id": "SL-01",
    "ledger": "ipd-state.json",
    "text": "IPD 段状态形（<batch>/ipd-state.json）：{project, prd_branch, current_stage, history: [{at, from, to, signer, assertions, artifacts_ref}]}——写面独占=ipd_stage_machine.py save_state（全 cognition 源码 grep 唯一写者实锚·N1a 卷 §三）。",
+   "v11_extension": {
+    "history_entry_extra_fields": ["kind", "reason"],
+    "kind_values": ["advance", "rollback", "replay"],
+    "reason_rule": "非空必填（advance 形=门断言引用可代）",
+    "append_only_rule": "append-only SL-02 照守——回滑不删不改前行条目（前行真值=审计锚永久在卷）",
+    "source": "CTO 梳理卷 §二.3（9d6f15be1·CEO④明签认可）+契约 v1.1 改签稿（93bee95bd）§三"
+   },
    "source": [
     {
      "path": "runtime/cognition/ipd_stage_machine.py",
@@ -106,11 +113,6 @@
     }
    ],
    "machine_check": "同件双拾取第二拾取 no-op 断言"
-  },
-  {
-   "id": "SL-01",
-   "title": "history 条目形 v1.1 扩（kind/reason 两字段·append-only 照守）",
-   "text": "history 条目形 v1.1 扩两字段：kind=advance|rollback|replay（三态·原 advance 单态扩）；reason=非空必填（advance 形=门断言引用可代·rollback/replay 形=人工理由原样）。append-only SL-02 照守——回滑不删不改前行条目（前行真值=审计锚永久在卷）。法源=CTO 梳理卷 §二.3（9d6f15be1·CEO④明签认可）+契约 v1.1 改签稿（93bee95bd）§三。"
   }
  ],
  "v11_change_log": [

@@ -37,6 +37,14 @@
   {
    "id": "TR-01",
    "text": "树注册表字段形：每树一注册条目 {tree_id, charter_ref, week_plane_dir, face, nodes[], cos_open_anchor, cos_close_anchor, status}——注册时点=树协议首节点（任务书挂周平面）·注册写入=COS 单写者（对齐台账单 owner 形·D-53 值席销账权条款同构）。",
+   "v11_extension": {
+    "field_added": "ipd_ref",
+    "optional": true,
+    "ipd_track_rule": "IPD 轨树=必填（缺=registry 校验红）；非 IPD 轨树=缺省零字段（零破坏）",
+    "ipd_ref_shape": "{project, state_file, journal_ref, current_stage, stage_name}",
+    "first_anchor": "DEM-007（ipd-state.json stage1 DISCOVERY 开卷承 1bbfb8ba3）",
+    "source": "CTO 改签稿（93bee95bd）§四"
+   },
    "source": [
     {
      "path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md",
@@ -92,11 +100,6 @@
     }
    ],
    "machine_check": "契约文本含本条款（presence check·红线四条之②③照 COO 守形）"
-  },
-  {
-   "id": "TR-01",
-   "title": "trees[] 条目扩 ipd_ref 可选字段（IPD 轨树必填·非轨零字段零破坏）",
-   "text": "trees[] 条目扩 ipd_ref 可选字段（project/state_file/journal_ref/current_stage/stage_name 直引）：IPD 轨树=必填（缺=registry 校验红）·非 IPD 轨树=缺省零字段（零破坏）。实锚=DEM-007（ipd-state.json stage1 DISCOVERY 开卷承 1bbfb8ba3）。法源=CTO 改签稿（93bee95bd）§四。"
   }
  ],
  "cao_review": {
