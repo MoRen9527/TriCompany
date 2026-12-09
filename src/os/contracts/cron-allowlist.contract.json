@@ -1,0 +1,77 @@
+{
+ "contract_id": "TCOS-CONTRACT-CRON-ALLOWLIST-V1",
+ "face": "cron-allowlist",
+ "title": "cron 命令白名单契约（门形归一·集合面各域自持·OS 零绕门权·M 面缺口补齐施工条款）",
+ "version": "1.0-draft",
+ "generated_by": "DEM-030 N4a（m-cto 主笔·白名单升格契约必选件·评估卷 §四 安全面缺口联动）",
+ "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md §二 N4 行（A-N4 三件锚之三）",
+ "acceptance": "A-N4 三件在链之三；CA-02=施工条款（M 面两域补门·B 档 adapter 联动窗）",
+ "zero_code_migration": false,
+ "zcm_note": "本契约含 CA-02 施工条款（M 面 MMC/RMC routes 补白名单门）——B 档唯一码迁面·量级≈每域 30-60 行门件（对齐 R 面形）·FSD 联动窗施工",
+ "draft_note": "v1.0-draft=候四域对表会校准（R 面代表核门形勘定·M 面代表核施工量级）后升 v1.0 正式稿",
+ "extracted_from": [
+  {
+   "path": "TriRLC src/server/app.ts",
+   "sha256_16": "R面门形勘定引",
+   "anchors": [
+    "TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed（评估卷 §一/§七 勘定·L245-262 白名单+L4264+ cron 路由）",
+    "cronCommandHttpAllowed 每调用现读 process.env=进程内热·env 载体改集合须重启（评估卷 §四 勘正）"
+   ]
+  },
+  {
+   "path": "TriMMC src/cron/routes.ts",
+   "sha256_16": "M面缺口勘定引",
+   "anchors": [
+    "validateCreateInput 只验形不验命令内容=无白名单门（评估卷 §四 安全面缺口如实记）",
+    "TriRMC 同构（共享 agent-core routes 形）"
+   ]
+  }
+ ],
+ "clauses": [
+  {
+   "id": "CA-01",
+   "text": "R 面门形（现役正形·零改）：TriRLC/TriMLC cron HTTP 写入口（POST/PATCH）持 TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed 门——命令串不在集合=403 拒（双入口同拦）；门热读语义=进程内每调用现读 env（非缓存）·白名单集合变更载体=env（改集合须重启 daemon 到新 env——重启面非引擎面·评估卷 §四 勘正语义承录）。本契约零 R 面改动。",
+   "source": [
+    {"path": "TriRLC src/server/app.ts", "anchor": "L245-262+L4264+（评估卷勘定引）"}
+   ],
+   "machine_check": "负路径案（未名命令 POST=403）+门形零改断言（git diff R 面=空）"
+  },
+  {
+   "id": "CA-02",
+   "text": "M 面门升格（施工条款·B 档验收锚联动）：TriMMC/TriRMC cron routes（POST/PATCH 入口）补命令白名单门——门形对齐 CA-01（精确等值 fail-closed·403 拒形）·env 载体同构（TRIMC_CRON_COMMAND_ALLOWLIST·TriRMC 侧 env 名候对表会定：TRIRMC_CRON_COMMAND_ALLOWLIST）；现役 job 集合迁移=门集合初值照各域现役 job command 逐条导入（活体读 GET jobs 提取·零断服）——施工量级每域 30-60 行门件·FSD 窗。",
+   "source": [
+    {"path": "TriMMC src/cron/routes.ts", "anchor": "validateCreateInput 缺口位（评估卷 §四）"}
+   ],
+   "machine_check": "M 面负路径案（未名命令 POST=403）+现役 job 全数过门断言（零断服证据）"
+  },
+  {
+   "id": "CA-03",
+   "text": "OS 零绕门权条款（红线）：统一 cron API 下单（CU-01）与 A 档转发单（CU-05 记入面）必过各域白名单门——门拒（403）原样回传下单方·OS 侧零豁免零旁路零白名单同步副本；「统一的是入口地址不是门禁标准」（评估卷 §二 Q3 语义承录）——门禁归一候二期契约设计·本 v1.0 不预裁。",
+   "source": [
+    {"path": "…unified-cron-api-assessment…", "anchor": "§二 Q3+§五 验收锚②"}
+   ],
+   "machine_check": "OS 转发单过门负路径案（RLC 403 原样回传断言·评估卷 §五 ③案同形）"
+  },
+  {
+   "id": "CA-04",
+   "text": "门形与集合分面条款：本契约锁**门形**（fail-closed 精确等值·入口覆盖 POST/PATCH·403 拒形）——**集合面**（白名单内容）各域自持不归一（内容面=各域 owner 权·变更权面随各域治理；env 载体=CA-01 语义）；契约零集合面条款零集合同步机制（OS 零副本=CA-03 承）。",
+   "source": [
+    {"path": "…unified-cron-api-assessment…", "anchor": "§二 Q3 门禁归一候二期"}
+   ],
+   "machine_check": "本契约文件不含具体命令串集合内容（grep 断言·示例占位除外零实串）"
+  },
+  {
+   "id": "CA-05",
+   "text": "裁留席条款（红线）：本契约=门形面归一与缺口补齐——白名单集合内容/变更时机/各域安全策略=各域 owner 裁留席（R 面=RLC/MLC owner·M 面=MMC/RMC owner）；CA-02 施工触发=B 档 adapter 联动窗（N4a 排期内·候对表会校准后施工）；规则变更走任务书生效链（COS 径裁+CTO 终审+CAO 会签红线②）。",
+   "source": [
+    {"path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "红线条款族先例形（TR-05 同构）"}
+   ],
+   "machine_check": "契约文本含本条款（presence check）"
+  }
+ ],
+ "duel_sign_gate": "红线②双签（CTO 主笔终审+CAO 制度化会签）——v1.0-draft 阶段候对表会校准升正式稿后一并走",
+ "cao_review": {
+  "reviewed_by": "pending（候对表会校准升 v1.0 正式稿后一并双签）",
+  "gate": "红线②双签制度化合规审查（先例形）"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "contract_id": "TCOS-CONTRACT-CRON-UNIFIED-V1",
+ "face": "cron-unified",
+ "title": "cron B 档统一契约（四域 addJob 分野归一·统一下单协议不统一执行引擎·联通≠收编）",
+ "version": "1.0-draft",
+ "generated_by": "DEM-030 N4a（m-cto 主笔·四域 addJob 分野归一§二①·charter N4 行）",
+ "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md §二 N4 行（值席 COS 转呈开工令·COO 联署成立·2026-12-09 23:0x）",
+ "acceptance": "A-N4 三件在链=①本契约件②四域对表会纪要（COO 召集）③白名单契约件（TCOS-CONTRACT-CRON-ALLOWLIST-V1）；量级 3-5 天（评估卷 B 档背书形）",
+ "zero_code_migration": true,
+ "draft_note": "v1.0-draft=契约设计草案·候四域 adapter 语义对表会（CTO 会签增补前置·R 面代表+M 面代表+CTO）校准后升 v1.0 正式稿（改文重签流程）——对表会=动工前置（评估卷 §八 CTO 保留意见落地）",
+ "source_root_note": "正形源=TriCompany/packages/agent-core/src/scheduler/types.ts（M 面已共享已验证·评估卷 §四 会签勘定）——契约条款以联席评估卷（ff1abdb3f+会签 3a9958d64+CEO 三档录入 9747a52c6）为方案基",
+ "extracted_from": [
+  {
+   "path": "TriCompany/packages/agent-core/src/scheduler/types.ts",
+   "sha256_16": "WRITE-TIME-ANCHOR",
+   "anchors": [
+    "CronSchedule 三形并集 {at|every|cron(tz?)}",
+    "CronJob/CronJobCreate/CronJobPatch 形",
+    "CronJobState 八字段（nextRunAtMs/runningAtMs/lastRunAtMs/lastRunStatus/lastError/consecutiveErrors/lastDurationMs/runCount）"
+   ]
+  },
+  {
+   "path": "docs/workflow/operating-records/2026-W50/trees/unified-cron-api-assessment-20261207/cpo-cto-unified-cron-api-assessment-20261207.md",
+   "sha256_16": "ff1abdb3f 谱系",
+   "anchors": [
+    "§一 四域实勘账（四形三轴：存储/schedule/payload）",
+    "§三 B 档定义（统一下单协议·策略层保留）",
+    "§四 共享包事实+白名单热生效勘正+M 面安全缺口",
+    "§六 domainStrategy 保留意见+联通≠收编"
+   ]
+  },
+  {
+   "path": "docs/workflow/operating-records/2026-W50/company-demand-pool.md",
+   "sha256_16": "9747a52c6 录入件",
+   "anchors": [
+    "CEO 三档裁定录入（A=记入不施工/B=入排期/C=登记候论证）",
+    "产品边界提醒（联通≠收编）"
+   ]
+  }
+ ],
+ "clauses": [
+  {
+   "id": "CU-01",
+   "text": "统一下单协议正形：以 agent-core CronJobCreate 形升格为正形（schedule 三形并集 {kind:at,atMs}|{kind:every,everyMs}|{kind:cron,cron,timezone?}+payload 信封 {command,cwd,runAs?,timeoutMs?}+name/enabled/description?/staggerMs?）+下单必附 target 路由字段 {domain: rlc|mlc|mmc|rmc}——OS 统一下单入口单点（POST /internal/v1/cron/orders 承 A 档端点形扩展）；四域 adapter 把正形翻译为各域本地形落库。",
+   "v11_extension": null,
+   "source": [
+    {"path": "TriCompany/packages/agent-core/src/scheduler/types.ts", "anchor": "CronJobCreate"}
+   ],
+   "machine_check": "正形 schema 校验（schedule kind 三值枚举+payload command/cwd 必填字符串+target domain 四值枚举）"
+  },
+  {
+   "id": "CU-02",
+   "text": "四域 adapter 语义归一表：M 面（mmc/rmc）=直通形（agent-core 形即本地形·零翻译）——R 面（rlc/mlc）=翻译形（①payload 信封→本地顶层 command 字段；②schedule 三形→本地双形 {every|cron(tz?)} 翻译：at 形 R 面缺→adapter 以 every 单发近似或显式拒收（候对表会裁·域策略位记录）；③R 面白名单门照过（TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed·403 原样回传）；④R 面 systemPrompt/roleId 角色任务形=本契约范围外（确定性 command 形优先·roster 任务形另窗）。",
+   "source": [
+    {"path": "…unified-cron-api-assessment…", "anchor": "§一 四形三轴+§三 B 档"},
+    {"path": "TriRLC src/server/app.ts", "anchor": "白名单门 L245-262 形（评估卷 §七 勘定引）"}
+   ],
+   "machine_check": "adapter 单测四案族（M 直通/R 翻译/R at 拒或近似/R 白名单 403 回传）"
+  },
+  {
+   "id": "CU-03",
+   "text": "domainStrategy 扩展位（CTO 保留意见落地条款）：契约定形留 per-domain 策略扩展字段 domainStrategy?（本 v1.0 预留不填实）——记录各域 store 层语义差异锚（RLC/MLC：role_id 校验在 SQLite store 层非 payload 层·白名单 env 载体重启面；MMC/RMC：runAs 降权+week-math token 替换+degraded 设计内）——adapter 不上提不下压本地策略语义，契约只锁协议面。",
+   "source": [
+    {"path": "…unified-cron-api-assessment…", "anchor": "§六 CTO 保留+§四 会签勘定"}
+   ],
+   "machine_check": "domainStrategy 字段 presence+四域策略锚非空（对表会校准后填实）"
+  },
+  {
+   "id": "CU-04",
+   "text": "白名单门必选条款（升格·引 TCOS-CONTRACT-CRON-ALLOWLIST-V1）：统一下单/转发单必过各域白名单门——R 面门=env 精确等值 fail-closed（POST/PATCH 双入口 403）；M 面门=本 B 档补齐面（MMC/RMC routes 现无命令白名单门=安全缺口·ALLOWLIST 契约件 CA-02 施工条款联动）；OS 不持绕门权（403 原样回传语义承 A 档）。",
+   "source": [
+    {"path": "…unified-cron-api-assessment…", "anchor": "§四 安全面缺口如实记+§五 验收锚②"}
+   ],
+   "machine_check": "负路径案（M 面单过白名单被拒=403 回传断言）+R 面既有门零改断言"
+  },
+  {
+   "id": "CU-05",
+   "text": "A 档记入条款（不施工态·9747a52c6 照）：cron 只读视图总表（GET /internal/v1/cron/overview·四域 jobs 聚合）与下单转发=A 档既定方案（CEO 裁「要·先记入不施工」）——本契约 v1.0 不含 A 档实施条款·零动工义务；A 档动工另走批窗（批前零动工承录）。",
+   "source": [
+    {"path": "docs/workflow/operating-records/2026-W50/company-demand-pool.md", "anchor": "三档裁定表 A 档行"}
+   ],
+   "machine_check": "本契约文件不含 overview 端点实施条款（grep 断言）"
+  },
+  {
+   "id": "CU-06",
+   "text": "C 档登记条款（不预生效·9747a52c6 照）：cron 引擎收归 OS（四域本地 cron 退役·OS 统一调度）=C 档（候 030 独立论证过 CEO 裁）——本契约零 C 档实施语义；产品边界明文「联通≠收编」（CPO 边界提醒·四域 cron 联通规划不等于收编各域 daemon 机制面）；C 档论证件未过裁前本契约不扩引擎面条款。",
+   "source": [
+    {"path": "docs/workflow/operating-records/2026-W50/company-demand-pool.md", "anchor": "三档裁定表 C 档行+产品边界提醒"}
+   ],
+   "machine_check": "本契约文件不含「退役/收编/统一调度」实施动词（语义 grep 断言·本条款自身引用除外）"
+  },
+  {
+   "id": "CU-07",
+   "text": "裁留席条款（红线）：本契约=下单协议面归一——各域执行引擎/策略层/存储引擎（RLC/MLC SQLite+白名单+roster 校验｜MMC/RMC JSON store+runAs+degraded）零迁零改零收编（zcm）；规则变更走任务书生效链（COS 径裁+CTO 终审+CAO 会签红线②）；引擎面收编动作=C 档域（CU-06）·任何形式绕 CU-06 的引擎变更=ESCALATE BOD。",
+   "source": [
+    {"path": "TriCompany/source-agents/ceo-chief-of-staff/agent-body.agent.md", "anchor": "红线条款族先例形（TR-05 同构）"}
+   ],
+   "machine_check": "契约文本含本条款（presence check）+zcm 字段 true"
+  }
+ ],
+ "duel_sign_gate": "红线②双签（CTO 主笔终审+CAO 制度化会签）——v1.0-draft 阶段 CAO 会签候对表会校准后一并走（draft 阶段零会签义务·防空签）",
+ "cao_review": {
+  "reviewed_by": "pending（候对表会校准升 v1.0 正式稿后一并双签）",
+  "gate": "红线②双签制度化合规审查（先例形·tree-registry/roster-registry 同构）"
+ }
+}
