@@ -121,5 +121,12 @@
    "added_by": "CTO 终审（N2a 开工令·稿基 93bee95bd）",
    "semantics": "history 条目形扩两字段 kind/reason：kind=advance|rollback|replay（三态），reason=非空必填（advance 形=门断言引用可代）。append-only SL-02 照守——回滑不删不改前行条目（前行真值=审计锚永久在卷）。"
   }
- ]
+ ],
+ "cao_review_addendum": {
+  "reviewed_by": "m-cao",
+  "reviewed_at": "2026-12-09T10:25:00+0800",
+  "target": "v1.1 修订（23cad82·id 重复修毕）",
+  "review_ref": "重签四项（修后 23cad82·改文重签流程）——①裁留席：SL-01 主条 v11_extension.kind_values=advance|rollback|replay 三态扩·reason 非空必填（advance 形门断言引用可代）·append_only_rule=SL-02 照守零改写只追加 ✓②生效链：id 重复违例修毕（6 clauses 全唯一 id）·v11_extension 内嵌主条形（CAO 修形建议①）✓③零冲突：append-only 与 SO-06a 回滑原语同源互引·v11_change_log 在卷 ✓④schema：json.loads 过·id 唯一断言过·version=1.1 ✓——CONFIRM 重签",
+  "gate": "红线②双签制度化合规审查（N2-a 改文重签）"
+ }
 }

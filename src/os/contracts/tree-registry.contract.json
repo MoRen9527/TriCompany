@@ -114,5 +114,12 @@
    "added_by": "CTO 终审（N2a 开工令·稿基 93bee95bd）",
    "semantics": "trees[] 条目扩 ipd_ref 可选字段（project/state_file/journal_ref/current_stage/stage_name 直引）：IPD 轨树=必填（缺=registry 校验红）·非 IPD 轨树=缺省零字段（零破坏）。实锚=DEM-007（ipd-state.json stage1 DISCOVERY 开卷·1bbfb8ba3）。"
   }
- ]
+ ],
+ "cao_review_addendum": {
+  "reviewed_by": "m-cao",
+  "reviewed_at": "2026-12-09T10:25:00+0800",
+  "target": "v1.1 修订（23cad82·id 重复修毕）",
+  "review_ref": "重签四项（修后 23cad82·改文重签流程）——①裁留席：clauses[0] 红线条照（OS 只记与拦·裁决 COS 不随迁）·TR-01 v11_extension.ipd_track_rule=IPD 轨必填缺=校验红·非 IPD 轨缺省零破坏 ✓②生效链：id 重复违例修毕（5 clauses 全唯一 id）·v11_extension 内嵌主条形 ✓③零冲突：DEM-024 链序同源·first_anchor=DEM-007·v11_change_log 在卷 ✓④schema：json.loads 过·id 唯一断言过·version=1.1 ✓——CONFIRM 重签",
+  "gate": "红线②双签制度化合规审查（N2-a 改文重签）"
+ }
 }
