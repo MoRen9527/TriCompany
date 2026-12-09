@@ -2,13 +2,13 @@
  "contract_id": "TCOS-CONTRACT-CRON-ALLOWLIST-V1",
  "face": "cron-allowlist",
  "title": "cron 命令白名单契约（门形归一·集合面各域自持·OS 零绕门权·M 面缺口补齐施工条款）",
- "version": "1.0-draft",
+ "version": "1.0",
  "generated_by": "DEM-030 N4a（m-cto 主笔·白名单升格契约必选件·评估卷 §四 安全面缺口联动）",
  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md §二 N4 行（A-N4 三件锚之三）",
  "acceptance": "A-N4 三件在链之三；CA-02=施工条款（M 面两域补门·B 档 adapter 联动窗）",
  "zero_code_migration": false,
  "zcm_note": "本契约含 CA-02 施工条款（M 面 MMC/RMC routes 补白名单门）——B 档唯一码迁面·量级≈每域 30-60 行门件（对齐 R 面形）·FSD 联动窗施工",
- "draft_note": "v1.0-draft=候四域对表会校准（R 面代表核门形勘定·M 面代表核施工量级）后升 v1.0 正式稿",
+ "final_note": "v1.0 正式稿=对表会定稿承（COO 纪要卷 d5c72f3c8·2026-12-10·第 3 项白名单门 CONCUR——全串比对 fail-closed 与 TriRLC ALLOWLIST 同构零绕门红线成立·R 面代表无异议=定）——两面代表异议窗=开放至正式稿落卷·落卷即闭（如实注）",
  "extracted_from": [
   {
    "path": "TriRLC src/server/app.ts",
@@ -69,9 +69,14 @@
    "machine_check": "契约文本含本条款（presence check）"
   }
  ],
- "duel_sign_gate": "红线②双签（CTO 主笔终审+CAO 制度化会签）——v1.0-draft 阶段候对表会校准升正式稿后一并走",
+ "duel_sign_gate": "红线②双签（CTO 终审签=本 v1.0 正式稿落卷 commit·CAO 制度化会签=请求另发候回）——两面代表异议窗=本正式稿落卷即闭（纪要卷 d5c72f3c8 会程判定承）",
+ "cto_sign": {
+  "signed_by": "CTO 小狄（m-cto·白名单契约件主笔终审位）",
+  "verdict": "APPROVE——CA-02 M 面补门施工条款照定稿（R 面代表无异议=定）·OS 零绕门红线照铸·门形/集合分面照档",
+  "signed_at": "落卷 commit 时戳（%cI 代引）"
+ },
  "cao_review": {
-  "reviewed_by": "pending（候对表会校准升 v1.0 正式稿后一并双签）",
+  "reviewed_by": "pending（CAO 会签请求随本卷另发·先例形·回填位）",
   "gate": "红线②双签制度化合规审查（先例形）"
  }
 }

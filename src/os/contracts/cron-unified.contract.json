@@ -2,12 +2,12 @@
  "contract_id": "TCOS-CONTRACT-CRON-UNIFIED-V1",
  "face": "cron-unified",
  "title": "cron B 档统一契约（四域 addJob 分野归一·统一下单协议不统一执行引擎·联通≠收编）",
- "version": "1.0-draft",
+ "version": "1.0",
  "generated_by": "DEM-030 N4a（m-cto 主笔·四域 addJob 分野归一§二①·charter N4 行）",
  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md §二 N4 行（值席 COS 转呈开工令·COO 联署成立·2026-12-09 23:0x）",
- "acceptance": "A-N4 三件在链=①本契约件②四域对表会纪要（COO 召集）③白名单契约件（TCOS-CONTRACT-CRON-ALLOWLIST-V1）；量级 3-5 天（评估卷 B 档背书形）",
+ "acceptance": "A-N4 三件在链=①本契约件（v1.0 正式稿）②四域对表会纪要=**在链**（coo-n4a-crosscheck-minutes-20261210.md·d5c72f3c8·2026-12-10）③白名单契约件（TCOS-CONTRACT-CRON-ALLOWLIST-V1·同批升 v1.0）；量级 3-5 天（评估卷 B 档背书形）",
  "zero_code_migration": true,
- "draft_note": "v1.0-draft=契约设计草案·候四域 adapter 语义对表会（CTO 会签增补前置·R 面代表+M 面代表+CTO）校准后升 v1.0 正式稿（改文重签流程）——对表会=动工前置（评估卷 §八 CTO 保留意见落地）",
+ "final_note": "v1.0 正式稿=对表会六项定稿并入（COO 纪要卷 d5c72f3c8·2026-12-10·六项全数按预裁基线定稿·第 5 项采 CTO 拆分修正裁·回退候选=一并拒收保守形照档两面代表异议时回退位）——两面代表异议窗=开放至本正式稿落卷·落卷即闭窗（如实注）；at 形存量盘点读数（排程义务①先行读数·2026-12-10 CTO 实勘）：MMC 16 jobs=every×10+cron×6·RMC 0 jobs——M 面 at 形存量=零·拒收语义零回波·CU-03 窗条件挂判据=不提升照档",
  "source_root_note": "正形源=TriCompany/packages/agent-core/src/scheduler/types.ts（M 面已共享已验证·评估卷 §四 会签勘定）——契约条款以联席评估卷（ff1abdb3f+会签 3a9958d64+CEO 三档录入 9747a52c6）为方案基",
  "extracted_from": [
   {
@@ -50,12 +50,13 @@
   },
   {
    "id": "CU-02",
-   "text": "四域 adapter 语义归一表：M 面（mmc/rmc）=直通形（agent-core 形即本地形·零翻译）——R 面（rlc/mlc）=翻译形（①payload 信封→本地顶层 command 字段；②schedule 三形→本地双形 {every|cron(tz?)} 翻译：at 形 R 面缺→adapter 以 every 单发近似或显式拒收（候对表会裁·域策略位记录）；③R 面白名单门照过（TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed·403 原样回传）；④R 面 systemPrompt/roleId 角色任务形=本契约范围外（确定性 command 形优先·roster 任务形另窗）。",
+   "text": "四域 adapter 语义归一表（对表会六项定稿版·d5c72f3c8）：M 面（mmc/rmc）=直通形（agent-core 形即本地形·零翻译）——R 面（rlc/mlc）=翻译形，六则：①schedule 翻译：at 形→拒收（错误信息含指引·fail-closed 同源·语义漂移防面〔重试/重放分叉〕——第 1 项定稿；M 面 at 存量=零实锚〔2026-12-10 盘点·MMC every×10+cron×6/RMC 0 job〕零回波）；②payload 回读映射表逐字段一行·禁隐式推断（截断伪影族同防——第 2 项定稿）；③字段拆分裁（第 5 项定稿·CTO 修正裁采认）：timeoutMs→映射（R 面 timeout 语义可用·能力对等）·runAs→拒收（R 面无对应形·错误含确认指引——防静默降级；回退候选=timeoutMs+runAs 一并拒收保守形·两面代表异议时回退位照档）；④特性字段：staggerMs→透传丢弃（零语义无损）·degraded→不入协议面（healthz 读数面非协议字段·两层分面——第 6 项定稿）；⑤R 面白名单门照过（TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed·403 原样回传——第 3 项定稿·ALLOWLIST 契约 CA-02 联动）；⑥R 面 systemPrompt/roleId 角色任务形=本契约范围外（确定性 command 形优先·roster 任务形另窗；role_id store 层校验=CU-03 域不上提不下压——第 4 项定稿）。",
    "source": [
     {"path": "…unified-cron-api-assessment…", "anchor": "§一 四形三轴+§三 B 档"},
+    {"path": "trees/20261207-dem007-ipd-gate/coo-n4a-crosscheck-minutes-20261210.md", "anchor": "六项逐裁定稿表（d5c72f3c8）"},
     {"path": "TriRLC src/server/app.ts", "anchor": "白名单门 L245-262 形（评估卷 §七 勘定引）"}
    ],
-   "machine_check": "adapter 单测四案族（M 直通/R 翻译/R at 拒或近似/R 白名单 403 回传）"
+   "machine_check": "adapter 单测六案族（M 直通/R at 拒/R runAs 拒/R timeoutMs 映射/R stagger 丢弃/R 白名单 403 回传）+回读映射表逐字段断言"
   },
   {
    "id": "CU-03",
@@ -98,9 +99,14 @@
    "machine_check": "契约文本含本条款（presence check）+zcm 字段 true"
   }
  ],
- "duel_sign_gate": "红线②双签（CTO 主笔终审+CAO 制度化会签）——v1.0-draft 阶段 CAO 会签候对表会校准后一并走（draft 阶段零会签义务·防空签）",
+ "duel_sign_gate": "红线②双签（CTO 终审签=本 v1.0 正式稿落卷 commit·CAO 制度化会签=请求另发候回）——两面代表异议窗=本正式稿落卷即闭（纪要卷 d5c72f3c8 会程判定承）",
+ "cto_sign": {
+  "signed_by": "CTO 小狄（m-cto·N4a 契约件主笔终审位）",
+  "verdict": "APPROVE——六项定稿全数并入 CU-02·at 存量零实锚（CU-03 不提升照档）·拆分裁采认（回退位照档）·两面代表异议窗落卷即闭",
+  "signed_at": "落卷 commit 时戳（%cI 代引）"
+ },
  "cao_review": {
-  "reviewed_by": "pending（候对表会校准升 v1.0 正式稿后一并双签）",
+  "reviewed_by": "pending（CAO 会签请求随本卷另发·LP-06/tree-registry 先例形·回填位）",
   "gate": "红线②双签制度化合规审查（先例形·tree-registry/roster-registry 同构）"
  }
 }
