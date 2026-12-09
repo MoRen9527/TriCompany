@@ -63,7 +63,7 @@ export function stageExecTable(): StageExec[] {
   ];
 }
 
-export interface DriverEvent { event: string; ts: string; stage?: string; rc?: number; code?: string; [k: string]: unknown; }
+export interface DriverEvent { event: string; ts?: string; stage?: string; rc?: number | null; code?: string; [k: string]: unknown; }
 export interface OsChainResult {
   ok: boolean; exit: 0 | 2; code: string; stagesRun: string[];
   failed_stage?: string; err?: string; journal_path: string;
@@ -87,7 +87,7 @@ export function runOsChain(params: {
   const cogDir = path.join(params.triCompanyRoot, 'runtime', 'cognition');
   mkdirSync(params.runDir, { recursive: true });
   const journalPath = path.join(params.runDir, 'chain-journal.jsonl');
-  const jr = (ev: DriverEvent): void => {
+  const jr = (ev: Record<string, unknown>): void => {   // 宽面（ts 由本函数盖写·调用面零约束）
     try { appendFileSync(journalPath, JSON.stringify({ ts: new Date().toISOString(), ...ev }) + '\n', 'utf8'); } catch { /* 零阻断 */ }
   };
   const spawn = params.spawn ?? ((cmd, args, opts) => spawnSync(cmd, args, opts as never));
