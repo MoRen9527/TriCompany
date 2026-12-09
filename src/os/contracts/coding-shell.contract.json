@@ -1,0 +1,31 @@
+{
+  "contract_id": "TCOS-CONTRACT-CODING-SHELL-V1",
+  "face": "coding-shell",
+  "title": "CODING 外壳形契约（OS=编排语义外壳·生成器留 cognition·fade-008 可换壳·N2c 交付形）",
+  "version": "1.0",
+  "generated_by": "N2c 施工（m-duty-fsd sg·2026-12-09·语义正身=A-N2 锚 6+charter §二 N2 行拆线判定）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-n2.json N2c",
+  "acceptance": "A-N2 锚 6/7（外壳→cognition 生成器调用链真跑一例+cognition 生成器文件零迁改 git status 断言+rc.2 在役零变更 hash）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁决留席条款：外壳=编排语义面（段序/DI/读写边界）·生成器内容与算法永不入 OS（cognition 现役·拆线判定锁）",
+  "extracted_from": [
+    {
+      "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/n2-acceptance-anchor-final-20261209.md",
+      "sha256_16": "运行时实算",
+      "anchors": ["锚 6 CODING 外壳形断言（拆线断言=cognition 侧生成器文件零迁改·外壳→cognition 生成器调用链真跑一例）", "锚 7 rc.2 在役零变更（payload/hash 断言）"]
+    },
+    {
+      "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cos-dem030-os-orchestration-charter-20261208.md",
+      "sha256_16": "运行时实算",
+      "anchors": ["§二 N2 行（生成器留 cognition）", "§三.5 护栏（rc.2 在役零变更）"]
+    }
+  ],
+  "clauses": [
+    {"id": "CSH-01", "text": "外壳段序面：输入=designing 段产物·输出=verify-integration 段位（IPD 十段 SO-01 序内 CODING 段编排壳）"},
+    {"id": "CSH-02", "text": "可换壳：生成器经 DI 端口注入（generatorCmd/args 调用面给）——fade-008 生成器族可替换·外壳零内嵌实现"},
+    {"id": "CSH-03", "text": "调用链真跑=shell→cognition 生成器族 CLI 一例（spawn 实跑·rc/stdout 读数留痕·A-N2 锚 6 后半）"},
+    {"id": "CSH-04", "text": "生成器零迁改断言：外壳运行前后 cognition 生成器文件 hash 零变（watch 面调用面给·git status 断言同源）"},
+    {"id": "CSH-05", "text": "rc.2 在役零变更：外壳运行对 rc.2 在役件（fade-001 链面）零写零扰动（sha256_16 前后对表·A-N2 锚 7）"},
+    {"id": "CSH-06", "text": "无契约调用=拒（同 PSM-04 族·A-N2 锚 4 泛化）"}
+  ]
+}

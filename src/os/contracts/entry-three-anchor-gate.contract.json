@@ -1,0 +1,31 @@
+{
+  "contract_id": "TCOS-CONTRACT-ENTRY-THREE-ANCHOR-GATE-V1",
+  "face": "entry-three-anchor-gate",
+  "title": "入口三锚门契约（fade-008 拾取三校验正身上收·GC-02 逐门断言同族·逐门断言+负路径形）",
+  "version": "1.0",
+  "generated_by": "N2b 施工（m-duty-fsd sg·2026-12-09·语义正身=fade-008-governance-loop.md §3 拾取三校验①②③原文）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-n2.json N2b",
+  "acceptance": "A-N2 锚 2（入口三锚门全链真跑·逐门断言 json 读数留痕·三门负路径各一例必过·exit 2 族）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁决留席条款：三校验=机械门（读面/查重/矩阵比对）·G0/G1/G2 分流裁决链不入 OS（fade-008 §3 分流三段闸·裁决权=COS/COO 现役）",
+  "extracted_from": [
+    {
+      "path": "docs/execution/fade-008-governance-loop.md",
+      "sha256_16": "运行时实算（落盘读数卷载）",
+      "anchors": ["§3 拾取三校验：①原始态在周平面（登记在案）②charter-id 幂等查重 ③执行域值在四面矩阵内——任一缺→拾取失败回声总调度（执行端不倒补不代登记）"]
+    },
+    {
+      "path": "src/os/contracts/gate-criteria.contract.json",
+      "sha256_16": "运行时实算",
+      "anchors": ["GC-02 逐门断言位同族"]
+    }
+  ],
+  "clauses": [
+    {"id": "ETG-01", "text": "门1 登记在案（原始态在周平面）：树目录 tree-op.json 在位可解析（tree_id 非空）——缺=gate1_rejected（exit 2 族）"},
+    {"id": "ETG-02", "text": "门2 charter-id 幂等查重：tree_id 于拾取台账（pickup-ledger.json）查重——已拾取=gate2_rejected（幂等面走 no-op 形·非拒形重复入账）"},
+    {"id": "ETG-03", "text": "门3 执行域矩阵：executor_domain/face ∈ 四面矩阵（服务域/本地域/R 域/MMC 域——调用面注入矩阵值域）——域外=gate3_rejected"},
+    {"id": "ETG-04", "text": "逐门断言读数留痕：json 形逐门 {gate,name,ok,detail}（A-N2 锚 2 证据位·逐门断言读数卷承载）"},
+    {"id": "ETG-05", "text": "负路径三例各一例必过（A-N2 锚 2）：缺登记件/重复 id/域外——三拒绝路径各自 exit=2 且拒因可读"},
+    {"id": "ETG-06", "text": "实例无关：门判据零实例 id/专有名（A-N2 锚 5 对象）"}
+  ]
+}

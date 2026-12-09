@@ -1,0 +1,31 @@
+{
+  "contract_id": "TCOS-CONTRACT-PICKUP-STATE-MACHINE-V1",
+  "face": "pickup-state-machine",
+  "title": "拾取状态机契约（fade-008 PACE-C 拾取语义上收·实例无关·幂等键=charter-id 树面主键）",
+  "version": "1.0",
+  "generated_by": "N2b 施工（m-duty-fsd sg·2026-12-09·语义正身=fade-008-governance-loop.md §3 拾取三校验/幂等形+SO-08 机械判同源）",
+  "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/tree-op-dem030-n2.json N2b",
+  "acceptance": "A-N2 七件锚终稿锚 1/4/5（n2-acceptance-anchor-final-20261209.md·机械可判·负路径必过）",
+  "zero_code_migration": true,
+  "ruling_stays_with_seat": "裁决留席条款：状态机=机械驱动面（校验/幂等/journal）·拾取终裁与 G1/G2 分流裁决永不入 OS（fade-008 §3 拆线判定·裁决权=COO/COS 现役）",
+  "extracted_from": [
+    {
+      "path": "docs/execution/fade-008-governance-loop.md",
+      "sha256_16": "运行时实算（落盘读数卷载）",
+      "anchors": ["§3 拾取三校验（拾取对象=任务书）", "§3 幂等（重复拾取同一任务书→同一结果·幂等键=charter-id 登记面主键）", "§4 故障恢复语义（树在即接续）"]
+    },
+    {
+      "path": "src/os/contracts/stage-order.contract.json",
+      "sha256_16": "运行时实算",
+      "anchors": ["SO-08 任务书段序（机械判同源）"]
+    }
+  ],
+  "clauses": [
+    {"id": "PSM-01", "text": "拾取前置=入口三锚门全过（entry-three-anchor-gate.contract.json 逐门断言·任一缺=拒 exit 2 族·执行端不倒补不代登记）"},
+    {"id": "PSM-02", "text": "幂等键=charter-id（树面主键=tree_id）：同件二次拾取=no-op（SO-08 机械判同源·不做增量·树协议天然幂等）"},
+    {"id": "PSM-03", "text": "状态序=registered→dispatched→picked→closed（拾取段至 picked；closed 归收口契约 closeout-check 面）"},
+    {"id": "PSM-04", "text": "契约驱动强制的：无契约件调用=拒（contract_absent_refused·exit 2·A-N2 锚 4 负路径正身）"},
+    {"id": "PSM-05", "text": "实例无关：本契约零实例 id/专有名硬编码（A-N2 锚 5 通用化断言对象·grep 零命中面）"},
+    {"id": "PSM-06", "text": "journal 形=run_dir/pickup-journal.jsonl append-only（事件 pickup_gate/pickup_enter/pickup_noop·逐事件 ts+读数）"}
+  ]
+}
