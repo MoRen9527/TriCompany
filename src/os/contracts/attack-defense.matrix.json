@@ -1,0 +1,60 @@
+{
+ "contract_id": "TCOS-MATRIX-ATTACK-DEFENSE-V1",
+ "face": "attack-defense",
+ "title": "攻防矩阵契约（M 组合攻 R 组合守·20:45 勘正批并入·RT1 实战案族固化为常备对表面）",
+ "version": "1.0",
+ "generated_by": "CTO 终审（N2a 开工令·稿基 93bee95bd·20:45 勘正批并入）",
+ "dispatch_order": "2026-W50/trees/20261207-dem007-ipd-gate/dispatch-order-dem030-n1-20261208.md 令二",
+ "acceptance": "A-N1① 契约件落 OS 侧（CTO 复核可改形）",
+ "zero_code_migration": true,
+ "matrix_semantics": "M 组合（TriMMC sg + TriMLC 本地PC）=攻方工具链与案面持有位；R 组合（TriRMC heyuan + TriRLC dev）=守方目标面（8710/8711）——M 面打 R 面（20:45 CEO 原意·草案 TriRLC 打 TriRMC 同面互打方向错已指正）·组合逻辑推广至 verify-integration 等段（M 组合执行/攻击·R 组合承接/被验）",
+ "attack_side": [
+  "TriMMC(sg)",
+  "TriMLC(local-PC)"
+ ],
+ "defense_side": [
+  "TriRMC(heyuan)",
+  "TriRLC(dev)"
+ ],
+ "cases": [
+  {
+   "case": "B",
+   "family": "零 preauth 拒",
+   "attack": "无 cost-preauth 件直起",
+   "defense_expected": "cost_preauth_missing 拒",
+   "verified": "RT1+段机案族"
+  },
+  {
+   "case": "C",
+   "family": "累计超限拒",
+   "attack": "累计超 cap_cny 直起",
+   "defense_expected": "cap_cny 拒",
+   "verified": "RT1+段机案族"
+  },
+  {
+   "case": "D",
+   "family": "有效嵌套件放行",
+   "attack": "全合规嵌套件",
+   "defense_expected": "过闸放行",
+   "verified": "RT1+段机案族"
+  },
+  {
+   "case": "A",
+   "family": "mock 双免",
+   "attack": "mock 席名直起",
+   "defense_expected": "mock 豁免过闸",
+   "verified": "RT1+段机案族"
+  }
+ ],
+ "channel_rules": [
+  "内网/SSH 通道（零公网出口承载攻击流量）",
+  "只读+无害注入（零副作用探针形）",
+  "目标白名单=8710/8711（R 面 8710 现役·8711 候 TriRLC 起）"
+ ],
+ "red_lines": [
+  "禁对外扫描",
+  "禁对公网地址发 exploit 类流量（阿里云出站检测=ECS 封禁触发族·误伤即灾）",
+  "禁自造案面（样本=契约件四类固定案·v1.1 GC 扩展段形）",
+  "D-46 值面零出机（token/键零回显零落卷零出机）"
+ ]
+}
