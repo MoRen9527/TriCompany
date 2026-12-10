@@ -71,6 +71,27 @@
       "registered_at": "2026-12-09T01:49:00+08:00",
       "note": "TR-01 补注册（树开工 12-08 21:36 早于 registry 落地 23:04·COS 单写者补条）·销账验证锚=19789e5ae（TM6 读数包·四锚 4/4+活体复验零漂+五 TM 卷锚全链）·迁移链证据=task-1796740248697-1/elapsed 7768ms/RC=0",
       "closed_at": "2026-12-09T01:49:00+08:00"
+    },
+    {
+      "tree_id": "20261210-starcity-trimem-prematerials",
+      "charter_ref": "CEO 11:12 大令（BOD 十三派承·升级前四件资料任务编树派工令）·tree-op=docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/tree-op-starcity-trimem-prematerials.json",
+      "week_plane_dir": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/",
+      "face": "sg-duty（A/C/D）+CFO 跨面（B）",
+      "lines": [
+        "star_city→TriMem 升级前四件资料任务（A 部署步骤/B 收款通道/C 锁确认/D 实例盘点）·IPD 主链 discovery 前置资料面"
+      ],
+      "nodes_reg": [
+        "node-status-starcity-trimem-prematerials.jsonl"
+      ],
+      "authorization": {
+        "cos_dispatch": "COS（本机 m-cos 投递驱动）",
+        "coo_countersign": "COO 已签（389198651·2026-12-10T14:58:28+0800）"
+      },
+      "cos_open_anchor": "389198651",
+      "cos_close_anchor": null,
+      "status": "active",
+      "closed_at": null,
+      "note": "C 项 2026-12-10 树内验收销账（BOD 直做毕·非派工拾取）；A/B/D 施工投递候停工窗毕 18:00+08 复工（BOD 停工窗 14:00-18:00）"
     }
   ]
 }
