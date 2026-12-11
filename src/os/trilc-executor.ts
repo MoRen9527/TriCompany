@@ -85,7 +85,7 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
         headers: internalToken
           ? { 'content-type': 'application/json', 'x-internal-token': internalToken }
           : { 'content-type': 'application/json' },
-        body: JSON.stringify({ message: task.description }),
+        body: JSON.stringify({ message: task.description, timeoutMs: TASK_TIMEOUT_MS }),
         signal,
       });
       const doc = (await res.json().catch(() => null)) as
