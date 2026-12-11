@@ -22,11 +22,12 @@ const COS_HANDLE: Record<string, string> = {
   'r-hy': 'r-duty-cos',
   'm-sg': 'm-duty-cos',
   'm-local': 'm-cos',
-  'r-local': 'rlc-cos',
+  'r-local': 'r-cos',
 };
 
 export function inferTargetDomain(target: string): string {
   if (target.startsWith('r-duty-')) return 'r-hy';
+  if (target.startsWith('r-')) return 'r-local';
   if (target.startsWith('m-duty-')) return 'm-sg';
   if (target.startsWith('m-')) return 'm-local';
   if (target.startsWith('rlc-')) return 'r-local';

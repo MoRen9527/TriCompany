@@ -5,7 +5,19 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
-test('M4 r-local routes to rlc-cos via rlc- prefix', async () => {
+test('M4 r- prefix routes to r-cos (r-duty- stays r-hy via longer prefix)', async () => {
+  const { dir, journal } = fixture();
+  const calls = [];
+  const executor = { execute: async (_task, ctx) => {
+    calls.push(ctx.employeeId);
+    return { ok: true, output: 'TCOS_RESULT {"msg_id":"rpfx-1","status":"delivered_native"}' };
+  } };
+  const r1 = await routeDispatch({ msg_id: 'rpfx-1', target_seat: 'r-cos', message: 'r- 前缀验收' }, { executor, journal });
+  assert.equal(r1.target_domain, 'r-local');
+  assert.deepEqual(calls, ['r-cos']);
+  rmSync(dir, { recursive: true, force: true });
+});
+test('M4 rlc- legacy alias routes via domain COS r-cos (native first)', async () => {
   const { dir, journal } = fixture();
   const calls = [];
   const executor = { execute: async (_task, ctx) => {
@@ -14,9 +26,8 @@ test('M4 r-local routes to rlc-cos via rlc- prefix', async () => {
   } };
   const result = await routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 r-local 通路验收' }, { executor, journal });
   assert.equal(result.target_domain, 'r-local');
-  assert.equal(result.state, 'delivered_bridge');
-  assert.notEqual(result.fallback_used, true);
-  assert.deepEqual(calls, ['rlc-cos']);
+  assert.equal(result.state, 'delivered_native');
+  assert.deepEqual(calls, ['r-cos']);
   rmSync(dir, { recursive: true, force: true });
 });
 
