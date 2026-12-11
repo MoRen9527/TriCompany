@@ -23,6 +23,7 @@ const TASK_TIMEOUT_MS = 300_000; // 300s·照原 executor 面
 export interface DaemonExecutorOptions {
   /** 内部面 token（T4 插件同形：daemon TRIRMC_INTERNAL_TOKEN 设门时须携带·D-46 零回显）。 */
   internalToken?: string;
+routes?: Record<string, { url?: string; tokenEnv?: string }>;
   /** env 域注入缝（测试面·缺省 process.env）。 */
   env?: Record<string, string | undefined>;
   /** 审计钩子（验收④ dispatch 事件·task_id+daemon_task_id（对账锚双域 id）+结果态·
@@ -51,8 +52,18 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
     task: { type: string; description: string; priority: string; expectedOutputs: string[]; decisionType?: string },
     ctx: { taskId: string; employeeId: string; cwd: string },
   ): Promise<{ ok: boolean; output?: string; error?: string }> {
-    // daemon 桥面寻址（app.ts：sessionId/agentId/name 三键匹配——name=员工名形接受）
-    const url = `${this.daemonBaseUrl}/internal/v1/agents/${encodeURIComponent(ctx.employeeId)}/message`;
+    // 四域路由表（COS 代裁 2026-12-11·窗2 统一调度位扩展）：opts.routes =
+    // {<employeeId 精确键或前缀键>: {url, tokenEnv}}——精确键优先·前缀键次之·
+    // 末态回退 daemonBaseUrl（TriRMC 桥·原形不变）。token 按 tokenEnv 键名从 env 取。
+    const routes: Record<string, { url?: string; tokenEnv?: string }> = this.opts.routes ?? {};
+    const route = routes[ctx.employeeId]
+      ?? Object.keys(routes)
+          .filter((k) => Boolean(ctx.employeeId) && ctx.employeeId.startsWith(k))
+          .sort((a, b) => b.length - a.length)
+          .map((k) => routes[k])[0]
+      ?? null;
+    const bridgeBase = (route?.url ?? this.daemonBaseUrl).replace(/\/$/, "");
+    const url = `${bridgeBase}/internal/v1/agents/${encodeURIComponent(ctx.employeeId)}/message`;
     const signal = AbortSignal.timeout(TASK_TIMEOUT_MS);
     const t0 = Date.now();
     const emitAudit = (ok: boolean, errorCode?: string, daemonTaskId?: string): void => {
@@ -64,7 +75,10 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
       } catch { /* 审计面零阻断 */ }
     };
     const envDomain = this.opts.env ?? (process.env as Record<string, string | undefined>);
-    const internalToken = (this.opts.internalToken ?? envDomain.TRIRMC_INTERNAL_TOKEN ?? '').trim();
+    const internalToken = (route?.tokenEnv
+      ? (envDomain[route.tokenEnv] ?? this.opts.internalToken ?? envDomain.TRIRMC_INTERNAL_TOKEN ?? '')
+      : (this.opts.internalToken ?? envDomain.TRIRMC_INTERNAL_TOKEN ?? '')
+    ).trim();
     try {
       const res = await fetch(url, {
         method: 'POST',
