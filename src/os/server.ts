@@ -22,6 +22,8 @@ import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-
 import { AuditJournal } from './audit-journal.js';
 import { DaemonDispatchExecutor } from './trilc-executor.js';
 import { collectSeatRegistry, seatSummary } from './seat-registry.js';
+import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.js';
+import { routeDispatch } from './native-first-router.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -76,6 +78,14 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const port = opts.port ?? OS_DEFAULT_PORT;
   const startedAt = Date.now();
   const executors = new Map<string, ExecutorRegistration>();
+  const dispatchJournal = new DispatchJournal(resolveDispatchJournalPath());
+  const dispatchEnv = resolveOsExecutorEnv();
+  let dispatchRoutes: Record<string, { url?: string; tokenEnv?: string }> = {};
+  try { dispatchRoutes = JSON.parse(process.env.TCOS_DAEMON_ROUTES ?? '{}') ?? {}; } catch { dispatchRoutes = {}; }
+  const dispatchExecutor = new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
+    routes: dispatchRoutes,
+    ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
+  });
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
   let sinkVersion = 1;
   let snapshot: ConfigSnapshot = buildSnapshot(opts.initialConfig ?? {}, sinkVersion);
@@ -103,6 +113,28 @@ export function createOsServer(opts: OsServerOptions = {}) {
             version: snapshot.sink_version,
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
           });
+          return;
+        }
+
+        if (url === '/v1/dispatch' && req.method === 'POST') {
+          try {
+            const body = JSON.parse(await readBody(req));
+            const task = await routeDispatch(body, { executor: dispatchExecutor, journal: dispatchJournal });
+            json(res, 200, { ok: task.state !== 'escalated', ...task });
+          } catch (error) {
+            json(res, 400, { ok: false, error: String(error).slice(0, 240) });
+          }
+          return;
+        }
+        if (url === '/v1/dispatch/journal' && req.method === 'GET') {
+          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
+          return;
+        }
+        if (url.startsWith('/v1/dispatch/') && req.method === 'GET') {
+          const msgId = decodeURIComponent(url.slice('/v1/dispatch/'.length));
+          const task = dispatchJournal.get(msgId);
+          if (!task) json(res, 404, { ok: false, error: 'dispatch_not_found', msg_id: msgId });
+          else json(res, 200, { ok: true, ...task });
           return;
         }
 
