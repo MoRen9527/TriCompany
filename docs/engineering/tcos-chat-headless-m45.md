@@ -8,7 +8,7 @@ lastSyncedAt: 2026-12-12T03:40:00+08:00
 
 ## 1. 令面与结论
 
-CEO 两点：①R 本地域接线弃 claude code 临时席，改自研  CLI（无头模式先行开发，claude agent sdk 方式自研形，参考 claude code 2.1.88 源码）②agent-core 补 session 会话历史管理，14 席（r-cos+13）可上线。
+CEO 两点：①R 本地域接线弃 claude code 临时席，改自研 trirlc chat CLI（无头模式先行开发，claude agent sdk 方式自研形，参考 claude code 2.1.88 源码）②agent-core 补 session 会话历史管理，14 席（r-cos+13）可上线。
 结果：**全链通**——TOS→(routes r-→8711)→TriRLC→seat 管理器→常驻 trirlc chat→真实回复；验收件 m45-accept-r-local-20261212-02 closed/accepted（21.8s）；r-cto 第二席抽验 1.8s 通；名册 14 席注册（懒拉起形，首次派工即 spawn）。
 
 ## 2. 交付面
