@@ -26,6 +26,7 @@ import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.
 import { routeDispatch } from './native-first-router.js';
 import { recordHeartbeat, submitTask, closeTask } from './task-lifecycle.js';
 import { TaskSupervisor } from './task-supervisor.js';
+import { BoardStore, resolveBoardPaths } from './board-store.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -88,6 +89,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
     routes: dispatchRoutes,
     ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
   });
+  const boardPaths = resolveBoardPaths();
+  const boardStore = new BoardStore(boardPaths.members, boardPaths.events);
   const supervisor = new TaskSupervisor({ executor: dispatchExecutor, journal: dispatchJournal });
   supervisor.start();
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
@@ -117,6 +120,45 @@ export function createOsServer(opts: OsServerOptions = {}) {
             version: snapshot.sink_version,
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
           });
+          return;
+        }
+
+        if (url === '/v1/board/state' && req.method === 'GET') {
+          json(res, 200, { ok: true, ...boardStore.state() });
+          return;
+        }
+        const boardAction = (req: any): string => boardStore.authenticate(
+          String(req.headers['x-board-member-id'] ?? ''),
+          String(req.headers['x-board-member-token'] ?? ''),
+        ).member_id;
+        if (url === '/v1/board/join' && req.method === 'POST') {
+          try { boardStore.join(boardAction(req)); json(res, 200, { ok: true, ...boardStore.state() }); }
+          catch (error) { json(res, 403, { ok: false, error: String(error) }); }
+          return;
+        }
+        if (url === '/v1/board/motions' && req.method === 'POST') {
+          try {
+            const actor = boardAction(req);
+            const motion = boardStore.createMotion(actor, JSON.parse(await readBody(req)));
+            json(res, 200, { ok: true, motion });
+          } catch (error) { json(res, 400, { ok: false, error: String(error).slice(0, 200) }); }
+          return;
+        }
+        const boardMotionMatch = url.match(/^\/v1\/board\/motions\/([^/]+)\/(votes|resolve)$/);
+        if (boardMotionMatch && req.method === 'POST') {
+          try {
+            const actor = boardAction(req);
+            const motionId = decodeURIComponent(boardMotionMatch[1]);
+            const action = boardMotionMatch[2];
+            const body = JSON.parse(await readBody(req));
+            if (action === 'resolve' && body.implementation_ref && !dispatchJournal.get(body.implementation_ref)) {
+              throw new Error('implementation_task_not_found');
+            }
+            const result = action === 'votes'
+              ? boardStore.vote(actor, motionId, body)
+              : boardStore.resolve(actor, motionId, body);
+            json(res, 200, { ok: true, result });
+          } catch (error) { json(res, 400, { ok: false, error: String(error).slice(0, 200) }); }
           return;
         }
 

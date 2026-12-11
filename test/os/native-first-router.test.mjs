@@ -5,6 +5,21 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
+test('M4 r-local routes to rlc-cos via rlc- prefix', async () => {
+  const { dir, journal } = fixture();
+  const calls = [];
+  const executor = { execute: async (_task, ctx) => {
+    calls.push(ctx.employeeId);
+    return { ok: true, output: 'TCOS_RESULT {"msg_id":"rlocal-1","status":"delivered_native"}' };
+  } };
+  const result = await routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 r-local 通路验收' }, { executor, journal });
+  assert.equal(result.target_domain, 'r-local');
+  assert.equal(result.state, 'delivered_bridge');
+  assert.notEqual(result.fallback_used, true);
+  assert.deepEqual(calls, ['rlc-cos']);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'tcos-m2-'));

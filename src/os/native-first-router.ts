@@ -22,6 +22,7 @@ const COS_HANDLE: Record<string, string> = {
   'r-hy': 'r-duty-cos',
   'm-sg': 'm-duty-cos',
   'm-local': 'm-cos',
+  'r-local': 'rlc-cos',
 };
 
 export function inferTargetDomain(target: string): string {
@@ -65,7 +66,6 @@ export async function routeDispatch(
   if (request.target_domain && request.target_domain !== inferred) {
     throw new Error(`DOMAIN_SEAT_MISMATCH:${request.target_domain}:${inferred}`);
   }
-  if (inferred === 'r-local') throw new Error('DOMAIN_DISABLED:r-local');
   const { task, duplicate } = deps.journal.create({
     msg_id: request.msg_id,
     source_seat: request.source_seat,
