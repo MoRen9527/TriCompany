@@ -21,6 +21,10 @@ import {
   executeTool,
 } from './tools.js';
 import {
+  type SessionHistoryHook,
+  type HistoryMessage,
+} from './session-history/index.js';
+import {
   getTierToolCounts,
   type AgentTier,
 } from './permissions.js';
@@ -153,6 +157,12 @@ export interface AgentLoopOptions {
   signal?: AbortSignal;
   /** Injectable dependencies - gracefully degrade if not provided. */
   deps?: AgentLoopDeps;
+  /**
+   * 会话历史钩子（2026-12-12 CEO 令补缺·可选零破坏）：提供时 loop 在四缝
+   * （种子/assistant/continuePrompt/toolResults）实时落 JSONL 盘档（session-history
+   * 模块·claude 同族载荷字段），resume 由调用方 load() 后回灌 messages。
+   */
+  history?: SessionHistoryHook;
 }
 
 // ── AgentEvent ──
@@ -333,6 +343,23 @@ export async function* agentLoop(options: AgentLoopOptions): AsyncGenerator<Agen
     maxTurns,
   };
 
+  // 会话历史钩子（可选·零破坏）：仅记录 loop 新增消息——种子消息由调用方负责落档
+  // （每轮 resume 全史回灌若由钩子重记=盘档重复膨胀）。元数据行 last-wins 同 claude 族。
+  const hist = options.history;
+  const record = (msgs: ReadonlyArray<object>): void => {
+    if (!hist) return;
+    for (const m of msgs) {
+      if ((m as { role?: unknown }).role === 'system') continue;
+      hist.store.appendMessage(hist.sessionId, hist.cwd, m as unknown as HistoryMessage);
+    }
+  };
+  if (hist) {
+    if (hist.title) hist.store.appendMeta(hist.sessionId, hist.cwd, { type: 'custom-title', customTitle: hist.title });
+    if (hist.agentName) hist.store.appendMeta(hist.sessionId, hist.cwd, { type: 'agent-name', agentName: hist.agentName });
+    if (hist.agentSetting) hist.store.appendMeta(hist.sessionId, hist.cwd, { type: 'agent-setting', agentSetting: hist.agentSetting });
+    if (hist.mode) hist.store.appendMeta(hist.sessionId, hist.cwd, { type: 'mode', mode: hist.mode });
+  }
+
   const accumulator = new UsageAccumulator();
   let continueRoundsUsed = 0;
 
@@ -503,6 +530,7 @@ export async function* agentLoop(options: AgentLoopOptions): AsyncGenerator<Agen
       ...state,
       messages: [...state.messages, assistantMsg],
     };
+    record([assistantMsg]);
 
     // Check for tool calls
     if (!response.tool_calls || response.tool_calls.length === 0) {
@@ -517,6 +545,9 @@ export async function* agentLoop(options: AgentLoopOptions): AsyncGenerator<Agen
             { role: 'user', content: options.continuePrompt }],
           turnCount: state.turnCount + 1,
         };
+        // 历史钩子：assistantMsg 已于上方缝记录（continue 路径 state 再展开亦会重复入
+        // messages——既有行为不动·盘档面仅记新增 continuePrompt 防双记）。
+        record([{ role: 'user', content: options.continuePrompt }]);
         yield { type: 'continue_round', round: continueRoundsUsed,
                 turn: state.turnCount };
         continue;
@@ -693,6 +724,7 @@ export async function* agentLoop(options: AgentLoopOptions): AsyncGenerator<Agen
       turnCount: state.turnCount + 1,
       transition: recoveryTier > 0 ? { reason: recoveryTier === 1 ? 'model_hiccup' : 'model_swap' } : { reason: 'next_turn' },
     };
+    record(toolResults);
   }
 }
 

@@ -178,3 +178,16 @@ export type {
   HeartbeatResult,
   HeartbeatPolicyOptions,
 } from './scheduler/heartbeat-policy.js';
+// ── Session History（2026-12-12 CEO 令补缺：会话历史管理·claude 同族 JSONL 盘档） ──
+export {
+  SessionHistoryStore,
+  slugCwd,
+  resolveResume,
+} from './session-history/index.js';
+export type {
+  HistoryMessage,
+  HistoryMeta,
+  LoadedSession,
+  SessionSummary,
+  SessionHistoryHook,
+} from './session-history/index.js';
