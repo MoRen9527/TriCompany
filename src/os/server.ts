@@ -21,6 +21,7 @@ import path from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
 import { AuditJournal } from './audit-journal.js';
 import { DaemonDispatchExecutor } from './trilc-executor.js';
+import { collectSeatRegistry, seatSummary } from './seat-registry.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -102,6 +103,16 @@ export function createOsServer(opts: OsServerOptions = {}) {
             version: snapshot.sink_version,
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
           });
+          return;
+        }
+
+        if ((url === '/v1/seats' || url === '/v1/seats/summary') && req.method === 'GET') {
+          try {
+            const payload = await collectSeatRegistry();
+            json(res, 200, url.endsWith('/summary') ? seatSummary(payload) : payload);
+          } catch (error) {
+            json(res, 500, { ok: false, error: 'seats_unavailable', message: String(error).slice(0, 200) });
+          }
           return;
         }
 
