@@ -210,13 +210,21 @@ if (IS_MAIN) {
   // server 内 audit 同路径双实例（append-only JSONL 单行 append·事件面互补：server 记
   // register/publish、executor 记 task_dispatched）。token 只报有无不报值（D-46）。
   const execEnv = resolveOsExecutorEnv();
+  // 四域路由表装配（窗2·统一调度位）：env TCOS_DAEMON_ROUTES JSON → executor opts.routes
+  let daemonRoutes: Record<string, { url?: string; tokenEnv?: string }> = {};
+  try {
+    daemonRoutes = JSON.parse(process.env.TCOS_DAEMON_ROUTES ?? '{}') ?? {};
+  } catch {
+    daemonRoutes = {};
+  }
   const execAudit = new AuditJournal(resolveOsAuditPath());
   new DaemonDispatchExecutor(execEnv.daemonBaseUrl, undefined, {
+    routes: daemonRoutes,
     ...(execEnv.internalToken ? { internalToken: execEnv.internalToken } : {}),
     onAudit: (entry) => execAudit.record({ event: 'task_dispatched', ...entry }),
   });
   srv.listen().then(() => {
     console.log(`[tri-company-os] listening on http://127.0.0.1:${osPort}（影子运行·daemon 8710 零触）`);
-    console.log(`[tri-company-os] daemon executor wired: base=${execEnv.daemonBaseUrl} token=${execEnv.internalToken ? 'set' : 'absent'}`);
+    console.log(`[tri-company-os] daemon executor wired: base=${execEnv.daemonBaseUrl} token=${execEnv.internalToken ? 'set' : 'absent'} routes=${Object.keys(daemonRoutes).length}`);
   });
 }
