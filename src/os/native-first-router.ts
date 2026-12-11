@@ -1,5 +1,6 @@
 // ── M2: native-first domain-COS ingress with one explicit bridge fallback ──
 import { DispatchJournal, type DispatchTask } from './dispatch-journal.js';
+import { markDelivered } from './task-lifecycle.js';
 
 export interface ExecutorResult { ok: boolean; output?: string; error?: string }
 export interface DispatchExecutor {
@@ -81,10 +82,12 @@ export async function routeDispatch(
     );
     if (result.ok) {
       task.state = 'delivered_bridge';
+      markDelivered(task, deps.journal);
       task.reply = result.output ?? '';
       deps.journal.record(task, 'delivered_bridge', { direct_cos: true });
     } else {
       task.state = 'escalated';
+      task.lifecycle = 'escalated';
       task.reply = result.error ?? 'bridge_failed';
       deps.journal.record(task, 'escalated', { direct_cos: true, error: result.error });
     }
@@ -105,6 +108,7 @@ export async function routeDispatch(
   const marker = resultMarker(output);
   if (marker?.status === 'delivered_native') {
     task.state = 'delivered_native';
+    markDelivered(task, deps.journal);
     deps.journal.record(task, 'delivered_native', { cos });
     return task;
   }
@@ -140,10 +144,12 @@ async function fallback(
   );
   if (result.ok) {
     task.state = 'delivered_bridge';
+    markDelivered(task, deps.journal);
     task.reply = result.output ?? '';
     deps.journal.record(task, 'delivered_bridge', { reason_code: reasonCode });
   } else {
     task.state = 'escalated';
+    task.lifecycle = 'escalated';
     task.reply = result.error ?? previousOutput ?? 'bridge_failed';
     deps.journal.record(task, 'escalated', { reason_code: reasonCode, error: result.error });
   }

@@ -24,6 +24,8 @@ import { DaemonDispatchExecutor } from './trilc-executor.js';
 import { collectSeatRegistry, seatSummary } from './seat-registry.js';
 import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.js';
 import { routeDispatch } from './native-first-router.js';
+import { recordHeartbeat, submitTask, closeTask } from './task-lifecycle.js';
+import { TaskSupervisor } from './task-supervisor.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -86,6 +88,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
     routes: dispatchRoutes,
     ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
   });
+  const supervisor = new TaskSupervisor({ executor: dispatchExecutor, journal: dispatchJournal });
+  supervisor.start();
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
   let sinkVersion = 1;
   let snapshot: ConfigSnapshot = buildSnapshot(opts.initialConfig ?? {}, sinkVersion);
@@ -113,6 +117,28 @@ export function createOsServer(opts: OsServerOptions = {}) {
             version: snapshot.sink_version,
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
           });
+          return;
+        }
+
+        const taskEventMatch = url.match(/^\/v1\/tasks\/([^/]+)\/(heartbeat|submit|close)$/);
+        if (taskEventMatch && req.method === 'POST') {
+          try {
+            const msgId = decodeURIComponent(taskEventMatch[1]);
+            const action = taskEventMatch[2];
+            const body = JSON.parse(await readBody(req));
+            const task = action === 'heartbeat'
+              ? recordHeartbeat(dispatchJournal, msgId, body)
+              : action === 'submit'
+                ? submitTask(dispatchJournal, msgId, body)
+                : closeTask(dispatchJournal, msgId, body);
+            json(res, 200, { ok: true, ...task });
+          } catch (error) {
+            json(res, 400, { ok: false, error: String(error).slice(0, 240) });
+          }
+          return;
+        }
+        if (url === '/v1/tasks' && req.method === 'GET') {
+          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
           return;
         }
 
@@ -221,7 +247,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
   return {
     server,
     listen: () => new Promise<void>((resolve) => server.listen(port, host, resolve)),
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () => new Promise<void>((resolve) => { supervisor.stop(); server.close(() => resolve()); }),
     /** 测试/审计面读数。 */
     state: () => ({ port, sink_version: snapshot.sink_version, snapshot, executors: [...executors.keys()], audit: audit?.read(1000) ?? [] }),
   };

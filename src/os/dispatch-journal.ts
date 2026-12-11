@@ -26,6 +26,16 @@ export interface DispatchTask {
   updated_at: string;
   reply?: string;
   reason_code?: string;
+  lifecycle?: string;
+  accepted_at?: string;
+  last_heartbeat_at?: string;
+  submitted_at?: string;
+  closed_at?: string;
+  heartbeat_seq?: number;
+  attempt_count?: number;
+  nudges?: Record<string, { count: number; last_at: string }>;
+  submission?: { evidence_ref: string[]; summary?: string };
+  closure?: { verdict: 'accepted'; verifier: string; evidence_ref: string[]; closed_at: string };
   route_history: Array<Record<string, unknown>>;
 }
 
@@ -86,6 +96,11 @@ export class DispatchJournal {
       seq,
       fallback_used: false,
       native_attempted: false,
+      lifecycle: 'dispatched',
+      heartbeat_seq: 0,
+      attempt_count: 0,
+      nudges: {},
+      last_heartbeat_at: now,
       created_at: now,
       updated_at: now,
       route_history: [],
