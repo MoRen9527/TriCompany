@@ -3,9 +3,10 @@
 // 判据正身=总判卷 L105（T-13/T-14 行）+cto-coo-design1 卷 P-1/P-2（Y 形语义注：X 形先行裁定下本件=TOS 接收面判据·隧道部署面候 J8/SDE）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { BoardStore } from '../../dist/src/os/board-store.js';
 import { createOsServer } from '../../dist/src/os/server.js';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
@@ -15,6 +16,10 @@ const DAEMON_TOKENS = { 'r-hy-daemon': 'ste-x4-tok-rhy' };
 
 function makeSrv(journal) {
   const dir = mkdtempSync(join(tmpdir(), 'ste-x4-'));
+
+  // T-16 拒启门豁免（e5868c4·测试面走 opts 注入缝——boardStore 注入=BOARD_DATA_DIR 门豁免）
+  const membersPath = join(dir, 'board-members.json');
+  writeFileSync(membersPath, JSON.stringify({ members: [] }), 'utf-8');
   const srv = createOsServer({
     port: 0,
     callerTokens: CALLER_TOKENS,
@@ -22,6 +27,7 @@ function makeSrv(journal) {
     auditPath: join(dir, 'audit.jsonl'),
     daemonRoutes: { '__unrouted-': {} },
     dispatchJournal: journal,
+    boardStore: new BoardStore(membersPath, join(dir, 'board-events.jsonl')),
   });
   return { srv, dir };
 }

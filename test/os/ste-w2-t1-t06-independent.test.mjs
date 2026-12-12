@@ -4,10 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { BoardStore } from '../../dist/src/os/board-store.js';
 import { createOsServer } from '../../dist/src/os/server.js';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
@@ -17,6 +18,10 @@ const DAEMON_TOKENS = { 'r-hy-daemon': 'ste-tok-rhy' };
 
 function makeSrv(journal) {
   const dir = mkdtempSync(join(tmpdir(), 'ste-w2-'));
+
+  // T-16 拒启门豁免（e5868c4·测试面走 opts 注入缝——boardStore 注入=BOARD_DATA_DIR 门豁免）
+  const membersPath = join(dir, 'board-members.json');
+  writeFileSync(membersPath, JSON.stringify({ members: [] }), 'utf-8');
   const srv = createOsServer({
     port: 0,
     callerTokens: CALLER_TOKENS,
@@ -24,6 +29,7 @@ function makeSrv(journal) {
     auditPath: join(dir, 'audit.jsonl'),
     daemonRoutes: { '__unrouted-': {} },
     ...(journal ? { dispatchJournal: journal } : {}),
+    boardStore: new BoardStore(membersPath, join(dir, 'board-events.jsonl')),
   });
   return { srv, dir };
 }
@@ -71,7 +77,7 @@ test('T1 执行席身份 close=4xx·lifecycle verifying·无 closed 事件（STE
 test('T-06 进程级：坏 TCOS_DAEMON_ROUTES spawn=exit 1+具名拒因（STE 独立补案）', () => {
   const serverJs = join(fileURLToPath(new URL('.', import.meta.url)), '../../dist/src/os/server.js');
   const r = spawnSync(process.execPath, [serverJs], {
-    env: { ...process.env, TCOS_DAEMON_ROUTES: '{not-json' },
+    env: { ...process.env, TCOS_DAEMON_ROUTES: '{not-json', TCOS_DISPATCH_JOURNAL: join(tmpdir(), 'ste-t06-journal.jsonl'), TCOS_BOARD_DATA_DIR: join(tmpdir(), 'ste-t06-board') },
     encoding: 'utf-8',
     timeout: 15000,
   });

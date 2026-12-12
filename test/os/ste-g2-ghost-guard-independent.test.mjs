@@ -3,9 +3,10 @@
 // 判据正身=BOD 两验收判据（§三四五·ghost 定级卷 3ab8da7d0 修复向 A）+g1-closeout-brief 实现形
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { BoardStore } from '../../dist/src/os/board-store.js';
 import { createOsServer } from '../../dist/src/os/server.js';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 
@@ -13,10 +14,15 @@ const okExecutor = (msgId) => ({ execute: async () => ({ ok: true, output: `TCOS
 
 function makeSrv(journal, directory) {
   const dir = mkdtempSync(join(tmpdir(), 'ste-g2-'));
+
+  // T-16 拒启门豁免（e5868c4·测试面走 opts 注入缝——boardStore 注入=BOARD_DATA_DIR 门豁免）
+  const membersPath = join(dir, 'board-members.json');
+  writeFileSync(membersPath, JSON.stringify({ members: [] }), 'utf-8');
   const srv = createOsServer({
     port: 0,
     auditPath: join(dir, 'audit.jsonl'),
     dispatchJournal: journal,
+    boardStore: new BoardStore(membersPath, join(dir, 'board-events.jsonl')),
     ...(directory ? { seatDirectory: directory } : {}),
   });
   return { srv, dir };
