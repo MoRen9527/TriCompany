@@ -5,6 +5,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { COS_HANDLE } from './cos-handles.js';
+import type { SeatDirectory } from './native-first-router.js';
 
 export type EntityKind = 'persona' | 'board' | 'registry';
 export type Domain = 'os-central' | 'r-hy' | 'm-sg' | 'm-local' | 'r-local';
@@ -370,5 +372,32 @@ export function seatSummary(payload: any): any {
     counts: payload.counts,
     domains: payload.domains,
     drift: payload.drift,
+  };
+}
+
+// ── G1（ghost-a-fix）：生产 SeatDirectory——desired 配置面 handle 全集 ∪ COS_HANDLE 联络面 ──
+// 判定基准=desired 面（配置存在即合法席·live 在线态不影响路由合法性——新席未拉起也该能首投）。
+// COS_HANDLE 四域值静态恒在（域 COS 联络面永远是合法路由目标）。rebuild 失败保旧集
+// （desired 瞬时坏文件不拖垮派发·「坏 board 文件不拖垮」同族精神）；refresh=全量重建
+// （读盘确定性投影·无网络依赖——时滞面=配置写盘到投影重建窗）。
+export function createSeatDirectory(root: string = DEFAULT_ROOT): SeatDirectory {
+  const cosTargets = new Set(Object.values(COS_HANDLE));
+  let handles = new Set<string>(cosTargets);
+  const rebuild = (): void => {
+    try {
+      const desired = buildDesiredRegistry(root).entities;
+      const next = new Set<string>(cosTargets);
+      for (const entity of desired) {
+        for (const target of entity.domain_targets) next.add(target.handle);
+      }
+      handles = next;
+    } catch {
+      // desired 投影失败=保旧集（首败时=仅 COS 联络面集·不炸不误杀）
+    }
+  };
+  rebuild();
+  return {
+    has: (seat: string) => handles.has(seat),
+    refresh: async () => { rebuild(); },
   };
 }

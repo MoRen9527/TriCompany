@@ -19,6 +19,13 @@ export interface DispatchRequest {
   message: string;
 }
 
+// G1（ghost-a-fix·BOD 裁 §三四五）：席存在性校验注入缝——desired 配置面快照查询+同步刷新。
+// 校验拒与首投注册面随配成对（refresh-then-recheck 单次·registry 同步时滞防护不误拒新席首投）。
+export interface SeatDirectory {
+  has(seat: string): boolean;
+  refresh(): Promise<void>;
+}
+
 export function inferTargetDomain(target: string): string {
   if (target.startsWith('r-duty-')) return 'r-hy';
   if (target.startsWith('r-')) return 'r-local';
@@ -55,13 +62,24 @@ function cosEnvelope(task: DispatchTask): string {
 
 export async function routeDispatch(
   request: DispatchRequest,
-  deps: { executor: DispatchExecutor; journal: DispatchJournal },
+  deps: { executor: DispatchExecutor; journal: DispatchJournal; seatDirectory?: SeatDirectory },
 ): Promise<DispatchTask & { duplicate?: boolean }> {
   if (!request.target_seat?.trim()) throw new Error('target_seat_required');
   if (!request.message?.trim()) throw new Error('message_required');
   const inferred = inferTargetDomain(request.target_seat);
   if (request.target_domain && request.target_domain !== inferred) {
     throw new Error(`DOMAIN_SEAT_MISMATCH:${request.target_domain}:${inferred}`);
+  }
+  // G1：席存在性校验（ghost-a-fix·BOD 裁）——注入 directory 时未命中→refresh-then-recheck
+  // 单次（新席首投不误拒·registry 同步时滞防护）→仍无=显式拒 SEAT_NOT_FOUND（journal 零落痕·
+  // TC-F1c 前置拒先例族）。未注入=兼容形零变（旧调用方不断·生产 main-guard 注入后闭环）。
+  if (deps.seatDirectory) {
+    if (!deps.seatDirectory.has(request.target_seat)) {
+      await deps.seatDirectory.refresh();
+      if (!deps.seatDirectory.has(request.target_seat)) {
+        throw new Error(`SEAT_NOT_FOUND:${request.target_seat}`);
+      }
+    }
   }
   const { task, duplicate } = deps.journal.create({
     msg_id: request.msg_id,

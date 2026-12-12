@@ -21,7 +21,7 @@ import path from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
 import { AuditJournal } from './audit-journal.js';
 import { DaemonDispatchExecutor } from './trilc-executor.js';
-import { collectSeatRegistry, seatSummary } from './seat-registry.js';
+import { collectSeatRegistry, seatSummary, createSeatDirectory } from './seat-registry.js';
 import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.js';
 import { routeDispatch } from './native-first-router.js';
 import { recordHeartbeat, submitTask, closeTask, resumeTask, parkTask } from './task-lifecycle.js';
@@ -82,6 +82,11 @@ export interface OsServerOptions {
   daemonRoutes?: Record<string, { url?: string; tokenEnv?: string }>;
   /** dispatch journal 注入缝（测试面·缺省构造 resolveDispatchJournalPath() 形）。 */
   dispatchJournal?: import('./dispatch-journal.js').DispatchJournal;
+  /**
+   * 席存在性目录（G1 ghost-a-fix·dispatch 校验拒+首投注册面随配）——注入=启用校验；
+   * 不注入=兼容形零变（生产 main-guard 显式构造 createSeatDirectory() 注入后闭环）。
+   */
+  seatDirectory?: import('./native-first-router.js').SeatDirectory;
 }
 
 function parseJsonEnv<T extends object>(name: string): T | null {
@@ -107,6 +112,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const startedAt = Date.now();
   const executors = new Map<string, ExecutorRegistration>();
   const dispatchJournal = opts.dispatchJournal ?? new DispatchJournal(resolveDispatchJournalPath());
+  const seatDirectory = opts.seatDirectory;
   const dispatchEnv = resolveOsExecutorEnv();
   // T-06（fail-closed）：TCOS_DAEMON_ROUTES 解析失败=拒启（抛 TCOS_DAEMON_ROUTES_PARSE_FAILED
   // ——构造面抛·main-guard 捕获 exit；测试面 opts.daemonRoutes 注入绕 env）。
@@ -295,7 +301,11 @@ export function createOsServer(opts: OsServerOptions = {}) {
           if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
           try {
             const body = JSON.parse(await readBody(req));
-            const task = await routeDispatch(body, { executor: dispatchExecutor, journal: dispatchJournal });
+            const task = await routeDispatch(body, {
+              executor: dispatchExecutor,
+              journal: dispatchJournal,
+              ...(seatDirectory ? { seatDirectory } : {}),
+            });
             json(res, 200, { ok: task.state !== 'escalated', ...task });
           } catch (error) {
             json(res, 400, { ok: false, error: String(error).slice(0, 240) });
@@ -427,6 +437,9 @@ if (IS_MAIN) {
       adminToken: (process.env.TCOS_ADMIN_TOKEN ?? process.env.TRIRMC_OS_ADMIN_TOKEN) || undefined,
       // 验收④生产形（CTO 补笔令）：start:os 起法 /v1/audit 可读——auditPath 注入
       auditPath: resolveOsAuditPath(),
+      // G1（ghost-a-fix·BOD 裁 §三四五）：生产席存在性校验——desired handle 全集∪COS 联络面，
+      // dispatch 面 ghost 席显式拒（SEAT_NOT_FOUND）+refresh-then-recheck 首投时滞防护。
+      seatDirectory: createSeatDirectory(),
     });
   } catch (error) {
     // T-06 fail-closed：TCOS_DAEMON_ROUTES 解析失败=拒启（不静默回落空表起服）
