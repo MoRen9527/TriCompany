@@ -12,7 +12,31 @@
 //   execute(task, ctx)→{ok,output?,error?}）。
 import type { DispatchExecutor } from './dispatch-proxy.js';
 
-const TASK_TIMEOUT_MS = 300_000; // 300s·照原 executor 面
+// ── B4·BN2（T-10）：dispatch 链超时梯单源——内层严格短于外层（15s 间隔），内层先完成
+// 时外层不提前中止（AbortSignal 每层独立·外层窗口覆盖内层到点回执）。
+// 梯形（示例形·值面候 CTO 定形照 COO 联署注）：cli 240s < daemon 270s < executor 285s < tos 300s。
+// 值面 env 覆盖口（TCOS_TIMEOUT_CLI/DAEMON/EXECUTOR/TOS ms 数值·非法值忽略保缺省）。
+function ladderValue(envKey: string, fallback: number): number {
+  const raw = process.env[envKey];
+  if (!raw) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+export const TIMEOUT_LADDER = {
+  /** L1 CLI 内层（TriRLC chat --headless --timeout-ms）——TriRLC 侧·候部署段随批。 */
+  cli: ladderValue('TCOS_TIMEOUT_CLI', 240_000),
+  /** L2 daemon deliver（TriRLC daemon seat 投递层）——TriRLC 侧·候部署段随批。 */
+  daemon: ladderValue('TCOS_TIMEOUT_DAEMON', 270_000),
+  /** L3 TOS executor fetch（AbortSignal+daemon body timeoutMs 提示）。 */
+  executor: ladderValue('TCOS_TIMEOUT_EXECUTOR', 285_000),
+  /** L4 TOS dispatch 外层（上限声明·监督面 T-09 消费·executor signal 已保证 285s 内回）。 */
+  tos: ladderValue('TCOS_TIMEOUT_TOS', 300_000),
+} as const;
+
+/** executor 层生效超时（原 TASK_TIMEOUT_MS 消费点全量换梯值·300s 内外同值竞态边退役）。 */
+const EXECUTOR_TIMEOUT_MS = TIMEOUT_LADDER.executor;
+const DAEMON_HINT_MS = TIMEOUT_LADDER.daemon; // body timeoutMs=daemon 层值（daemon deliver 窗提示）
 
 /**
  * OS 侧执行器：把 OS 编排决策 proxy 至 TriRMC daemon 的 internal/v1 桥面。
@@ -74,7 +98,7 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
     }
     const bridgeBase = (route?.url ?? this.daemonBaseUrl).replace(/\/$/, "");
     const url = `${bridgeBase}/internal/v1/agents/${encodeURIComponent(ctx.employeeId)}/message`;
-    const signal = AbortSignal.timeout(TASK_TIMEOUT_MS);
+    const signal = AbortSignal.timeout(EXECUTOR_TIMEOUT_MS);
     const t0 = Date.now();
     const emitAudit = (ok: boolean, errorCode?: string, daemonTaskId?: string): void => {
       try {
@@ -94,7 +118,7 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
         headers: internalToken
           ? { 'content-type': 'application/json', 'x-internal-token': internalToken }
           : { 'content-type': 'application/json' },
-        body: JSON.stringify({ message: task.description, timeoutMs: TASK_TIMEOUT_MS }),
+        body: JSON.stringify({ message: task.description, timeoutMs: DAEMON_HINT_MS }),
         signal,
       });
       const doc = (await res.json().catch(() => null)) as
