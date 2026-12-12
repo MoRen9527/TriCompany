@@ -1,6 +1,7 @@
 // ── M2: native-first domain-COS ingress with one explicit bridge fallback ──
 import { DispatchJournal, type DispatchTask } from './dispatch-journal.js';
 import { markDelivered } from './task-lifecycle.js';
+import { COS_HANDLE } from './cos-handles.js';
 
 export interface ExecutorResult { ok: boolean; output?: string; error?: string }
 export interface DispatchExecutor {
@@ -18,23 +19,18 @@ export interface DispatchRequest {
   message: string;
 }
 
-const COS_HANDLE: Record<string, string> = {
-  'r-hy': 'r-duty-cos',
-  'm-sg': 'm-duty-cos',
-  'm-local': 'm-cos',
-  'r-local': 'r-cos',
-};
-
 export function inferTargetDomain(target: string): string {
   if (target.startsWith('r-duty-')) return 'r-hy';
   if (target.startsWith('r-')) return 'r-local';
   if (target.startsWith('m-duty-')) return 'm-sg';
   if (target.startsWith('m-')) return 'm-local';
   if (target.startsWith('rlc-')) return 'r-local';
+  // mlc- 席=M 面 local 域（TriMLC 8713 位·TC-F5 路由表与 infer 一致形）
+  if (target.startsWith('mlc-')) return 'm-local';
   throw new Error(`UNKNOWN_TARGET:${target}`);
 }
 
-function resultMarker(output: string): { status?: string; reason_code?: string } | null {
+function resultMarker(output: string): { status?: string; reason_code?: string; msg_id?: string } | null {
   const marker = 'TCOS_RESULT';
   const index = output.lastIndexOf(marker);
   if (index < 0) return null;
@@ -75,7 +71,9 @@ export async function routeDispatch(
     message: request.message.trim(),
   });
   if (duplicate) return { ...task, duplicate: true };
+  // P1-2：无路由显式报错·禁回落（cos-handles 单源四域全表·未命中=防御性具名报错）
   const cos = COS_HANDLE[inferred];
+  if (!cos) throw new Error(`UNROUTED_DOMAIN:${inferred}`);
   if (task.target_seat === cos) {
     const result = await deps.executor.execute(
       { type: 'dispatch', description: task.message, priority: 'normal', expectedOutputs: [] },
@@ -107,6 +105,14 @@ export async function routeDispatch(
   const output = cosResult.output ?? '';
   task.reply = output;
   const marker = resultMarker(output);
+  // P1-3：marker 校验 msg_id——错配 marker 不采（结构化结果 false·照录后 accepted_by_cos，
+  // TC-F2 判据「状态≠delivered_native」）。
+  if (marker && marker.msg_id !== undefined && marker.msg_id !== task.msg_id) {
+    deps.journal.record(task, 'marker_msgid_mismatch', { expected: task.msg_id, got: marker.msg_id });
+    task.state = 'accepted_by_cos';
+    deps.journal.record(task, 'accepted_by_cos', { cos, structured_result: false, marker_msgid_mismatch: true });
+    return task;
+  }
   if (marker?.status === 'delivered_native') {
     task.state = 'delivered_native';
     markDelivered(task, deps.journal);
