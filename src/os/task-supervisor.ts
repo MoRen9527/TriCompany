@@ -2,6 +2,7 @@
 import { DispatchJournal, type DispatchTask } from './dispatch-journal.js';
 import { ensureLifecycle } from './task-lifecycle.js';
 import type { DispatchExecutor } from './native-first-router.js';
+import { COS_HANDLE } from './cos-handles.js';
 
 export interface SupervisorConfig {
   acceptMs: number;
@@ -23,12 +24,6 @@ export function resolveSupervisorConfig(env: NodeJS.ProcessEnv = process.env): S
     intervalMs: number(env.TCOS_WATCH_INTERVAL_MS, 30_000),
   };
 }
-
-const COS_HANDLE: Record<string, string> = {
-  'r-hy': 'r-duty-cos',
-  'm-sg': 'm-duty-cos',
-  'm-local': 'm-cos',
-};
 
 type NudgeKind = 'accept_timeout' | 'stall' | 'verify_overdue';
 

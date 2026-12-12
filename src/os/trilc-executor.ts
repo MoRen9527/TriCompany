@@ -52,9 +52,12 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
     task: { type: string; description: string; priority: string; expectedOutputs: string[]; decisionType?: string },
     ctx: { taskId: string; employeeId: string; cwd: string },
   ): Promise<{ ok: boolean; output?: string; error?: string }> {
-    // 四域路由表（COS 代裁 2026-12-11·窗2 统一调度位扩展）：opts.routes =
-    // {<employeeId 精确键或前缀键>: {url, tokenEnv}}——精确键优先·前缀键次之·
-    // 末态回退 daemonBaseUrl（TriRMC 桥·原形不变）。token 按 tokenEnv 键名从 env 取。
+    // 四域路由表（COS 代裁 2026-12-11·窗2 统一调度位扩展；B1 P1-2 禁回落修 2026-12-12）：
+    // opts.routes = {<employeeId 精确键或前缀键>: {url, tokenEnv}}——精确键优先·前缀键次之。
+    // **禁回落（P1-2·B1 批）**：routes 表非空且未命中→NO_ROUTE 显式报错（fetch 零调用·
+    // 不回落 daemonBaseUrl 8710）；route.tokenEnv 指向的 env 未设→TOKEN_ENV_MISSING 显式
+    // 报错（fetch 零调用·不回落 TRIRMC_INTERNAL_TOKEN）。routes 空表=未配部署形·保原回退
+    // （现役零变——渐进切窗照 J8 案）。
     const routes: Record<string, { url?: string; tokenEnv?: string }> = this.opts.routes ?? {};
     const route = routes[ctx.employeeId]
       ?? Object.keys(routes)
@@ -62,6 +65,13 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
           .sort((a, b) => b.length - a.length)
           .map((k) => routes[k])[0]
       ?? null;
+    if (Object.keys(routes).length > 0 && !route) {
+      return { ok: false, error: `NO_ROUTE:${ctx.employeeId}` };
+    }
+    const envDomain = this.opts.env ?? (process.env as Record<string, string | undefined>);
+    if (route?.tokenEnv && !(String(envDomain[route.tokenEnv] ?? '').trim())) {
+      return { ok: false, error: `TOKEN_ENV_MISSING:${route.tokenEnv}` };
+    }
     const bridgeBase = (route?.url ?? this.daemonBaseUrl).replace(/\/$/, "");
     const url = `${bridgeBase}/internal/v1/agents/${encodeURIComponent(ctx.employeeId)}/message`;
     const signal = AbortSignal.timeout(TASK_TIMEOUT_MS);
@@ -74,11 +84,10 @@ export class DaemonDispatchExecutor implements DispatchExecutor {
           ...(daemonTaskId ? { daemon_task_id: daemonTaskId } : {}) });
       } catch { /* 审计面零阻断 */ }
     };
-    const envDomain = this.opts.env ?? (process.env as Record<string, string | undefined>);
     const internalToken = (route?.tokenEnv
-      ? (envDomain[route.tokenEnv] ?? this.opts.internalToken ?? envDomain.TRIRMC_INTERNAL_TOKEN ?? '')
+      ? envDomain[route.tokenEnv]
       : (this.opts.internalToken ?? envDomain.TRIRMC_INTERNAL_TOKEN ?? '')
-    ).trim();
+    )?.trim() ?? '';
     try {
       const res = await fetch(url, {
         method: 'POST',

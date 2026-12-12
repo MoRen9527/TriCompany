@@ -68,6 +68,31 @@ export interface OsServerOptions {
   adminToken?: string;
   /** 审计 journal 落盘路径（验收④·缺省=零落盘）。 */
   auditPath?: string;
+  /**
+   * 调用方身份表（B1 中间件·caller 路形：dispatch/register）——{seat: token}。
+   * 设=鉴权启用（无头/错 token=401 禁回落）；不设=开放形（现役零变·部署切窗 env 开）。
+   */
+  callerTokens?: Record<string, string>;
+  /**
+   * 域 daemon 身份表（B1 中间件·daemon 路形：heartbeat/submit）——{daemon_id: token}。
+   * 启用/开放语义同 callerTokens。
+   */
+  daemonTokens?: Record<string, string>;
+  /** 四域路由表（缺省读 TCOS_DAEMON_ROUTES env·解析失败=抛错拒启——T-06 fail-closed）。 */
+  daemonRoutes?: Record<string, { url?: string; tokenEnv?: string }>;
+  /** dispatch journal 注入缝（测试面·缺省构造 resolveDispatchJournalPath() 形）。 */
+  dispatchJournal?: import('./dispatch-journal.js').DispatchJournal;
+}
+
+function parseJsonEnv<T extends object>(name: string): T | null {
+  const raw = process.env[name];
+  if (!raw || !raw.trim()) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as T) : null;
+  } catch {
+    throw new Error(`${name}_PARSE_FAILED`);
+  }
 }
 
 interface ExecutorRegistration {
@@ -81,10 +106,16 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const port = opts.port ?? OS_DEFAULT_PORT;
   const startedAt = Date.now();
   const executors = new Map<string, ExecutorRegistration>();
-  const dispatchJournal = new DispatchJournal(resolveDispatchJournalPath());
+  const dispatchJournal = opts.dispatchJournal ?? new DispatchJournal(resolveDispatchJournalPath());
   const dispatchEnv = resolveOsExecutorEnv();
-  let dispatchRoutes: Record<string, { url?: string; tokenEnv?: string }> = {};
-  try { dispatchRoutes = JSON.parse(process.env.TCOS_DAEMON_ROUTES ?? '{}') ?? {}; } catch { dispatchRoutes = {}; }
+  // T-06（fail-closed）：TCOS_DAEMON_ROUTES 解析失败=拒启（抛 TCOS_DAEMON_ROUTES_PARSE_FAILED
+  // ——构造面抛·main-guard 捕获 exit；测试面 opts.daemonRoutes 注入绕 env）。
+  let dispatchRoutes: Record<string, { url?: string; tokenEnv?: string }>;
+  if (opts.daemonRoutes) {
+    dispatchRoutes = opts.daemonRoutes;
+  } else {
+    dispatchRoutes = parseJsonEnv('TCOS_DAEMON_ROUTES') ?? {};
+  }
   const dispatchExecutor = new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
     routes: dispatchRoutes,
     ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
@@ -109,6 +140,29 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const adminOk = (req: IncomingMessage): boolean =>
     !opts.adminToken || req.headers['x-os-admin-token'] === opts.adminToken;
 
+  // ── B1 写入面统一鉴权中间件（P0-1·禁回落）──
+  // caller 路形（dispatch/register）：TCOS_CALLER_TOKENS 设=启用（头 x-tos-caller +
+  // x-tos-caller-token 对表·无头/错 token=401 禁回落匿名）；不设=开放形（现役零变）。
+  // daemon 路形（heartbeat/submit）：TCOS_DAEMON_TOKENS 设=启用（头 x-daemon-id +
+  // x-daemon-token）；不设=开放形。close 路形=board 成员头（boardStore.authenticate
+  // 现役形·403）——verifier 取鉴权身份（TC-F1b）。
+  const callerTokens = opts.callerTokens ?? parseJsonEnv('TCOS_CALLER_TOKENS') ?? {};
+  const daemonTokens = opts.daemonTokens ?? parseJsonEnv('TCOS_DAEMON_TOKENS') ?? {};
+  const callerAuthOn = Object.keys(callerTokens).length > 0;
+  const daemonAuthOn = Object.keys(daemonTokens).length > 0;
+  const authCaller = (req: IncomingMessage): string | null => {
+    if (!callerAuthOn) return 'anonymous';
+    const caller = String(req.headers['x-tos-caller'] ?? '');
+    const tok = String(req.headers['x-tos-caller-token'] ?? '');
+    return caller && callerTokens[caller] === tok ? caller : null;
+  };
+  const authDaemon = (req: IncomingMessage): string | null => {
+    if (!daemonAuthOn) return 'anonymous';
+    const daemon = String(req.headers['x-daemon-id'] ?? '');
+    const tok = String(req.headers['x-daemon-token'] ?? '');
+    return daemon && daemonTokens[daemon] === tok ? daemon : null;
+  };
+
   const server = createServer((req, res) => {
     void (async () => {
       try {
@@ -118,6 +172,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, {
             ok: true, service: 'tri-company-os', legacy_service: 'trirmc-os', port,
             version: snapshot.sink_version,
+            routes_loaded: Object.keys(dispatchRoutes).length > 0,
+            auth: { caller: callerAuthOn, daemon: daemonAuthOn },
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
           });
           return;
@@ -164,15 +220,30 @@ export function createOsServer(opts: OsServerOptions = {}) {
 
         const taskEventMatch = url.match(/^\/v1\/tasks\/([^/]+)\/(heartbeat|submit|close)$/);
         if (taskEventMatch && req.method === 'POST') {
+          const msgId = decodeURIComponent(taskEventMatch[1]);
+          const action = taskEventMatch[2];
+          // B1 鉴权四路：heartbeat/submit=执行席所属域 daemon 身份（daemon 路形·禁回落）；
+          // close=board 成员头（403 形）且 verifier 取鉴权身份（TC-F1b）。
+          if (action === 'close') {
+            let actor: string;
+            try { actor = boardAction(req); }
+            catch (error) { json(res, 403, { ok: false, error: String(error).slice(0, 200) }); return; }
+            try {
+              const body = JSON.parse(await readBody(req));
+              const task = closeTask(dispatchJournal, msgId, { ...body, verifier: actor });
+              json(res, 200, { ok: true, ...task });
+            } catch (error) {
+              json(res, 400, { ok: false, error: String(error).slice(0, 240) });
+            }
+            return;
+          }
+          const daemonId = authDaemon(req);
+          if (!daemonId) { json(res, 401, { ok: false, error: 'unauthorized_daemon' }); return; }
           try {
-            const msgId = decodeURIComponent(taskEventMatch[1]);
-            const action = taskEventMatch[2];
             const body = JSON.parse(await readBody(req));
             const task = action === 'heartbeat'
               ? recordHeartbeat(dispatchJournal, msgId, body)
-              : action === 'submit'
-                ? submitTask(dispatchJournal, msgId, body)
-                : closeTask(dispatchJournal, msgId, body);
+              : submitTask(dispatchJournal, msgId, body);
             json(res, 200, { ok: true, ...task });
           } catch (error) {
             json(res, 400, { ok: false, error: String(error).slice(0, 240) });
@@ -185,6 +256,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
         }
 
         if (url === '/v1/dispatch' && req.method === 'POST') {
+          // B1 caller 路形（禁回落）：caller 身份表启用时无头/错 token=401·journal 零增。
+          const caller = authCaller(req);
+          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
           try {
             const body = JSON.parse(await readBody(req));
             const task = await routeDispatch(body, { executor: dispatchExecutor, journal: dispatchJournal });
@@ -216,8 +290,10 @@ export function createOsServer(opts: OsServerOptions = {}) {
           return;
         }
 
-        // ① 执行端注册（daemon→OS·能力声明）
+        // ① 执行端注册（daemon→OS·能力声明）——B1 caller 路形（禁回落）
         if (url === '/v1/executors/register' && req.method === 'POST') {
+          const caller = authCaller(req);
+          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
           let body: { executor_id?: unknown; capabilities?: unknown };
           try { body = JSON.parse(await readBody(req)) as typeof body; }
           catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
@@ -310,12 +386,19 @@ const IS_MAIN = (() => {
 })();
 if (IS_MAIN) {
   const osPort = Number(process.env.TCOS_PORT ?? process.env.TRIRMC_OS_PORT ?? OS_DEFAULT_PORT);
-  const srv = createOsServer({
-    port: osPort,
-    adminToken: (process.env.TCOS_ADMIN_TOKEN ?? process.env.TRIRMC_OS_ADMIN_TOKEN) || undefined,
-    // 验收④生产形（CTO 补笔令）：start:os 起法 /v1/audit 可读——auditPath 注入
-    auditPath: resolveOsAuditPath(),
-  });
+  let srv: ReturnType<typeof createOsServer>;
+  try {
+    srv = createOsServer({
+      port: osPort,
+      adminToken: (process.env.TCOS_ADMIN_TOKEN ?? process.env.TRIRMC_OS_ADMIN_TOKEN) || undefined,
+      // 验收④生产形（CTO 补笔令）：start:os 起法 /v1/audit 可读——auditPath 注入
+      auditPath: resolveOsAuditPath(),
+    });
+  } catch (error) {
+    // T-06 fail-closed：TCOS_DAEMON_ROUTES 解析失败=拒启（不静默回落空表起服）
+    console.error(`[tri-company-os] startup refused: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
   // TCOS 接通令件①（CTO 2026-12-07）：OS 起 server 即装配 daemon executor（构造参数
   // 接线·影子运行期无编排循环=接线就绪零调用·「8710 零触」仍真）。audit journal 与
   // server 内 audit 同路径双实例（append-only JSONL 单行 append·事件面互补：server 记
