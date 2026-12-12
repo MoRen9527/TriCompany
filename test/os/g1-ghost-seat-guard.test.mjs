@@ -12,6 +12,10 @@ import { createSeatDirectory } from '../../dist/src/os/seat-registry.js';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { createOsServer } from '../../dist/src/os/server.js';
 
+// T-16 拒启形豁免面：模块级 board env（拒启硬门 2026-12-13——board env 未设=拒启·
+// 测试面模块级设一次·案内自有覆盖/清理照旧）
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || mkdtempSync(join(tmpdir(), 'tcos-gate-board-'));
+
 const TC_ROOT = 'D:/Code/ai/TriCompany';
 const okExecutor = (msgId) => ({ execute: async () => ({ ok: true, output: `TCOS_RESULT {"msg_id":"${msgId}","status":"delivered_native"}` }) });
 

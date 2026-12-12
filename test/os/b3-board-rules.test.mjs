@@ -8,7 +8,12 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { BoardStore } from '../../dist/src/os/board-store.js';
+import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { createOsServer } from '../../dist/src/os/server.js';
+
+// T-16 拒启形豁免面：模块级 board env（拒启硬门 2026-12-13——board env 未设=拒启·
+// 测试面模块级设一次·案内自有覆盖/清理照旧）
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || mkdtempSync(join(tmpdir(), 'tcos-gate-board-'));
 
 const tok = (s) => createHash('sha256').update(s).digest('hex');
 
@@ -128,7 +133,7 @@ test('T-L2 非 bod 写 relay 拒（relay_forbidden_for_kind）', () => {
 test('端点 /v1/board/relay：bod 200·cos 403', async () => {
   const { membersPath } = makeStore();
   process.env.TCOS_BOARD_DATA_DIR = membersPath.replace(/board-members\.json$/, '');
-  const srv = createOsServer({ port: 0, auditPath: join(membersPath, '..', 'audit.jsonl') });
+  const srv = createOsServer({ port: 0, auditPath: join(membersPath, '..', 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(membersPath, '..', 'j.jsonl')) });
   await srv.listen();
   const base = `http://127.0.0.1:${srv.server.address().port}`;
   const call = (id, tk, body) => fetch(`${base}/v1/board/relay`, {
@@ -142,7 +147,6 @@ test('端点 /v1/board/relay：bod 200·cos 403', async () => {
   assert.equal(badCos.status, 403);
   assert.match(JSON.stringify(await badCos.json()), /relay_forbidden_for_kind/);
   await srv.close();
-  delete process.env.TCOS_BOARD_DATA_DIR;
 });
 
 // 收尾清理（各案 tmp 自清——node:test 每案独立 tmpdir·此处总清扫防残留）

@@ -10,6 +10,10 @@ import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
 import { resumeTask, parkTask } from '../../dist/src/os/task-lifecycle.js';
 
+// T-16 拒启形豁免面：模块级 board env（拒启硬门 2026-12-13——board env 未设=拒启·
+// 测试面模块级设一次·案内自有覆盖/清理照旧）
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || mkdtempSync(join(tmpdir(), 'tcos-gate-board-'));
+
 const CALLER_TOKENS = { 'm-cos': 'tok-cos-9' };
 
 function fixture() {
@@ -103,7 +107,6 @@ test('X2 /resume 鉴权回 in_progress→submit→close 闭环（T-07 后半+T9�
   assert.equal(journal.get('x2-1').lifecycle, 'closed');
 
   await srv.close();
-  delete process.env.TCOS_BOARD_DATA_DIR;
   rmSync(dir, { recursive: true, force: true });
   rmSync(boardDir, { recursive: true, force: true });
 });

@@ -89,6 +89,8 @@ export interface OsServerOptions {
   seatDirectory?: import('./native-first-router.js').SeatDirectory;
   /** executor 注入缝（B5-2④ T-17 可测性+supervisor/audit 链复用·缺省内部构造零变）。 */
   dispatchExecutor?: import('./native-first-router.js').DispatchExecutor;
+  /** boardStore 注入缝（T-16 拒启形测试豁免面·缺省内部构造照走 env 检查）。 */
+  boardStore?: import('./board-store.js').BoardStore;
 }
 
 function parseJsonEnv<T extends object>(name: string): T | null {
@@ -132,15 +134,16 @@ export function createOsServer(opts: OsServerOptions = {}) {
     ...(audit && !opts.dispatchExecutor ? { onAudit: (entry: { task_id: string; employee_id: string; ok: boolean; elapsed_ms: number; error_code?: string; daemon_task_id?: string }) => audit.record({ event: 'task_dispatched', ...entry }) } : {}),
   });
   // 注入 executor 时 audit 接线由注入方自理（缝面保纯·缺省构造形 onAudit 直接）
+  // B5-2②（T-16·CTO 定形 2026-12-13）：绝对路径强制=**拒启硬门**（cwd 派生路径禁静默——
+  // cwd 漂移=数据分裂实害·fail-closed 哲学·错误体载 env 键名指引；测试面走 opts 注入缝豁免）
+  if (!opts.dispatchJournal && !process.env.TCOS_DISPATCH_JOURNAL?.trim()) {
+    throw new Error('TCOS_START_REFUSED: TCOS_DISPATCH_JOURNAL 未设——dispatch journal 落点退化为 cwd 派生路径（cwd 漂移=数据分裂）。显式设 TCOS_DISPATCH_JOURNAL 环境键，或测试面注入 opts.dispatchJournal。');
+  }
   const boardPaths = resolveBoardPaths();
-  // B5-2②（T-16）：绝对路径强制——无 env 派生路径=启动日志打印绝对路径并告警（不静默带空账）
-  if (!process.env.TCOS_DISPATCH_JOURNAL?.trim()) {
-    console.warn(`[tcos] dispatch journal path (cwd-derived, set TCOS_DISPATCH_JOURNAL to pin): ${resolveDispatchJournalPath()}`);
+  if (!opts.boardStore && !process.env.TCOS_BOARD_DATA_DIR?.trim()) {
+    throw new Error('TCOS_START_REFUSED: TCOS_BOARD_DATA_DIR 未设——board 数据落点退化为 cwd 派生路径（cwd 漂移=数据分裂）。显式设 TCOS_BOARD_DATA_DIR 环境键，或测试面注入 opts.boardStore。');
   }
-  if (!process.env.TCOS_BOARD_DATA_DIR?.trim()) {
-    console.warn(`[tcos] board data path (cwd-derived, set TCOS_BOARD_DATA_DIR to pin): ${boardPaths.members}`);
-  }
-  const boardStore = new BoardStore(boardPaths.members, boardPaths.events);
+  const boardStore = opts.boardStore ?? new BoardStore(boardPaths.members, boardPaths.events);
   const supervisor = new TaskSupervisor({ executor: dispatchExecutor, journal: dispatchJournal });
   supervisor.start();
   let sinkVersion = 1;

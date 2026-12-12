@@ -12,6 +12,10 @@ import { DaemonDispatchExecutor } from '../../dist/src/os/trilc-executor.js';
 import { COS_HANDLE } from '../../dist/src/os/cos-handles.js';
 import { closeTask } from '../../dist/src/os/task-lifecycle.js';
 
+// T-16 拒启形豁免面：模块级 board env（拒启硬门 2026-12-13——board env 未设=拒启·
+// 测试面模块级设一次·案内自有覆盖/清理照旧）
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || mkdtempSync(join(tmpdir(), 'tcos-gate-board-'));
+
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'tcos-b1-'));
   const journal = new DispatchJournal(join(dir, 'dispatch-journal.jsonl'));
@@ -23,6 +27,8 @@ const DAEMON_TOKENS = { 'r-hy-daemon': 'tok-rhy' };
 
 function makeServer(opts = {}, journal = null) {
   const dir = mkdtempSync(join(tmpdir(), 'tcos-b1-srv-'));
+  // T-16 拒启形：journal 面必注入（缺省 tmp 实例·拒启硬门豁免走注入缝）
+  const effectiveJournal = journal ?? new DispatchJournal(join(dir, 'j.jsonl'));
   const srv = createOsServer({
     port: 0,
     callerTokens: CALLER_TOKENS,
@@ -31,7 +37,7 @@ function makeServer(opts = {}, journal = null) {
     // 防挂形：routes 非空+伪前缀键=任何真席 NO_ROUTE 零 fetch（不真打 8710——
     // Windows 防火墙 drop 会挂到 TASK_TIMEOUT）
     daemonRoutes: { '__unrouted-': {} },
-    ...(journal ? { dispatchJournal: journal } : {}),
+    dispatchJournal: effectiveJournal,
     ...opts,
   });
   return { srv, dir };
@@ -100,7 +106,6 @@ test('TC-F1b close verifier 取鉴权身份（body 覆写不采）', async () =>
   assert.equal(journal.get('f1b-1').closure.verifier, 'member-a');
   assert.notEqual(journal.get('f1b-1').closure.verifier, 'bod');
   await srv.close();
-  delete process.env.TCOS_BOARD_DATA_DIR;
   rmSync(boardDir, { recursive: true, force: true });
 });
 

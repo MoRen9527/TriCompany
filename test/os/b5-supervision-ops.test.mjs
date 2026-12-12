@@ -10,6 +10,10 @@ import { TaskSupervisor } from '../../dist/src/os/task-supervisor.js';
 import { createOsServer } from '../../dist/src/os/server.js';
 import { resolveDispatchJournalPath } from '../../dist/src/os/dispatch-journal.js';
 
+// T-16 拒启形豁免面：模块级 board env（拒启硬门 2026-12-13——board env 未设=拒启·
+// 测试面模块级设一次·案内自有覆盖/清理照旧）
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || mkdtempSync(join(tmpdir(), 'tcos-gate-board-'));
+
 function fixture(config = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'b5-'));
   const journal = new DispatchJournal(join(dir, 'j.jsonl'));
@@ -127,14 +131,33 @@ test('T-15 board 降级：坏 JSON 不拖垮·healthz board:degraded·dispatch �
     });
     assert.notEqual(d.status, 500, `dispatch 端点不炸（实得 ${d.status}）`);
     await srv.close();
-  } finally { delete process.env.TCOS_BOARD_DATA_DIR; rmSync(dir, { recursive: true, force: true }); }
+  } finally { process.env.TCOS_BOARD_DATA_DIR = mkdtempSync(join(tmpdir(), 'tcos-gate-board-')); rmSync(dir, { recursive: true, force: true }); }
 });
 
-// ── T-16：绝对路径强制（无 env=告警+绝对路径·不静默）──
-test('T-16 绝对路径：resolve 绝对形+无 env 告警面', () => {
-  const p = resolveDispatchJournalPath({});
-  assert.ok(p.includes('data') && (p.startsWith('/') || p[1] === ':'), `绝对路径形：${p}`);
-  assert.ok(!p.includes('undefined'), '无 undefined 拼接');
+// ── T-16（CTO 定形 2026-12-13=拒启硬门）：无 env 拒启实证（错误体载 env 键名指引）──
+test('T-16 拒启硬门：无 env 无注入=TCOS_START_REFUSED（journal/board 双键实证）', () => {
+  const savedJ = process.env.TCOS_DISPATCH_JOURNAL;
+  const savedB = process.env.TCOS_BOARD_DATA_DIR;
+  delete process.env.TCOS_DISPATCH_JOURNAL;
+  delete process.env.TCOS_BOARD_DATA_DIR;
+  try {
+    // journal 面：无 env 无 dispatchJournal 注入=拒启
+    assert.throws(() => createOsServer({ port: 0 }),
+      /TCOS_START_REFUSED: TCOS_DISPATCH_JOURNAL/, 'journal 面拒启');
+    // board 面：journal 注入豁免但 board 无 env 无注入=拒启
+    assert.throws(() => createOsServer({ port: 0, dispatchJournal: new DispatchJournal(join(tmpdir(), 't16-j.jsonl')) }),
+      /TCOS_START_REFUSED: TCOS_BOARD_DATA_DIR/, 'board 面拒启');
+    // 错误体载 env 键名指引（错误串含键名=指引面实证）
+    try {
+      createOsServer({ port: 0 });
+      assert.fail('应拒启');
+    } catch (e) {
+      assert.ok(String(e).includes('TCOS_DISPATCH_JOURNAL'), '错误体含 env 键名指引');
+    }
+  } finally {
+    if (savedJ !== undefined) process.env.TCOS_DISPATCH_JOURNAL = savedJ;
+    if (savedB !== undefined) process.env.TCOS_BOARD_DATA_DIR = savedB;
+  }
 });
 
 // ── T-17：onAudit 接线+healthz supervisor.last_sweep_at ──
