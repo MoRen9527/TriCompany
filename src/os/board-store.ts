@@ -48,6 +48,8 @@ interface BoardEvent {
 }
 
 export class BoardStore {
+  /** B5-2①（T-15）：成员档加载降级标志——坏 JSON 不拖垮启动（空表+degraded·healthz 消费）。 */
+  degraded = false;
   private members = new Map<string, BoardMember>();
   private motions = new Map<string, BoardMotion>();
   private decisions: BoardDecision[] = [];
@@ -65,8 +67,14 @@ export class BoardStore {
 
   private loadMembers(): void {
     if (!existsSync(this.membersPath)) return;
-    const doc = JSON.parse(readFileSync(this.membersPath, 'utf-8'));
-    for (const member of doc.members ?? []) this.members.set(member.member_id, member);
+    // B5-2①（T-15）：坏 JSON 降级（空表+degraded 标志）——照常启动不拖垮派发（T-15「坏 board 文件不拖垮」）
+    try {
+      const doc = JSON.parse(readFileSync(this.membersPath, 'utf-8'));
+      for (const member of doc.members ?? []) this.members.set(member.member_id, member);
+    } catch {
+      this.degraded = true;
+      this.members.clear();
+    }
   }
 
   private loadEvents(): void {

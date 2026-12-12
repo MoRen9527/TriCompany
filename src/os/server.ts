@@ -87,6 +87,8 @@ export interface OsServerOptions {
    * 不注入=兼容形零变（生产 main-guard 显式构造 createSeatDirectory() 注入后闭环）。
    */
   seatDirectory?: import('./native-first-router.js').SeatDirectory;
+  /** executor 注入缝（B5-2④ T-17 可测性+supervisor/audit 链复用·缺省内部构造零变）。 */
+  dispatchExecutor?: import('./native-first-router.js').DispatchExecutor;
 }
 
 function parseJsonEnv<T extends object>(name: string): T | null {
@@ -122,15 +124,25 @@ export function createOsServer(opts: OsServerOptions = {}) {
   } else {
     dispatchRoutes = parseJsonEnv('TCOS_DAEMON_ROUTES') ?? {};
   }
-  const dispatchExecutor = new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
+  const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
+  const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
     routes: dispatchRoutes,
     ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
+    // B5-2④（T-17）：dispatch 审计接线——task_dispatched 进 /v1/audit（对账锚双域 id·D-46 零正文）
+    ...(audit && !opts.dispatchExecutor ? { onAudit: (entry: { task_id: string; employee_id: string; ok: boolean; elapsed_ms: number; error_code?: string; daemon_task_id?: string }) => audit.record({ event: 'task_dispatched', ...entry }) } : {}),
   });
+  // 注入 executor 时 audit 接线由注入方自理（缝面保纯·缺省构造形 onAudit 直接）
   const boardPaths = resolveBoardPaths();
+  // B5-2②（T-16）：绝对路径强制——无 env 派生路径=启动日志打印绝对路径并告警（不静默带空账）
+  if (!process.env.TCOS_DISPATCH_JOURNAL?.trim()) {
+    console.warn(`[tcos] dispatch journal path (cwd-derived, set TCOS_DISPATCH_JOURNAL to pin): ${resolveDispatchJournalPath()}`);
+  }
+  if (!process.env.TCOS_BOARD_DATA_DIR?.trim()) {
+    console.warn(`[tcos] board data path (cwd-derived, set TCOS_BOARD_DATA_DIR to pin): ${boardPaths.members}`);
+  }
   const boardStore = new BoardStore(boardPaths.members, boardPaths.events);
   const supervisor = new TaskSupervisor({ executor: dispatchExecutor, journal: dispatchJournal });
   supervisor.start();
-  const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
   let sinkVersion = 1;
   let snapshot: ConfigSnapshot = buildSnapshot(opts.initialConfig ?? {}, sinkVersion);
 
@@ -175,12 +187,20 @@ export function createOsServer(opts: OsServerOptions = {}) {
         const url = req.url ?? '';
 
         if (url === '/healthz' && req.method === 'GET') {
+          // B5-2③：healthz 扩字段——supervisor（T-17 last_sweep_at）+board（T-15 degraded）+构建身份
           json(res, 200, {
             ok: true, service: 'tri-company-os', legacy_service: 'trirmc-os', port,
             version: snapshot.sink_version,
             routes_loaded: Object.keys(dispatchRoutes).length > 0,
             auth: { caller: callerAuthOn, daemon: daemonAuthOn },
             uptime_s: Math.floor((Date.now() - startedAt) / 1000),
+            supervisor: supervisor.sweepState(),
+            board: { status: boardStore.degraded ? 'degraded' : 'ok' },
+            build: {
+              git_commit: process.env.TCOS_BUILD_COMMIT ?? 'unknown',
+              started_at: new Date(startedAt).toISOString(),
+              node: process.version,
+            },
           });
           return;
         }

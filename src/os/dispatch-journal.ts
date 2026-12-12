@@ -33,6 +33,7 @@ export interface DispatchTask {
   closed_at?: string;
   heartbeat_seq?: number;
   attempt_count?: number;
+  redrive_used?: boolean; // B5-1②：未送达重驱一次性闸（T-11·同 msg_id 只重发一次）
   nudges?: Record<string, { count: number; last_at: string }>;
   submission?: { evidence_ref: string[]; summary?: string };
   closure?: { verdict: 'accepted'; verifier: string; evidence_ref: string[]; closed_at: string };
@@ -127,7 +128,7 @@ export class DispatchJournal {
   list(limit = 100): DispatchTask[] {
     return [...this.tasks.values()]
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
-      .slice(0, Math.max(1, Math.min(limit, 1000)));
+      .slice(0, Math.max(1, Math.min(limit, 100_000))); // B5-1①：硬顶 1000→100000（T-09 1001 件全量扫描面）
   }
 
   count(): number {
