@@ -26,7 +26,7 @@ test('M4 board supports members, motion, votes, decision and restart recovery', 
   store.join('ceo');
   store.join('m-local-cos');
   store.join('director');
-  const motion = store.createMotion('ceo', { title: 'M4 test', description: 'board decision test' });
+  const motion = store.createMotion('m-local-cos', { title: 'M4 test', description: 'board decision test', d39_class: 'cos_domain' });
   assert.throws(() => store.vote('director', motion.motion_id, { vote: 'approve' }), /consultation_only/);
   store.vote('m-local-cos', motion.motion_id, { vote: 'approve', reason: 'ok' });
   store.vote('ceo', motion.motion_id, { vote: 'approve' });
@@ -44,9 +44,10 @@ test('M4 board supports members, motion, votes, decision and restart recovery', 
 
 test('M4 approval requires a full-member approve vote', () => {
   const { dir, store } = fixture();
-  const motion = store.createMotion('ceo', { title: 'No vote', description: 'cannot approve yet' });
-  assert.throws(() => store.resolve('ceo', motion.motion_id, { verdict: 'approved' }), /approval_vote_required/);
-  const decision = store.resolve('ceo', motion.motion_id, { verdict: 'tabled', reason: 'defer' });
+  const motion = store.createMotion('ceo', { title: 'No vote', description: 'cannot approve yet', d39_class: 'cos_domain' });
+  // B3 契约：resolve 者须非 proposer（自提自决拒）——第二 full 成员裁
+  assert.throws(() => store.resolve('m-local-cos', motion.motion_id, { verdict: 'approved' }), /approval_vote_required/);
+  const decision = store.resolve('m-local-cos', motion.motion_id, { verdict: 'tabled', reason: 'defer' });
   assert.equal(decision.verdict, 'tabled');
   rmSync(dir, { recursive: true, force: true });
 });

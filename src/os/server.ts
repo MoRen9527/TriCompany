@@ -217,6 +217,15 @@ export function createOsServer(opts: OsServerOptions = {}) {
           } catch (error) { json(res, 400, { ok: false, error: String(error).slice(0, 200) }); }
           return;
         }
+        // ── B3-2：bod relay 面（consult+relay·不持 approve——仅 kind='bod' 写 relay_event）──
+        if (url === '/v1/board/relay' && req.method === 'POST') {
+          try {
+            const actor = boardAction(req);
+            const result = boardStore.relay(actor, JSON.parse(await readBody(req)));
+            json(res, 200, { ok: true, result });
+          } catch (error) { json(res, 403, { ok: false, error: String(error).slice(0, 200) }); }
+          return;
+        }
 
         // ── B2·X2 escalated 出口（/resume·/park——COS/board 双路鉴权+留痕·T-07/T-08/T9）──
         const exitMatch = url.match(/^\/v1\/tasks\/([^/]+)\/(resume|park)$/);
