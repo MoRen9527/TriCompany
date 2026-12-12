@@ -36,6 +36,8 @@ export interface DispatchTask {
   nudges?: Record<string, { count: number; last_at: string }>;
   submission?: { evidence_ref: string[]; summary?: string };
   closure?: { verdict: 'accepted'; verifier: string; evidence_ref: string[]; closed_at: string };
+  /** B2·X2 escalated disposition 链（resume/park 出口留痕·照现役 journal 链形） */
+  disposition?: Array<{ action: string; by: string; at: string; reason?: string }>;
   route_history: Array<Record<string, unknown>>;
 }
 

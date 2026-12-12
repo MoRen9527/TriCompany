@@ -84,13 +84,11 @@ export async function routeDispatch(
       markDelivered(task, deps.journal);
       task.reply = result.output ?? '';
       deps.journal.record(task, 'delivered_bridge', { direct_cos: true });
-    } else {
-      task.state = 'escalated';
-      task.lifecycle = 'escalated';
-      task.reply = result.error ?? 'bridge_failed';
-      deps.journal.record(task, 'escalated', { direct_cos: true, error: result.error });
+      return task;
     }
-    return task;
+    // B2·X3（T-07）：直达 COS 第一次执行失败→进一次兜底（不直接 escalated·fallback
+    // 内建 dedup 闸·再败=escalated 不循环降级照 N-7）。
+    return fallback(task, deps, 'DIRECT_COS_FAILED', result.error);
   }
 
   task.native_attempted = true;

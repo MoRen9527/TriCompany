@@ -104,3 +104,41 @@ export function closeTask(
   journal.record(task, 'closed', { verifier: input.verifier });
   return task;
 }
+
+// ── B2·X2 escalated 出口（/resume·/park——COS/board 鉴权在 server 端点层·留痕照 journal 链）──
+
+/** escalated → in_progress（T-07/T9：鉴权出口·走完 submit→close 闭环）。 */
+export function resumeTask(
+  journal: DispatchJournal,
+  msgId: string,
+  input: { actor: string; reason?: string },
+): DispatchTask {
+  const task = required(journal, msgId);
+  if (task.lifecycle !== 'escalated') throw new Error(`invalid_lifecycle_for_resume:${task.lifecycle}`);
+  task.lifecycle = 'in_progress';
+  task.disposition = [
+    ...(task.disposition ?? []),
+    { action: 'resumed', by: input.actor, at: new Date().toISOString(), ...(input.reason ? { reason: input.reason } : {}) },
+  ];
+  journal.record(task, 'task_resumed', { by: input.actor, reason: input.reason });
+  return task;
+}
+
+/** 非终态 → parked（挂起·候 disposition；closed/failed/escalated/parked=终/挂态不重复 park）。 */
+export function parkTask(
+  journal: DispatchJournal,
+  msgId: string,
+  input: { actor: string; reason?: string },
+): DispatchTask {
+  const task = required(journal, msgId);
+  if (['closed', 'failed', 'parked'].includes(task.lifecycle!)) {
+    throw new Error(`invalid_lifecycle_for_park:${task.lifecycle}`);
+  }
+  task.lifecycle = 'parked';
+  task.disposition = [
+    ...(task.disposition ?? []),
+    { action: 'parked', by: input.actor, at: new Date().toISOString(), ...(input.reason ? { reason: input.reason } : {}) },
+  ];
+  journal.record(task, 'task_parked', { by: input.actor, reason: input.reason });
+  return task;
+}

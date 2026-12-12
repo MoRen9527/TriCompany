@@ -24,7 +24,7 @@ import { DaemonDispatchExecutor } from './trilc-executor.js';
 import { collectSeatRegistry, seatSummary } from './seat-registry.js';
 import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.js';
 import { routeDispatch } from './native-first-router.js';
-import { recordHeartbeat, submitTask, closeTask } from './task-lifecycle.js';
+import { recordHeartbeat, submitTask, closeTask, resumeTask, parkTask } from './task-lifecycle.js';
 import { TaskSupervisor } from './task-supervisor.js';
 import { BoardStore, resolveBoardPaths } from './board-store.js';
 
@@ -215,6 +215,31 @@ export function createOsServer(opts: OsServerOptions = {}) {
               : boardStore.resolve(actor, motionId, body);
             json(res, 200, { ok: true, result });
           } catch (error) { json(res, 400, { ok: false, error: String(error).slice(0, 200) }); }
+          return;
+        }
+
+        // ── B2·X2 escalated 出口（/resume·/park——COS/board 双路鉴权+留痕·T-07/T-08/T9）──
+        const exitMatch = url.match(/^\/v1\/tasks\/([^/]+)\/(resume|park)$/);
+        if (exitMatch && req.method === 'POST') {
+          const msgId = decodeURIComponent(exitMatch[1]);
+          const exitAction = exitMatch[2];
+          // 鉴权双路：caller 表命中（COS 条目）或 board 成员头——双路皆未过=401（T-08·
+          // anonymous=开放形 caller 未过不充当身份）
+          let actor: string | null = authCaller(req);
+          if (actor === 'anonymous') actor = null;
+          if (!actor) {
+            try { actor = boardAction(req); } catch { actor = null; }
+          }
+          if (!actor) { json(res, 401, { ok: false, error: 'unauthorized_exit' }); return; }
+          try {
+            const body = JSON.parse(await readBody(req)) as { reason?: string };
+            const task = exitAction === 'resume'
+              ? resumeTask(dispatchJournal, msgId, { actor, reason: body.reason })
+              : parkTask(dispatchJournal, msgId, { actor, reason: body.reason });
+            json(res, 200, { ok: true, ...task });
+          } catch (error) {
+            json(res, 400, { ok: false, error: String(error).slice(0, 240) });
+          }
           return;
         }
 
