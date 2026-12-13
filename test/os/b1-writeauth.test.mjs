@@ -333,3 +333,64 @@ test('B1-1 env 形端到端：设表=启用形（无头 401·对 token 200）·�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ── W1-5①（M-3 v1.1 细则 1）：token→seat 反查形——身份真源=表反查·头自报降交叉核对 ──
+test('W1-5 反查正形：无自报头 token 对→过门·journal from_caller=反查 seat', async () => {
+  const { journal } = fixture();
+  const { srv } = makeServer({}, journal);
+  const base = await listen(srv);
+  const r = await fetch(`${base}/v1/bod/notify`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller-token': 'tok-cos-1' },
+    body: JSON.stringify({ kind: 'nudge', msg_id: 'w15-a' }),
+  });
+  assert.equal(r.status, 200, '无自报头（token 对）=反查过门 200');
+  const doc = await r.json();
+  assert.equal(doc.ok, true);
+  await srv.close();
+  rmSync(base, { force: true });
+});
+
+test('W1-5 冒充面 403：token 对+自报他席=caller_seat_mismatch·journal 零增', async () => {
+  const { journal } = fixture();
+  const { srv } = makeServer({}, journal);
+  const base = await listen(srv);
+  const before = journal.count();
+  const r = await fetch(`${base}/v1/bod/notify`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'm-sde', 'x-tos-caller-token': 'tok-cos-1' },
+    body: JSON.stringify({ kind: 'nudge', msg_id: 'w15-b' }),
+  });
+  assert.equal(r.status, 403, `m-cos 的 token 自报 m-sde=403（实得 ${r.status}）`);
+  const doc = await r.json();
+  assert.equal(doc.error, 'caller_seat_mismatch');
+  assert.equal(journal.count(), before, 'journal 零增（冒充面断）');
+  await srv.close();
+  rmSync(base, { force: true });
+});
+
+test('W1-5 dispatch 写面 mismatch=403+journal 零增', async () => {
+  const { journal } = fixture();
+  const { srv } = makeServer({}, journal);
+  const base = await listen(srv);
+  const before = journal.count();
+  const r = await fetch(`${base}/v1/dispatch`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'm-sde', 'x-tos-caller-token': 'tok-cos-1' },
+    body: JSON.stringify({ msg_id: 'w15-c', target_seat: 'm-duty-cos', message: 'x' }),
+  });
+  assert.equal(r.status, 403, 'dispatch 面 mismatch=403');
+  assert.equal(journal.count(), before, 'dispatch journal 零增');
+  await srv.close();
+  rmSync(base, { force: true });
+});
+
+test('W1-5 表多键同值（配置歧义）=401 fail-closed（反查唯一性门）', async () => {
+  const { journal } = fixture();
+  const { srv } = makeServer({ callerTokens: { 'seat-a': 'dup-tok', 'seat-b': 'dup-tok' } }, journal);
+  const base = await listen(srv);
+  const r = await fetch(`${base}/v1/bod/notify`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'seat-a', 'x-tos-caller-token': 'dup-tok' },
+    body: '{}',
+  });
+  assert.equal(r.status, 401, `多键同值=反查歧义拒 401（实得 ${r.status}）`);
+  await srv.close();
+  rmSync(base, { force: true });
+});

@@ -192,11 +192,29 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const daemonTokens = opts.daemonTokens ?? parseJsonEnv('TCOS_DAEMON_TOKENS') ?? {};
   const callerAuthOn = Object.keys(callerTokens).length > 0;
   const daemonAuthOn = Object.keys(daemonTokens).length > 0;
-  const authCaller = (req: IncomingMessage): string | null => {
-    if (!callerAuthOn) return 'anonymous';
-    const caller = String(req.headers['x-tos-caller'] ?? '');
+  // W1-5①（M-3 v1.1 细则 1·成员身份由 token 反查得出——头自报无效降交叉核对）：
+  // token→seat 反查（表值唯一匹配=身份真源·零命中/多命中=401 fail-closed——多命中=
+  // 键值配置歧义拒绝面）·x-tos-caller 头只作交叉核对·不一致=403 caller_seat_mismatch
+  // （冒充面断：同 token 换 seat 自报=拒·journal 零增）。
+  const callerIdentity = (req: IncomingMessage): { identity: string | null; mismatch: boolean } => {
+    if (!callerAuthOn) return { identity: 'anonymous', mismatch: false };
+    const claimed = String(req.headers['x-tos-caller'] ?? '');
     const tok = String(req.headers['x-tos-caller-token'] ?? '');
-    return caller && callerTokens[caller] === tok ? caller : null;
+    if (!tok) return { identity: null, mismatch: false };
+    const matches = Object.keys(callerTokens).filter((k) => callerTokens[k] === tok);
+    if (matches.length !== 1) return { identity: null, mismatch: false };
+    const identity = matches[0];
+    if (claimed && claimed !== identity) return { identity: null, mismatch: true };
+    return { identity, mismatch: false };
+  };
+  // 消费端统一门：identity 有=放行（返回身份）·无=已应答 401/403（返回 null）。
+  const requireCaller = (req: IncomingMessage, res: ServerResponse): string | null => {
+    const { identity, mismatch } = callerIdentity(req);
+    if (!identity) {
+      json(res, mismatch ? 403 : 401, { ok: false, error: mismatch ? 'caller_seat_mismatch' : 'unauthorized_caller' });
+      return null;
+    }
+    return identity;
   };
   const authDaemon = (req: IncomingMessage): string | null => {
     if (!daemonAuthOn) return 'anonymous';
@@ -282,10 +300,11 @@ export function createOsServer(opts: OsServerOptions = {}) {
         if (exitMatch && req.method === 'POST') {
           const msgId = decodeURIComponent(exitMatch[1]);
           const exitAction = exitMatch[2];
-          // 鉴权双路：caller 表命中（COS 条目）或 board 成员头——双路皆未过=401（T-08·
-          // anonymous=开放形 caller 未过不充当身份）
-          let actor: string | null = authCaller(req);
-          if (actor === 'anonymous') actor = null;
+          // 鉴权双路：caller 表命中（COS 条目·W1-5① 反查形）或 board 成员头——双路皆未过=
+          // 401（T-08）·caller 头 seat 交叉核对不一致=403 短路（冒充面断·不等 board 回落）
+          const exitCi = callerIdentity(req);
+          if (exitCi.mismatch) { json(res, 403, { ok: false, error: 'caller_seat_mismatch' }); return; }
+          let actor: string | null = exitCi.identity === 'anonymous' ? null : exitCi.identity;
           if (!actor) {
             try { actor = boardAction(req); } catch { actor = null; }
           }
@@ -340,9 +359,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
         }
 
         if (url === '/v1/dispatch' && req.method === 'POST') {
-          // B1 caller 路形（禁回落）：caller 身份表启用时无头/错 token=401·journal 零增。
-          const caller = authCaller(req);
-          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
+          // B1 caller 路形（禁回落）：反查身份·无凭据/错 token=401·头 seat 不一致=403·journal 零增。
+          const caller = requireCaller(req, res);
+          if (!caller) return;
           try {
             const body = JSON.parse(await readBody(req));
             const task = await routeDispatch(body, {
@@ -359,7 +378,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
         // B6-2（TC-F10）：journal 读面=caller 门对称 dispatch 写面（无头/错 token=401；
         // B1-1 清零后 env 来源形恒启用·注入缝显式空表免鉴权形照旧）
         if (url === '/v1/dispatch/journal' && req.method === 'GET') {
-          if (callerAuthOn && !authCaller(req)) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
+          if (callerAuthOn && !requireCaller(req, res)) return;
           json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
           return;
         }
@@ -383,8 +402,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
 
         // ① 执行端注册（daemon→OS·能力声明）——B1 caller 路形（禁回落）
         if (url === '/v1/executors/register' && req.method === 'POST') {
-          const caller = authCaller(req);
-          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
+          const caller = requireCaller(req, res);
+          if (!caller) return;
           let body: { executor_id?: unknown; capabilities?: unknown };
           try { body = JSON.parse(await readBody(req)) as typeof body; }
           catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
@@ -446,8 +465,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
         // 三证形照 B2 X1/S6：①隧道 200（本端点应答）②门=无凭据 401 负例（caller 门）
         // ③token=TOS journal 落痕（bod_notify 事件·「BOD 侧收到」=值席拾取面候 BOD 窗主测）
         if (url === '/v1/bod/notify' && req.method === 'POST') {
-          const caller = authCaller(req);
-          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
+          const caller = requireCaller(req, res);
+          if (!caller) return;
           try {
             const body = JSON.parse(await readBody(req)) as { kind?: string; msg_id?: string; title?: string; body?: string };
             const entry = {
