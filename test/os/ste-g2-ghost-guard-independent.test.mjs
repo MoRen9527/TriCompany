@@ -20,6 +20,8 @@ function makeSrv(journal, directory) {
   writeFileSync(membersPath, JSON.stringify({ members: [] }), 'utf-8');
   const srv = createOsServer({
     port: 0,
+    callerTokens: {},
+    daemonTokens: {},
     auditPath: join(dir, 'audit.jsonl'),
     dispatchJournal: journal,
     boardStore: new BoardStore(membersPath, join(dir, 'board-events.jsonl')),

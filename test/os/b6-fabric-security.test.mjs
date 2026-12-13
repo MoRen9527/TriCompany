@@ -19,6 +19,8 @@ test('TC-F11 admin 未设 fail-closed：snapshot/publish/audit 全 401', async (
   try {
     const srv = createOsServer({
       port: 0,
+      callerTokens: {},
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
       boardStore: undefined,
@@ -41,6 +43,8 @@ test('B6-2 admin 门：snapshot/audit 无头 401·对 token 200·错 token 401',
     const srv = createOsServer({
       port: 0,
       adminToken: ADMIN_TOKEN,
+      callerTokens: {},
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
       daemonRoutes: { '__unrouted-': {} },
@@ -66,6 +70,7 @@ test('TC-F10 journal 读面：caller 门对称 dispatch 写面', async () => {
     const srv = createOsServer({
       port: 0,
       callerTokens: CALLER_TOKENS,
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
       daemonRoutes: { '__unrouted-': {} },
@@ -87,6 +92,7 @@ test('B6-3 门负例：bod/notify 无凭据=401 unauthorized_caller', async () =
     const srv = createOsServer({
       port: 0,
       callerTokens: CALLER_TOKENS,
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
       daemonRoutes: { '__unrouted-': {} },
@@ -110,6 +116,7 @@ test('B6-3 正路径：caller 头 200 routed_to=bod+journal bod_notify 落痕', 
     const srv = createOsServer({
       port: 0,
       callerTokens: CALLER_TOKENS,
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: journal,
       daemonRoutes: { '__unrouted-': {} },

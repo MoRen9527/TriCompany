@@ -166,12 +166,28 @@ export function createOsServer(opts: OsServerOptions = {}) {
     console.warn('[tcos] TCOS_ADMIN_TOKEN unset: admin-gated endpoints (snapshot/publish/audit) refuse all requests (fail-closed)');
   }
 
-  // ── B1 写入面统一鉴权中间件（P0-1·禁回落）──
-  // caller 路形（dispatch/register）：TCOS_CALLER_TOKENS 设=启用（头 x-tos-caller +
-  // x-tos-caller-token 对表·无头/错 token=401 禁回落匿名）；不设=开放形（现役零变）。
-  // daemon 路形（heartbeat/submit）：TCOS_DAEMON_TOKENS 设=启用（头 x-daemon-id +
-  // x-daemon-token）；不设=开放形。close 路形=board 成员头（boardStore.authenticate
+  // ── B1 写入面统一鉴权中间件（P0-1·禁回落；B1-1 清零 W0-2 2026-12-13）──
+  // caller 路形（dispatch/register）：TCOS_CALLER_TOKENS（头 x-tos-caller +
+  // x-tos-caller-token 对表·无头/错 token=401 禁回落匿名）。
+  // daemon 路形（heartbeat/submit）：TCOS_DAEMON_TOKENS（头 x-daemon-id +
+  // x-daemon-token）。close 路形=board 成员头（boardStore.authenticate
   // 现役形·403）——verifier 取鉴权身份（TC-F1b）。
+  // B1-1 清零（「env 未设=开放形」退役·v1.1 M-3 条 2「token 表为空=拒启」同判·
+  // J9④ 面·W0-2）：env 来源形未设或空表=拒启（门启用不再依赖配置位·fail-closed）；
+  // opts 显式注入（测试/嵌入缝·T-16 注入缝先例同构）=注入方自理（显式空对象=
+  // 有意免鉴权形·非静默缺省）。检查序在 T-16/T-06 拒启之后（既有负例错误序保持）。
+  if (!opts.callerTokens) {
+    const callerFromEnv = parseJsonEnv('TCOS_CALLER_TOKENS');
+    if (!callerFromEnv || Object.keys(callerFromEnv).length === 0) {
+      throw new Error('TCOS_START_REFUSED: TCOS_CALLER_TOKENS 未设或为空表——caller 写入面鉴权 fail-closed（B1-1 清零·「未设=开放形」已退役）。显式设 TCOS_CALLER_TOKENS（JSON {"<caller>":"<token>"}），或测试/嵌入面注入 opts.callerTokens（显式空对象=有意免鉴权形）。');
+    }
+  }
+  if (!opts.daemonTokens) {
+    const daemonFromEnv = parseJsonEnv('TCOS_DAEMON_TOKENS');
+    if (!daemonFromEnv || Object.keys(daemonFromEnv).length === 0) {
+      throw new Error('TCOS_START_REFUSED: TCOS_DAEMON_TOKENS 未设或为空表——daemon 写入面鉴权 fail-closed（B1-1 清零）。显式设 TCOS_DAEMON_TOKENS（JSON {"<daemon>":"<token>"}），或测试/嵌入面注入 opts.daemonTokens（显式空对象=有意免鉴权形）。');
+    }
+  }
   const callerTokens = opts.callerTokens ?? parseJsonEnv('TCOS_CALLER_TOKENS') ?? {};
   const daemonTokens = opts.daemonTokens ?? parseJsonEnv('TCOS_DAEMON_TOKENS') ?? {};
   const callerAuthOn = Object.keys(callerTokens).length > 0;
@@ -340,7 +356,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
           }
           return;
         }
-        // B6-2（TC-F10）：journal 读面=caller 门对称 dispatch 写面（启用形无头/错 token=401·开放形照旧）
+        // B6-2（TC-F10）：journal 读面=caller 门对称 dispatch 写面（无头/错 token=401；
+        // B1-1 清零后 env 来源形恒启用·注入缝显式空表免鉴权形照旧）
         if (url === '/v1/dispatch/journal' && req.method === 'GET') {
           if (callerAuthOn && !authCaller(req)) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
           json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });

@@ -62,6 +62,7 @@ test('X2 /resume 鉴权回 in_progress→submit→close 闭环（T-07 后半+T9�
   const srv = createOsServer({
     port: 0,
     callerTokens: CALLER_TOKENS,
+    daemonTokens: {},
     auditPath: join(dir, 'audit.jsonl'),
     daemonRoutes: { '__unrouted-': {} },
     dispatchJournal: journal,
@@ -91,7 +92,7 @@ test('X2 /resume 鉴权回 in_progress→submit→close 闭环（T-07 后半+T9�
     body: JSON.stringify({ evidence_ref: ['e1'] }),
   });
   if (r2.status !== 200) console.error('[X2-diag] submit=', r2.status, await r2.json().catch(() => ({})));
-  // daemon 表未传给本 srv（只 callerTokens）→ daemon 门开放形（未启用）→ submit 过
+  // daemon 表显式空对象注入（B1-1 清零后 env 来源形拒启·注入缝显式空=有意免鉴权形）→ submit 过
   assert.ok([200, 400].includes(r2.status) === true);
   if (r2.status === 200) journal.get('x2-1').lifecycle = 'verifying';
   const jr = await fetch(`${base}/v1/board/join`, {
@@ -118,6 +119,7 @@ test('X2 无鉴权 /resume=401·lifecycle 不变（T-08）', async () => {
   const srv = createOsServer({
     port: 0,
     callerTokens: CALLER_TOKENS,
+    daemonTokens: {},
     auditPath: join(dir, 'audit.jsonl'),
     daemonRoutes: { '__unrouted-': {} },
     dispatchJournal: journal,

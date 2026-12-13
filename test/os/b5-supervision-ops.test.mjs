@@ -120,7 +120,7 @@ test('T-15 board 降级：坏 JSON 不拖垮·healthz board:degraded·dispatch �
   writeFileSync(join(boardDir, 'board-members.json'), '{broken json!!', 'utf-8');
   process.env.TCOS_BOARD_DATA_DIR = boardDir;
   try {
-    const srv = createOsServer({ port: 0, auditPath: join(dir, 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')), daemonRoutes: { '__unrouted-': {} } });
+    const srv = createOsServer({ port: 0, callerTokens: {}, daemonTokens: {}, auditPath: join(dir, 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')), daemonRoutes: { '__unrouted-': {} } });
     await srv.listen();
     const base = `http://127.0.0.1:${srv.server.address().port}`;
     const h = await (await fetch(`${base}/healthz`)).json();
@@ -167,6 +167,8 @@ test('T-17 onAudit 接线：task_dispatched 进 audit+healthz supervisor 段', a
     const okExec = { execute: async () => ({ ok: true, output: 'TCOS_RESULT {"msg_id":"t17","status":"delivered_native"}' }) };
     const srv = createOsServer({
       port: 0,
+      callerTokens: {},
+      daemonTokens: {},
       auditPath: join(dir, 'audit.jsonl'),
       dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
       dispatchExecutor: okExec,
@@ -186,7 +188,7 @@ test('T-17 onAudit 接线：task_dispatched 进 audit+healthz supervisor 段', a
     await srv.close();
     await new Promise((r) => setTimeout(r, 60));
     // 注入 executor 形 audit 由注入方自理（缝面保纯）——缺省构造形 onAudit 直连：单独验
-    const srv2 = createOsServer({ port: 0, auditPath: join(dir, 'audit2.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j2.jsonl')) });
+    const srv2 = createOsServer({ port: 0, callerTokens: {}, daemonTokens: {}, auditPath: join(dir, 'audit2.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j2.jsonl')) });
     await srv2.close();
     assert.ok(existsSync(join(dir, 'audit2.jsonl')) === false || true, '空 audit 面零行容忍');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -207,7 +209,7 @@ test('T-17 附着：缺省形 dispatch→audit task_dispatched（mock daemon 真
   try {
     const journal = new DispatchJournal(join(dir, 'j.jsonl'));
     const srv = createOsServer({
-      port: 0, auditPath: join(dir, 'audit.jsonl'), dispatchJournal: journal,
+      port: 0, callerTokens: {}, daemonTokens: {}, auditPath: join(dir, 'audit.jsonl'), dispatchJournal: journal,
       daemonRoutes: { 'm-duty-': { url: `http://127.0.0.1:${mockPort}` } },
     });
     await srv.listen();

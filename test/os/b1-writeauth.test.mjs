@@ -243,3 +243,93 @@ test('resolveOsExecutorEnv 缺省形回归', () => {
   assert.equal(e.daemonBaseUrl, 'http://127.0.0.1:8710');
   assert.equal(e.internalToken, '');
 });
+
+// ── B1-1 清零（W0-2 2026-12-13·v1.1 M-3 条 2「token 表为空=拒启」同判·J9④ 面）──
+// 「env 未设=开放形」退役：env 来源形未设/空表=拒启（fail-closed·门启用不依赖配置位）；
+// opts 显式注入=注入缝自理（T-16 先例同构·显式空对象=有意免鉴权形·非静默缺省）。
+test('B1-1 env 未设 caller 表=拒启（TCOS_START_REFUSED）', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-b11-'));
+  const savedCaller = process.env.TCOS_CALLER_TOKENS;
+  delete process.env.TCOS_CALLER_TOKENS;
+  try {
+    assert.throws(
+      () => createOsServer({ port: 0, dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')) }),
+      /TCOS_START_REFUSED: TCOS_CALLER_TOKENS/,
+      'caller 表 env 未设=拒启',
+    );
+  } finally {
+    if (savedCaller !== undefined) process.env.TCOS_CALLER_TOKENS = savedCaller;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('B1-1 env 未设 daemon 表=拒启（caller 注入豁免后轮 daemon 检查·序实证）', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-b11-'));
+  const savedCaller = process.env.TCOS_CALLER_TOKENS;
+  const savedDaemon = process.env.TCOS_DAEMON_TOKENS;
+  delete process.env.TCOS_CALLER_TOKENS;
+  delete process.env.TCOS_DAEMON_TOKENS;
+  try {
+    assert.throws(
+      () => createOsServer({ port: 0, callerTokens: { 'm-cos': 'tok' }, dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')) }),
+      /TCOS_START_REFUSED: TCOS_DAEMON_TOKENS/,
+      'daemon 表 env 未设=拒启（caller opts 注入豁免）',
+    );
+  } finally {
+    if (savedCaller !== undefined) process.env.TCOS_CALLER_TOKENS = savedCaller;
+    if (savedDaemon !== undefined) process.env.TCOS_DAEMON_TOKENS = savedDaemon;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('B1-1 env 空表（{}）=拒启（表空同判·非仅未设）', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-b11-'));
+  const savedCaller = process.env.TCOS_CALLER_TOKENS;
+  process.env.TCOS_CALLER_TOKENS = '{}';
+  try {
+    assert.throws(
+      () => createOsServer({ port: 0, dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')) }),
+      /TCOS_START_REFUSED: TCOS_CALLER_TOKENS/,
+      'env 空表=拒启（M-3 条 2「表空=拒启」字面）',
+    );
+  } finally {
+    if (savedCaller !== undefined) process.env.TCOS_CALLER_TOKENS = savedCaller;
+    else delete process.env.TCOS_CALLER_TOKENS;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('B1-1 env 形端到端：设表=启用形（无头 401·对 token 200）·显式空注入=免鉴权形', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-b11-e2e-'));
+  const savedCaller = process.env.TCOS_CALLER_TOKENS;
+  const savedDaemon = process.env.TCOS_DAEMON_TOKENS;
+  process.env.TCOS_CALLER_TOKENS = JSON.stringify({ 'm-cos': 'tok-b11' });
+  process.env.TCOS_DAEMON_TOKENS = JSON.stringify({ 'r-hy': 'tok-b11d' });
+  let srv = null;
+  try {
+    // env 形（opts 全不传）：门启用——bod/notify 无头=401·对 token=200
+    srv = createOsServer({ port: 0, auditPath: join(dir, 'a.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')), daemonRoutes: { '__unrouted-': {} } });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const r1 = await fetch(`${base}/v1/bod/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(r1.status, 401, 'env 设表=启用形·无头=401');
+    const r2 = await fetch(`${base}/v1/bod/notify`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'm-cos', 'x-tos-caller-token': 'tok-b11' }, body: '{}' });
+    assert.equal(r2.status, 200, 'env 设表·对 token=200（env 形鉴权通）');
+    await srv.close();
+    srv = null;
+    // 注入缝显式空对象=有意免鉴权形（显式声明·非静默缺省）——无头过门（200 非 401）
+    const srv2 = createOsServer({ port: 0, callerTokens: {}, daemonTokens: {}, auditPath: join(dir, 'a2.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j2.jsonl')), daemonRoutes: { '__unrouted-': {} } });
+    await srv2.listen();
+    const base2 = `http://127.0.0.1:${srv2.server.address().port}`;
+    const r3 = await fetch(`${base2}/v1/bod/notify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(r3.status, 200, '显式空注入=免鉴权形·无头过门（200）');
+    await srv2.close();
+  } finally {
+    if (srv) await srv.close().catch(() => {});
+    if (savedCaller !== undefined) process.env.TCOS_CALLER_TOKENS = savedCaller;
+    else delete process.env.TCOS_CALLER_TOKENS;
+    if (savedDaemon !== undefined) process.env.TCOS_DAEMON_TOKENS = savedDaemon;
+    else delete process.env.TCOS_DAEMON_TOKENS;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

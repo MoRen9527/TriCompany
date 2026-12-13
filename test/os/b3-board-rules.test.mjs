@@ -133,7 +133,7 @@ test('T-L2 非 bod 写 relay 拒（relay_forbidden_for_kind）', () => {
 test('端点 /v1/board/relay：bod 200·cos 403', async () => {
   const { membersPath } = makeStore();
   process.env.TCOS_BOARD_DATA_DIR = membersPath.replace(/board-members\.json$/, '');
-  const srv = createOsServer({ port: 0, auditPath: join(membersPath, '..', 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(membersPath, '..', 'j.jsonl')) });
+  const srv = createOsServer({ port: 0, callerTokens: {}, daemonTokens: {}, auditPath: join(membersPath, '..', 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(membersPath, '..', 'j.jsonl')) });
   await srv.listen();
   const base = `http://127.0.0.1:${srv.server.address().port}`;
   const call = (id, tk, body) => fetch(`${base}/v1/board/relay`, {

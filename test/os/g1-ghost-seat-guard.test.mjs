@@ -115,6 +115,8 @@ test('G1 端点面：注入 directory→ghost dispatch 400 SEAT_NOT_FOUND·journ
   const directory = { has: () => false, refresh: async () => {} };
   const srv = createOsServer({
     port: 0,
+    callerTokens: {},
+    daemonTokens: {},
     auditPath: join(dir, 'audit.jsonl'),
     dispatchJournal: journal,
     seatDirectory: directory,
