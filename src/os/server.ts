@@ -158,8 +158,13 @@ export function createOsServer(opts: OsServerOptions = {}) {
     for await (const c of req) chunks.push(c as Buffer);
     return Buffer.concat(chunks).toString('utf-8');
   };
+  // B6-2（TC-F11·BOD §三五二闭合清单）：admin 门 fail-closed——TCOS_ADMIN_TOKEN 未设=永拒
+  // （原「未设=开放」形退役；构造面告警见下——publish/snapshot/audit 全 admin 面 401）
   const adminOk = (req: IncomingMessage): boolean =>
-    !opts.adminToken || req.headers['x-os-admin-token'] === opts.adminToken;
+    Boolean(opts.adminToken) && req.headers['x-os-admin-token'] === opts.adminToken;
+  if (!opts.adminToken) {
+    console.warn('[tcos] TCOS_ADMIN_TOKEN unset: admin-gated endpoints (snapshot/publish/audit) refuse all requests (fail-closed)');
+  }
 
   // ── B1 写入面统一鉴权中间件（P0-1·禁回落）──
   // caller 路形（dispatch/register）：TCOS_CALLER_TOKENS 设=启用（头 x-tos-caller +
@@ -335,7 +340,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
           }
           return;
         }
+        // B6-2（TC-F10）：journal 读面=caller 门对称 dispatch 写面（启用形无头/错 token=401·开放形照旧）
         if (url === '/v1/dispatch/journal' && req.method === 'GET') {
+          if (callerAuthOn && !authCaller(req)) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
           json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
           return;
         }
@@ -383,8 +390,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
           return;
         }
 
-        // ③ 下沉快照面（daemon 拉·payload 单一真源）
+        // ③ 下沉快照面（daemon 拉·payload 单一真源）——B6-2 闭合（TC-F10 族：token 门 401）
         if (url === '/v1/config/snapshot' && req.method === 'GET') {
+          if (!adminOk(req)) { json(res, 401, { ok: false, error: 'unauthorized_admin' }); return; }
           json(res, 200, snapshot);
           return;
         }
@@ -407,12 +415,35 @@ export function createOsServer(opts: OsServerOptions = {}) {
           return;
         }
 
-        // ③验收④ 审计读面（机器可读 JSON·非日志文本）
+        // ③验收④ 审计读面（机器可读 JSON·非日志文本）——B6-2 闭合（token 门 401）
         if (url.startsWith('/v1/audit') && req.method === 'GET') {
+          if (!adminOk(req)) { json(res, 401, { ok: false, error: 'unauthorized_admin' }); return; }
           if (!audit) { json(res, 404, { ok: false, error: 'audit_not_enabled' }); return; }
           const q = new URL(url, 'http://x').searchParams;
           const limit = Math.min(Math.max(parseInt(q.get('limit') ?? '100', 10) || 100, 1), 1000);
           json(res, 200, { ok: true, entries: audit.read(limit) });
+          return;
+        }
+
+        // ── B6-3：投给 BOD 入口（S6 G-a 前半·催办切 TOS 统一链——催办路由+鉴权面）──
+        // 三证形照 B2 X1/S6：①隧道 200（本端点应答）②门=无凭据 401 负例（caller 门）
+        // ③token=TOS journal 落痕（bod_notify 事件·「BOD 侧收到」=值席拾取面候 BOD 窗主测）
+        if (url === '/v1/bod/notify' && req.method === 'POST') {
+          const caller = authCaller(req);
+          if (!caller) { json(res, 401, { ok: false, error: 'unauthorized_caller' }); return; }
+          try {
+            const body = JSON.parse(await readBody(req)) as { kind?: string; msg_id?: string; title?: string; body?: string };
+            const entry = {
+              at: new Date().toISOString(),
+              from_caller: caller,
+              kind: String(body.kind ?? 'nudge').slice(0, 40),
+              ...(body.msg_id ? { msg_id: String(body.msg_id).slice(0, 80) } : {}),
+              title: String(body.title ?? '').slice(0, 200),
+              body: String(body.body ?? '').slice(0, 2000),
+            };
+            dispatchJournal.recordBodEvent(entry);
+            json(res, 200, { ok: true, received_at: entry.at, routed_to: 'bod' });
+          } catch (error) { json(res, 400, { ok: false, error: String(error).slice(0, 160) }); }
           return;
         }
 

@@ -134,6 +134,12 @@ export class DispatchJournal {
   count(): number {
     return this.tasks.size;
   }
+
+  /** B6-3：投给 BOD 入口落痕（bod_notify 事件·同文件 append——S6 三证③「TOS journal 落痕」）。 */
+  recordBodEvent(entry: { at: string; from_caller: string; kind: string; msg_id?: string; title: string; body: string }): void {
+    const line = JSON.stringify({ event: 'bod_notify', ...entry });
+    appendFileSync(this.path, line + '\n', 'utf-8');
+  }
 }
 
 export function resolveDispatchJournalPath(env: NodeJS.ProcessEnv = process.env): string {
