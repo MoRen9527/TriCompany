@@ -38,7 +38,16 @@ $healthzOut = @{}
 # Form replicated from bod-chain-watch (git epoch + journal mtime, take max). Silent-window guard embedded.
 $lp01Tree = 'docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate'
 $lp01State = 'lp01_007_stalled'
-try {
+# [CTO ruling 5b0d6c3ca 2026-12-13] Generic hold/closed skip (dual-source OR: node-status tail hold/tree_closed + tree-op closeout). Suspended-tree stall = normal, not a break. O(1) tail read; auto-recovers when tree reactivates.
+$holdProbeRaw = & ssh -o ConnectTimeout=10 M-SG-47.245.122.61 "sudo -u fleet tail -n 1 '/srv/fleet/TriMetaverse/$lp01Tree/node-status.jsonl' 2>/dev/null; sudo -u fleet grep -h -o '`"closed`"' /srv/fleet/TriMetaverse/$lp01Tree/tree-op*.json 2>/dev/null | head -1" 2>$null
+$isHold = $false
+$holdJoined = ($holdProbeRaw | Where-Object { $_ }) -join ' '
+if ($holdJoined -match '"status"\s*:\s*"hold"' -or $holdJoined -match 'tree_closed' -or $holdJoined -match '"closed"') {
+  $isHold = $true
+  Add-Content -Path $log -Value "$ts LP01_HOLD_SKIP tree=007 source=node-status-tail+tree-op-closeout" -Encoding UTF8
+  $probes += @{ id='LP-01'; state='expected'; layer='L-chain'; anchors=@{ tree='007-dem007-ipd-gate'; hold_skip=$true } }
+}
+if (-not $isHold) { try {
   $raw = & ssh -o ConnectTimeout=10 M-SG-47.245.122.61 "sudo -u fleet git -C /srv/fleet/TriMetaverse log -1 --format=%ct -- '$lp01Tree' 2>/dev/null; sudo -u fleet stat -c %Y '/srv/fleet/TriMetaverse/$lp01Tree/ipd-journal.jsonl' 2>/dev/null" 2>$null
   $nums = @($raw | Where-Object { $_ -match '^\d{9,}$' } | ForEach-Object { [int64]$_ })
   if ($nums.Count -ge 1) {
@@ -68,7 +77,7 @@ try {
   }
 } catch {
   $probes += @{ id='LP-01'; state='missing'; layer='L-chain'; anchors=@{ note='probe exception' } }
-}
+} }
 
 # ---------- LP-02 daemon heartbeat (4 daemons, healthz probe, N=3 consecutive miss) ----------
 $daemonTargets = @(
