@@ -140,3 +140,5 @@
 - ../../TriMetaverse/docs/workflow/tricompany-copilot-host-assets-migration-matrix.md
 - ../../source-agents/
 - ../../README.md
+
+- **notify 词条四义分装（2026-12-13 B9-3 A11·FSD 小全·分诊卷 b9-p2-triage 行 12）**：notify 面四义现役并立·词条面此前混叙——分装四条：①`POST /v1/notify`（TriCompany src/os/server.ts L451·Q3 裁「仅立即拉通知面·零配置体」——TCOS 通知面）②`POST /v1/bod/notify`（server.ts L431·B6 G-a 入口·journal bod_notify 事件「BOD 侧收到」落痕=值席拾取面）③FADE 周迁移告警双址（`WEEKLY_SHIFT_NOTIFY_TO` 优先/`WEEKLY_SHIFT_SMTP_TO` 回退+shift_notify_fail.py 兜底分支——码位见下条 weekly_plane_shift 面）④joint_review 触发面 notify best-effort（joint_review_trigger.py·永不抛）——四义分装后各域独立勘修面（A11 原词条混叙面消）。
