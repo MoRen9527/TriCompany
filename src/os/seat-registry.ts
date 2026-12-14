@@ -293,7 +293,10 @@ export async function collectSeatRegistry(options: { root?: string; ttlMs?: numb
     const desiredResult = buildDesiredRegistry(options.root);
     const desired = desiredResult.entities;
     const env = process.env;
-    const rhy = routeFor(env, 'r-', 'http://8.155.54.79:8710', 'TRIRMC_INTERNAL_TOKEN');
+    // TOS 同号隧道改造（2026-12-15·BOD 派·CEO 令）：r-hy 观测面读 r-duty-（河源 TriRMC
+    // 8710·同号隧道 127.0.0.1:8710）——旧前缀 'r-' 读的是 r-local（TriRLC 8711·contract
+    // 表 18 条），致 /v1/seats/summary r-hy agent_count 虚显 TriRLC 契约表。
+    const rhy = routeFor(env, 'r-duty-', 'http://8.155.54.79:8710', 'TRIRMC_INTERNAL_TOKEN');
     const msg = routeFor(env, 'm-duty-', 'http://127.0.0.1:18712', 'TCOS_TOKEN_MMC');
     const mlc = routeFor(env, 'm-', 'http://127.0.0.1:8713', 'TCOS_TOKEN_MLC');
     const observations = await Promise.all([

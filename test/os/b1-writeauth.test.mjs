@@ -173,10 +173,10 @@ test('TC-F2 marker msg_id 错配=不采（marker_msgid_mismatch 记录）', asyn
   assert.ok(JSON.stringify(events).includes('marker_msgid_mismatch'), 'journal 缺 marker_msgid_mismatch');
 });
 
-// ── TC-F5：mlc- 前缀路由到 m-local ──
-test('TC-F5 mlc- 前缀 → m-local（路由表与 infer 一致）', () => {
-  assert.equal(inferTargetDomain('mlc-cos'), 'm-local');
-  assert.equal(inferTargetDomain('mlc-fsd'), 'm-local');
+// ── TC-F5：mlc- 遗留前缀已清（2026-12-15 TOS 同号隧道改造随令·冗余路由清）──
+test('TC-F5 mlc- 遗留前缀已清 → UNKNOWN_TARGET 显式拒', () => {
+  assert.throws(() => inferTargetDomain('mlc-cos'), /UNKNOWN_TARGET:mlc-cos/);
+  assert.throws(() => inferTargetDomain('mlc-fsd'), /UNKNOWN_TARGET:mlc-fsd/);
 });
 
 // ── TC-F6：COS_HANDLE 单源含 r-local（r-local 催办=r-cos 非 undefined）──

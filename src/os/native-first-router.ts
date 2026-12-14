@@ -31,9 +31,8 @@ export function inferTargetDomain(target: string): string {
   if (target.startsWith('r-')) return 'r-local';
   if (target.startsWith('m-duty-')) return 'm-sg';
   if (target.startsWith('m-')) return 'm-local';
-  if (target.startsWith('rlc-')) return 'r-local';
-  // mlc- 席=M 面 local 域（TriMLC 8713 位·TC-F5 路由表与 infer 一致形）
-  if (target.startsWith('mlc-')) return 'm-local';
+  // rlc-/mlc- 遗留前缀已清（2026-12-15·TOS 同号隧道改造随令·冗余路由清）——命中
+  // 以下 UNKNOWN_TARGET 显式拒（禁回落）；现行前缀=r-duty-/r-/m-duty-/m- 四域。
   throw new Error(`UNKNOWN_TARGET:${target}`);
 }
 

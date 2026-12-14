@@ -17,17 +17,18 @@ test('M4 r- prefix routes to r-cos (r-duty- stays r-hy via longer prefix)', asyn
   assert.deepEqual(calls, ['r-cos']);
   rmSync(dir, { recursive: true, force: true });
 });
-test('M4 rlc- legacy alias routes via domain COS r-cos (native first)', async () => {
+test('M4 rlc- 遗留前缀已清 → UNKNOWN_TARGET 显式拒（2026-12-15 同号隧道改造随令·冗余路由清）', async () => {
   const { dir, journal } = fixture();
   const calls = [];
   const executor = { execute: async (_task, ctx) => {
     calls.push(ctx.employeeId);
     return { ok: true, output: 'TCOS_RESULT {"msg_id":"rlocal-1","status":"delivered_native"}' };
   } };
-  const result = await routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 r-local 通路验收' }, { executor, journal });
-  assert.equal(result.target_domain, 'r-local');
-  assert.equal(result.state, 'delivered_native');
-  assert.deepEqual(calls, ['r-cos']);
+  await assert.rejects(
+    routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 r-local 通路验收' }, { executor, journal }),
+    /UNKNOWN_TARGET:rlc-cos/,
+  );
+  assert.deepEqual(calls, [], '遗留前缀不得触发任何 executor 投递');
   rmSync(dir, { recursive: true, force: true });
 });
 
