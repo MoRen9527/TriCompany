@@ -73,3 +73,23 @@ export function cronOrderHandlerBody(body: unknown, endpoints: DomainEndpoint[],
   }
   return { status: 0, body: {} };   // 0=异步面继续（调用面 await createCronOrder 后组装 response）
 }
+
+/** 四域 domain 键 ↔ TCOS_DAEMON_ROUTES 前缀键（2026-12-15 调度面接线·N4a 入口挂线用） */
+export const CRON_DOMAIN_ROUTE_KEY: Record<CronOrder['domain'], string> = {
+  rmc: 'r-duty-', rlc: 'r-', mmc: 'm-duty-', mlc: 'm-',
+};
+
+/** 从 TCOS_DAEMON_ROUTES（已解析 routes dict）构造 createCronOrder 的 endpoints 表。 */
+export function domainEndpointsFromRoutes(
+  routes: Record<string, { url?: string; tokenEnv?: string }>,
+  env: Record<string, string | undefined> = process.env,
+): DomainEndpoint[] {
+  const out: DomainEndpoint[] = [];
+  for (const domain of Object.keys(CRON_DOMAIN_ROUTE_KEY) as CronOrder['domain'][]) {
+    const r = routes?.[CRON_DOMAIN_ROUTE_KEY[domain]];
+    if (!r || typeof r.url !== 'string' || !r.url.trim()) continue;
+    const tok = r.tokenEnv ? env[r.tokenEnv] : undefined;
+    out.push({ domain, baseUrl: r.url.trim(), ...(tok ? { token: tok } : {}) });
+  }
+  return out;
+}

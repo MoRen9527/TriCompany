@@ -7,7 +7,16 @@
 import { appendFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export type AuditEventName = 'executor_registered' | 'config_published' | 'task_dispatched';
+export type AuditEventName =
+  | 'executor_registered'
+  | 'config_published'
+  | 'task_dispatched'
+  // 2026-12-15 IPD/FADE 收编 workflow 事件族（零正文/零敏感值面·D-46）
+  | 'workflow_ipd'
+  | 'workflow_fade001'
+  | 'workflow_fade008'
+  | 'domain_heartbeat'
+  | 'cron_order';
 
 export interface AuditEntry {
   ts: string;
@@ -15,6 +24,12 @@ export interface AuditEntry {
   /** 执行端注册面 */
   executor_id?: string;
   capabilities?: string[];
+  /** workflow 事件面（workflow 名/动作/引用 id/rc/状态·零正文零敏感） */
+  workflow?: string;
+  action?: string;
+  ref?: string;
+  rc?: number | null;
+  status?: string;
   /** 配置发布面（三值·零配置体·D-46） */
   sink_version?: number;
   snapshot_sha256?: string;

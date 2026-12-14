@@ -1,0 +1,484 @@
+// IPD + FADE-001 + FADE-008 收进 TOS 白盒（2026-12-15·BOD 派·CEO 令）
+// 覆盖: workflow 端点鉴权/参数校验/argv 组装/沙箱 dry-run 落卷/FADE-008 PACE 四段正负路径/
+// 幂等/closeout 四件/dispatch 接线/heartbeat daemon 门/cron 统一下单 403 原样回传/audit 零正文。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createOsServer } from '../../dist/src/os/server.js';
+import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
+
+const BOARD_DIR = mkdtempSync(join(tmpdir(), 'tcos-wf-board-'));
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || BOARD_DIR;
+
+const COMPANY_ROOT = resolve(import.meta.dirname, '..', '..');
+const CONTRACTS_DIR = join(COMPANY_ROOT, 'src', 'os', 'contracts');
+const CALLER_TOKENS = { dev: 'tok-wf-dev-1', ceo: 'tok-wf-ceo-1' };
+const DAEMON_TOKENS = { trirmc: 'tok-wf-trirmc-1', trimmc: 'tok-wf-trirmc-2' };
+
+function makeSpawn(responses = []) {
+  const calls = [];
+  const queue = [...responses];
+  const fn = (bin, args, opts) => {
+    calls.push({ bin, args: [...args], opts: { cwd: opts.cwd, env: opts.env, timeoutMs: opts.timeoutMs } });
+    const next = queue.shift();
+    if (next) return typeof next === 'function' ? next(bin, args, opts) : next;
+    return { status: 0, stdout: '{}', stderr: '' };
+  };
+  return { fn, calls };
+}
+
+function baseWorkflow(over = {}) {
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-wf-ws-'));
+  return {
+    companyRoot: COMPANY_ROOT,
+    workspaceRoot: ws,
+    contractsDir: CONTRACTS_DIR,
+    fade001Root: join(ws, 'fade001'),
+    fade001SourceRoot: join(ws, 'fade001-source'),
+    fade008Root: join(ws, 'fade008'),
+    heartbeatPath: join(ws, 'heartbeat.jsonl'),
+    ...over,
+  };
+}
+
+async function makeServer(workflow = baseWorkflow(), extra = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-wf-srv-'));
+  const journal = extra.dispatchJournal ?? new DispatchJournal(join(dir, 'j.jsonl'));
+  const srv = createOsServer({
+    port: 0,
+    callerTokens: CALLER_TOKENS,
+    daemonTokens: DAEMON_TOKENS,
+    auditPath: join(dir, 'audit.jsonl'),
+    dispatchJournal: journal,
+    daemonRoutes: { '__unrouted-': {} },
+    workflow,
+    ...extra.opts,
+  });
+  await srv.listen();
+  const addr = srv.server.address();
+  return { srv, dir, journal, base: `http://127.0.0.1:${addr.port}` };
+}
+
+const CALLER_HEADERS = { 'content-type': 'application/json', 'x-tos-caller': 'dev', 'x-tos-caller-token': 'tok-wf-dev-1' };
+const DAEMON_HEADERS = { 'content-type': 'application/json', 'x-daemon-id': 'trirmc', 'x-daemon-token': 'tok-wf-trirmc-1' };
+
+async function post(url, body, headers = CALLER_HEADERS) {
+  return fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+}
+async function get(url, headers = CALLER_HEADERS) {
+  return fetch(url, { method: 'GET', headers });
+}
+
+// ── IPD ──
+test('IPD-AUTH：无/错 caller 凭据 → 401（禁回落匿名）', async () => {
+  const { srv, base } = await makeServer(baseWorkflow());
+  try {
+    const r1 = await fetch(`${base}/v1/ipd/cases`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(r1.status, 401);
+    const r2 = await get(`${base}/v1/ipd/cases`, { 'x-tos-caller': 'dev', 'x-tos-caller-token': 'wrong' });
+    assert.equal(r2.status, 401);
+  } finally { await srv.close(); }
+});
+
+test('IPD-01：task-intake argv 组装（slots/related_module/workspace-root/-- 隔断）+ 响应投影 + audit 零正文', async () => {
+  const spawn = makeSpawn([{
+    status: 0, stderr: '',
+    stdout: JSON.stringify({ caseId: 'IPD-20261215-PLATFORM-901', status: 'awaiting-intake-approvals', caseCategory: 'project-delivery' }),
+  }]);
+  const wf = baseWorkflow({ spawn: spawn.fn });
+  const { srv, base, dir } = await makeServer(wf);
+  try {
+    const res = await post(`${base}/v1/ipd/cases`, {
+      task: 'TOS 收编 IPD 活体测试 SECRET_TASK_BODY_PHRASE',
+      case_id: 'IPD-20261215-PLATFORM-901',
+      title: 'TOS IPD 活体测试',
+      objective: '验证端点',
+      priority: 'high',
+      case_category: 'project-delivery',
+      related_module: ['TriCompany', 'TriMetaverse'],
+      slot_answers: { competitorReference: 'demo', targetUserScenario: 'tos-op' },
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200, JSON.stringify(body));
+    assert.equal(body.ok, true);
+    assert.equal(body.case_id, 'IPD-20261215-PLATFORM-901');
+    assert.equal(spawn.calls.length, 1);
+    const c = spawn.calls[0];
+    assert.equal(c.bin, 'python3');
+    assert.deepEqual(c.args.slice(0, 3), ['-B', '-m', 'runtime.cognition.chief_of_staff_ipd_case']);
+    assert.equal(c.args[3], 'task-intake');
+    assert.ok(c.args.includes('--case-id=IPD-20261215-PLATFORM-901'));
+    assert.ok(c.args.includes('--case-category=project-delivery'));
+    assert.ok(c.args.includes('--related-module=TriCompany'));
+    assert.ok(c.args.includes('--related-module=TriMetaverse'));
+    assert.ok(c.args.includes('--slot-answer=competitorReference=demo'));
+    assert.ok(c.args.includes(`--workspace-root=${wf.workspaceRoot}`));
+    const sep = c.args.indexOf('--');
+    assert.ok(sep > 0 && c.args[sep + 1] === 'TOS 收编 IPD 活体测试 SECRET_TASK_BODY_PHRASE');
+    assert.equal(c.opts.cwd, COMPANY_ROOT);
+    assert.equal(c.opts.env.PYTHONDONTWRITEBYTECODE, '1');
+    // D-46：audit 只记 workflow/action/ref/status——零任务正文
+    const auditText = readFileSync(join(dir, 'audit.jsonl'), 'utf-8');
+    assert.match(auditText, /workflow_ipd/);
+    assert.ok(!auditText.includes('SECRET_TASK_BODY_PHRASE'), 'audit 不得载任务正文（D-46）');
+  } finally { await srv.close(); }
+});
+
+test('IPD-02：非法 case_id/未知 action → 400；CLI 非 JSON → 400 具名', async () => {
+  const spawn = makeSpawn([{ status: 1, stdout: '', stderr: 'Traceback ... ValueError: bad' }]);
+  const wf = baseWorkflow({ spawn: spawn.fn });
+  const { srv, base } = await makeServer(wf);
+  try {
+    const badCase = await post(`${base}/v1/ipd/cases`, { task: 'x', case_id: '../evil' });
+    assert.equal(badCase.status, 400);
+    assert.equal((await badCase.json()).error, 'case_id_invalid_shape');
+
+    const badAction = await post(`${base}/v1/ipd/cases/IPD-20261215-PLATFORM-901/actions`, { action: 'autopilot' });
+    assert.equal(badAction.status, 400);
+    assert.match((await badAction.json()).error, /unsupported_ipd_action/);
+
+    const failCli = await post(`${base}/v1/ipd/cases/IPD-20261215-PLATFORM-901/actions`, { action: 'step' });
+    const body = await failCli.json();
+    assert.equal(failCli.status, 400);
+    assert.equal(body.error, 'ipd_cli_failed_or_nonjson');
+    assert.match(body.detail, /ValueError/);
+  } finally { await srv.close(); }
+});
+
+test('IPD-03：actions 白名单 argv（intake-approve/discovery --submit/signoff）+ status/list', async () => {
+  const spawn = makeSpawn([
+    { status: 0, stderr: '', stdout: JSON.stringify({ caseId: 'IPD-20261215-PLATFORM-902', status: 'awaiting-intake-approvals' }) },
+    { status: 0, stderr: '', stdout: JSON.stringify({ caseId: 'IPD-20261215-PLATFORM-902', status: 'waiting-stage-output', currentStageKey: 'discovery' }) },
+    { status: 0, stderr: '', stdout: JSON.stringify({ caseId: 'IPD-20261215-PLATFORM-902', status: 'waiting-stage-signoff', currentStageKey: 'discovery' }) },
+  ]);
+  const wf = baseWorkflow({ spawn: spawn.fn });
+  // 造 cases 根 + 一个 case.json 供 list 读面
+  const casesRoot = join(wf.workspaceRoot, 'TriCompany-host-assets', 'knowledge', 'employees', 'ceo-chief-of-staff', 'workbench', 'ipd', 'cases');
+  mkdirSync(join(casesRoot, 'IPD-20261215-PLATFORM-902'), { recursive: true });
+  writeFileSync(join(casesRoot, 'IPD-20261215-PLATFORM-902', 'case.json'), JSON.stringify({
+    caseId: 'IPD-20261215-PLATFORM-902', title: 'TOS IPD 活体测试', status: 'awaiting-intake-approvals', currentStageKey: 'backlog', updatedAt: '2026-12-14T18:50:00Z',
+  }));
+  const { srv, base } = await makeServer(wf);
+  try {
+    const list = await get(`${base}/v1/ipd/cases`);
+    const listBody = await list.json();
+    assert.equal(list.status, 200);
+    assert.equal(listBody.cases[0].case_id, 'IPD-20261215-PLATFORM-902');
+
+    const ap = await post(`${base}/v1/ipd/cases/IPD-20261215-PLATFORM-902/actions`, { action: 'intake-approve', role: 'CEO', decision: 'approved' });
+    assert.equal(ap.status, 200);
+    assert.ok(spawn.calls[0].args.includes('intake-approve'));
+    assert.ok(spawn.calls[0].args.includes('--role=CEO'));
+    assert.ok(spawn.calls[0].args.includes('--decision=approved'));
+
+    const disc = await post(`${base}/v1/ipd/cases/IPD-20261215-PLATFORM-902/actions`, { action: 'discovery', submit: true });
+    assert.equal(disc.status, 200);
+    assert.ok(spawn.calls[1].args.includes('discovery'));
+    assert.ok(spawn.calls[1].args.includes('--submit'));
+
+    const st = await get(`${base}/v1/ipd/cases/IPD-20261215-PLATFORM-902`);
+    const stBody = await st.json();
+    assert.equal(st.status, 200);
+    assert.equal(stBody.result.currentStageKey, 'discovery');
+    assert.ok(spawn.calls[2].args.includes('status'));
+  } finally { await srv.close(); }
+});
+
+// ── FADE-001 ──
+function seedFade001Source(sourceRoot) {
+  for (const w of ['2026-W50', '2026-W51']) {
+    const dir = join(sourceRoot, w);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${w}-marker.md`), `week ${w}\n`);
+  }
+}
+
+test('FADE001-01：沙箱周 dry-run → 源周拷贝/argv/env 净化/run 落卷/GET 读面', async () => {
+  const spawn = makeSpawn([{
+    status: 0, stderr: '',
+    stdout: JSON.stringify({
+      objectType: 'ADE_SHIFT', status: 'pass', dry_run: true, from_week: 'W50', to_week: 'W51', start_date: '2026-12-14',
+      steps: [
+        { step: 'create', result: { status: 'pass' } },
+        { step: 'migrate', result: { status: 'pass' } },
+        { step: 'validate', result: { status: 'pass' } },
+      ],
+      stage_artifacts: ['create', 'migrate', 'validate'],
+    }),
+  }]);
+  const wf = baseWorkflow({ spawn: spawn.fn });
+  seedFade001Source(wf.fade001SourceRoot);
+  process.env.TRIRMC_INTERNAL_TOKEN = 'should-not-leak-token-value';
+  const { srv, base, dir } = await makeServer(wf);
+  try {
+    const res = await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'W50', to_week: 'W51', start_date: '2026-12-14' });
+    const body = await res.json();
+    assert.equal(res.status, 200, JSON.stringify(body));
+    assert.equal(body.ok, true);
+    assert.equal(body.status, 'pass');
+    assert.equal(body.dry_run, true);
+    assert.match(body.run_id, /^fade001-W50-W51-/);
+    assert.deepEqual(body.stage_artifacts, ['create', 'migrate', 'validate']);
+    const c = spawn.calls[0];
+    assert.deepEqual(c.args.slice(0, 3), ['-B', '-m', 'runtime.cognition.weekly_plane_shift']);
+    const iFrom = c.args.indexOf('--from');
+    assert.equal(c.args[iFrom + 1], 'W50');
+    const iTo = c.args.indexOf('--to');
+    assert.equal(c.args[iTo + 1], 'W51');
+    const iStart = c.args.indexOf('--start-date');
+    assert.equal(c.args[iStart + 1], '2026-12-14');
+    assert.ok(!c.args.includes('--sync'), 'dry-run 不得带 --sync');
+    const iRoot = c.args.indexOf('--operating-root');
+    assert.ok(c.args[iRoot + 1].startsWith(wf.fade001Root));
+    // 沙箱拷贝断言
+    assert.ok(existsSync(join(body.sandbox_dir, '2026-W50', '2026-W50-marker.md')));
+    assert.ok(existsSync(join(body.sandbox_dir, '2026-W51', '2026-W51-marker.md')));
+    // env 净化：不传 token 环境键
+    assert.equal(c.opts.env.TRIRMC_INTERNAL_TOKEN, undefined);
+    assert.equal(c.opts.env.PYTHONDONTWRITEBYTECODE, '1');
+    assert.ok(c.opts.env.TRICO_RUN_ID);
+    // run 落卷
+    const runFile = join(wf.fade001Root, 'runs', body.run_id, 'run.json');
+    assert.ok(existsSync(runFile));
+    assert.ok(existsSync(join(wf.fade001Root, 'runs', body.run_id, 'shift-ade.json')));
+    // GET 读面
+    const list = await get(`${base}/v1/fade/001/runs`);
+    const listBody = await list.json();
+    assert.equal(listBody.runs[0].run_id, body.run_id);
+    const one = await get(`${base}/v1/fade/001/runs/${body.run_id}`);
+    assert.equal((await one.json()).run.status, 'pass');
+  } finally { delete process.env.TRIRMC_INTERNAL_TOKEN; await srv.close(); }
+});
+
+test('FADE001-02：非法参数 400（周号/起始日/mode）+ 源周缺失 400 + 链状态非 pass → 422', async () => {
+  const spawn = makeSpawn([{ status: 1, stderr: '', stdout: JSON.stringify({ status: 'fail', dry_run: true, steps: [{ step: 'validate', result: { status: 'fail' } }] }) }]);
+  const wf = baseWorkflow({ spawn: spawn.fn });
+  seedFade001Source(wf.fade001SourceRoot);
+  const { srv, base } = await makeServer(wf);
+  try {
+    assert.equal((await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'X1', to_week: 'W51', start_date: '2026-12-14' })).status, 400);
+    assert.equal((await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'W50', to_week: 'W51', start_date: '2026-02-31' })).status, 400);
+    assert.equal((await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'W50', to_week: 'W51', start_date: '2026-12-14', mode: 'execute' })).status, 400);
+    const missing = await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'W49', to_week: 'W51', start_date: '2026-12-14' });
+    assert.equal(missing.status, 400);
+    assert.match((await missing.json()).error, /fade001_source_week_missing/);
+    const failRun = await post(`${base}/v1/fade/001/plane-shift`, { from_week: 'W50', to_week: 'W51', start_date: '2026-12-14' });
+    assert.equal(failRun.status, 422);
+    const body = await failRun.json();
+    assert.equal(body.ok, false);
+    assert.equal(body.status, 'fail');
+  } finally { await srv.close(); }
+});
+
+// ── FADE-008 ──
+function charterBody(over = {}) {
+  return {
+    charter_id: 'CH-20261215-TOSORCH-001',
+    title: 'IPD+FADE-001+FADE-008 收进 TOS 收编任务',
+    source: 'CEO令',
+    face: 'R-local',
+    acceptance_anchor: 'PACE 四段经 TOS 走通',
+    week: '2026-W51',
+    ...over,
+  };
+}
+
+test('FADE008-01：P→A→C→E 四段顺次走通 + 落卷/node-status/幂等', async () => {
+  const wf = baseWorkflow();
+  const { srv, base, dir } = await makeServer(wf);
+  try {
+    // P
+    const p = await post(`${base}/v1/fade/008/charters`, charterBody());
+    const pb = await p.json();
+    assert.equal(p.status, 200, JSON.stringify(pb));
+    assert.equal(pb.charter.status, 'planned');
+    assert.match(pb.charter.ruling_stays_with_seat, /裁决留席/);
+
+    // 重复 P → 409
+    assert.equal((await post(`${base}/v1/fade/008/charters`, charterBody())).status, 409);
+
+    // 未 attach 直接 commission → 409
+    assert.equal((await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/commission`, {})).status, 409);
+
+    // A
+    const a = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/attach`, {});
+    const ab = await a.json();
+    assert.equal(a.status, 200, JSON.stringify(ab));
+    assert.equal(ab.charter.status, 'attached');
+    const registry = join(wf.fade008Root, 'weeks', '2026-W51', 'charter-registry.jsonl');
+    assert.ok(existsSync(registry));
+    assert.match(readFileSync(registry, 'utf-8'), /CH-20261215-TOSORCH-001/);
+    // 幂等 attach
+    const a2 = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/attach`, {});
+    assert.equal((await a2.json()).idempotent, true);
+
+    // C（pickup 三门）
+    const c = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/commission`, { tree_id: 'CH-20261215-TOSORCH-001-t1' });
+    const cb = await c.json();
+    assert.equal(c.status, 200, JSON.stringify(cb));
+    assert.equal(cb.charter.status, 'commissioned');
+    assert.equal(cb.pickup.code, 'pickup_ok');
+    assert.equal(cb.pickup.gates.gates.length, 3);
+    for (const g of cb.pickup.gates.gates) assert.equal(g.ok, true, JSON.stringify(g));
+    assert.ok(existsSync(join(wf.fade008Root, 'weeks', '2026-W51', 'trees', 'CH-20261215-TOSORCH-001-t1', 'tree-op.json')));
+    const ledgerFile = join(wf.fade008Root, 'charters', 'CH-20261215-TOSORCH-001', 'commission', 'pickup-ledger.json');
+    assert.ok(existsSync(ledgerFile));
+    assert.ok(readFileSync(join(wf.fade008Root, 'charters', 'CH-20261215-TOSORCH-001', 'commission', 'pickup-journal.jsonl'), 'utf-8').includes('pickup_enter'));
+    // 幂等 commission
+    const c2 = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/commission`, {});
+    assert.equal((await c2.json()).idempotent, true);
+
+    // E 负路径：非 sha16
+    const eBad = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/echo`, {
+      tree_id: 'CH-20261215-TOSORCH-001-t1', brief: 'b', checkpoint: 'c', artifact_commit: 'xyz', resume_point: 'r',
+    });
+    const eBadBody = await eBad.json();
+    assert.equal(eBad.status, 400);
+    assert.match(eBadBody.error, /closeout_incomplete:artifact_commit/);
+
+    // E 正路径
+    const e = await post(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001/echo`, {
+      tree_id: 'CH-20261215-TOSORCH-001-t1', brief: '收口简报', checkpoint: 'checkpoint-1', artifact_commit: '0123456789abcdef', resume_point: 'resume-1',
+    });
+    const eb = await e.json();
+    assert.equal(e.status, 200, JSON.stringify(eb));
+    assert.equal(eb.closeout.code, 'closeout_ok');
+    assert.equal(eb.charter.status, 'echoed');
+    assert.equal(eb.charter.closeout.ledger_closeout, 'pending-COS');
+    const nodeFile = join(wf.fade008Root, 'weeks', '2026-W51', 'node-status.jsonl');
+    assert.ok(existsSync(nodeFile));
+    assert.match(readFileSync(nodeFile, 'utf-8'), /CH-20261215-TOSORCH-001/);
+
+    // GET 详情
+    const detail = await get(`${base}/v1/fade/008/charters/CH-20261215-TOSORCH-001`);
+    const db = await detail.json();
+    assert.equal(detail.status, 200);
+    assert.ok(db.ledger.length >= 4);
+    const events = db.ledger.map((e) => e.event);
+    assert.deepEqual(events, ['plan', 'attach', 'commission', 'echo_rejected', 'echo']);
+    assert.equal(db.node_status.length, 1);
+
+    // audit 事件
+    const auditText = readFileSync(join(dir, 'audit.jsonl'), 'utf-8');
+    assert.ok(auditText.includes('workflow_fade008'));
+  } finally { await srv.close(); }
+});
+
+test('FADE008-02：参数/状态负路径 + 跨域供料单 + 契约缺拒', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    // 缺必填字段/非法 face
+    assert.equal((await post(`${base}/v1/fade/008/charters`, { title: 'x', acceptance_anchor: 'y' })).status, 400);
+    const badFace = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261215-BAD-001', face: 'X-domain' }));
+    assert.equal(badFace.status, 400);
+    assert.match((await badFace.json()).error, /face_not_in_four_face_matrix/);
+
+    // 跨域 charter → attach 产 supply-letter
+    const p = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261215-XD-001', cross_domain: true, reply_to: 'COS' }));
+    assert.equal(p.status, 200);
+    const a = await post(`${base}/v1/fade/008/charters/CH-20261215-XD-001/attach`, {});
+    const ab = await a.json();
+    assert.ok(ab.charter.supply_letter_path);
+    const letter = JSON.parse(readFileSync(ab.charter.supply_letter_path, 'utf-8'));
+    assert.equal(letter.target_execution_domain, 'R-local');
+    assert.equal(letter.reply_address, 'COS');
+
+    // echo before commission → 409
+    const e = await post(`${base}/v1/fade/008/charters/CH-20261215-XD-001/echo`, { brief: 'b', checkpoint: 'c', artifact_commit: '0123456789abcdef', resume_point: 'r' });
+    assert.equal(e.status, 409);
+  } finally { await srv.close(); }
+
+  // 契约缺 → pickup 拒（contract_absent_refused·pickup-governance 锚 4）
+  const wf2 = baseWorkflow({ contractsDir: join(tmpdir(), 'no-such-contracts-' + Date.now()) });
+  const s2 = await makeServer(wf2);
+  try {
+    await post(`${s2.base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261215-NOCON-001' }));
+    await post(`${s2.base}/v1/fade/008/charters/CH-20261215-NOCON-001/attach`, {});
+    const c = await post(`${s2.base}/v1/fade/008/charters/CH-20261215-NOCON-001/commission`, {});
+    const cb = await c.json();
+    assert.equal(c.status, 400);
+    assert.equal(cb.error, 'contract_absent_refused');
+  } finally { await s2.srv.close(); }
+});
+
+test('FADE008-03：commission dispatch 接既有 routeDispatch/journal（假 executor 白盒）', async () => {
+  const wf = baseWorkflow();
+  const fakeExecutor = {
+    execute: async (_task, ctx) => ({ ok: true, output: `TCOS_RESULT {"msg_id":"${ctx.taskId}","status":"delivered_native"}` }),
+  };
+  const { srv, base, journal } = await makeServer(wf, { opts: { dispatchExecutor: fakeExecutor } });
+  try {
+    await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261215-DISP-001' }));
+    await post(`${base}/v1/fade/008/charters/CH-20261215-DISP-001/attach`, {});
+    const c = await post(`${base}/v1/fade/008/charters/CH-20261215-DISP-001/commission`, {
+      tree_id: 'CH-20261215-DISP-001-t1',
+      dispatch: true, target_seat: 'r-fsd', message: '下游树任务',
+    });
+    const cb = await c.json();
+    assert.equal(c.status, 200, JSON.stringify(cb));
+    const dispatch = cb.charter.trees[0].dispatch;
+    assert.equal(dispatch.state, 'delivered_native');
+    assert.equal(dispatch.target_seat, 'r-fsd');
+    const task = journal.get(dispatch.msg_id);
+    assert.ok(task, 'dispatch journal 有任务');
+    assert.equal(task.target_domain, 'r-local');
+    assert.equal(task.lifecycle, 'accepted');
+  } finally { await srv.close(); }
+});
+
+// ── DEM-035 阶段 0：domains heartbeat ──
+test('HEARTBEAT：daemon 鉴权 401 / 200 落卷 / GET latest 读数 / 载荷白名单', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    const noauth = await fetch(`${base}/v1/domains/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(noauth.status, 401);
+    const badTok = await fetch(`${base}/v1/domains/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': 'trirmc', 'x-daemon-token': 'wrong' }, body: '{}' });
+    assert.equal(badTok.status, 401);
+    const ok = await post(`${base}/v1/domains/heartbeat`, { state: 'idle', host: 'R-HY', metrics: { queue: 3, ok: true, bad: { nested: 1 } }, secret_token: 'SHOULD_NOT_PERSIST' }, DAEMON_HEADERS);
+    const body = await ok.json();
+    assert.equal(ok.status, 200, JSON.stringify(body));
+    assert.equal(body.heartbeat.daemon, 'trirmc');
+    assert.equal(body.heartbeat.metrics.queue, 3);
+    assert.equal(body.heartbeat.secret_token, undefined);
+    const stored = readFileSync(wf.heartbeatPath, 'utf-8');
+    assert.ok(stored.includes('trirmc'));
+    assert.ok(!stored.includes('SHOULD_NOT_PERSIST'));
+    const list = await get(`${base}/v1/domains/heartbeat`);
+    const lb = await list.json();
+    assert.equal(list.status, 200);
+    assert.equal(lb.count, 1);
+    assert.equal(lb.domains[0].daemon, 'trirmc');
+  } finally { await srv.close(); }
+});
+
+// ── N4a 调度面接线：cron orders ──
+test('CRON-ORDER：统一下单接线（caller 门 + 403 原样回传 + 域未注册 400）', async () => {
+  const seen = [];
+  const fetchFn = async (url, init) => {
+    seen.push({ url: String(url), init });
+    return new Response(JSON.stringify({ ok: false, error: 'command_not_allowed' }), { status: 403, headers: { 'content-type': 'application/json' } });
+  };
+  const wf = baseWorkflow({ fetchFn });
+  const { srv, base } = await makeServer(wf, {
+    opts: { daemonRoutes: { 'r-duty-': { url: 'http://127.0.0.1:8710', tokenEnv: 'TRIRMC_INTERNAL_TOKEN' }, '__unrouted-': {} } },
+  });
+  try {
+    const noauth = await fetch(`${base}/internal/v1/cron/orders`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    assert.equal(noauth.status, 401);
+    const order = { domain: 'rmc', job: { name: 'wf-test', schedule: { kind: 'cron', cron: '0 1 * * *' }, payload: { command: 'echo hi', cwd: '/tmp' } } };
+    const res = await post(`${base}/internal/v1/cron/orders`, order);
+    const body = await res.json();
+    assert.equal(res.status, 403, JSON.stringify(body));
+    assert.equal(body.error, 'command_not_allowed'); // CA-03 原样回传
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].url, 'http://127.0.0.1:8710/internal/v1/cron/jobs');
+    // 域未注册
+    const unrouted = await post(`${base}/internal/v1/cron/orders`, { ...order, domain: 'mmc' });
+    assert.equal(unrouted.status, 400);
+    assert.match((await unrouted.json()).error, /domain_endpoint_unregistered:mmc/);
+  } finally { await srv.close(); }
+});

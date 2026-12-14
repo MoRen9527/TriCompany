@@ -27,6 +27,12 @@ import { routeDispatch } from './native-first-router.js';
 import { recordHeartbeat, submitTask, closeTask, resumeTask, parkTask } from './task-lifecycle.js';
 import { TaskSupervisor } from './task-supervisor.js';
 import { BoardStore, resolveBoardPaths } from './board-store.js';
+import { resolveWorkflowConfig, type WorkflowOverrides } from './workflow-config.js';
+import { ipdIntake, ipdAction, ipdStatus, ipdListCases } from './ipd-workflow.js';
+import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-workflow.js';
+import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail } from './fade008-workflow.js';
+import { DomainHeartbeatStore } from './domain-heartbeat.js';
+import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
 export const OS_DEFAULT_PORT = 8714;
 
@@ -91,6 +97,8 @@ export interface OsServerOptions {
   dispatchExecutor?: import('./native-first-router.js').DispatchExecutor;
   /** boardStore 注入缝（T-16 拒启形测试豁免面·缺省内部构造照走 env 检查）。 */
   boardStore?: import('./board-store.js').BoardStore;
+  /** workflow 收编面配置/注入缝（IPD/FADE-001/FADE-008·2026-12-15·缺省读 env）。 */
+  workflow?: WorkflowOverrides;
 }
 
 function parseJsonEnv<T extends object>(name: string): T | null {
@@ -127,6 +135,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
     dispatchRoutes = parseJsonEnv('TCOS_DAEMON_ROUTES') ?? {};
   }
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
+  const workflowCfg = resolveWorkflowConfig(opts.workflow ?? {});
+  const heartbeatStore = new DomainHeartbeatStore(workflowCfg.heartbeatPath);
   const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
     routes: dispatchRoutes,
     ...(dispatchEnv.internalToken ? { internalToken: dispatchEnv.internalToken } : {}),
@@ -486,6 +496,149 @@ export function createOsServer(opts: OsServerOptions = {}) {
         // Q3 裁：push 只做「立即拉」通知（零配置体）
         if (url === '/v1/notify' && req.method === 'POST') {
           json(res, 202, { ok: true, hint: 'pull: GET /v1/config/snapshot' });
+          return;
+        }
+
+        // ── 2026-12-15 workflow 收编面：IPD / FADE-001 / FADE-008 / domains heartbeat / cron orders ──
+
+        // IPD：建档（task-intake → Python 引擎真执行·执行留面域）
+        if (url === '/v1/ipd/cases' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const r = ipdIntake(workflowCfg, body);
+          audit?.record({ event: 'workflow_ipd', workflow: 'ipd', action: 'task-intake', ...(r.case_id ? { ref: r.case_id } : {}), rc: r.rc ?? null, status: r.ok ? 'ok' : 'rejected' });
+          json(res, r.http, r);
+          return;
+        }
+        if (url === '/v1/ipd/cases' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          json(res, 200, { ok: true, cases: ipdListCases(workflowCfg) });
+          return;
+        }
+        const ipdCaseMatch = url.match(/^\/v1\/ipd\/cases\/([^/]+)(\/actions)?$/);
+        if (ipdCaseMatch) {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const caseId = decodeURIComponent(ipdCaseMatch[1]);
+          if (!ipdCaseMatch[2] && req.method === 'GET') {
+            const r = ipdStatus(workflowCfg, caseId);
+            json(res, r.http, r);
+            return;
+          }
+          if (ipdCaseMatch[2] && req.method === 'POST') {
+            let body: unknown;
+            try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+            const r = ipdAction(workflowCfg, caseId, body);
+            audit?.record({ event: 'workflow_ipd', workflow: 'ipd', action: r.action ?? String((body as { action?: unknown })?.action ?? '').slice(0, 40), ref: caseId, rc: r.rc ?? null, status: r.ok ? 'ok' : 'rejected' });
+            json(res, r.http, r);
+            return;
+          }
+        }
+
+        // FADE-001：周平面迁移 dry-run 沙箱周（迁移器本体 CLI·生产 cron 零触）
+        if (url === '/v1/fade/001/plane-shift' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const r = runPlaneShift(workflowCfg, body);
+          audit?.record({ event: 'workflow_fade001', workflow: 'fade001', action: 'plane-shift', ...(r.run_id ? { ref: r.run_id } : {}), rc: r.rc ?? null, status: r.status ?? (r.ok ? 'ok' : 'rejected') });
+          json(res, r.http, r);
+          return;
+        }
+        if (url === '/v1/fade/001/runs' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          json(res, 200, { ok: true, runs: listPlaneShiftRuns(workflowCfg) });
+          return;
+        }
+        const fade001RunMatch = url.match(/^\/v1\/fade\/001\/runs\/([^/]+)$/);
+        if (fade001RunMatch && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const runId = decodeURIComponent(fade001RunMatch[1]);
+          const run = getPlaneShiftRun(workflowCfg, runId);
+          if (!run) json(res, 404, { ok: false, error: 'fade001_run_not_found', run_id: runId });
+          else json(res, 200, { ok: true, run });
+          return;
+        }
+
+        // FADE-008：PACE 治理闭环状态机（Plan/Attach/Commission/Echo·裁决留席）
+        if (url === '/v1/fade/008/charters' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const r = createCharter(workflowCfg, body, caller);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'plan', ...(r.charter?.charter_id ? { ref: r.charter.charter_id } : {}), rc: null, status: r.ok ? 'ok' : 'rejected' });
+          json(res, r.http, r);
+          return;
+        }
+        if (url === '/v1/fade/008/charters' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          json(res, 200, { ok: true, charters: listCharters(workflowCfg) });
+          return;
+        }
+        const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo))?$/);
+        if (fade008Match) {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(fade008Match[1]);
+          const sub = fade008Match[3] ?? '';
+          if (!sub && req.method === 'GET') {
+            const r = getCharterDetail(workflowCfg, charterId);
+            json(res, r.http, r);
+            return;
+          }
+          if (sub && req.method === 'POST') {
+            let body: unknown = {};
+            try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+            let r;
+            if (sub === 'attach') r = attachCharter(workflowCfg, charterId, caller);
+            else if (sub === 'echo') r = echoCharter(workflowCfg, charterId, body, caller);
+            else r = await commissionCharter(workflowCfg, charterId, body, caller, {
+              dispatchExecutor, dispatchJournal,
+              ...(seatDirectory ? { seatDirectory } : {}),
+            });
+            audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: sub, ref: charterId, rc: null, status: r.ok ? (r.idempotent ? 'idempotent' : 'ok') : 'rejected' });
+            json(res, r.http, r);
+            return;
+          }
+        }
+
+        // DEM-035 阶段 0：node/域级心跳补口（daemon 鉴权）
+        if (url === '/v1/domains/heartbeat' && req.method === 'POST') {
+          const daemon = authDaemon(req);
+          if (!daemon) { json(res, 401, { ok: false, error: 'unauthorized_daemon' }); return; }
+          let body: unknown = {};
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const entry = heartbeatStore.record(daemon, body);
+          audit?.record({ event: 'domain_heartbeat', workflow: 'domains', action: 'heartbeat', ref: daemon, rc: null, status: 'ok' });
+          json(res, 200, { ok: true, heartbeat: entry });
+          return;
+        }
+        if (url === '/v1/domains/heartbeat' && req.method === 'GET') {
+          json(res, 200, { ok: true, ...heartbeatStore.summary() });
+          return;
+        }
+
+        // N4a 调度面接线：cron 统一下单（CU-01·四域 adapter·CA-03 403 原样回传）
+        if (url === '/internal/v1/cron/orders' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const endpoints = domainEndpointsFromRoutes(dispatchRoutes, process.env);
+          const result = await createCronOrder(
+            body as CronOrder, endpoints,
+            workflowCfg.fetchFn ? { fetchFn: workflowCfg.fetchFn } : undefined,
+          );
+          audit?.record({ event: 'cron_order', workflow: 'cron', action: 'order', ref: String((body as { domain?: unknown })?.domain ?? '').slice(0, 20), rc: result.status, status: result.ok ? 'ok' : 'rejected' });
+          json(res, result.status || 502, result.body);
           return;
         }
 
