@@ -11,9 +11,9 @@
 // unit 形: 候 CTO 一句裁（按 tcos 附属默认+注·B10-2 v1.0 裁②升维两层=holder+relay 两 unit
 // 候裁态）——**零触现役**：本文件码面 commit 零部署·激活候 M-6 合包窗五步序+SDE 线窗。
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
-import type { Duplex } from 'node:stream';
+import type { Duplex, Readable } from 'node:stream';
 import { spawn } from 'node:child_process';
-import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { ChildProcessByStdio } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { createHash, randomUUID } from 'node:crypto';
 import { routeDispatch, type DispatchRequest } from '../native-first-router.js';
@@ -171,7 +171,7 @@ export interface HolderRunnerOpts {
  * 事件流面：dsh headless JSON 行流（result 行→completeCurrent·update 行→扇出回调）。
  */
 export class HolderTurnRunner {
-  private child: ChildProcessWithoutNullStreams | null = null;
+  private child: ChildProcessByStdio<null, Readable, Readable> | null = null;
   /** 事件钩子（公开字段·构造后可换装——relay-main 接线 fanout/completeTurn 面·缺陷③①段）。 */
   onUpdate: (update: Record<string, unknown>) => void;
   onComplete: (r: { ok: boolean; result?: string; interrupted?: boolean }) => void;
@@ -188,17 +188,30 @@ export class HolderTurnRunner {
     return this.opts.dshBin ?? process.env.TRLC_DSH22_BIN?.trim() ?? DSH_BIN_DEFAULT;
   }
 
-  /** ArbiterTurnRunner.dispatch: spawn dsh headless（turn 短命进程·exit=ack 面兜底）。 */
+  /** ArbiterTurnRunner.dispatch: spawn dsh headless（turn 短命进程·exit=ack 面兜底）。
+   *  缺陷③①段部署实勘勘正形（2026-12-14·gateway.mjs 现役正形对表）：dsh22 调用形=
+   *  `--profile headless --approval-policy never --session-id <sid> --json <message argv>`
+   *  （message 走 argv 非 stdin JSON——旧 stdin 形=无效语法致 dsh 落交互 REPL 挂死
+   *  240s timeout-interrupt 实锚）·stdin ignore·流解析=type:'text' 累积+type:'final'
+   *  兜底（gateway streamDsh 同形）·env=process.env+HOME/PATH 显式（gateway dshEnv 同形）·
+   *  cwd 缺省 /srv/fleet（session adopt 按 cwd+sid 寻址·gateway CWD 同形）。 */
   dispatch(turn: RelayTurn): boolean {
     if (this.child) return false; // 串行锁面（库层保证·双保险）
     try {
-      const child = spawn(this.bin(), ['headless', '--session-id', this.opts.sessionId], {
-        cwd: this.opts.cwd ?? process.cwd(),
-        stdio: ['pipe', 'pipe', 'pipe'],
-        shell: process.platform === 'win32',
-      }) as ChildProcessWithoutNullStreams;
+      const child = spawn(this.bin(), [
+        '--profile', 'headless',
+        '--approval-policy', 'never',
+        '--session-id', this.opts.sessionId,
+        '--json',
+        turn.promptText,
+      ], {
+        cwd: this.opts.cwd ?? '/srv/fleet',
+        env: { ...process.env, HOME: process.env.HOME || '/home/fleet', PATH: '/opt/node22/bin:/usr/bin:/bin' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
       this.child = child;
       let settled = false;
+      let finalText = '';
       const settle = (r: { ok: boolean; result?: string; interrupted?: boolean }): void => {
         if (settled) return;
         settled = true;
@@ -211,27 +224,34 @@ export class HolderTurnRunner {
         if (!t) return;
         let obj: Record<string, unknown>;
         try { obj = JSON.parse(t); } catch { return; }
-        if (obj.type === 'result') {
-          settle({ ok: obj.is_error !== true, result: typeof obj.result === 'string' ? obj.result : '(empty)' });
-        } else {
+        if (obj.type === 'text' && typeof obj.text === 'string') {
+          finalText += obj.text;
           this.onUpdate(obj); // update 事件行→扇出（W2-5 广播面）
+        } else if (obj.type === 'final' && typeof obj.text === 'string') {
+          if (!finalText) finalText = obj.text;
+          this.onUpdate(obj);
+        } else {
+          this.onUpdate(obj); // 其余事件行照扇（客户端判别形自筛）
         }
       });
-      child.on('exit', (code) => { if (!settled) settle({ ok: false, result: `(exit ${code ?? '?'})` }); });
+      child.on('exit', (code) => {
+        if (settled) return;
+        settle(finalText
+          ? { ok: code === 0 || code === null, result: finalText }
+          : { ok: false, result: `(exit ${code ?? '?'}·no output)` });
+      });
       child.on('error', (err) => { if (!settled) settle({ ok: false, result: `spawn error: ${err.message}` }); });
-      // prompt 派发：headless 面经 stdin JSON（与 B8 keeper stream-json 同族形）
-      child.stdin.write(JSON.stringify({ type: 'user', message: { role: 'user', content: turn.promptText }, session_id: '', parent_tool_use_id: null }) + '\n');
       return true;
     } catch {
       return false;
     }
   }
 
-  /** ArbiterTurnRunner.interrupt: 进程级终止（C1 勘正形·零协议 cancel——dsh headless 非交互）。 */
+  /** ArbiterTurnRunner.interrupt: 进程级终止（gateway killSignal=SIGKILL 同形·timeout 硬窗面）。 */
   interrupt(_turn: RelayTurn): void {
     const child = this.child;
     if (!child) return;
-    try { child.kill(); } catch { /* already gone */ }
+    try { child.kill('SIGKILL'); } catch { /* already gone */ }
   }
 }
 
