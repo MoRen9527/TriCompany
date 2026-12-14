@@ -10,7 +10,10 @@ import { z } from 'zod';
 export const CONTRACT_V3_VERSION = '3.0' as const;
 // LG-025 后续件①（CTO 小令 2026-09-04）：ceo 合同 v3.1 门放行——accept 面 3.0+3.1
 // （v3.1=ceo 席 paths/session_body 键扩展，v3.0 形态超集；LG-026 在册漂移信号本体消解）。
-export const CONTRACT_V3_SUPPORTED_VERSIONS = ['3.0', '3.1'] as const;
+// B10 收尾（BOD 三缺陷修复令 2026-12-14·缺陷①）：13 席合同升 v4.2（LG-075 board 三件套
+// 修订+LG-077 随批在役形）——accept 面扩 4.2（结构验形照守：maintenance/precheck_gate
+// 两新字段 optional 显式扩·零只放宽版本号）。
+export const CONTRACT_V3_SUPPORTED_VERSIONS = ['3.0', '3.1', '4.2'] as const;
 export const CONTRACT_V3_TYPE = 'agent-contract' as const;
 
 export const IdentitySchema = z.object({
@@ -18,6 +21,8 @@ export const IdentitySchema = z.object({
   role: z.string().min(1),
   description: z.string().min(1),
   user_invocable: z.boolean().default(true),
+  // v4.2 新字段（LG-075 随批）：条文纯度规则与迁移通道指面（D-48）——optional 显式扩
+  maintenance: z.string().optional(),
 });
 
 // batch-15 件③（CTO 终裁 2026-10-02）：Registry family=非人格席，无
@@ -46,6 +51,8 @@ export const DecisionRightsSchema = z.object({
   freeze: z.array(z.string()).default([]),
   escalate: z.array(z.string()).default([]),
   forbidden: z.array(z.string()).default([]),
+  // v4.2 新字段（LG-075 随批）：前置审核门（涉人员/财务事项·终批在 CEO）——同族 default 形照
+  precheck_gate: z.array(z.string()).default([]),
 });
 
 export const CollaboratorsSchema = z.object({
@@ -78,7 +85,8 @@ export const RuntimeBaselineSchema = z.record(z.unknown());
 export const AgentContractV3Schema = z
   .object({
     contract: z.object({
-      version: z.union([z.literal('3.0'), z.literal('3.1')]),
+      // v4.2 扩（B10 收尾缺陷①）：union 字面扩（结构验形照守——非只放宽版本号）
+      version: z.union([z.literal('3.0'), z.literal('3.1'), z.literal('4.2')]),
       type: z.literal(CONTRACT_V3_TYPE),
       agent_id: z.string().min(1),
       family: z.enum(['Role', 'Registry']),
