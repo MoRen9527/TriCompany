@@ -295,7 +295,7 @@ export async function collectSeatRegistry(options: { root?: string; ttlMs?: numb
     const env = process.env;
     const rhy = routeFor(env, 'r-', 'http://8.155.54.79:8710', 'TRIRMC_INTERNAL_TOKEN');
     const msg = routeFor(env, 'm-duty-', 'http://127.0.0.1:18712', 'TCOS_TOKEN_MMC');
-    const mlc = routeFor(env, 'm-', 'http://127.0.0.1:8713', 'TCOS_TOKEN_DEV');
+    const mlc = routeFor(env, 'm-', 'http://127.0.0.1:8713', 'TCOS_TOKEN_MLC');
     const observations = await Promise.all([
       observeDomain(desired, 'r-hy', `${rhy.url.replace(/\/$/, '')}/internal/v1/agents`, rhy.token),
       observeDomain(desired, 'm-sg', `${msg.url.replace(/\/$/, '')}/internal/v1/agents`, msg.token),

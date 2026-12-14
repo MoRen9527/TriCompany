@@ -53,7 +53,7 @@ M4=统一 BOD 成员面 + 四域 COS 接入。GO 门=四域 COS 各一真实任�
    （agents --json 仍枚举到=活体册与盘档册是两本）。带档=可交付；带档会话才可作桥交付目标。
 3. **TriRLC token 口径**：daemon 持有值=HKCU 用户级 env 变量（env 文件值为死配置）；
    停机 token 门取值正形=psutil 读运行进程 env（进程内完成，值面零出进程）。
-4. **哈希对表须同口径**：cut 管道 sha256 带换行 vs python 无换行=假分歧（TCOS_TOKEN_DEV 一度误判失配）。
+4. **哈希对表须同口径**：cut 管道 sha256 带换行 vs python 无换行=假分歧（TCOS_TOKEN_MLC 一度误判失配）。
 
 ## 5. 待办
 
