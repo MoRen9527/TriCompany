@@ -165,7 +165,17 @@ async function fallback(
     { type: 'dispatch', description, priority: 'normal', expectedOutputs: [] },
     { taskId: task.msg_id, employeeId: task.target_seat, cwd: '/srv/fleet' },
   );
-  if (result.ok) {
+  // B10-③①（TOS relay 适配实锚 2026-12-14）：fallback 腿 marker 同构——executor 输出若含
+  // 本任务 TCOS_RESULT 结构化失败态（status≠delivered_native），按失败走 escalated（虚报
+  // delivered_bridge 缺口实锚：relay holder 会话桥面 401 后回 bridge_failed marker·旧形
+  // 按 turn 完成态误记 delivered_bridge）。msg_id 错配 marker=零信号不采（照 P1-3）。
+  // 主路由 mailbox 注入形 executor 零 marker 输出——本笔对其零行为变化。
+  const fbMarker = result.ok ? resultMarker(result.output ?? '') : null;
+  const fbRejected = fbMarker !== null
+    && (fbMarker.msg_id === undefined || fbMarker.msg_id === task.msg_id)
+    && typeof fbMarker.status === 'string'
+    && fbMarker.status !== 'delivered_native';
+  if (result.ok && !fbRejected) {
     task.state = 'delivered_bridge';
     markDelivered(task, deps.journal);
     task.reply = result.output ?? '';

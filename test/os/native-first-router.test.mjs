@@ -107,3 +107,40 @@ test('M2 failed bridge escalates and cannot be retried through msg_id reuse', as
   );
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('B10-③① fallback 腿 marker 同构: 结构化失败态→escalated（虚报缺口）', async () => {
+  const { dir, journal } = fixture();
+  const calls = [];
+  const executor = { execute: async (_task, ctx) => {
+    calls.push(ctx.employeeId);
+    if (calls.length === 1) return { ok: true, output: 'TCOS_RESULT {"msg_id":"fbm-1","status":"native_failed","reason_code":"NATIVE_UNSUPPORTED"}' };
+    return { ok: true, output: '桥面也失败了\nTCOS_RESULT {"msg_id":"fbm-1","status":"bridge_failed","reason_code":"BRIDGE_401"}' };
+  } };
+  const result = await routeDispatch({ msg_id: 'fbm-1', target_seat: 'm-sde', message: 'x' }, { executor, journal });
+  assert.equal(result.state, 'escalated', '桥腿结构化失败=escalated 非 delivered_bridge');
+  assert.equal(result.reason_code, 'NATIVE_UNSUPPORTED', 'reason 沿原生腿');
+  assert.equal(calls.length, 2, '恰一次兜底');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('B10-③① fallback 腿 marker 同构: 无 marker 纯文本 ok→delivered_bridge（主路由零行为变化）', async () => {
+  const { dir, journal } = fixture();
+  const executor = { execute: async (_task, ctx) => {
+    if (ctx.employeeId === 'm-cos') return { ok: true, output: 'TCOS_RESULT {"msg_id":"fbm-2","status":"native_failed","reason_code":"NATIVE_ERROR"}' };
+    return { ok: true, output: 'plain bridge reply no marker' };
+  } };
+  const result = await routeDispatch({ msg_id: 'fbm-2', target_seat: 'm-sde', message: 'x' }, { executor, journal });
+  assert.equal(result.state, 'delivered_bridge');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('B10-③① fallback 腿 marker 同构: msg_id 错配 marker 不采（照 P1-3·delivered_bridge 照守）', async () => {
+  const { dir, journal } = fixture();
+  const executor = { execute: async (_task, ctx) => {
+    if (ctx.employeeId === 'm-cos') return { ok: true, output: 'TCOS_RESULT {"msg_id":"fbm-3","status":"native_failed","reason_code":"NATIVE_ERROR"}' };
+    return { ok: true, output: 'TCOS_RESULT {"msg_id":"OTHER-ID","status":"bridge_failed"}' };
+  } };
+  const result = await routeDispatch({ msg_id: 'fbm-3', target_seat: 'm-sde', message: 'x' }, { executor, journal });
+  assert.equal(result.state, 'delivered_bridge', '错配 marker=零信号');
+  rmSync(dir, { recursive: true, force: true });
+});
