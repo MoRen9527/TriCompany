@@ -81,10 +81,10 @@ if (-not $isHold) { try {
 
 # ---------- LP-02 daemon heartbeat (4 daemons, healthz probe, N=3 consecutive miss) ----------
 $daemonTargets = @(
-  @{ name='trirlc'; port=8711; remote=$false },
-  @{ name='trimlc'; port=8713; remote=$false },
-  @{ name='trirmc'; port=8710; remote='R-HY-8.155.54.79' },
-  @{ name='trimmc'; port=8712; remote='M-SG-47.245.122.61' }
+  @{ name='rlc'; port=8711; remote=$false },
+  @{ name='mlc'; port=8713; remote=$false },
+  @{ name='rmc'; port=8710; remote='R-HY-8.155.54.79' },
+  @{ name='mmc'; port=8712; remote='M-SG-47.245.122.61' }
 )
 foreach ($d in $daemonTargets) {
   $key = $d.name
@@ -174,12 +174,12 @@ try {
 
 # ---------- LP-06 cron degradation (TriMMC consecutiveFailures > 3, escalation [m-cos,BOD]) ----------
 try {
-  $cronOut = $healthzOut['trimmc']
+  $cronOut = $healthzOut['mmc']
   $cronFail = -1
   if ($cronOut -match '"consecutiveFailures"\s*:\s*(\d+)') { $cronFail = [int]$Matches[1] }
   if ($cronFail -ge 0) {
     $st6 = if ($cronFail -gt $cronFailThresh) { 'red' } else { 'green' }
-    $probes += @{ id='LP-06'; state=$st6; layer='L-daemon'; anchors=@{ daemon='trimmc'; consecutive_failures=$cronFail; threshold=$cronFailThresh } }
+    $probes += @{ id='LP-06'; state=$st6; layer='L-daemon'; anchors=@{ daemon='mmc'; consecutive_failures=$cronFail; threshold=$cronFailThresh } }
     $flag6 = 0
     if ($state.PSObject.Properties['lp06_flagged']) { $flag6 = [int]$state.lp06_flagged }
     if ($st6 -eq 'red' -and $flag6 -eq 0) {
@@ -195,7 +195,7 @@ try {
       $state | Add-Member -NotePropertyName lp06_flagged -NotePropertyValue 0 -Force
     }
   } else {
-    $probes += @{ id='LP-06'; state='missing'; layer='L-daemon'; anchors=@{ note='trimmc healthz consecutiveFailures absent' } }
+    $probes += @{ id='LP-06'; state='missing'; layer='L-daemon'; anchors=@{ note='mmc healthz consecutiveFailures absent' } }
   }
 } catch {
   $probes += @{ id='LP-06'; state='missing'; layer='L-daemon'; anchors=@{ note='probe exception' } }
