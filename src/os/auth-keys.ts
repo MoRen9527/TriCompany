@@ -18,12 +18,17 @@ export const CALLER_KEY_ALIASES: Record<string, string> = {
   dev: 'ceo',
 };
 
-/** daemon 表旧键→4 域标准键归一（tri- 前缀与 r-local 混形同清·与 D1 同窗）。 */
+/** daemon 表旧键→4 域标准键归一（tri- 前缀与 r-local 混形同清·与 D1 同窗）。
+ *  逐键依据（TD-024 返修 2026-12-15·CTO 裁决卷 §二证据链收录）：字面同构 tri+域短名
+ *  ——trirmc=TriRMC→rmc·trimmc=TriMMC→mmc·trirlc=TriRLC→rlc·trimlc=TriMLC→mlc；
+ *  现役探针 scripts/ops/liveness-probes.ps1 L84-85 对表（trirlc=8711 TriRLC·trimlc=8713
+ *  TriMLC）；RLC/MLC 两仓零上报实现=零行为证据·归一只认字面+同构。 */
 export const DAEMON_KEY_ALIASES: Record<string, string> = {
   trirmc: 'rmc',
   trimmc: 'mmc',
+  trirlc: 'rlc',
+  trimlc: 'mlc',
   'r-local': 'rlc',
-  trirlc: 'mlc',
 };
 
 /** caller 键→标准席键归一（未知名原样透出·不发明身份）。 */

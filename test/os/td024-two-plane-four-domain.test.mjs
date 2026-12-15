@@ -178,12 +178,13 @@ const FIVE_SEAT_CALLER_TOKENS = {
   bod: 'tok-bod-old', dev: 'tok-dev-legacy', trimmc: 'tok-tmmc', trirlc: 'tok-trlc',
 };
 
-function makeServerWithTokens(callerTokens, daemonTokens, journal) {
+function makeServerWithTokens(callerTokens, daemonTokens, journal, extra = {}) {
   return createOsServer({
     port: 0, callerTokens, daemonTokens,
     daemonRoutes: { '__unrouted-': {} },
     dispatchJournal: journal,
     auditPath: join(journal.path, '..', 'a.jsonl'),
+    ...extra,
   });
 }
 
@@ -265,25 +266,40 @@ test('TD024-08 D3 旧键双读窗：dev/bod 键仍通·身份归一 ceo·旧自�
   } finally { await closed2.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
-// ── D3-②：daemon 表 4 域键＋旧键双读窗（身份写面归一标准域键）──
-test('TD024-09 D3 daemon 旧键双读窗：trirmc 头仍通·心跳落痕=rmc·窗闭即拒', async () => {
+// ── D3-②：daemon 表 4 域键＋旧键双读窗（身份写面归一标准域键·归一方向全兜——TD-024 返修
+// CTO 裁决卷 §二：trirlc→rlc/trimlc→mlc/r-local→rlc 三方向断言+落痕域键断言）──
+test('TD024-09 D3 daemon 旧键双读窗：四旧键方向全归一·心跳落痕全标准域键·窗闭即拒', async () => {
   const { dir, journal } = fixture();
-  const srv = makeServerWithTokens(FIVE_SEAT_CALLER_TOKENS, { rmc: 'tok-rmc-new', trirmc: 'tok-rmc-legacy' }, journal);
+  const hbPath = join(dir, 'domains-heartbeat.jsonl');
+  const srv = makeServerWithTokens(FIVE_SEAT_CALLER_TOKENS, {
+    rmc: 'tok-rmc-new', mlc: 'tok-mlc-new', rlc: 'tok-rlc-new',
+    trirmc: 'tok-rmc-legacy', trirlc: 'tok-rlc-legacy', trimlc: 'tok-mlc-legacy', 'r-local': 'tok-rlc-legacy-2',
+  }, journal, { workflow: { heartbeatPath: hbPath } });
   await srv.listen();
   try {
     const base = `http://127.0.0.1:${srv.server.address().port}`;
     const post = (id, tok) => fetch(`${base}/v1/domains/heartbeat`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': id, 'x-daemon-token': tok }, body: '{}',
     });
-    const legacy = await post('trirmc', 'tok-rmc-legacy');
-    assert.equal(legacy.status, 200, '旧 daemon 键双读窗内仍通');
+    // 四旧键方向全归一（TD-024 返修：主控名族全量 trirmc/trirlc/trimlc+r-local 混形）
+    for (const [id, tok] of [
+      ['trirmc', 'tok-rmc-legacy'], ['trirlc', 'tok-rlc-legacy'], ['trimlc', 'tok-mlc-legacy'], ['r-local', 'tok-rlc-legacy-2'],
+    ]) {
+      const r = await post(id, tok);
+      assert.equal(r.status, 200, `旧 daemon 键 ${id} 双读窗内仍通`);
+    }
     const modern = await post('rmc', 'tok-rmc-new');
     assert.equal(modern.status, 200, '新域键通');
+    const bad = await post('trirlc', 'tok-rmc-legacy');
+    assert.equal(bad.status, 401, '错 token=401 照守');
+    // 落痕域键断言（CTO 裁决卷 §二修形②）：心跳落痕全标准域键零旧键——trirlc/r-local→rlc·
+    // trimlc→mlc·trirmc→rmc（同 canonical 键后写覆盖·唯三域条目）
     const summary = await (await fetch(`${base}/v1/domains/heartbeat`)).json();
     const ids = summary.domains.map((d) => d.daemon);
-    assert.deepEqual(ids.sort(), ['rmc'], `心跳落痕归一标准域键（got ${JSON.stringify(ids)}）——写面只写新键`);
-    const bad = await post('trirlc', 'tok-rmc-legacy');
-    assert.equal(bad.status, 401, '无凭据错配=401 照守');
+    assert.deepEqual(ids.sort(), ['mlc', 'rlc', 'rmc'], `心跳落痕归一标准域键（got ${JSON.stringify(ids)}）——写面只写新键`);
+    // 落痕域键断言（store 落盘正脸）：domains-heartbeat 落盘件零旧 daemon 键字面量
+    const hbRaw = readFileSync(hbPath, 'utf-8');
+    assert.ok(!/trirmc|trimmc|trirlc|trimlc|r-local/.test(hbRaw), '心跳落盘零旧 daemon 键（写面归一·store 正脸）');
   } finally { await srv.close(); }
   // 窗闭：env 旧键条目移除→旧头即拒
   const closedJournal = new DispatchJournal(join(dir, 'jd2.jsonl'));
