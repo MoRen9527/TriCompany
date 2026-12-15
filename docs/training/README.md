@@ -37,7 +37,7 @@
 - [FADE-011 event-watch 自动触发实例教程（四标准文档形 2026-12-07 规范化：01-04 去前缀·十阶段骨架 draft 合入 deep-research 附录 A）](fade-011/README.md)
 - [FADE-012 每日工作进度维护草稿卷（四标准文档形 2026-12-07 改造：beginner=原 mechanics-patrol/product=原 workflow-and-rationale/deep-research=原 maintenance-deep-dive+附录A=原 deep-dive/code-map 浅卷——草稿态·正式教程候编制·registry 条目候 CEO 追认）](fade-012/README.md)
 - [IPD 四文档教程（入门〔CLI 与代码工作流程〕/产品面〔Usage Guide 含 §11 现势段〕/代码地图〔在役代码族+Case 字段详解附录 A〕/深研〔双线优化与 Merge 流程〕，2026-12-07 目录标准化批·原四散篇归拢）](ipd/beginner-guide.md)
-- [TriCompany OS 四文档教程（入门/产品面/代码地图/深研——OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07 目录标准化批·原单文件拆分）](tricompany-os/beginner-guide.md)
+- [TriCompany OS 四文档教程（入门/产品面/代码地图/深研——OS 面 8714·概念期批前零动工·四域联通候审链，2026-12-07 目录标准化批·原单文件拆分）](tricompany-os/beginner-guide.md)——补充页：[TOS 派工令=结构化信三字段解释（target_seat/message/msg_id，2026-12-15）](tricompany-os/dispatch-structured-letter.md)
 - [Project Onboarding（新人入门学习路径·beginner 52 行+三浅卷，2026-12-07 归拢）](project-onboarding/beginner-guide.md)
 - [项目真源文档同步 FADE 教程（FADE-002 发布域同步面·主卷 product=原 project-source-document-sync-fade-tutorial.md v2.0.0 迁入·三浅卷，2026-12-07 归拢）](source-doc-sync-fade/product-guide.md)
 - [CEO Demand→Discovery 教程（入门=原小白版 201 行+深研=原 deep-dive 大卷迁入·产品/代码浅卷，2026-12-07 归拢）](ceo-demand-to-discovery/beginner-guide.md)
