@@ -32,7 +32,7 @@ import { BoardStore, resolveBoardPaths } from './board-store.js';
 import { resolveWorkflowConfig, type WorkflowOverrides } from './workflow-config.js';
 import { ipdIntake, ipdAction, ipdStatus, ipdListCases } from './ipd-workflow.js';
 import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-workflow.js';
-import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail } from './fade008-workflow.js';
+import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -600,7 +600,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, { ok: true, charters: listCharters(workflowCfg) });
           return;
         }
-        const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo))?$/);
+        const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
         if (fade008Match) {
           const caller = requireCaller(req, res);
           if (!caller) return;
@@ -617,6 +617,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
             let r;
             if (sub === 'attach') r = attachCharter(workflowCfg, charterId, caller);
             else if (sub === 'echo') r = echoCharter(workflowCfg, charterId, body, caller);
+            else if (sub === 'batch-reports') r = appendBatchReport(workflowCfg, charterId, body, caller);   // O3 ⑤ 批次回执落位
             else r = await commissionCharter(workflowCfg, charterId, body, caller, {
               dispatchExecutor, dispatchJournal,
               ...(seatDirectory ? { seatDirectory } : {}),

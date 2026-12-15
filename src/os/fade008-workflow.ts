@@ -19,6 +19,15 @@ import type { DispatchJournal } from './dispatch-journal.js';
 import type { WorkflowConfig } from './workflow-config.js';
 
 export const FOUR_FACE_MATRIX = ['M-service', 'M-local', 'R-service', 'R-local'] as const;
+// O3 ① 三类任务书 type 值域（CTO 定形 7c61eb663·CPO 定义卷 8955a0f1a §六五项移交）
+export const CHARTER_TYPES = ['ipd', 'agile', 'minimal'] as const;
+export type Fade008CharterType = (typeof CHARTER_TYPES)[number];
+// O3 ① source 四枚举（现役自由文本字段收紧·存量 legacy 不回溯）
+export const CHARTER_SOURCES = ['ipd-case', 'week-review', 'ceo-order', 'direct'] as const;
+export type Fade008CharterSource = (typeof CHARTER_SOURCES)[number];
+// O3 ③ AAT 锚深三档（参数化照 AAT 契约件·零新契约件·AAT-04 锚深浅留席照守）
+export const ANCHOR_DEPTHS = ['full', 'batch', 'single'] as const;
+export type Fade008AnchorDepth = (typeof ANCHOR_DEPTHS)[number];
 const CHARTER_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$/;
 const TREE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$/;
 const WEEK_ID_RE = /^\d{4}-W\d{2}$/;
@@ -36,13 +45,14 @@ export interface Fade008Tree {
   executor_domain: string;
   owner_seat?: string;
   pickup_code?: string;
+  batch?: string;   // O3 ② 树挂批次（agile 批次组标识·字段级扩展零协议改·node-status 消费面自聚合）
   dispatch?: { msg_id: string; state: string; target_seat: string };
 }
 
 export interface Fade008Charter {
   charter_id: string;
   title: string;
-  source: string;
+  source: string;   // O3 ① 新铸=四枚举收紧（CHARTER_SOURCES）·存量 legacy 自由文本不回溯
   objective: string | null;
   face: string;
   executor_domain: string;
@@ -63,6 +73,12 @@ export interface Fade008Charter {
   trees?: Fade008Tree[];
   closeout?: Record<string, unknown>;
   ruling_stays_with_seat: string;
+  // ── O3 三类任务书扩面（CTO 定形 7c61eb663·新铸落·legacy 缺省=read 面标注形） ──
+  type?: Fade008CharterType;        // 三值 {ipd,agile,minimal}
+  ipd_case_id?: string;             // ipd 类必带（IPD 源引用·回流验门）
+  ipd_stage?: string;               // ipd 类必带
+  batch?: string;                   // O3 ② 批次组标识（agile 类推荐·字段级扩展零协议改）
+  anchor_depth?: Fade008AnchorDepth; // O3 ③ 锚深三档（缺省随 type 联动·覆=席亲判担责不机械拦）
 }
 
 export interface Fade008Deps {
@@ -176,14 +192,53 @@ export function createCharter(
   if (!(FOUR_FACE_MATRIX as readonly string[]).includes(face.value)) {
     return { ok: false, http: 400, error: `face_not_in_four_face_matrix:${face.value}` };
   }
+  // ── O3 ① type/source 一致性校验四步（CTO 定形 7c61eb663·face 四面矩阵后插·照现役拒形族形态）──
+  // 步1 type 必填+三值域
+  const ctype = checkText(b.type, 'charter_type', 20, true);
+  if (!ctype.ok) return { ok: false, http: 400, error: ctype.error };
+  if (!(CHARTER_TYPES as readonly string[]).includes(ctype.value)) {
+    return { ok: false, http: 400, error: `charter_type_invalid:${ctype.value}` };
+  }
+  // 步2 source 必填+四枚举（现役自由文本收紧·旧缺省 'BOD' 形退役——缺/空=400 拒）
+  const csource = checkText(b.source, 'charter_source', 40, true);
+  if (!csource.ok) return { ok: false, http: 400, error: csource.error };
+  if (!(CHARTER_SOURCES as readonly string[]).includes(csource.value)) {
+    return { ok: false, http: 400, error: `charter_source_invalid:${csource.value}` };
+  }
+  // 步3 一致性① 双向⇔（type='ipd'↔source='ipd-case'）+IPD 源引用必带（回流验门）
+  if ((ctype.value === 'ipd') !== (csource.value === 'ipd-case')) {
+    return { ok: false, http: 400, error: 'charter_type_source_mismatch_ipd' };
+  }
+  if (ctype.value === 'ipd') {
+    const caseMissing = b.ipd_case_id === undefined || b.ipd_case_id === null
+      || (typeof b.ipd_case_id === 'string' && !b.ipd_case_id.trim());
+    const stageMissing = b.ipd_stage === undefined || b.ipd_stage === null
+      || (typeof b.ipd_stage === 'string' && !b.ipd_stage.trim());
+    if (caseMissing || stageMissing) {
+      return { ok: false, http: 400, error: 'charter_ipd_case_ref_required' };
+    }
+  }
+  // 步4 一致性② direct 直派件冒充 ipd=入口纪律机械拦（R-g 照守）
+  if (csource.value === 'direct' && ctype.value !== 'agile' && ctype.value !== 'minimal') {
+    return { ok: false, http: 400, error: 'charter_source_direct_type_invalid' };
+  }
+  // ── O3 ③ anchor_depth 三档（AAT 契约件参数化·默认随 type 联动 ipd→full/agile→batch/minimal→single；
+  // 覆=席亲判担责不机械拦·机械只查 depth∈三值违=400 anchor_depth_invalid·AAT-04 照守）──
+  const depthRaw = b.anchor_depth;
+  let anchorDepth: Fade008AnchorDepth;
+  if (depthRaw === undefined || depthRaw === null || depthRaw === '') {
+    anchorDepth = ctype.value === 'ipd' ? 'full' : ctype.value === 'agile' ? 'batch' : 'single';
+  } else if (typeof depthRaw === 'string' && (ANCHOR_DEPTHS as readonly string[]).includes(depthRaw)) {
+    anchorDepth = depthRaw as Fade008AnchorDepth;
+  } else {
+    return { ok: false, http: 400, error: 'anchor_depth_invalid' };
+  }
   const executorDomain = checkText(b.executor_domain, 'executor_domain', 80, false);
   if (!executorDomain.ok) return { ok: false, http: 400, error: executorDomain.error };
   const executorDomainValue = executorDomain.value || face.value;
   if (!FOUR_FACE_MATRIX.some((tok) => executorDomainValue.includes(tok))) {
     return { ok: false, http: 400, error: `executor_domain_not_in_four_face_matrix:${executorDomainValue.slice(0, 40)}` };
   }
-  const source = checkText(b.source, 'source', 100, false);
-  if (!source.ok) return { ok: false, http: 400, error: source.error };
   const objective = checkText(b.objective, 'objective', 2000, false);
   if (!objective.ok) return { ok: false, http: 400, error: objective.error };
   const ownerSeat = checkText(b.owner_seat, 'owner_seat', 80, false);
@@ -195,6 +250,12 @@ export function createCharter(
   if (!sla.ok) return { ok: false, http: 400, error: sla.error };
   const replyTo = checkText(b.reply_to, 'reply_to', 120, false);
   if (!replyTo.ok) return { ok: false, http: 400, error: replyTo.error };
+  const batch = checkText(b.batch, 'batch', 80, false);   // O3 ② 批次组标识（agile 推荐·非强制）
+  if (!batch.ok) return { ok: false, http: 400, error: batch.error };
+  const ipdCaseId = checkText(b.ipd_case_id, 'ipd_case_id', 120, false);
+  if (!ipdCaseId.ok) return { ok: false, http: 400, error: ipdCaseId.error };
+  const ipdStage = checkText(b.ipd_stage, 'ipd_stage', 60, false);
+  if (!ipdStage.ok) return { ok: false, http: 400, error: ipdStage.error };
   const weekRaw = b.week === undefined || b.week === null || b.week === '' ? isoWeekId(now) : b.week;
   if (typeof weekRaw !== 'string' || !WEEK_ID_RE.test(weekRaw)) {
     return { ok: false, http: 400, error: 'week_invalid_shape' };
@@ -217,7 +278,7 @@ export function createCharter(
   const charter: Fade008Charter = {
     charter_id: charterId,
     title: title.value,
-    source: source.value || 'BOD',
+    source: csource.value,
     objective: objective.value || null,
     face: face.value,
     executor_domain: executorDomainValue,
@@ -232,6 +293,12 @@ export function createCharter(
     created_by: caller,
     updated_at: iso,
     ruling_stays_with_seat: RULING_NOTE,
+    // O3 扩面（新铸落·legacy 缺省=read 面标注形）
+    type: ctype.value as Fade008CharterType,
+    ...(ipdCaseId.value ? { ipd_case_id: ipdCaseId.value } : {}),
+    ...(ipdStage.value ? { ipd_stage: ipdStage.value } : {}),
+    ...(batch.value ? { batch: batch.value } : {}),
+    anchor_depth: anchorDepth,
   };
   saveCharter(cfg, charter);
   ledger(cfg, charterId, { event: 'plan', from: null, to: 'planned', by: caller });
@@ -352,6 +419,7 @@ export async function commissionCharter(
     executor_domain: charter.executor_domain,
     ...(ownerSeat ? { owner_seat: ownerSeat } : {}),
     pickup_code: pickup.code,
+    ...(typeof b.batch === 'string' && b.batch.trim() ? { batch: b.batch.trim() } : {}),   // O3 ② 树挂批次
   };
 
   if (b.dispatch === true) {
@@ -458,6 +526,49 @@ export function echoCharter(
   return { ok: true, http: 200, charter, closeout };
 }
 
+// ── O3 ⑤ 批间对表件（批次回执）·TOS fade008 状态根 ─────────────────────
+// 裁（CTO 定形 7c61eb663 §⑤）：charters/<charter_id>/batch-reports.jsonl（state-ledger.jsonl
+// 同构 append-only·白名单投影 D-46）——批次回执=机制面状态件（机械校验/对表消费·P/E 段闭环）
+// 非经营记录·operating-records=COS 收口域两类不混。GET charter 读数带 batch_reports 段。
+
+/** 批次回执落位（agile 类每批回执·白名单投影 D-46：brief/checkpoint/resume_point 截断投影） */
+export function appendBatchReport(
+  cfg: WorkflowConfig,
+  charterIdRaw: unknown,
+  body: unknown,
+  caller: string,
+  now: Date = new Date(),
+): Fade008Result {
+  const charterId = validateCharterId(charterIdRaw);
+  if (!charterId) return { ok: false, http: 400, error: 'charter_id_invalid_shape' };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, http: 400, error: 'body_must_be_object' };
+  }
+  const b = body as Record<string, unknown>;
+  const charter = loadCharter(cfg, charterId);
+  if (!charter) return { ok: false, http: 404, error: `charter_not_found:${charterId}` };
+  const batch = typeof b.batch === 'string' && b.batch.trim() ? b.batch.trim() : '';
+  if (!batch) return { ok: false, http: 400, error: 'batch_required' };
+  const row = {
+    ts: now.toISOString(),
+    charter_id: charterId,
+    batch,
+    brief: typeof b.brief === 'string' ? b.brief.slice(0, 300) : '',
+    checkpoint: typeof b.checkpoint === 'string' ? b.checkpoint.slice(0, 300) : '',
+    artifact_commit: typeof b.artifact_commit === 'string' ? b.artifact_commit : '',
+    resume_point: typeof b.resume_point === 'string' ? b.resume_point.slice(0, 300) : '',
+    by: caller,
+  };
+  appendJsonl(path.join(charterDir(cfg, charterId), 'batch-reports.jsonl'), row);
+  ledger(cfg, charterId, { event: 'batch_report', batch, by: caller });
+  return { ok: true, http: 200, charter };
+}
+
+/** 批次回执读面（append-only 逐行 JSON·坏行零抛照 readJsonl 形） */
+export function listBatchReports(cfg: WorkflowConfig, charterId: string): unknown[] {
+  return readJsonl(path.join(charterDir(cfg, charterId), 'batch-reports.jsonl'));
+}
+
 export function listCharters(cfg: WorkflowConfig): Array<Record<string, unknown>> {
   const root = path.join(cfg.fade008Root, 'charters');
   if (!existsSync(root)) return [];
@@ -472,6 +583,7 @@ export function listCharters(cfg: WorkflowConfig): Array<Record<string, unknown>
       rows.push({
         charter_id: c.charter_id, title: c.title, status: c.status, week: c.week,
         face: c.face, owner_seat: c.owner_seat ?? null, updated_at: c.updated_at,
+        type_status: c.type ?? 'legacy-untyped',   // O3 ④ legacy 读面标注形（有 type=其值·无='legacy-untyped'）
       });
     } catch { /* 坏卷跳过 */ }
   }
@@ -482,7 +594,7 @@ export function listCharters(cfg: WorkflowConfig): Array<Record<string, unknown>
 export function getCharterDetail(
   cfg: WorkflowConfig,
   charterIdRaw: unknown,
-): { ok: boolean; http: number; error?: string; charter?: Fade008Charter; ledger?: unknown[]; node_status?: unknown[] } {
+): { ok: boolean; http: number; error?: string; charter?: Fade008Charter; type_status?: string; ledger?: unknown[]; node_status?: unknown[]; batch_reports?: unknown[] } {
   const charterId = validateCharterId(charterIdRaw);
   if (!charterId) return { ok: false, http: 400, error: 'charter_id_invalid_shape' };
   const charter = loadCharter(cfg, charterId);
@@ -490,5 +602,10 @@ export function getCharterDetail(
   const events = readJsonl(path.join(charterDir(cfg, charterId), 'state-ledger.jsonl'));
   const nodeLines = readJsonl(path.join(weekDir(cfg, charter.week), 'node-status.jsonl'))
     .filter((n) => (n as Record<string, unknown>).charter_id === charterId);
-  return { ok: true, http: 200, charter, ledger: events, node_status: nodeLines };
+  return {
+    ok: true, http: 200, charter,
+    type_status: charter.type ?? 'legacy-untyped',   // O3 ④ 读面标注形
+    ledger: events, node_status: nodeLines,
+    batch_reports: listBatchReports(cfg, charterId),   // O3 ⑤ GET charter 读数带批次回执段
+  };
 }

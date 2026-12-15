@@ -41,6 +41,13 @@
       "source": [{ "path": "docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/cpo-c-tier-product-rules-20261208.md", "anchor": "§一 R2 上 OS 形行（部署交付清单）" }]
     }
   ],
+  "anchor_depth": {
+    "values": ["full", "batch", "single"],
+    "mapping_by_charter_type": { "ipd": "full", "agile": "batch", "minimal": "single" },
+    "default_rule": "铸造默认随 charter type 联动（fade008 createCharter·O3 ③）：ipd=full 全量段门锚 / agile=batch 批次锚 / minimal=single 单锚",
+    "override_rule": "铸造者可显式覆——覆=席亲判担责·锚深浅留席亲判 AAT-04 照守·ruling_stays_with_seat 照守；机械校验只查 depth∈三值（违=400 anchor_depth_invalid）·覆不机械拦（裁留席）",
+    "lineage": "O3 fade008 三类任务书定形（CTO 定形卷 7c61eb663 §③·CPO 定义卷 8955a0f1a §六移交）——参数化照 AAT-04·零新契约件"
+  },
   "clauses": [
     {
       "id": "AAT-01",

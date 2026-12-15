@@ -277,7 +277,10 @@ function charterBody(over = {}) {
   return {
     charter_id: 'CH-20261215-TOSORCH-001',
     title: 'IPD+FADE-001+FADE-008 收进 TOS 收编任务',
-    source: 'CEO令',
+    // O3 ① 适配（2026-12-16 FSD 施工·CTO 定形 7c61eb663）：source 四枚举收紧（原自由文本 'CEO令'
+    // →同族枚举 'ceo-order'）+type 必填（三值域）——存量 legacy 自由文本=读面标注形不回溯（FADE008-05）
+    source: 'ceo-order',
+    type: 'agile',
     face: 'R-local',
     acceptance_anchor: 'PACE 四段经 TOS 走通',
     week: '2026-W51',
@@ -363,6 +366,150 @@ test('FADE008-01：P→A→C→E 四段顺次走通 + 落卷/node-status/幂等'
     // audit 事件
     const auditText = readFileSync(join(dir, 'audit.jsonl'), 'utf-8');
     assert.ok(auditText.includes('workflow_fade008'));
+  } finally { await srv.close(); }
+});
+
+// ── O3 fade008 三类任务书五项（CTO 定形 7c61eb663·2026-12-16 FSD 施工·追认承录 2e1704d17） ──
+
+test('FADE008-02：O3 ① type/source 校验四步·拒形族+三值铸造+ipd 正路径', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    const cid = 'CH-20261216-O3T-001';
+    // 步1 type 必填/枚举
+    const r1 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, type: undefined }));
+    assert.equal(r1.status, 400);
+    assert.match((await r1.json()).error, /^charter_type_required/);
+    const r2 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, type: 'kanban' }));
+    assert.equal(r2.status, 400);
+    assert.match((await r2.json()).error, /^charter_type_invalid:kanban$/);
+    // 步2 source 必填/枚举
+    const b3 = charterBody({ charter_id: cid }); delete b3.source;
+    const r3 = await post(`${base}/v1/fade/008/charters`, b3);
+    assert.equal(r3.status, 400);
+    assert.match((await r3.json()).error, /^charter_source_required/);
+    const r4 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, source: '微信' }));
+    assert.equal(r4.status, 400);
+    assert.match((await r4.json()).error, /^charter_source_invalid:微信$/);
+    // 步3 一致性① 双向⇔（ipd↔ipd-case）
+    const r5 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, type: 'ipd' }));
+    assert.equal(r5.status, 400);
+    assert.match((await r5.json()).error, /^charter_type_source_mismatch_ipd$/);
+    const r6 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, source: 'ipd-case' }));
+    assert.equal(r6.status, 400);
+    assert.match((await r6.json()).error, /^charter_type_source_mismatch_ipd$/);
+    // 步3 续 IPD 源引用必带（回流验门）
+    const r7 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, type: 'ipd', source: 'ipd-case' }));
+    assert.equal(r7.status, 400);
+    assert.match((await r7.json()).error, /^charter_ipd_case_ref_required$/);
+    // 步4 如实注：source='direct'+type='ipd' 组合在三值域下恒被步3①前置拦（步4=防御纵深条款·
+    // 独立性=type 值域扩展后可活）——照定形两条款载码零裁剪·不造伪案
+    // ipd 正路径（引用齐+默认锚深联动）
+    const ok1 = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: cid, type: 'ipd', source: 'ipd-case', ipd_case_id: 'IPD-20261215-PLATFORM-901', ipd_stage: 'stage-2',
+    }));
+    const ok1b = await ok1.json();
+    assert.equal(ok1.status, 200, JSON.stringify(ok1b));
+    assert.equal(ok1b.charter.type, 'ipd');
+    assert.equal(ok1b.charter.source, 'ipd-case');
+    assert.equal(ok1b.charter.ipd_case_id, 'IPD-20261215-PLATFORM-901');
+    assert.equal(ok1b.charter.ipd_stage, 'stage-2');
+    assert.equal(ok1b.charter.anchor_depth, 'full');   // O3 ③ 默认联动 ipd→full
+  } finally { await srv.close(); }
+});
+
+test('FADE008-03：O3 ③ anchor_depth 三档联动+显式覆不机械拦+invalid 拒+AAT 契约件参数档', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    // AAT 契约件参数档段（零新契约件·同件参数化）
+    const aat = JSON.parse(readFileSync(join(CONTRACTS_DIR, 'acceptance-anchor-template.contract.json'), 'utf-8'));
+    assert.deepEqual(aat.anchor_depth.values, ['full', 'batch', 'single']);
+    assert.equal(aat.anchor_depth.mapping_by_charter_type.ipd, 'full');
+    assert.equal(aat.anchor_depth.mapping_by_charter_type.agile, 'batch');
+    assert.equal(aat.anchor_depth.mapping_by_charter_type.minimal, 'single');
+    const mk = (cid, over) => post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, ...over }));
+    const b1 = await (await mk('CH-20261216-O3D-AGILE', { type: 'agile' })).json();
+    assert.equal(b1.charter.anchor_depth, 'batch');            // 默认联动 agile→batch
+    const b2 = await (await mk('CH-20261216-O3D-MIN', { type: 'minimal' })).json();
+    assert.equal(b2.charter.anchor_depth, 'single');           // 默认联动 minimal→single
+    const b3 = await (await mk('CH-20261216-O3D-OVR', { type: 'agile', anchor_depth: 'full' })).json();
+    assert.equal(b3.charter.anchor_depth, 'full');             // 显式覆不机械拦（席亲判担责·AAT-04 照守）
+    const r4 = await mk('CH-20261216-O3D-BAD', { type: 'agile', anchor_depth: 'deep' });
+    assert.equal(r4.status, 400);
+    assert.match((await r4.json()).error, /^anchor_depth_invalid$/);
+    const r5 = await mk('CH-20261216-O3D-BAD2', { type: 'agile', anchor_depth: 3 });
+    assert.equal(r5.status, 400);
+    assert.match((await r5.json()).error, /^anchor_depth_invalid$/);
+  } finally { await srv.close(); }
+});
+
+test('FADE008-06：O3 ② batch 字段级双层映射（charter+tree）+⑤ batch-reports 落位与 GET 段', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    const cid = 'CH-20261216-O3B-001';
+    const p = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: cid, type: 'agile', batch: 'B1' }));
+    const pb = await p.json();
+    assert.equal(p.status, 200, JSON.stringify(pb));
+    assert.equal(pb.charter.batch, 'B1');
+    await post(`${base}/v1/fade/008/charters/${cid}/attach`, {});
+    const c = await post(`${base}/v1/fade/008/charters/${cid}/commission`, { tree_id: `${cid}-t1`, batch: 'B1' });
+    const cb = await c.json();
+    assert.equal(c.status, 200, JSON.stringify(cb));
+    assert.equal(cb.charter.trees[0].batch, 'B1');             // 树挂批次（charter+tree 双层）
+    // ⑤ 批次回执落位（TOS fade008 状态根·append-only）
+    const br = await post(`${base}/v1/fade/008/charters/${cid}/batch-reports`, {
+      batch: 'B1', brief: '批1 简报', checkpoint: 'ck-1', artifact_commit: '0123456789abcdef', resume_point: 'rp-1',
+    });
+    assert.equal(br.status, 200, JSON.stringify(await br.json()));
+    assert.ok(existsSync(join(wf.fade008Root, 'charters', cid, 'batch-reports.jsonl')));
+    // 缺 batch=400
+    const brBad = await post(`${base}/v1/fade/008/charters/${cid}/batch-reports`, { brief: 'x' });
+    assert.equal(brBad.status, 400);
+    assert.match((await brBad.json()).error, /^batch_required$/);
+    // 未知 charter=404
+    const br404 = await post(`${base}/v1/fade/008/charters/CH-NOPE/batch-reports`, { batch: 'B1' });
+    assert.equal(br404.status, 404);
+    // GET 详情：type_status+batch_reports 段
+    const detail = await get(`${base}/v1/fade/008/charters/${cid}`);
+    const db = await detail.json();
+    assert.equal(db.type_status, 'agile');                     // O3 ④ 有 type=其值
+    assert.equal(db.batch_reports.length, 1);
+    assert.equal(db.batch_reports[0].batch, 'B1');
+    // GET 列表：type_status 投影
+    const list = await get(`${base}/v1/fade/008/charters`);
+    const lb = await list.json();
+    const row = lb.charters.find((x) => x.charter_id === cid);
+    assert.equal(row.type_status, 'agile');
+  } finally { await srv.close(); }
+});
+
+test('FADE008-05：O3 ④ legacy 无 type 读面标注形（存量零回溯·GET 列表+详情=legacy-untyped）', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    // 文件面直铸 legacy charter（无 type·存量形照跑语义·零写面风险）
+    const legacyDir = join(wf.fade008Root, 'charters', 'CH-20261215-LEGACY-001');
+    mkdirSync(legacyDir, { recursive: true });
+    writeFileSync(join(legacyDir, 'charter.json'), JSON.stringify({
+      charter_id: 'CH-20261215-LEGACY-001', title: 'legacy 形任务书', source: 'CEO令',
+      objective: null, face: 'R-local', executor_domain: 'R-local', owner_seat: null,
+      acceptance_anchor: 'legacy 锚', sla: null, week: '2026-W51', cross_domain: false,
+      reply_to: null, status: 'planned', created_at: '2026-12-15T00:00:00.000Z',
+      created_by: 'legacy', updated_at: '2026-12-15T00:00:00.000Z',
+      ruling_stays_with_seat: '裁决留席',
+    }, null, 2) + '\n', 'utf-8');
+    const list = await get(`${base}/v1/fade/008/charters`);
+    const lb = await list.json();
+    const row = lb.charters.find((x) => x.charter_id === 'CH-20261215-LEGACY-001');
+    assert.ok(row, 'legacy 行应在列表');
+    assert.equal(row.type_status, 'legacy-untyped');
+    const detail = await get(`${base}/v1/fade/008/charters/CH-20261215-LEGACY-001`);
+    const db = await detail.json();
+    assert.equal(detail.status, 200);
+    assert.equal(db.type_status, 'legacy-untyped');
+    assert.equal(db.charter.type, undefined);   // 存量零回溯（本体零改·读面标注形）
   } finally { await srv.close(); }
 });
 
