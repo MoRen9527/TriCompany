@@ -263,6 +263,29 @@
 
 —— CAO 入册（TD-024 P1 术语正身·BOD 派工·见 commit 时戳）
 
+## 鉴权身份语义正身（TD-024 D3·CEO 21:12 令增·21:24 统一批覆盖·CAO 入册）
+
+**三道门身份语义正身（键该按谁立）**：
+
+| 门·表 | 身份语义 | 正身键形 |
+|---|---|---|
+| caller 门·`TCOS_CALLER_TOKENS`（谁在派单） | **派单权 5 席键表** | `ceo`／`m-duty-cos`／`r-duty-cos`／`r-cos`／`m-cos` |
+| daemon 门·`TCOS_DAEMON_TOKENS`（哪台域机回话） | **4 域键**（域视角非机器视角） | `mmc`／`mlc`／`rmc`／`rlc`（D1 代指键同源） |
+| board 门·boardStore（谁参与收口） | **决策结构对齐** | `ceo`（bod 形）+ 四域 COS |
+
+**身份转形预留（组织语义·CEO 令义）**：
+- **`dev` 键退役语义**：`dev`=git 仓名——「一个 git 仓不该进到产品或代码的身份面」——caller 门 `dev` 键退役（借键形废）。
+- **bod 身份转形预留**：董事会现未成立——**bod 是形式上的非人格 agent，其动作视为 CEO 作出**；**董事会成立后，其动作视为董事会决议**——caller/board 表的 bod 身份语义随时点转形（转形触发=董事会成立时点·届时表内 `ceo`（bod 形）条目随形改）。
+- **暂态注记**：现在 TriMLC（本机）有一个 bod 是暂态，未来统一在 TOS 设 bod。
+
+**码面先例**：`src/os/relay/relay-server.ts` L7 已有「CEO 键=TCOS_CALLER_TOKENS 表 ceo 条目（转形后·L0 判据=反查 seat-registry）」——目标方向已有先例非从零起。
+
+**兼容注**：历史 journal append-only 旧行含旧键值**历史不改写**·读面旧→新别名归一（`r-hy`→`rmc` 等·至少覆盖 1 个 release 窗）；`TCOS_DAEMON_ROUTES` 路由前缀键（`r-duty-`/`r-`/`m-duty-`/`m-`）**不是域名**·保留不动（文档口径不把它们叫域名）。
+
+**条目源**：RDT 缺陷方案卷 D3 段（TMV `894a67f80` 版·CEO 21:12 令增·21:24 统一批覆盖）·P2 码面改造随 CTO 核链。
+
+—— CAO 入册（见 commit 时戳）
+
 ## 四控制器统称术语（2026-11-04 CEO 概念审核令入册·联审两席零分歧）
 
 - 生效：2026-11-04，CEO 13:25 概念审核令（「审核通过通知CAO明确术语」）·CPO 产品语义面＋CTO 技术架构面联审零分歧·COS 13:31:03 转办·CAO 铸册（本节=术语制度化正身）。
