@@ -59,6 +59,41 @@ CB 八件合计 38 clauses（含 CON-01 立宪·每条 id+判据+machine_check+s
 | roster v1.2.2 | TriCompany `docs/registry/employee-roster.json` | `crewTopology.dutyInstance` 扩 `instances[]`+`mutualCover` 两键·**headcount 14 恒定**·instances 候活体回填（commit a0ae4d1 CHO 铸入+902d9a8 CAO 登记同窗双落）；配套=三源对账 job 一拍双用+**派工前只读校验点（禁盲派死席）** |
 | TCOS-Liveness-Probes | 源=TriCompany `scripts/ops/liveness-probes.ps1`（commit 613f363·tick v3.1 修三 init-order bugs）；**部署位=TriMetaverse `.fade/os-probes/`**（ps1+vbs+lp01-mini.ps1+report/state/reconciliation+watch.log 七件） | LP-01 007 树停滞阈 300s/LP-06 cron 阈 env 可配现值 3/静默窗守卫/wake 通道；**独立性断言实证：河源 OS 停拍仍走**（宿主级拍独立于 daemon 存活·CON-01 兑现） |
 
+## §一·c TOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段
+
+> **时点锚 2026-12-15**（本节读数=W51 梳理卷 `docs/workflow/operating-records/2026-W51/bod-tos-r-chain-survey-20261214.md` L13-14 + TriCompany dev HEAD 11434a8 `src/os/` 实勘；与前文 12-08 读数（8714·河源·TriRMC `src/os/`）不同时点，不互套）。
+
+**这句话在说什么**：W51 梳理卷「跳 1：BOD」写「派工令=结构化信（target_seat/message/msg_id）」——BOD 往链路上派一个活儿时，交出去的不是一段聊天文字，而是带固定字段的 JSON 报文（请求体）。「结构化信」是卷面描述措辞，不是代码类型名；代码里对应的正式结构名=`DispatchRequest`（请求）与 `DispatchTask`（记账）。
+
+**三字段逐个看**（TriCompany `src/os/`）：
+
+| 字段 | 含义 | 在代码里干什么 |
+| --- | --- | --- |
+| `target_seat` | 收令席位正名（如 `r-duty-cos`、`m-duty-cto`） | 必填（缺=`target_seat_required`·native-first-router.ts L66）；`inferTargetDomain()` 按前缀决定四域路由（`r-duty-*`→r-hy / `r-*`→r-local / `m-duty-*`→m-sg / `m-*`→m-local·L29-37），命中不了报 `UNKNOWN_TARGET`；`SeatDirectory` 校验在册（refresh-then-recheck 仍无=`SEAT_NOT_FOUND`·L75-82） |
+| `message` | 令文正文（任务内容） | 必填（缺=`message_required`·L67）；TOS 包进 `[TCOS_ROUTE <msg_id>]` 信封发域 COS 转席位（`cosEnvelope` L47-60） |
+| `msg_id` | 消息编号（主键） | 可省，省则 `randomUUID()` 自动生成（dispatch-journal.ts L85）；journal 用它去重（同 `msg_id` 再来=`duplicate` 不重投·L86-87）；贯穿信封头、回执 `TCOS_RESULT {"msg_id":...}`（错配不采信·native-first-router.ts L125-129）、`GET /v1/dispatch/:msg_id`、`/v1/tasks/:msgId/(heartbeat\|submit\|close)` |
+
+**可选伴生字段**：`source_seat`（不写默认 `bod`·dispatch-journal.ts L88/L94）、`target_domain`（写了须与推断一致，否则 `DOMAIN_SEAT_MISMATCH`·native-first-router.ts L69-71）。
+
+**为什么叫「结构化信」**：①能机读路由（`target_seat` 前缀→域）；②能记账（journal 一条 `DispatchTask`·state 沿 `dispatched_cos`→`accepted_by_cos`→`delivered_native`/`delivered_bridge`/`escalated`）；③能对账（`msg_id` 从请求→信封→回执 marker→journal→查询接口一路贯穿）。
+
+**最小例子**：
+
+```json
+POST <TOS 8708>/v1/dispatch
+{ "target_seat": "r-duty-cos", "message": "把 X 树 t2 节点收口", "msg_id": "自定编号；缺省自动生成" }
+```
+
+流转：`POST /v1/dispatch`（server.ts L371-387·`x-tos-caller` 鉴权）→ `routeDispatch()` 校验三字段 → `inferTargetDomain` → `journal.create()` → 投域 COS（native-first，失败一次 bridge fallback）→ 席回 `TCOS_RESULT` → `GET /v1/dispatch/<msg_id>` 查状态。
+
+**代码接手路径**：① `native-first-router.ts`（`DispatchRequest` L14-20 / `inferTargetDomain` L29-37 / `cosEnvelope` L47-60 / `routeDispatch` L62 起）→ ② `dispatch-journal.ts`（`DispatchTask` L15-43 / `create` L78-113 / `record` L115-122）→ ③ `server.ts`（`POST /v1/dispatch` L371-387 / journal 查询 L390-401 / 任务生命周期 L334-365）。
+
+**常见误区与勘注**：
+
+- **同名避坑**：`src/os/types.ts` L85 还有一个也叫 `DispatchRequest` 的类型=老六步 dispatch 管线（`dispatch-proxy.ts`·`task` 嵌套形），不是 TOS 派工入口吃的扁平三字段结构，新人容易读串。
+- **msg_id 必填面不同**：主入口 `/v1/dispatch` 可省；relay 中继面 `/dispatch` 定为必填（`msg_id_required`·M-7 中继不重造·relay-server.ts L602-607）。
+- **路径字串待核**：卷面写 `/internal/v1/dispatch`，本地 TriCompany dev 源码路由字串 `/v1/dispatch`（server.ts L371）——部署镜像/前置是否另有前缀改写=**待核**（不裁决），当实际命令用前先对部署版。
+
 ## 二、真源文件位
 
 | 真源 | 路径 | 内容 |
@@ -74,6 +109,7 @@ CB 八件合计 38 clauses（含 CON-01 立宪·每条 id+判据+machine_check+s
 | DEM-028 技术裁定 | W50 池 DEM-028 详情节+CTO 裁定卷（承录 ac7a51890） | 单域版 OS 影子纪律/端点核准 |
 | 四 daemon 矩阵正形 | `TriCompany/docs/engineering/fade-registry.md`〈四控制器统称术语〉节 | 8710-8714 机位（8714=OS 面） |
 | 架构导读 | `TriMetaverse/docs/training/four-daemon-matrix-guide.md` | 四 daemon 静态架构第一站（OS 章候批） |
+| TOS 派工入口（§一·c·2026-12-15 锚） | TriCompany `src/os/native-first-router.ts`＋`dispatch-journal.ts`＋`server.ts`（HEAD 11434a8） | 派工令=结构化信三字段/四域路由/journal 记账/回执对账 |
 
 ## 三、候批面（勿预写）
 
@@ -86,4 +122,5 @@ CB 八件合计 38 clauses（含 CON-01 立宪·每条 id+判据+machine_check+s
 - 码面实勘：TriRMC 本地仓 src/os 全家+src/config/env.ts+src/server/os-sink-wiring.ts（2026-12-07 实读）
 - 活体实勘：ssh 河源 R-HY（ss 端口/curl healthz//proc env 键名零值/data 目录·2026-12-07/08）
 - git 沿革：TriRMC src/os 六笔（379fe75→e0885cb·2026-12-04/05 窗）+TriCompany 顶三笔（7e21e0a tree-registry/613f363 probes v3.1/a0ae4d1+902d9a8 roster v1.2.2·2026-12-08）
-- 本篇=代码地图卷 1.2.0（2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）
+- 派工信实勘（§一·c·2026-12-15）：卷面 W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 `src/os/native-first-router.ts`/`dispatch-journal.ts`/`server.ts`/`types.ts`/`relay/relay-server.ts`
+- 本篇=代码地图卷 1.3.0（2026-12-15 补 §一·c TOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）
