@@ -88,7 +88,7 @@ test('X2 /resume 鉴权回 in_progress→submit→close 闭环（T-07 后半+T9�
   // 闭环：submit → close（board 成员）
   const r2 = await fetch(`${base}/v1/tasks/x2-1/submit`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-daemon-id': 'r-hy-daemon', 'x-daemon-token': 'x' },
+    headers: { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'x' },
     body: JSON.stringify({ evidence_ref: ['e1'] }),
   });
   if (r2.status !== 200) console.error('[X2-diag] submit=', r2.status, await r2.json().catch(() => ({})));

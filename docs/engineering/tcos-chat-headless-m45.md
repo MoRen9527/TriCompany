@@ -23,8 +23,9 @@ CEO 两点：①R 本地域接线弃 claude code 临时席，改自研 trirlc ch
   （缺省自动落 14 席）；懒拉起+崩溃 --resume 重连；result 行回执；child stderr 全量落
   <dataDir>/daemon/seat-<seat>.log；/internal/v1/agents/{id}/message 管理器优先（claude 桥降级遗留）；
   GET agents?scope=seat 名册面。
-- **TOS 路由**（1e547d4）：inferTargetDomain r-→r-local（r-duty- 仍河源·最长前缀胜出）；
-  COS_HANDLE r-local→r-cos；TCOS_DAEMON_ROUTES r-duty-→8710 / r-→8711（TCOS_TOKEN_RLC）。
+- **TOS 路由**（1e547d4·时点旧键形——TD-024 2026-12-15 勘正标准键 rmc/rlc/mmc/mlc）：
+  inferTargetDomain r-→rlc（时点旧键 r-local；r-duty- 仍河源机·最长前缀胜出）；
+  COS_HANDLE rlc→r-cos；TCOS_DAEMON_ROUTES r-duty-→8710 / r-→8711（TCOS_TOKEN_RLC）。
 - **claude 版 rlc-cos 薄席退役**：窗口撤+launcher .retired+16a930fd 标题归档。
 
 ## 3. 途中排障实录（教训面）

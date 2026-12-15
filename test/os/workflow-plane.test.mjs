@@ -15,7 +15,7 @@ process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || BOARD_DIR;
 const COMPANY_ROOT = resolve(import.meta.dirname, '..', '..');
 const CONTRACTS_DIR = join(COMPANY_ROOT, 'src', 'os', 'contracts');
 const CALLER_TOKENS = { dev: 'tok-wf-dev-1', ceo: 'tok-wf-ceo-1' };
-const DAEMON_TOKENS = { trirmc: 'tok-wf-trirmc-1', trimmc: 'tok-wf-trirmc-2' };
+const DAEMON_TOKENS = { rmc: 'tok-wf-trirmc-1', mmc: 'tok-wf-trirmc-2' };   // TD-024 D3 标准 4 域键
 
 function makeSpawn(responses = []) {
   const calls = [];
@@ -62,7 +62,7 @@ async function makeServer(workflow = baseWorkflow(), extra = {}) {
 }
 
 const CALLER_HEADERS = { 'content-type': 'application/json', 'x-tos-caller': 'dev', 'x-tos-caller-token': 'tok-wf-dev-1' };
-const DAEMON_HEADERS = { 'content-type': 'application/json', 'x-daemon-id': 'trirmc', 'x-daemon-token': 'tok-wf-trirmc-1' };
+const DAEMON_HEADERS = { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'tok-wf-trirmc-1' };
 
 async function post(url, body, headers = CALLER_HEADERS) {
   return fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -424,7 +424,7 @@ test('FADE008-03：commission dispatch 接既有 routeDispatch/journal（假 exe
     assert.equal(dispatch.target_seat, 'r-fsd');
     const task = journal.get(dispatch.msg_id);
     assert.ok(task, 'dispatch journal 有任务');
-    assert.equal(task.target_domain, 'r-local');
+    assert.equal(task.target_domain, 'rlc');
     assert.equal(task.lifecycle, 'accepted');
   } finally { await srv.close(); }
 });
@@ -436,22 +436,22 @@ test('HEARTBEAT：daemon 鉴权 401 / 200 落卷 / GET latest 读数 / 载荷白
   try {
     const noauth = await fetch(`${base}/v1/domains/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(noauth.status, 401);
-    const badTok = await fetch(`${base}/v1/domains/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': 'trirmc', 'x-daemon-token': 'wrong' }, body: '{}' });
+    const badTok = await fetch(`${base}/v1/domains/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'wrong' }, body: '{}' });
     assert.equal(badTok.status, 401);
     const ok = await post(`${base}/v1/domains/heartbeat`, { state: 'idle', host: 'R-HY', metrics: { queue: 3, ok: true, bad: { nested: 1 } }, secret_token: 'SHOULD_NOT_PERSIST' }, DAEMON_HEADERS);
     const body = await ok.json();
     assert.equal(ok.status, 200, JSON.stringify(body));
-    assert.equal(body.heartbeat.daemon, 'trirmc');
+    assert.equal(body.heartbeat.daemon, 'rmc');   // TD-024 D3 daemon 表 4 域键
     assert.equal(body.heartbeat.metrics.queue, 3);
     assert.equal(body.heartbeat.secret_token, undefined);
     const stored = readFileSync(wf.heartbeatPath, 'utf-8');
-    assert.ok(stored.includes('trirmc'));
+    assert.ok(stored.includes('rmc'));
     assert.ok(!stored.includes('SHOULD_NOT_PERSIST'));
     const list = await get(`${base}/v1/domains/heartbeat`);
     const lb = await list.json();
     assert.equal(list.status, 200);
     assert.equal(lb.count, 1);
-    assert.equal(lb.domains[0].daemon, 'trirmc');
+    assert.equal(lb.domains[0].daemon, 'rmc');
   } finally { await srv.close(); }
 });
 

@@ -37,14 +37,14 @@ M1 只提供只读聚合，不执行席位发布、拉起、停止或域内写�
 - `stale`：有陈旧状态证据的实例。
 - `unassessed`：域不可达，无法判断缺席；严禁把 domain_unreachable 误报成 missing=0 的全绿。
 
-`r-local` 当前 enabled=false，缺席不告警。
+`rlc`（旧键 r-local·TD-024 标准域键）当前 enabled=false，缺席不告警。
 
 ## 当前活体基线（2026-12-11T15:15:14Z）
 
 - employee_count=14；registry_count=51；board_count=1；managed_entity_count=66。
-- R-HY：15 个注册条目，1 online、13 unknown、1 probe。
-- M-SG：14 个 Claude 会话，12 online、2 unknown。
-- M-local：15 个 Claude 会话，15 online；其中 `bod` 为 `board_legacy` orphan，不计入员工或统一 TOS BOD。
+- R-HY 机（rmc 域）：15 个注册条目，1 online、13 unknown、1 probe。
+- M-SG 机（mmc 域）：14 个 Claude 会话，12 online、2 unknown。
+- mlc（本机·时点标签 M-local）：15 个 Claude 会话，15 online；其中 `bod` 为 `board_legacy` orphan，不计入员工或统一 TOS BOD。
 - 统一 TOS BOD：healthz/sessionReady 正常。
 
 ## 验证

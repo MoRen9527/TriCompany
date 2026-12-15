@@ -212,6 +212,10 @@ export class BoardStore {
   }
 
   // B3-2：bod 成员 relay 面（M4.5 成员面对齐形=consult+relay·不持 approve）
+  // TD-024 D3（CEO 2026-12-15 21:12 令）：board 身份表按 ceo（bod 动作入此身份）+四域 COS
+  // （m-duty-cos/r-duty-cos/r-cos/m-cos）立；bod kind=机制面保留（relay 写面门照旧·T-L2 非
+  // bod 拒）——转形预留：董事会成立前 bod 动作视为 CEO 作出·成立后=董事会决议。TriMLC 侧
+  // bod=暂态（未来统一 TOS 设 bod·本窗只预留注记不建席不迁移·2026-12-15 勘正同义）。
   // relay 事件=board_event_log 落痕（design2 §一.2 写面④）；仅 kind='bod' 可写（T-L2 非 bod 拒）
   relay(memberId: string, input: { relay_type: string; ref?: string; payload?: any }): { at: string; event: string; payload: any } {
     const member = this.members.get(memberId);

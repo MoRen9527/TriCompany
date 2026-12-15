@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
-test('M4 r- prefix routes to r-cos (r-duty- stays r-hy via longer prefix)', async () => {
+test('M4 r- prefix routes to r-cos (r-duty- stays rmc via longer prefix)', async () => {
   const { dir, journal } = fixture();
   const calls = [];
   const executor = { execute: async (_task, ctx) => {
@@ -13,7 +13,7 @@ test('M4 r- prefix routes to r-cos (r-duty- stays r-hy via longer prefix)', asyn
     return { ok: true, output: 'TCOS_RESULT {"msg_id":"rpfx-1","status":"delivered_native"}' };
   } };
   const r1 = await routeDispatch({ msg_id: 'rpfx-1', target_seat: 'r-cos', message: 'r- 前缀验收' }, { executor, journal });
-  assert.equal(r1.target_domain, 'r-local');
+  assert.equal(r1.target_domain, 'rlc');
   assert.deepEqual(calls, ['r-cos']);
   rmSync(dir, { recursive: true, force: true });
 });
@@ -25,7 +25,7 @@ test('M4 rlc- 遗留前缀已清 → UNKNOWN_TARGET 显式拒（2026-12-15 同�
     return { ok: true, output: 'TCOS_RESULT {"msg_id":"rlocal-1","status":"delivered_native"}' };
   } };
   await assert.rejects(
-    routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 r-local 通路验收' }, { executor, journal }),
+    routeDispatch({ msg_id: 'rlocal-1', target_seat: 'rlc-cos', message: 'M4 遗留前缀显式拒验收' }, { executor, journal }),
     /UNKNOWN_TARGET:rlc-cos/,
   );
   assert.deepEqual(calls, [], '遗留前缀不得触发任何 executor 投递');
@@ -103,7 +103,7 @@ test('M2 failed bridge escalates and cannot be retried through msg_id reuse', as
   assert.equal(second.duplicate, true);
   assert.equal(count, 2);
   await assert.rejects(
-    routeDispatch({ ...request('bad-domain'), target_domain: 'm-sg' }, { executor, journal }),
+    routeDispatch({ ...request('bad-domain'), target_domain: 'mmc' }, { executor, journal }),
     /DOMAIN_SEAT_MISMATCH/,
   );
   rmSync(dir, { recursive: true, force: true });

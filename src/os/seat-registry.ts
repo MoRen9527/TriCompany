@@ -5,11 +5,14 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { COS_HANDLE } from './cos-handles.js';
+import { COS_HANDLE, canonicalDomainKey } from './cos-handles.js';
 import type { SeatDirectory } from './native-first-router.js';
 
 export type EntityKind = 'persona' | 'board' | 'registry';
-export type Domain = 'os-central' | 'r-hy' | 'm-sg' | 'm-local' | 'r-local';
+// TD-024 D1（CEO 2026-12-15 令·两面四域标准键）：rmc/mmc/mlc/rlc=两面四域标准键
+// （M 面 Tri-Meta=mmc/mlc·R 面 Tri-Reality=rmc/rlc）；os-central=TOS 自身键（非四域
+// 成员·TD-024 裁定保留不动）。机器名/本地描述符派生旧键退役（读入别名归一见 cos-handles）。
+export type Domain = 'os-central' | 'rmc' | 'mmc' | 'mlc' | 'rlc';
 
 export interface DomainTarget {
   domain: Domain;
@@ -51,7 +54,7 @@ interface DomainObservation {
   error?: string;
 }
 
-const DOMAIN_ORDER: Domain[] = ['r-hy', 'm-sg', 'm-local'];
+const DOMAIN_ORDER: Domain[] = ['rmc', 'mmc', 'mlc'];
 const DEFAULT_ROOT = process.env.TCOS_COMPANY_ROOT ?? process.cwd();
 
 function readJson<T>(path: string): T {
@@ -122,10 +125,10 @@ export function buildDesiredRegistry(root = DEFAULT_ROOT): {
       singleton: false,
       health_semantics: 'heartbeat',
       domain_targets: [
-        { domain: 'r-hy', enabled: true, handle: dutyHandle(opsName, 'r-duty-'), cli: 'dsh' },
-        { domain: 'm-sg', enabled: true, handle: dutyHandle(opsName, 'm-duty-'), cli: 'claude' },
-        { domain: 'm-local', enabled: true, handle: opsName, cli: 'claude' },
-        { domain: 'r-local', enabled: false, handle: dutyHandle(opsName, 'r-duty-'), cli: 'agent-core' },
+        { domain: 'rmc', enabled: true, handle: dutyHandle(opsName, 'r-duty-'), cli: 'dsh' },
+        { domain: 'mmc', enabled: true, handle: dutyHandle(opsName, 'm-duty-'), cli: 'claude' },
+        { domain: 'mlc', enabled: true, handle: opsName, cli: 'claude' },
+        { domain: 'rlc', enabled: false, handle: dutyHandle(opsName, 'r-duty-'), cli: 'agent-core' },
       ],
       source_anchor: `source-agents/${operationKey}`,
     });
@@ -213,7 +216,7 @@ export function mergeDomainAgents(
       domain,
       handle,
       session_ref: String(agent.sessionId ?? agent.session_id ?? ''),
-      cli: String(agent.cli ?? (domain === 'r-hy' ? 'dsh' : 'claude')),
+      cli: String(agent.cli ?? (domain === 'rmc' ? 'dsh' : 'claude')),
       ...state,
       cwd: String(agent.cwd ?? ''),
       observed_at: observedAt,
@@ -293,16 +296,17 @@ export async function collectSeatRegistry(options: { root?: string; ttlMs?: numb
     const desiredResult = buildDesiredRegistry(options.root);
     const desired = desiredResult.entities;
     const env = process.env;
-    // TOS 同号隧道改造（2026-12-15·BOD 派·CEO 令）：r-hy 观测面读 r-duty-（河源 TriRMC
-    // 8710·同号隧道 127.0.0.1:8710）——旧前缀 'r-' 读的是 r-local（TriRLC 8711·contract
-    // 表 18 条），致 /v1/seats/summary r-hy agent_count 虚显 TriRLC 契约表。
+    // TOS 同号隧道改造（2026-12-15·BOD 派·CEO 令；TD-024 D1 标准域键 2026-12-15 随批）：
+    // rmc 观测面读 r-duty- 前缀路由（河源 TriRMC 8710·同号隧道 127.0.0.1:8710）——旧前缀
+    // 'r-' 读的是 rlc（TriRLC 8711·contract 表 18 条），致 /v1/seats/summary rmc agent_count
+    // 虚显 TriRLC 契约表。（前缀键=TCOS_DAEMON_ROUTES 路由前缀非域名·TD-024 边界保留）
     const rhy = routeFor(env, 'r-duty-', 'http://8.155.54.79:8710', 'TRIRMC_INTERNAL_TOKEN');
     const msg = routeFor(env, 'm-duty-', 'http://127.0.0.1:18712', 'TCOS_TOKEN_MMC');
     const mlc = routeFor(env, 'm-', 'http://127.0.0.1:8713', 'TCOS_TOKEN_MLC');
     const observations = await Promise.all([
-      observeDomain(desired, 'r-hy', `${rhy.url.replace(/\/$/, '')}/internal/v1/agents`, rhy.token),
-      observeDomain(desired, 'm-sg', `${msg.url.replace(/\/$/, '')}/internal/v1/agents`, msg.token),
-      observeDomain(desired, 'm-local', `${mlc.url.replace(/\/$/, '')}/internal/v1/agents?scope=claude`, mlc.token),
+      observeDomain(desired, 'rmc', `${rhy.url.replace(/\/$/, '')}/internal/v1/agents`, rhy.token),
+      observeDomain(desired, 'mmc', `${msg.url.replace(/\/$/, '')}/internal/v1/agents`, msg.token),
+      observeDomain(desired, 'mlc', `${mlc.url.replace(/\/$/, '')}/internal/v1/agents?scope=claude`, mlc.token),
     ]);
     const live = observations.flatMap((item) => item.agents);
     const missing = observations.flatMap((item: any) => item.missing ?? []);
@@ -332,7 +336,7 @@ export async function collectSeatRegistry(options: { root?: string; ttlMs?: numb
       unknown_count: item.agents.filter((agent) => agent.state === 'unknown').length,
       ...(item.error ? { error: item.error } : {}),
     }]));
-    domains['r-local'] = { enabled: false, status: 'disabled' };
+    domains['rlc'] = { enabled: false, status: 'disabled' };
     const counts = {
       employee_count: desired.filter((entity) => entity.kind === 'persona').length,
       board_count: desired.filter((entity) => entity.kind === 'board').length,
@@ -376,6 +380,30 @@ export function seatSummary(payload: any): any {
     domains: payload.domains,
     drift: payload.drift,
   };
+}
+
+// ── TD-024 D1 读面归一（GET /v1/seats・/v1/seats/summary）：domains 键与 live[].domain
+// 旧键→标准四域键（历史/缓存载荷兼容窗防漏·写面本形已只产新键）。键序保持原序。 ──
+export function normalizeSeatPayloadDomains(payload: any): any {
+  if (!payload || typeof payload !== 'object') return payload;
+  const domains: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(payload.domains ?? {})) {
+    domains[canonicalDomainKey(key)] = value;
+  }
+  const live = Array.isArray(payload.live)
+    ? payload.live.map((agent: any) => agent?.domain
+      ? { ...agent, domain: canonicalDomainKey(agent.domain) }
+      : agent)
+    : payload.live;
+  const drift = payload.drift && typeof payload.drift === 'object'
+    ? {
+      ...payload.drift,
+      ...(Array.isArray((payload.drift as any).missing)
+        ? { missing: (payload.drift as any).missing.map((m: any) => m?.domain ? { ...m, domain: canonicalDomainKey(m.domain) } : m) }
+        : {}),
+    }
+    : payload.drift;
+  return { ...payload, domains, ...(Array.isArray(payload.live) ? { live } : {}), drift };
 }
 
 // ── G1（ghost-a-fix）：生产 SeatDirectory——desired 配置面 handle 全集 ∪ COS_HANDLE 联络面 ──

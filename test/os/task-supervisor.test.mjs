@@ -10,7 +10,7 @@ import { TaskSupervisor } from '../../dist/src/os/task-supervisor.js';
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'tcos-m3-'));
   const journal = new DispatchJournal(join(dir, 'tasks.jsonl'));
-  const { task } = journal.create({ msg_id: `task-${Date.now()}-${Math.random()}`, target_seat: 'm-cfo', target_domain: 'm-local', message: 'test' });
+  const { task } = journal.create({ msg_id: `task-${Date.now()}-${Math.random()}`, target_seat: 'm-cfo', target_domain: 'mlc', message: 'test' });
   return { dir, journal, task };
 }
 

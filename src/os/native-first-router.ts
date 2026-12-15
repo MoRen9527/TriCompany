@@ -1,7 +1,7 @@
 // ── M2: native-first domain-COS ingress with one explicit bridge fallback ──
 import { DispatchJournal, type DispatchTask } from './dispatch-journal.js';
 import { markDelivered } from './task-lifecycle.js';
-import { COS_HANDLE } from './cos-handles.js';
+import { COS_HANDLE, canonicalDomainKey } from './cos-handles.js';
 
 export interface ExecutorResult { ok: boolean; output?: string; error?: string }
 export interface DispatchExecutor {
@@ -26,11 +26,14 @@ export interface SeatDirectory {
   refresh(): Promise<void>;
 }
 
+// TD-024 D1（CEO 2026-12-15 令·两面四域标准键）：返回=标准四域键——M 面 Tri-Meta（元虚拟）
+// =mmc/mlc·R 面 Tri-Reality（元现实）=rmc/rlc（机器名/本地描述符旧键退役·读入别名归一见
+// cos-handles DOMAIN_KEY_ALIASES）；UNKNOWN_TARGET 显式拒形照守（禁回落）。
 export function inferTargetDomain(target: string): string {
-  if (target.startsWith('r-duty-')) return 'r-hy';
-  if (target.startsWith('r-')) return 'r-local';
-  if (target.startsWith('m-duty-')) return 'm-sg';
-  if (target.startsWith('m-')) return 'm-local';
+  if (target.startsWith('r-duty-')) return 'rmc';
+  if (target.startsWith('r-')) return 'rlc';
+  if (target.startsWith('m-duty-')) return 'mmc';
+  if (target.startsWith('m-')) return 'mlc';
   // rlc-/mlc- 遗留前缀已清（2026-12-15·TOS 同号隧道改造随令·冗余路由清）——命中
   // 以下 UNKNOWN_TARGET 显式拒（禁回落）；现行前缀=r-duty-/r-/m-duty-/m- 四域。
   throw new Error(`UNKNOWN_TARGET:${target}`);
@@ -66,7 +69,10 @@ export async function routeDispatch(
   if (!request.target_seat?.trim()) throw new Error('target_seat_required');
   if (!request.message?.trim()) throw new Error('message_required');
   const inferred = inferTargetDomain(request.target_seat);
-  if (request.target_domain && request.target_domain !== inferred) {
+  // TD-024 D1 读入别名归一：显式 target_domain 旧键（r-hy 等）先归一标准键再比对——
+  // 兼容窗内旧键请求不断；报错面携带原始入参（诊断保真）。
+  const claimedDomain = canonicalDomainKey(request.target_domain);
+  if (claimedDomain && claimedDomain !== inferred) {
     throw new Error(`DOMAIN_SEAT_MISMATCH:${request.target_domain}:${inferred}`);
   }
   // G1：席存在性校验（ghost-a-fix·BOD 裁）——注入 directory 时未命中→refresh-then-recheck

@@ -12,7 +12,7 @@ import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
 
 const CALLER_TOKENS = { 'm-cos': 'ste-x4-tok-cos' };
-const DAEMON_TOKENS = { 'r-hy-daemon': 'ste-x4-tok-rhy' };
+const DAEMON_TOKENS = { 'rmc': 'ste-x4-tok-rhy' };
 
 function makeSrv(journal) {
   const dir = mkdtempSync(join(tmpdir(), 'ste-x4-'));
@@ -42,7 +42,7 @@ async function seedTask(journal, msgId) {
   await routeDispatch({ msg_id: msgId, target_seat: 'r-cos', message: 'ste-x4-seed' }, { executor, journal });
 }
 
-const daemonHeaders = { 'content-type': 'application/json', 'x-daemon-id': 'r-hy-daemon', 'x-daemon-token': 'ste-x4-tok-rhy' };
+const daemonHeaders = { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'ste-x4-tok-rhy' };
 const callerHeaders = { 'content-type': 'application/json', 'x-tos-caller': 'm-cos', 'x-tos-caller-token': 'ste-x4-tok-cos' };
 
 // ── T-13 正形：执行席经 daemon 门 heartbeat/submit=200（TOS 接收面·X 形语义）──

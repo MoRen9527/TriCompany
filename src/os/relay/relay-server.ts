@@ -18,10 +18,14 @@ import { createInterface } from 'node:readline';
 import { createHash, randomUUID } from 'node:crypto';
 import { routeDispatch, type DispatchRequest } from '../native-first-router.js';
 import type { DispatchJournal } from '../dispatch-journal.js';
+import { canonicalCallerKey } from '../auth-keys.js';
 import { BackfillFanoutService } from './relay-backfill.js';
 import { ACP_METHODS, ACP_NOTIFICATION_METHOD, ACP_RELAY_METHODS, ACP_RELAY_QUEUED_UPDATE, RELAY_SESSION_ID } from './relay-protocol.js';
 
 // ── W1-5① 反查形接口镜像（TriCompany src/os/server.ts callerIdentity 同形·对表注）──
+// TD-024 D3（2026-12-15）对表随批：caller 表=派单权 5 席键——反查按原样键（旧键双读窗
+// =env 旧键条目存在性窗控）·身份透出归一标准席键（bod/dev→ceo·别名正形=auth-keys.ts）·
+// 交叉核对两側各归一后比对（窗内旧自报不误拒·冒充面断保持）。server.ts 同形同批。
 export interface CallerIdentityResult { identity: string | null; mismatch: boolean }
 
 /** token→seat 反查（表值唯一匹配=身份真源·零命中/多命中=拒·头自报降交叉核对·不一致=mismatch 403 面）。 */
@@ -33,8 +37,8 @@ export function resolveCallerIdentity(
   if (!token) return { identity: null, mismatch: false };
   const matches = Object.keys(callerTokens).filter((k) => callerTokens[k] === token);
   if (matches.length !== 1) return { identity: null, mismatch: false };
-  const identity = matches[0]!;
-  if (claimedSeat && claimedSeat !== identity) return { identity: null, mismatch: true };
+  const identity = canonicalCallerKey(matches[0]!);
+  if (claimedSeat && canonicalCallerKey(claimedSeat) !== identity) return { identity: null, mismatch: true };
   return { identity, mismatch: false };
 }
 

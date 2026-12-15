@@ -31,10 +31,10 @@ test('M1 live merge classifies online, unknown, orphan and probe without false o
     display_name: 'COS',
     singleton: false,
     health_semantics: 'heartbeat',
-    domain_targets: [{ domain: 'm-local', enabled: true, handle: 'm-cos', cli: 'claude' }],
+    domain_targets: [{ domain: 'mlc', enabled: true, handle: 'm-cos', cli: 'claude' }],
     source_anchor: 'fixture',
   }];
-  const merged = mergeDomainAgents(desired, 'm-local', [
+  const merged = mergeDomainAgents(desired, 'mlc', [
     { name: 'm-cos', sessionId: 'sid-cos', status: 'idle', cwd: '/srv/fleet' },
     { name: 'm-cfo', sessionId: 'sid-cfo', status: '', state: '' },
     { name: 'm-probe', sessionId: 'sid-probe', status: 'running' },
@@ -45,10 +45,10 @@ test('M1 live merge classifies online, unknown, orphan and probe without false o
   assert.equal(merged.missing.length, 0);
   assert.equal(merged.orphan.length, 1);
   assert.equal(merged.orphan[0].handle, 'm-cfo');
-  const missing = mergeDomainAgents(desired, 'm-local', []);
+  const missing = mergeDomainAgents(desired, 'mlc', []);
   assert.equal(missing.missing.length, 1);
   assert.equal(missing.missing[0].handle, 'm-cos');
-  const unassessed = unassessedForDomain(desired, 'm-local');
+  const unassessed = unassessedForDomain(desired, 'mlc');
   assert.equal(unassessed.length, 1);
   assert.equal(unassessed[0].handle, 'm-cos');
 });

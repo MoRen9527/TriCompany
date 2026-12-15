@@ -21,9 +21,11 @@ import path from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
 import { AuditJournal } from './audit-journal.js';
 import { DaemonDispatchExecutor } from './trilc-executor.js';
-import { collectSeatRegistry, seatSummary, createSeatDirectory } from './seat-registry.js';
+import { collectSeatRegistry, seatSummary, createSeatDirectory, normalizeSeatPayloadDomains } from './seat-registry.js';
 import { DispatchJournal, resolveDispatchJournalPath } from './dispatch-journal.js';
 import { routeDispatch } from './native-first-router.js';
+import { canonicalDomainKey } from './cos-handles.js';
+import { canonicalCallerKey, canonicalDaemonKey } from './auth-keys.js';
 import { recordHeartbeat, submitTask, closeTask, resumeTask, parkTask } from './task-lifecycle.js';
 import { TaskSupervisor } from './task-supervisor.js';
 import { BoardStore, resolveBoardPaths } from './board-store.js';
@@ -206,6 +208,10 @@ export function createOsServer(opts: OsServerOptions = {}) {
   // token→seat 反查（表值唯一匹配=身份真源·零命中/多命中=401 fail-closed——多命中=
   // 键值配置歧义拒绝面）·x-tos-caller 头只作交叉核对·不一致=403 caller_seat_mismatch
   // （冒充面断：同 token 换 seat 自报=拒·journal 零增）。
+  // TD-024 D3（2026-12-15）：caller 表=派单权 5 席键（ceo/m-duty-cos/r-duty-cos/r-cos/
+  // m-cos）——token 反查按原样键（旧键双读窗=env 旧键条目存在性窗控），身份透出归一
+  // 标准席键（bod/dev→ceo·写面只写新键）；交叉核对两側各归一后比对（窗内旧自报不误拒·
+  // 冒充面断保持）。别名正形=auth-keys.ts（CALLER_KEY_ALIASES）。
   const callerIdentity = (req: IncomingMessage): { identity: string | null; mismatch: boolean } => {
     if (!callerAuthOn) return { identity: 'anonymous', mismatch: false };
     const claimed = String(req.headers['x-tos-caller'] ?? '');
@@ -213,8 +219,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
     if (!tok) return { identity: null, mismatch: false };
     const matches = Object.keys(callerTokens).filter((k) => callerTokens[k] === tok);
     if (matches.length !== 1) return { identity: null, mismatch: false };
-    const identity = matches[0];
-    if (claimed && claimed !== identity) return { identity: null, mismatch: true };
+    const identity = canonicalCallerKey(matches[0]!);
+    if (claimed && canonicalCallerKey(claimed) !== identity) return { identity: null, mismatch: true };
     return { identity, mismatch: false };
   };
   // 消费端统一门：identity 有=放行（返回身份）·无=已应答 401/403（返回 null）。
@@ -226,12 +232,21 @@ export function createOsServer(opts: OsServerOptions = {}) {
     }
     return identity;
   };
+  // TD-024 D3：daemon 表=4 域键（mmc/mlc/rmc/rlc）——查表按原样头键（旧键双读窗=env 旧键
+  // 条目存在性窗控·随窗清即拒），身份透出归一标准域键（写面只写新键·心跳落痕/读数同）。
+  // 别名正形=auth-keys.ts（DAEMON_KEY_ALIASES）。
   const authDaemon = (req: IncomingMessage): string | null => {
     if (!daemonAuthOn) return 'anonymous';
     const daemon = String(req.headers['x-daemon-id'] ?? '');
     const tok = String(req.headers['x-daemon-token'] ?? '');
-    return daemon && daemonTokens[daemon] === tok ? daemon : null;
+    return daemon && daemonTokens[daemon] === tok ? canonicalDaemonKey(daemon) : null;
   };
+
+  // TD-024 D1 读面归一：dispatch 读数（/v1/tasks・/v1/dispatch/journal・/v1/dispatch/:msg_id）
+  // target_domain 旧键→标准四域键——历史 journal append-only 不改写（落盘原文保旧键）·
+  // 读面归一·写面只写新键（journal.create 入参=inferTargetDomain 标准键）。
+  const normalizeTaskDomain = <T extends { target_domain?: string }>(task: T): T =>
+    task?.target_domain ? { ...task, target_domain: canonicalDomainKey(task.target_domain) } : task;
 
   const server = createServer((req, res) => {
     void (async () => {
@@ -364,7 +379,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
           return;
         }
         if (url === '/v1/tasks' && req.method === 'GET') {
-          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
+          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200).map(normalizeTaskDomain) });
           return;
         }
 
@@ -389,20 +404,22 @@ export function createOsServer(opts: OsServerOptions = {}) {
         // B1-1 清零后 env 来源形恒启用·注入缝显式空表免鉴权形照旧）
         if (url === '/v1/dispatch/journal' && req.method === 'GET') {
           if (callerAuthOn && !requireCaller(req, res)) return;
-          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200) });
+          json(res, 200, { ok: true, count: dispatchJournal.count(), tasks: dispatchJournal.list(200).map(normalizeTaskDomain) });
           return;
         }
         if (url.startsWith('/v1/dispatch/') && req.method === 'GET') {
           const msgId = decodeURIComponent(url.slice('/v1/dispatch/'.length));
           const task = dispatchJournal.get(msgId);
           if (!task) json(res, 404, { ok: false, error: 'dispatch_not_found', msg_id: msgId });
-          else json(res, 200, { ok: true, ...task });
+          else json(res, 200, { ok: true, ...normalizeTaskDomain(task) });
           return;
         }
 
         if ((url === '/v1/seats' || url === '/v1/seats/summary') && req.method === 'GET') {
           try {
-            const payload = await collectSeatRegistry();
+            // TD-024 D1 读面归一：domains 键/live[].domain 旧键→标准四域键（summary 由归一后
+            // payload 派生·两读面同键）。
+            const payload = normalizeSeatPayloadDomains(await collectSeatRegistry());
             json(res, 200, url.endsWith('/summary') ? seatSummary(payload) : payload);
           } catch (error) {
             json(res, 500, { ok: false, error: 'seats_unavailable', message: String(error).slice(0, 200) });

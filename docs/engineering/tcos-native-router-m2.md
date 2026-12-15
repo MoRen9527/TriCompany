@@ -18,7 +18,7 @@ TOS → 目标域 COS → CLI 原生 SendMessage
                   └─ native_failed：显式 reason_code，统一桥接管一次
 ```
 
-跨域仍由 TOS 统一桥连接目标域 COS。`r-local` 当前 disabled，拒绝投递。
+跨域仍由 TOS 统一桥连接目标域 COS。`rlc`（旧键 r-local·TD-024 2026-12-15 标准域键）当前 disabled，拒绝投递。
 
 ## API
 
@@ -36,7 +36,7 @@ TOS → 目标域 COS → CLI 原生 SendMessage
 }
 ```
 
-TOS 根据 handle 推导域：`r-duty-* → r-hy`、`m-duty-* → m-sg`、`m-* → m-local`。显式 `target_domain` 与 handle 不一致时返回 `DOMAIN_SEAT_MISMATCH`。
+TOS 根据 handle 推导域（TD-024 标准域键·2026-12-15）：`r-duty-* → rmc`、`r-* → rlc`、`m-duty-* → mmc`、`m-* → mlc`（M 面=mmc/mlc·R 面=rmc/rlc；此前旧键形 r-hy/r-local/m-sg/m-local 经读入别名归一兼容≥1 release 窗）。显式 `target_domain` 与 handle 不一致时返回 `DOMAIN_SEAT_MISMATCH`。
 
 ## COS 回执协议
 
@@ -78,4 +78,4 @@ node --test test/os/seat-registry.test.mjs test/os/native-first-router.test.mjs
 
 单测覆盖：原生成功零兜底、原生失败恰好一次兜底、普通 COS 回复不冒充送达、重启恢复、msg_id 去重、失败升级与域错配拒绝。
 
-实弹案 `m2-live-native-20261212-01`：TOS→m-local m-cos→原生 SendMessage→m-cfo，返回 `delivered_native`、`fallback_used=false`；事件序列仅为 `dispatch_created → native_first_requested → delivered_native`。TOS 重启后状态保持。
+实弹案 `m2-live-native-20261212-01`：TOS→mlc m-cos（时点旧域键 m-local）→原生 SendMessage→m-cfo，返回 `delivered_native`、`fallback_used=false`；事件序列仅为 `dispatch_created → native_first_requested → delivered_native`。TOS 重启后状态保持。

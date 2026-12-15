@@ -23,7 +23,7 @@ function fixture() {
 }
 
 const CALLER_TOKENS = { 'm-cos': 'tok-cos-1', 'm-sde': 'tok-sde-1' };
-const DAEMON_TOKENS = { 'r-hy-daemon': 'tok-rhy' };
+const DAEMON_TOKENS = { rmc: 'tok-rhy' };
 
 function makeServer(opts = {}, journal = null) {
   const dir = mkdtempSync(join(tmpdir(), 'tcos-b1-srv-'));
@@ -154,7 +154,7 @@ test('daemon 路形 heartbeat 鉴权门', async () => {
   });
   assert.equal(r1.status, 401);
   const r2 = await fetch(`${base}/v1/tasks/dh-1/heartbeat`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': 'r-hy-daemon', 'x-daemon-token': 'tok-rhy' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'tok-rhy' },
     body: JSON.stringify({ note: 'x' }),
   });
   assert.notEqual(r2.status, 401);
@@ -179,12 +179,12 @@ test('TC-F5 mlc- 遗留前缀已清 → UNKNOWN_TARGET 显式拒', () => {
   assert.throws(() => inferTargetDomain('mlc-fsd'), /UNKNOWN_TARGET:mlc-fsd/);
 });
 
-// ── TC-F6：COS_HANDLE 单源含 r-local（r-local 催办=r-cos 非 undefined）──
-test('TC-F6 COS_HANDLE 单源含 r-local（不产 /agents/undefined/）', () => {
-  assert.equal(COS_HANDLE['r-local'], 'r-cos');
-  assert.equal(COS_HANDLE['r-hy'], 'r-duty-cos');
-  assert.equal(COS_HANDLE['m-sg'], 'm-duty-cos');
-  assert.equal(COS_HANDLE['m-local'], 'm-cos');
+// ── TC-F6：COS_HANDLE 单源四域全表（域 COS 催办非 undefined·TD-024 标准域键）──
+test('TC-F6 COS_HANDLE 单源四域全表（不产 /agents/undefined/·标准域键）', () => {
+  assert.equal(COS_HANDLE.rlc, 'r-cos');
+  assert.equal(COS_HANDLE.rmc, 'r-duty-cos');
+  assert.equal(COS_HANDLE.mmc, 'm-duty-cos');
+  assert.equal(COS_HANDLE.mlc, 'm-cos');
 });
 
 // ── TC-F7a：tokenEnv 指向 env 未设 → TOKEN_ENV_MISSING·fetch 零调用 ──
@@ -304,7 +304,7 @@ test('B1-1 env 形端到端：设表=启用形（无头 401·对 token 200）·�
   const savedCaller = process.env.TCOS_CALLER_TOKENS;
   const savedDaemon = process.env.TCOS_DAEMON_TOKENS;
   process.env.TCOS_CALLER_TOKENS = JSON.stringify({ 'm-cos': 'tok-b11' });
-  process.env.TCOS_DAEMON_TOKENS = JSON.stringify({ 'r-hy': 'tok-b11d' });
+  process.env.TCOS_DAEMON_TOKENS = JSON.stringify({ rmc: 'tok-b11d' });
   let srv = null;
   try {
     // env 形（opts 全不传）：门启用——bod/notify 无头=401·对 token=200

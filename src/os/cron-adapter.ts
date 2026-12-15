@@ -42,8 +42,10 @@ export async function createCronOrder(
   if (!ep) {
     return { ok: false, status: 400, body: { ok: false, error: `domain_endpoint_unregistered:${order.domain}` }, domain: String(order.domain ?? ''), translated: false };
   }
-  // CU-02 语义归一：M 面（mmc/rmc）=直通形（agent-core 形即本地形·零翻译）；R 面（rlc/mlc）=翻译形（注入端口）
-  const isMDomain = order.domain === 'mmc' || order.domain === 'rmc';
+  // CU-02 语义归一（TD-024 D2 勘正 2026-12-15·CEO 统一批：面属按两面标准 M={mmc,mlc}/
+  // R={rmc,rlc}——原归组 mmc/rmc‖rlc/mlc 按 MC/LC 层级误挂面标签·两面各错一域=行为缺陷并修）：
+  // M 面（mmc/mlc）=直通形（agent-core 形即本地形·零翻译）；R 面（rmc/rlc）=翻译形（注入端口）
+  const isMDomain = order.domain === 'mmc' || order.domain === 'mlc';
   const translated = !isMDomain && typeof deps?.translateFn === 'function';
   const payload = isMDomain
     ? { ...order.job }

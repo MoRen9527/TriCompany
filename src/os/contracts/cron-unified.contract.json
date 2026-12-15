@@ -50,7 +50,8 @@
   },
   {
    "id": "CU-02",
-   "text": "四域 adapter 语义归一表（对表会六项定稿版·d5c72f3c8）：M 面（mmc/rmc）=直通形（agent-core 形即本地形·零翻译）——R 面（rlc/mlc）=翻译形，六则：①schedule 翻译：at 形→拒收（错误信息含指引·fail-closed 同源·语义漂移防面〔重试/重放分叉〕——第 1 项定稿；M 面 at 存量=零实锚〔2026-12-10 盘点·MMC every×10+cron×6/RMC 0 job〕零回波）；②payload 回读映射表逐字段一行·禁隐式推断（截断伪影族同防——第 2 项定稿）；③字段拆分裁（第 5 项定稿·CTO 修正裁采认）：timeoutMs→映射（R 面 timeout 语义可用·能力对等）·runAs→拒收（R 面无对应形·错误含确认指引——防静默降级；回退候选=timeoutMs+runAs 一并拒收保守形·两面代表异议时回退位照档）；④特性字段：staggerMs→透传丢弃（零语义无损）·degraded→不入协议面（healthz 读数面非协议字段·两层分面——第 6 项定稿）；⑤R 面白名单门照过（TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed·403 原样回传——第 3 项定稿·ALLOWLIST 契约 CA-02 联动）；⑥R 面 systemPrompt/roleId 角色任务形=本契约范围外（确定性 command 形优先·roster 任务形另窗；role_id store 层校验=CU-03 域不上提不下压——第 4 项定稿）。",
+   "text": "四域 adapter 语义归一表（对表会六项定稿版·d5c72f3c8；TD-024 D2 面属勘正 2026-12-15）：M 面（mmc/mlc）=直通形（agent-core 形即本地形·零翻译）——R 面（rmc/rlc）=翻译形，六则：①schedule 翻译：at 形→拒收（错误信息含指引·fail-closed 同源·语义漂移防面〔重试/重放分叉〕——第 1 项定稿；M 面 at 存量=零实锚〔2026-12-10 盘点·MMC every×10+cron×6/RMC 0 job〕零回波）；②payload 回读映射表逐字段一行·禁隐式推断（截断伪影族同防——第 2 项定稿）；③字段拆分裁（第 5 项定稿·CTO 修正裁采认）：timeoutMs→映射（R 面 timeout 语义可用·能力对等）·runAs→拒收（R 面无对应形·错误含确认指引——防静默降级；回退候选=timeoutMs+runAs 一并拒收保守形·两面代表异议时回退位照档）；④特性字段：staggerMs→透传丢弃（零语义无损）·degraded→不入协议面（healthz 读数面非协议字段·两层分面——第 6 项定稿）；⑤R 面白名单门照过（TRILC_CRON_COMMAND_ALLOWLIST 精确等值 fail-closed·403 原样回传——第 3 项定稿·ALLOWLIST 契约 CA-02 联动）；⑥R 面 systemPrompt/roleId 角色任务形=本契约范围外（确定性 command 形优先·roster 任务形另窗；role_id store 层校验=CU-03 域不上提不下压——第 4 项定稿）。",
+   "td024_amendment": "2026-12-15 CEO 统一批·TD-024 D2：本条面属归组勘正——原文「M 面（mmc/rmc）/R 面（rlc/mlc）」系按 MC 服务域/LC 本地域层级误挂面标签（两面各错一域=行为缺陷）；勘正为 M 面={mmc,mlc}·R 面={rmc,rlc}（两面标准：M=Tri-Meta 元虚拟·R=Tri-Reality 元现实），isMDomain 行为并修同批（cron-adapter.ts）。",
    "source": [
     {"path": "…unified-cron-api-assessment…", "anchor": "§一 四形三轴+§三 B 档"},
     {"path": "trees/20261207-dem007-ipd-gate/coo-n4a-crosscheck-minutes-20261210.md", "anchor": "六项逐裁定稿表（d5c72f3c8）"},

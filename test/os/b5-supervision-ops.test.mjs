@@ -37,13 +37,13 @@ test('T-09 全量扫描：1001 件中最旧 dispatched 件被催办', async () =
     const oldest = 't-oldest';
     for (let i = 0; i < 1001; i++) {
       const mid = i === 0 ? oldest : `t-${i}`;
-      const { task: t } = journal.create({ msg_id: mid, source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'm-local', message: `m-${i}` });
+      const { task: t } = journal.create({ msg_id: mid, source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'mlc', message: `m-${i}` });
       journal.get(mid).created_at = new Date(Date.parse(t.created_at) - (1001 - i) * 1000).toISOString();
     }
     await sup.runOnce();
     const hit = log.find((e) => e.taskId.startsWith(oldest));
     assert.ok(hit, `最旧件应被催办（log ${log.length} 件）`);
-    assert.equal(hit.employeeId, 'm-cos', 'accept_timeout 催办 target=m-local 域 COS（T-05 同形域 COS 面）');
+    assert.equal(hit.employeeId, 'm-cos', 'accept_timeout 催办 target=mlc 域 COS（T-05 同形域 COS 面）');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -53,7 +53,7 @@ test('T-11 重驱一次性：超阈值同 msg_id 重发一次·二 sweep 不再�
   try {
     const log = [];
     const sup = new TaskSupervisor({ executor: slowExecutor(1, log), journal, config });
-    const { task: t } = journal.create({ msg_id: 'rd-1', source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'm-local', message: 'ORIGINAL-BODY-123' });
+    const { task: t } = journal.create({ msg_id: 'rd-1', source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'mlc', message: 'ORIGINAL-BODY-123' });
     journal.get('rd-1').created_at = new Date(Date.parse(t.created_at) - 60_000).toISOString();
     await sup.runOnce();
     const redrives = log.filter((e) => e.taskId === 'rd-1' && e.desc === 'ORIGINAL-BODY-123');
@@ -71,7 +71,7 @@ test('T-11 催办带正文：nudge description 含原任务 message', async () =
   try {
     const log = [];
     const sup = new TaskSupervisor({ executor: slowExecutor(1, log), journal, config });
-    const { task: t } = journal.create({ msg_id: 'nb-1', source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'm-local', message: 'ORIGINAL-TASK-BODY-XYZ' });
+    const { task: t } = journal.create({ msg_id: 'nb-1', source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'mlc', message: 'ORIGINAL-TASK-BODY-XYZ' });
     journal.get('nb-1').created_at = new Date(Date.parse(t.created_at) - 60_000).toISOString();
     await sup.runOnce();
     const nudge = log.find((e) => e.taskId.startsWith('nb-1') && e.desc.includes('TCOS_NUDGE'));
@@ -87,7 +87,7 @@ test('T-12 有界并发：6 件慢执行器·总耗时远小于串行形', async
     const log = [];
     const sup = new TaskSupervisor({ executor: slowExecutor(120, log), journal, config });
     for (let i = 0; i < 6; i++) {
-      const { task: t } = journal.create({ msg_id: `cc-${i}`, source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'm-local', message: `m-${i}` });
+      const { task: t } = journal.create({ msg_id: `cc-${i}`, source_seat: 'm-cos', target_seat: 'm-fsd', target_domain: 'mlc', message: `m-${i}` });
       journal.get(`cc-${i}`).created_at = new Date(Date.parse(t.created_at) - 60_000).toISOString();
     }
     const t0 = Date.now();
@@ -98,17 +98,17 @@ test('T-12 有界并发：6 件慢执行器·总耗时远小于串行形', async
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// ── T-05：r-local 任务催办 target=r-cos（域 COS 路由面）──
-test('T-05 r-local 催办：employeeId=r-cos（域 COS 形）', async () => {
+// ── T-05：rmc 任务催办 target=r-duty-cos（域 COS 路由面·TD-024 标准域键）──
+test('T-05 rmc 催办：employeeId=r-duty-cos（域 COS 形）', async () => {
   const { dir, journal, config } = fixture({ acceptMs: 30, nudgeDedupMs: 500_000, escalateRounds: 9, maxConcurrency: 4 });
   try {
     const log = [];
     const sup = new TaskSupervisor({ executor: slowExecutor(1, log), journal, config });
-    const { task: t } = journal.create({ msg_id: 'rl-1', source_seat: 'm-cos', target_seat: 'r-duty-fsd', target_domain: 'r-local', message: 'x' });
+    const { task: t } = journal.create({ msg_id: 'rl-1', source_seat: 'm-cos', target_seat: 'r-duty-fsd', target_domain: 'rmc', message: 'x' });
     journal.get('rl-1').created_at = new Date(Date.parse(t.created_at) - 60_000).toISOString();
     await sup.runOnce();
     const hit = log.find((e) => e.taskId.startsWith('rl-1'));
-    assert.equal(hit.employeeId, 'r-cos', '催办 target=域 COS r-cos');
+    assert.equal(hit.employeeId, 'r-duty-cos', '催办 target=域 COS r-duty-cos');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

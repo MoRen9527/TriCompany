@@ -82,7 +82,7 @@ test('dispatch 端点: 400 校验族（缺 msg_id/缺 target/缺 message/未知�
     [{ target_seat: 'm-cos' }, 'msg_id_required'],
     [{ msg_id: 'a', message: 'hi' }, 'target_seat_required'],
     [{ msg_id: 'b', target_seat: 'x-yz', message: 'hi' }, 'UNKNOWN_TARGET'],
-    [{ msg_id: 'c', target_seat: 'm-cos', target_domain: 'r-local', message: 'hi' }, 'DOMAIN_SEAT_MISMATCH'],
+    [{ msg_id: 'c', target_seat: 'm-cos', target_domain: 'rmc', message: 'hi' }, 'DOMAIN_SEAT_MISMATCH'],
     [{ msg_id: 'd', target_seat: 'm-cos', message: '  ' }, 'message_required'],
   ];
   for (const [body, errFragment] of cases) {

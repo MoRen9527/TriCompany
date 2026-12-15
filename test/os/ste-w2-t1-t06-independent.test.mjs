@@ -14,7 +14,7 @@ import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
 import { routeDispatch } from '../../dist/src/os/native-first-router.js';
 
 const CALLER_TOKENS = { 'm-cos': 'ste-tok-cos' };
-const DAEMON_TOKENS = { 'r-hy-daemon': 'ste-tok-rhy' };
+const DAEMON_TOKENS = { 'rmc': 'ste-tok-rhy' };
 
 function makeSrv(journal) {
   const dir = mkdtempSync(join(tmpdir(), 'ste-w2-'));
@@ -57,7 +57,7 @@ test('T1 执行席身份 close=4xx·lifecycle verifying·无 closed 事件（STE
   // 执行席（daemon）身份头打 close——close 走 board 门：daemon token 不采=4xx
   const res = await fetch(`${base}/v1/tasks/ste-t1-1/close`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-daemon-id': 'r-hy-daemon', 'x-daemon-token': 'ste-tok-rhy' },
+    headers: { 'content-type': 'application/json', 'x-daemon-id': 'rmc', 'x-daemon-token': 'ste-tok-rhy' },
     body: JSON.stringify({ verdict: 'accepted', verifier: 'bod', evidence_ref: ['ste'] }),
   });
   await res.arrayBuffer(); // 显式消费 body 防 keep-alive 连接占用
