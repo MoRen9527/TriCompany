@@ -69,7 +69,7 @@ CB 八件合计 38 clauses（含 CON-01 立宪·每条 id+判据+machine_check+s
 
 | 字段 | 含义 | 在代码里干什么 |
 | --- | --- | --- |
-| `target_seat` | 收令席位正名（如 `r-duty-cos`、`m-duty-cto`） | 必填（缺=`target_seat_required`·native-first-router.ts L66）；`inferTargetDomain()` 按前缀决定四域路由（`r-duty-*`→r-hy / `r-*`→r-local / `m-duty-*`→m-sg / `m-*`→m-local·L29-37），命中不了报 `UNKNOWN_TARGET`；`SeatDirectory` 校验在册（refresh-then-recheck 仍无=`SEAT_NOT_FOUND`·L75-82） |
+| `target_seat` | 收令席位正名（如 `r-duty-cos`、`m-duty-cto`） | 必填（缺=`target_seat_required`·native-first-router.ts L66）；`inferTargetDomain()` 按前缀决定四域路由（**标准域键〔CEO 2026-12-15 裁定〕**：`r-duty-*`→rmc / `r-*`→rlc / `m-duty-*`→mmc / `m-*`→mlc；**码面现值〔11434a8·P2 归一施工前〕仍返回旧键** r-hy/r-local/m-sg/m-local——读代码以现值为准·别名对照见 §一·d），命中不了报 `UNKNOWN_TARGET`；`SeatDirectory` 校验在册（refresh-then-recheck 仍无=`SEAT_NOT_FOUND`·L75-82） |
 | `message` | 令文正文（任务内容） | 必填（缺=`message_required`·L67）；TOS 包进 `[TCOS_ROUTE <msg_id>]` 信封发域 COS 转席位（`cosEnvelope` L47-60） |
 | `msg_id` | 消息编号（主键） | 可省，省则 `randomUUID()` 自动生成（dispatch-journal.ts L85）；journal 用它去重（同 `msg_id` 再来=`duplicate` 不重投·L86-87）；贯穿信封头、回执 `TCOS_RESULT {"msg_id":...}`（错配不采信·native-first-router.ts L125-129）、`GET /v1/dispatch/:msg_id`、`/v1/tasks/:msgId/(heartbeat\|submit\|close)` |
 
@@ -93,6 +93,20 @@ POST <TOS 8708>/v1/dispatch
 - **同名避坑**：`src/os/types.ts` L85 还有一个也叫 `DispatchRequest` 的类型=老六步 dispatch 管线（`dispatch-proxy.ts`·`task` 嵌套形），不是 TOS 派工入口吃的扁平三字段结构，新人容易读串。
 - **msg_id 必填面不同**：主入口 `/v1/dispatch` 可省；relay 中继面 `/dispatch` 定为必填（`msg_id_required`·M-7 中继不重造·relay-server.ts L602-607）。
 - **路径字串待核**：卷面写 `/internal/v1/dispatch`，本地 TriCompany dev 源码路由字串 `/v1/dispatch`（server.ts L371）——部署镜像/前置是否另有前缀改写=**待核**（不裁决），当实际命令用前先对部署版。
+
+## §一·d 域键标准口径与旧键别名对照（TD-024 裁定批·2026-12-15）
+
+CEO 2026-12-15 21:24 统一批（TD-024 全批·P1-P4 照缺陷卷方案）：两面=**M 面 Tri-Meta（元虚拟）{mmc, mlc}**／**R 面 Tri-Reality（元现实）{rmc, rlc}**；四域标准代指键=`mmc`/`mlc`/`rmc`/`rlc`；机器名（M-SG/R-HY 等）只准机位语境（「M-SG 机」「R-HY 机」），**不得代域名**。培训面自本节起按标准键叙述；**码面归一前（P2·CTO 域施工中）读代码以现值为准**：
+
+| 旧键（码面现值·P2 归一前） | 标准键（裁定） | 域语义 |
+| --- | --- | --- |
+| `r-hy` | `rmc` | R 面服务域 Tri-Reality（河源 TriRMC·8710） |
+| `r-local` | `rlc` | R 面本地域 Tri-Reality（dev TriRLC·8711） |
+| `m-sg` | `mmc` | M 面服务域 Tri-Meta（sg TriMMC·8712） |
+| `m-local` | `mlc` | M 面本地域 Tri-Meta（dev TriMLC·8713） |
+
+- 本表=培训叙述口径；journal append-only **历史旧行不改写**，读面别名归一属 P2 范围（缺陷卷 §三 2）。
+- 前缀（`r-duty-`/`r-`/`m-duty-`/`m-`）是**路由键**不是域名，不在本表范围（裁定同款）。
 
 ## 二、真源文件位
 
@@ -123,4 +137,4 @@ POST <TOS 8708>/v1/dispatch
 - 活体实勘：ssh 河源 R-HY（ss 端口/curl healthz//proc env 键名零值/data 目录·2026-12-07/08）
 - git 沿革：TriRMC src/os 六笔（379fe75→e0885cb·2026-12-04/05 窗）+TriCompany 顶三笔（7e21e0a tree-registry/613f363 probes v3.1/a0ae4d1+902d9a8 roster v1.2.2·2026-12-08）
 - 派工信实勘（§一·c·2026-12-15）：卷面 W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 `src/os/native-first-router.ts`/`dispatch-journal.ts`/`server.ts`/`types.ts`/`relay/relay-server.ts`
-- 本篇=代码地图卷 1.3.0（2026-12-15 补 §一·c TOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）
+- 本篇=代码地图卷 1.4.0（2026-12-15 TD-024 裁定批 P4·§一·c 路由叙述改标准域键+增 §一·d 域键别名对照；1.3.0=2026-12-15 补 §一·c TOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）
