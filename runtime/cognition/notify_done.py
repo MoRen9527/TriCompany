@@ -47,9 +47,14 @@ def _notify_to_chain(cli_value: str) -> list[str]:
     cli_addrs = [x.strip() for x in (cli_value or "").split(",") if x.strip()]
     if cli_addrs:
         return cli_addrs
-    from runtime.cognition.weekly_plane_shift import _resolve_notify_to
+    try:
+        from runtime.cognition.weekly_plane_shift import _resolve_notify_to
 
-    return _resolve_notify_to()
+        return _resolve_notify_to()
+    except Exception:  # noqa: BLE001 — best-effort 永不拦（docstring 自承语义）：解析链断
+        # （隔离/脚本形态 sys.path 无 TC 根·env 谱缺）=空谱空回退——skipped_empty_recipient
+        # 拒因承·crash 形违反 best-effort 语义（rc1-B1 n6 白盒案勘出·2026-12-16）
+        return []
 
 
 def run_notify_done(args: argparse.Namespace) -> tuple[int, dict]:
