@@ -47,6 +47,7 @@
 - [COS×RDT 双向协作（beginner=原协作件 74 行迁入·三浅卷，2026-12-07 归拢）](ceo-cos-rdt-collaboration/beginner-guide.md)
 - [Engineering Course Teaching Pattern（工程课程教学范式·主卷 deep-research=原件 127 行迁入·三浅卷，2026-12-07 归拢）](engineering-course-teaching-pattern/deep-research.md)
 - [Employee Source Kit CLI（课程=beginner+实操 lab manual=product+CLI 拆解 html 资产随迁·代码/深研浅卷，2026-12-07 归拢·原 LearningToPractice/CLI 迁入）](employee-source-kit-cli/beginner-guide.md)
+- [agent-core onboarding（小白入门卷 v1.0·八件谱讲解真源+CC 2.1.88 还原对照面+消费 junction 拓扑〔TriRLC/TriRMC 实接·TriMC 现值零接线差距注〕——浅卷候扩·四标准文档形候批后铺，2026-12-16 CEO 批立卷）](agent-core/beginner-guide.md)
 
 ## 维护规则
 
