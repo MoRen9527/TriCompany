@@ -1,14 +1,14 @@
 # TriLC / TriMC 共享 Runtime Parity 决策
 
-版本：1.1.0
-日期：2026-08-13（V1.0：2026-08-07）
-状态：CPO / CTO 岗位实例代码审计完成；目标边界保留，当前 parity 未成立；V1.1 刷新 agent-core 物理路径（R7 迁移后现状）
+版本：1.2.0
+日期：2026-12-16（V1.0：2026-08-07；V1.1：2026-08-13）
+状态：CPO / CTO 岗位实例代码审计完成；目标边界保留，当前 parity 未成立；V1.1 刷新 agent-core 物理路径（R7 迁移后现状）；V1.2 补 CC 内核件名对照谱（§11·CEO 2026-12-16 口谕）
 
 ## 文档同步元信息
 
 - sourceOfTruth: TriCompany/docs/engineering/trilc-trimc-runtime-parity.md
 - syncMode: source-only
-- lastSyncedAt: 2026-08-13
+- lastSyncedAt: 2026-12-16（V1.2 增补 §11）
 
 ## 1. 核心结论
 
@@ -155,3 +155,32 @@ TriLC / TriMC 使用同一 Trees 投影接口：
 - CTO：共享 runtime、双域 adapter、authority、安全与 parity gate。
 - CPO：本地/服务入口体验、错误解释和 profile 默认策略。
 - CAO：公司级协议归属与项目 published-summary 治理。
+
+## 11. CC 内核件名对照谱（V1.2 增补·2026-12-16）
+
+**令源**：CEO 2026-12-16 21:15:57 口谕（BOD 转知令·RDT 落卷）——`@tricompany/agent-core` 的完整类 CC 内核件名谱=**loop / permissions-engine / tools / sub-agent / message-guard / process-supervisor / scheduler / session-history**；**用途：以后用 M 面 claude code 检查 R 面自研实现时，可据此查复刻差距**。沿革：此前查过一次（CC 还原参考面），由此建立「M 面指导 R 面自研进化」的两面共享 runtime 设计（本卷 §1）；本次=在该卷基础上补全件名对照。
+
+### 11.1 码面实勘对照（2026-12-16·`TriCompany/packages/agent-core/src/` 实勘）
+
+| CEO 件名谱 | 码面件名（实勘在盘） | 形态 |
+| --- | --- | --- |
+| loop | `loop.ts` | 顶层件 |
+| permissions-engine | `permissions-engine/`（另顶层 `permissions.ts` 门面件） | 目录 |
+| tools | `tools.ts` | 顶层件 |
+| sub-agent | `sub-agent/` | 目录 |
+| message-guard | `message-guard/` | 目录 |
+| process-supervisor | `process-supervisor/` | 目录 |
+| scheduler | `scheduler/` | 目录 |
+| session-history | `session-history/` | 目录 |
+
+谱外补注（实勘另有）：`contracts/`（合同件目录·§2 旧读数已录）、`index.ts`（导出门面）。包名 `@tricompany/agent-core` v0.1.0（自述 Shared agent-loop core for TriMC and TriLC）。
+
+**与 §2 旧读数的关系**：§2 写「已包含 Agent loop、tool registry、permissions、sub-agent、contracts、process supervisor 和 scheduler」（2026-08-13 读数·七件）——缺 `message-guard` 与 `session-history` 两件名；本次补全后，件名谱以本节八件为准（§2 原文作历史读数不改写）。
+
+### 11.2 复刻参考链（BOD 已勘锚·2026-12-16 RDT 复验在盘）
+
+2026-08-10 从 CC 2.1.88 sourcemap 还原官方源码（`D:/Code/ai/claude-code-2.1.88/`：`extract-sources.js` → `restored-src/`〔src+vendor〕·`source-repo/` 同在）→ 2026-08-12 迁 TriCompany（R7·见 §2）。**还原源码目录仍在=复刻差距对照的原始参考面**。
+
+### 11.3 用法（CEO 令义）
+
+用 M 面 claude code 检查 R 面自研实现时，按本谱八件逐件对 CC 还原源码（`claude-code-2.1.88/restored-src/`）查复刻差距；差距结论回填 §4 差异面表或新立评估卷，不混入本节（本节只作件名对照真源）。
