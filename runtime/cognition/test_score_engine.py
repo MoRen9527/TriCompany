@@ -1611,3 +1611,56 @@ class DpC3ImprovementGateTest(unittest.TestCase):
                 _os.environ["IMPROVE_MIN_RATE"] = old
         self.assertFalse(b["below_threshold"]["below"])   # 0.75≥0.7 env 覆后达线
         self.assertEqual(b["threshold"]["min_rate"], 0.7)
+
+
+class B2RefreshLogSameSourceCoo4(unittest.TestCase):
+    """rc1-B2 白盒增补（coo-4 消读回归案·2026-12-16）：refresh_log.total 与引擎终值同源
+    （rc.1 双账 65.0 vs 89.5 型失真防回归）+acceptance 双面锚（A=引擎过否/B=迁移过否）同步形。"""
+
+    def test_refresh_log_total_same_source_and_acceptance_dual_face(self):
+        import argparse
+        import shutil
+        from runtime.cognition import score_cli
+        d = Path(tempfile.mkdtemp())
+        try:
+            args = argparse.Namespace(run_dir=str(d), run_id="b2-rl-1",
+                                      from_week="2026-W51", to_week="2026-W51")
+            rc, score = score_cli.run_score(args)
+            rl = score.get("refresh_log") or []
+            self.assertTrue(rl, "refresh_log 应有本轮记录（coo-4 刷新清单）")
+            total_cli = (score.get("score") or {}).get("total_score")
+            self.assertEqual(rl[0].get("total"), total_cli,
+                             "refresh_log.total 与引擎终值同源（coo-4 双账防）")
+            self.assertEqual(rl[0].get("action"), "score_compute")
+            acc = score.get("acceptance") or {}
+            self.assertEqual((acc.get("A_face") or {}).get("verdict"), score.get("verdict"),
+                             "A_face=引擎层 verdict 同步")
+            self.assertEqual((acc.get("A_face") or {}).get("total"), total_cli)
+            self.assertIn("B_face", acc, "B_face=迁移过否面在（两面对表不混）")
+            self.assertIn("synchronized", acc)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class B2ConsecutiveNullBalanceCfo6(unittest.TestCase):
+    """rc1-B2 白盒增补（cfo-6 消读回归案·2026-12-16）：连续 null 余额轮数计数
+    （COO 附条 2026-11-21·防长期静默 fail-open·倒序尾窗连续语义）。"""
+
+    def test_consecutive_null_balance_counts_trailing_nulls(self):
+        import shutil
+        from runtime.cognition import score_skill_spawn as sss
+        d = Path(tempfile.mkdtemp())
+        try:
+            log = d / sss._COST_LOG_NAME
+            rows = [
+                {"ts": "2026-12-14T00:00:00Z", "balance_before_cny": 12.5},
+                {"ts": "2026-12-15T00:00:00Z", "balance_before_cny": None},
+                {"ts": "2026-12-16T00:00:00Z", "balance_before_cny": None},
+            ]
+            log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            self.assertEqual(sss._consecutive_null_balance(d), 2, "尾窗连续 null=2")
+            rows.append({"ts": "2026-12-17T00:00:00Z", "balance_before_cny": 9.0})
+            log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            self.assertEqual(sss._consecutive_null_balance(d), 0, "末行非 null=连续窗断归零")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
