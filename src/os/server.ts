@@ -32,7 +32,7 @@ import { BoardStore, resolveBoardPaths } from './board-store.js';
 import { resolveWorkflowConfig, type WorkflowOverrides } from './workflow-config.js';
 import { ipdIntake, ipdAction, ipdStatus, ipdListCases } from './ipd-workflow.js';
 import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-workflow.js';
-import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport } from './fade008-workflow.js';
+import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport, aggregateEscalationsByEntry } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -598,6 +598,17 @@ export function createOsServer(opts: OsServerOptions = {}) {
           const caller = requireCaller(req, res);
           if (!caller) return;
           json(res, 200, { ok: true, charters: listCharters(workflowCfg) });
+          return;
+        }
+        // O3 二扩件③：挂出件护栏聚合读数（按入口件聚合·GET fade008 读数族）
+        if (url === '/v1/fade/008/escalations/by-entry' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          json(res, 200, {
+            ok: true,
+            escalations: aggregateEscalationsByEntry(workflowCfg),
+            threshold: process.env.FADE008_ESCALATION_THRESHOLD ?? null,
+          });
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

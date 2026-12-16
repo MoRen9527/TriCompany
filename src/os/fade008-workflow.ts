@@ -81,6 +81,8 @@ export interface Fade008Charter {
   ipd_stage?: string;               // ipd 类必带
   batch?: string;                   // O3 ② 批次组标识（agile 类推荐·字段级扩展零协议改）
   anchor_depth?: Fade008AnchorDepth; // O3 ③ 锚深三档（缺省随 type 联动·覆=席亲判担责不机械拦）
+  opinion_entry_ref?: string;       // O3 二扩件① 挂出件意见书条目锚（fade001-loop+ipd 挂出件必带·派工单 03435ee27）
+  entry_ref?: string;               // O3 二扩件② 挂出任务书正身入口件引用（挂出件必带·聚合键维度·件③消费）
 }
 
 export interface Fade008Deps {
@@ -208,10 +210,16 @@ export function createCharter(
     return { ok: false, http: 400, error: `charter_source_invalid:${csource.value}` };
   }
   // 步3 一致性① 双向⇔（type='ipd'↔source='ipd-case'）+IPD 源引用必带（回流验门）
-  if ((ctype.value === 'ipd') !== (csource.value === 'ipd-case')) {
+  // v0.4 二扩例外开口（派工单 03435ee27 件①·实现面归 FSD·机械可达性）：fade001-loop+ipd=
+  // 挂出件路径——步3① 前置拦会对本案组拦 mismatch_ipd·例外开形可达性要求此口放行（挂出件
+  // 校验收拢步5 正身·步3① 其余语义零动）
+  if ((ctype.value === 'ipd') !== (csource.value === 'ipd-case')
+    && !(csource.value === 'fade001-loop' && ctype.value === 'ipd')) {
     return { ok: false, http: 400, error: 'charter_type_source_mismatch_ipd' };
   }
-  if (ctype.value === 'ipd') {
+  if (ctype.value === 'ipd' && csource.value !== 'fade001-loop') {
+    // 挂出件路径跳过 IPD 案件引用要求（其锚=opinion_entry_ref 非 IPD 案件引用·规格外交互面
+    // 第二处·毕报如实注）——ipd-case 源 IPD 件回流验门照守零动
     const caseMissing = b.ipd_case_id === undefined || b.ipd_case_id === null
       || (typeof b.ipd_case_id === 'string' && !b.ipd_case_id.trim());
     const stageMissing = b.ipd_stage === undefined || b.ipd_stage === null
@@ -224,12 +232,33 @@ export function createCharter(
   if (csource.value === 'direct' && ctype.value !== 'agile' && ctype.value !== 'minimal') {
     return { ok: false, http: 400, error: 'charter_source_direct_type_invalid' };
   }
-  // 步5（O3 小笔·source 第五枚举 type 纪律·CTO 裁本席定·CPO 会签 2d79cf433）：fade001-loop
-  // 源收紧只 agile（三线分工线线对位——fade-001 进化线=agile 走 fade-008·快速修复条目 minimal
-  // 变体不采：minimal 需求 direct 源本覆盖）·独立第三线不触一致性①②（ipd⇔ipd-case·
-  // direct∈{agile,minimal}——fade001-loop+ipd 由步3①前置拦照守）
-  if (csource.value === 'fade001-loop' && ctype.value !== 'agile') {
-    return { ok: false, http: 400, error: 'charter_source_fade001_loop_type_invalid' };
+  // 挂出件两锚字段（checkText 形照现役族·required=false——挂出件路径由步5 具名码判空拒·
+  // 普通 charter 零校验零破坏照守）
+  const opinionEntryRef = checkText(b.opinion_entry_ref, 'opinion_entry_ref', 200, false);
+  if (!opinionEntryRef.ok) return { ok: false, http: 400, error: opinionEntryRef.error };
+  const entryRef = checkText(b.entry_ref, 'entry_ref', 200, false);
+  if (!entryRef.ok) return { ok: false, http: 400, error: entryRef.error };
+  // ── 步5（v0.4 二扩改形·派工单 03435ee27 件①③分支·CEO 11:15:48 批）──
+  // 分支1 fade001-loop+ipd=挂出件例外开形——必带 opinion_entry_ref（意见书条目锚·string 非空·
+  //   缺=400 charter_escalation_opinion_anchor_required）+entry_ref（挂出任务书正身入口件引用·
+  //   缺=400 charter_entry_ref_required_on_escalation·件②）——通过=放行+ledger 注记
+  //   charter_escalation_exempt 独立事件（注名挂出来源）；
+  // 分支2 fade001-loop+agile=通过（原常态·非挂出场景照守）；
+  // 分支3 fade001-loop+minimal=拒——原码 charter_source_fade001_loop_type_invalid 照用
+  //   （收紧语义维持·minimal 不入挂出枚举）。
+  let escalationExempt = false;
+  if (csource.value === 'fade001-loop') {
+    if (ctype.value === 'ipd') {
+      if (!opinionEntryRef.value) {
+        return { ok: false, http: 400, error: 'charter_escalation_opinion_anchor_required' };
+      }
+      if (!entryRef.value) {
+        return { ok: false, http: 400, error: 'charter_entry_ref_required_on_escalation' };
+      }
+      escalationExempt = true;
+    } else if (ctype.value !== 'agile') {
+      return { ok: false, http: 400, error: 'charter_source_fade001_loop_type_invalid' };
+    }
   }
   // ── O3 ③ anchor_depth 三档（AAT 契约件参数化·默认随 type 联动 ipd→full/agile→batch/minimal→single；
   // 覆=席亲判担责不机械拦·机械只查 depth∈三值违=400 anchor_depth_invalid·AAT-04 照守）──
@@ -307,10 +336,16 @@ export function createCharter(
     ...(ipdCaseId.value ? { ipd_case_id: ipdCaseId.value } : {}),
     ...(ipdStage.value ? { ipd_stage: ipdStage.value } : {}),
     ...(batch.value ? { batch: batch.value } : {}),
+    ...(opinionEntryRef.value ? { opinion_entry_ref: opinionEntryRef.value } : {}),
+    ...(entryRef.value ? { entry_ref: entryRef.value } : {}),
     anchor_depth: anchorDepth,
   };
   saveCharter(cfg, charter);
   ledger(cfg, charterId, { event: 'plan', from: null, to: 'planned', by: caller });
+  // v0.4 二扩件①：挂出件例外开形 ledger 注记（独立事件·注名挂出来源）
+  if (escalationExempt) {
+    ledger(cfg, charterId, { event: 'charter_escalation_exempt', escalation_source: 'fade001-loop', by: caller });
+  }
   return { ok: true, http: 200, charter };
 }
 
@@ -576,6 +611,53 @@ export function appendBatchReport(
 /** 批次回执读面（append-only 逐行 JSON·坏行零抛照 readJsonl 形） */
 export function listBatchReports(cfg: WorkflowConfig, charterId: string): unknown[] {
   return readJsonl(path.join(charterDir(cfg, charterId), 'batch-reports.jsonl'));
+}
+
+// ── O3 二扩件③ 挂出件护栏聚合读数（派工单 03435ee27 件③·CEO 11:15:48 批 v0.4） ──
+// 裁定照守（对表卷 3b190025f+COS v0.4）：batch-reports 字段位不变（不加列）·聚合键=挂出任务书
+// 正身 entry_ref——扫全量 charter 取 {type=ipd·source=fade001-loop·entry_ref 非空} 分组计数。
+// 阈值兜底三律照守：env FADE008_ESCALATION_THRESHOLD 读入·码内默认 2（v0.4 定谳值兜底）
+// 只作缺省·显式配置恒覆盖码内默认·非法 env 值回退默认。
+// 语义定谳（CTO 复核 FREEZE 轻修正①·e406a4760 裁决卷）：threshold=N=触≥N（count>=N 即
+// over·CEO 口谕 v0.4「触≥2」对齐·原 `>` 形 count>2=count≥3 触发差一位已勘正）。
+
+export interface EscalationByEntryRow {
+  entry_ref: string;
+  escalation_count: number;
+  over_threshold: boolean;
+}
+
+/** 阈值读入（env 优先·非法值回退码内默认 2——「码内默认不得覆盖显式配置」照守） */
+export function escalationThreshold(): number {
+  const raw = process.env.FADE008_ESCALATION_THRESHOLD;
+  if (raw !== undefined && raw !== '') {
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+  }
+  return 2;
+}
+
+export function aggregateEscalationsByEntry(cfg: WorkflowConfig): EscalationByEntryRow[] {
+  const threshold = escalationThreshold();
+  const root = path.join(cfg.fade008Root, 'charters');
+  if (!existsSync(root)) return [];
+  let dirs: string[] = [];
+  try { dirs = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; }
+  const counts = new Map<string, number>();
+  for (const dir of dirs) {
+    const file = path.join(root, dir, 'charter.json');
+    if (!existsSync(file)) continue;
+    try {
+      const c = JSON.parse(readFileSync(file, 'utf-8')) as Fade008Charter;
+      if (c.type === 'ipd' && c.source === 'fade001-loop'
+        && typeof c.entry_ref === 'string' && c.entry_ref.trim()) {
+        counts.set(c.entry_ref, (counts.get(c.entry_ref) ?? 0) + 1);
+      }
+    } catch { /* 坏卷跳过照 listCharters 形 */ }
+  }
+  return Array.from(counts.entries())
+    .map(([entry_ref, escalation_count]) => ({ entry_ref, escalation_count, over_threshold: escalation_count >= threshold }))
+    .sort((a, b) => b.escalation_count - a.escalation_count || a.entry_ref.localeCompare(b.entry_ref));
 }
 
 export function listCharters(cfg: WorkflowConfig): Array<Record<string, unknown>> {

@@ -524,10 +524,12 @@ test('FADE008-07：source 第五枚举 fade001-loop（CTO 小笔令 2026-12-16 0
     assert.equal(ok1b.charter.source, 'fade001-loop');
     assert.equal(ok1b.charter.type, 'agile');
     assert.equal(ok1b.charter.anchor_depth, 'batch');   // agile 默认联动照守
-    // 现有校验①照守（零新增拦形·CPO 证）：fade001-loop+type=ipd → 步3①前置拦
+    // v0.4 二扩改形承录（派工单 03435ee27 件①·CTO 放行 11:22）：fade001-loop+type=ipd 不再由
+    // 步3①前置拦——改走挂出件例外开形分支（缺锚=charter_escalation_opinion_anchor_required·
+    // 三分支全谱在 FADE008-08）
     const r2 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-002', type: 'ipd', source: 'fade001-loop' }));
     assert.equal(r2.status, 400);
-    assert.match((await r2.json()).error, /^charter_type_source_mismatch_ipd$/);
+    assert.match((await r2.json()).error, /^charter_escalation_opinion_anchor_required$/);
     // 新拒码独立第三线：fade001-loop+type=minimal → charter_source_fade001_loop_type_invalid
     const r3 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-003', type: 'minimal', source: 'fade001-loop' }));
     assert.equal(r3.status, 400);
@@ -535,6 +537,98 @@ test('FADE008-07：source 第五枚举 fade001-loop（CTO 小笔令 2026-12-16 0
     // 既有四枚举零回归复验：direct+agile 通（FADE008-01 ceo-order+agile 已绿）
     const ok4 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-004', type: 'agile', source: 'direct' }));
     assert.equal(ok4.status, 200, JSON.stringify(await ok4.json()));
+  } finally { await srv.close(); }
+});
+
+test('FADE008-08：O3 二扩三件（挂出件例外三分支+entry_ref 具名码+聚合读数·派工单 03435ee27·CEO 11:15:48 批 v0.4）', async (t) => {
+  const wf = baseWorkflow();
+  const { srv, base, dir } = await makeServer(wf);
+  try {
+    // 分支1 反案①：fade001-loop+ipd 缺 opinion_entry_ref → charter_escalation_opinion_anchor_required
+    const r1 = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-001', type: 'ipd', source: 'fade001-loop',
+      ipd_case_id: 'IPD-X', ipd_stage: 's1',
+    }));
+    assert.equal(r1.status, 400);
+    assert.match((await r1.json()).error, /^charter_escalation_opinion_anchor_required$/);
+    // 分支1 反案②：带 opinion_entry_ref 缺 entry_ref → charter_entry_ref_required_on_escalation
+    const r2 = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-002', type: 'ipd', source: 'fade001-loop',
+      ipd_case_id: 'IPD-X', ipd_stage: 's1', opinion_entry_ref: 'R3-joint-3',
+    }));
+    assert.equal(r2.status, 400);
+    assert.match((await r2.json()).error, /^charter_entry_ref_required_on_escalation$/);
+    // 分支1 正案：两锚齐 → 200+两字段落+ledger charter_escalation_exempt 独立事件
+    const ok1 = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-003', type: 'ipd', source: 'fade001-loop',
+      opinion_entry_ref: 'R3-joint-3', entry_ref: 'rc.1-ignite-20261206T095359Z#R3',
+    }));
+    const ok1b = await ok1.json();
+    assert.equal(ok1.status, 200, JSON.stringify(ok1b));
+    assert.equal(ok1b.charter.opinion_entry_ref, 'R3-joint-3');
+    assert.equal(ok1b.charter.entry_ref, 'rc.1-ignite-20261206T095359Z#R3');
+    assert.equal(ok1b.charter.anchor_depth, 'full');   // ipd 默认联动照守
+    const escLedger = readFileSync(join(wf.fade008Root, 'charters', 'CH-20261216-O3E-003', 'state-ledger.jsonl'), 'utf-8');
+    assert.match(escLedger, /charter_escalation_exempt/);
+    assert.match(escLedger, /fade001-loop/);
+    // 分支2/3 回归：agile 通（FADE008-07 已绿·复验）+minimal 照拒原码（FADE008-07 已绿）
+    // CTO 边界钉案（防例外泛化）：type=ipd+source=direct 仍拒 mismatch_ipd——开口仅 fade001-loop+ipd
+    const rDirect = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-004', type: 'ipd', source: 'direct',
+      ipd_case_id: 'IPD-X', ipd_stage: 's1',
+    }));
+    assert.equal(rDirect.status, 400);
+    assert.match((await rDirect.json()).error, /^charter_type_source_mismatch_ipd$/);
+    const rWeek = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-005', type: 'ipd', source: 'week-review',
+      ipd_case_id: 'IPD-X', ipd_stage: 's1',
+    }));
+    assert.equal(rWeek.status, 400);
+    assert.match((await rWeek.json()).error, /^charter_type_source_mismatch_ipd$/);
+    // 普通 charter 零破坏回归：ipd-case 源不带 opinion_entry_ref/entry_ref 照通（零校验零破坏）
+    const okPlain = await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-006', type: 'ipd', source: 'ipd-case',
+      ipd_case_id: 'IPD-Y', ipd_stage: 's2',
+    }));
+    assert.equal(okPlain.status, 200, JSON.stringify(await okPlain.json()));
+    // 件③ 聚合读数：铸第二件同 entry_ref 挂出件+1 件异 entry_ref → 分组计数
+    await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-007', type: 'ipd', source: 'fade001-loop',
+      opinion_entry_ref: 'R7-joint-7', entry_ref: 'rc.1-ignite-20261206T095359Z#R3',
+    }));
+    await post(`${base}/v1/fade/008/charters`, charterBody({
+      charter_id: 'CH-20261216-O3E-008', type: 'ipd', source: 'fade001-loop',
+      opinion_entry_ref: 'R9-joint-9', entry_ref: 'rc.1-ignite-20261206T095359Z#R9',
+    }));
+    const agg = await get(`${base}/v1/fade/008/escalations/by-entry`);
+    const aggB = await agg.json();
+    assert.equal(agg.status, 200);
+    assert.equal(aggB.ok, true);
+    const rows = aggB.escalations;
+    const r3row = rows.find((x) => x.entry_ref === 'rc.1-ignite-20261206T095359Z#R3');
+    const r9row = rows.find((x) => x.entry_ref === 'rc.1-ignite-20261206T095359Z#R9');
+    assert.ok(r3row && r9row, '两 entry_ref 行应在读数');
+    assert.equal(r3row.escalation_count, 2);
+    // threshold=N=触≥N（CTO FREEZE 轻修正①·CEO 口谕 v0.4「触≥2」对齐）：count 2>=2 → over=true
+    assert.equal(r3row.over_threshold, true);
+    assert.equal(r9row.escalation_count, 1);
+    assert.equal(r9row.over_threshold, false);   // 1>=2=false
+    // 阈值 env 覆案：FADE008_ESCALATION_THRESHOLD=1 → count>=1 全 over（显式配置覆盖码内默认）
+    process.env.FADE008_ESCALATION_THRESHOLD = '1';
+    try {
+      const agg2 = await get(`${base}/v1/fade/008/escalations/by-entry`);
+      const agg2B = await agg2.json();
+      const r3ov = agg2B.escalations.find((x) => x.entry_ref === 'rc.1-ignite-20261206T095359Z#R3');
+      const r9ov = agg2B.escalations.find((x) => x.entry_ref === 'rc.1-ignite-20261206T095359Z#R9');
+      assert.equal(r3ov.over_threshold, true);    // 2>=1
+      assert.equal(r9ov.over_threshold, true);    // 1>=1（threshold=N=触≥N 校准·CTO 修正①）
+      assert.equal(agg2B.threshold, '1');
+    } finally {
+      delete process.env.FADE008_ESCALATION_THRESHOLD;
+    }
+    // env 清后回默认
+    const agg3 = await get(`${base}/v1/fade/008/escalations/by-entry`);
+    assert.equal((await agg3.json()).threshold, null);
   } finally { await srv.close(); }
 });
 
