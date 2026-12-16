@@ -21,7 +21,7 @@
       python transcript-archive.py --live         # 实归档
       python transcript-archive.py --domain trimmc [--live]   # 单域过滤（运维便利）
 """
-import os, glob, json, shutil, sqlite3, subprocess, sys, tempfile, time, datetime, shlex
+import os, glob, json, re, shutil, sqlite3, subprocess, sys, tempfile, time, datetime, shlex
 
 def _utcnow():
     return datetime.datetime.now(datetime.timezone.utc)
@@ -79,6 +79,27 @@ for f in glob.glob(base + "/*/*.jsonl"):
         out.append({"rel": os.path.relpath(f, base), "size": st.st_size, "age_h": round(age, 2)})
 print(json.dumps(out))
 '''
+
+
+def resume_whitelist():
+    """活体 resume id 白名单闸（D-39 径裁补丁 2026-12-17）：抓活体席进程 --resume/-r <id> 清单。
+    命中白名单的 jsonl 一律不归（无论 mtime 多老）——防「闲置档被归→复活断」（CC4 实锚）。
+    获取失败=空集降级（阈值闸独守）+告警行。"""
+    ids = set()
+    try:
+        p = subprocess.run(
+            ['powershell', '-NoProfile', '-Command',
+             'Get-CimInstance Win32_Process | ForEach-Object { $_.CommandLine }'],
+            capture_output=True, timeout=90)
+        if p.returncode == 0:
+            txt = p.stdout.decode('utf-8', 'ignore')
+            for pat in (r'--resume[= ]\s*([0-9a-fA-F][0-9a-fA-F-]{7,60})',
+                        r'(?:^|\s)-r[= ]\s*([0-9a-fA-F][0-9a-fA-F-]{7,60})'):
+                for m in re.finditer(pat, txt):
+                    ids.add(m.group(1).strip().lower())
+    except Exception:
+        pass
+    return ids
 
 
 def match_slug(head: str):
@@ -167,6 +188,8 @@ def two_phase(cands, domain, live, do_archive):
 def run_trimlc(live):
     root = os.path.expanduser('~/.claude/projects')
     now = time.time()
+    wl = resume_whitelist()
+    wl_rows = []
     cands = []
     for f in glob.glob(root + '/*/*.jsonl'):
         try:
@@ -175,6 +198,11 @@ def run_trimlc(live):
             continue
         age = (now - st.st_mtime) / 3600.0
         if age < THRESHOLD_HOURS:
+            continue
+        # 白名单闸（活体 resume id·无论 mtime 多老一律不归）
+        if wl and os.path.basename(f).rsplit('.', 1)[0].lower() in wl:
+            wl_rows.append({'action': 'skipped-resume-whitelist', 'domain': 'trimlc',
+                            'file': os.path.basename(f), 'age_h': round(age, 2)})
             continue
         try:
             with open(f, 'rb') as fh:
@@ -187,11 +215,20 @@ def run_trimlc(live):
                           'size_mb': st.st_size / 1048576.0, 'age_h': age})
     for c in cands:
         c['file'] = c['file']
+    if wl_rows and live:
+        log_rows(wl_rows)
+    if live and not wl:
+        log_rows([{'action': 'resume-whitelist-empty-degraded', 'domain': 'trimlc'}])
 
     def do_archive(entries):
         ok = []
         rows = []
+        wl2 = resume_whitelist()  # 归档前二次抓取（枚举/归档间隙复活防漏·纵深）
         for e in entries:
+            if wl2 and os.path.basename(e['file']).rsplit('.', 1)[0].lower() in wl2:
+                rows.append({'action': 'skipped-resume-whitelist', 'domain': 'trimlc',
+                             'file': e['file'], 'gate': 'pre-move'})
+                continue
             dst_dir = os.path.join(_ASSETS, e['slug'], 'inbox', 'transcripts', 'trimlc')
             os.makedirs(dst_dir, exist_ok=True)
             dst = os.path.join(dst_dir, e['file'])
