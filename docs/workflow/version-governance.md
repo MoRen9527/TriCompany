@@ -101,3 +101,42 @@
 **执行序**：SDE 面（快照→改→`ls-remote` 验→回执）；CAO 面=本表登记+执行后验真对表（改后回执附两式读数）。
 
 —— CAO 修订窗入表（date 现查 2026-12-07T16:25:51+0800·见 commit）
+
+## 九、文档版本族标识制度（2026-12-16 CEO 11:17 令·CAO 归口裁设计·元信息头族标识字段）
+
+**令源**：CEO 口谕 11:15:48（BOD 11:17:25 转）——同族文档应通过元信息头标识（如版本 v0.3）声明归属一族；同族内有已升版的，低版件须检验是否仍有效、是否需升级；制度落成后各席实勘不会错误找到旧文档影响判断；fade 文档维护同步实例亦有规矩可依。
+
+### 9.1 元信息头族标识字段（两字段·扩展现行元信息头）
+
+| 字段 | 载什么 | 例 |
+|---|---|---|
+| `doc_family` | **族键**（去版本号/去日期的基名·kebab-case）·同族关联文档共键 | `agile-shell` |
+| `family_role` | **族内角色三态** | `spec`／`companion`／`superseded` |
+
+**三态定义**：
+- **`spec`**＝族内正身定义件——其 `version` 即族演进版本（v0.1→v0.4 演进线载体）
+- **`companion`**＝配套件（图/表/模板/流程图）——绑 spec 某版本：**必附 `binds_spec_version: vX.Y`**（配套哪一版清清楚楚——如 v0.3 流程图=配 v0.3 定义的图·不是过时旧版）
+- **`superseded`**＝已被取代的旧版件——**必附 `superseded_by: <正身路径>`**（读者一眼知该去找哪件）
+
+### 9.2 同族效力检验流程（spec 升版触发·升级者义务）
+
+spec 升版（如 v0.3→v0.4）commit 时升级者三步：
+1. **族清单扫**：按 `doc_family` 键全量命中（`grep doc_family`·机械可扫）
+2. **逐件判**：companion 绑旧 spec 版→三选一（**随升**：binds_spec_version 更新／**确仍配**：检验后确与新 spec 兼容·注记／**标 superseded**：不再适用·superseded_by 指新正身）；低版 spec 副本→标 superseded
+3. **检验结论入升版 commit**（或伴生检验清单件落同树）——漏检=升版不完整
+
+**效力判读口诀**：找文档先看 `family_role`——spec=正身按 version 取最新；companion=配套看 binds_spec_version 是否还配现役 spec；superseded=别用·按 superseded_by 转正身。
+
+### 9.3 现势实例套用（agile-shell 族·首用示范）
+
+- `agile-shell-def-v0.1-20261216.md`＝**spec**（v0.1 卷内含演进段·v0.4 升版候批中）
+- `agile-shell-flowchart-v0.3-20261216.md`＝**companion**（binds_spec_version=v0.3·树卷留底图·非程序面正身——本卷首用勘定：它是配套件非过时件·文件名看不出来正是本制度要解的模糊点）
+- 升版动作（v0.4 批后）触发 9.2 检验：flowchart companion 判「随升 or 确仍配」·结论入升版 commit。
+
+### 9.4 fade 化路径（文档维护同步实例）
+
+族键机械扫→同族清单→companion binds_spec_version 对比现役 spec version→**绑定旧版清单自动出**→报升级者。anchors 工具族可扩 `family_check`（候 CTO 面评估·不催）。
+
+**生效**：即日（新文档落族标识；存量文档随触及窗补标·不回改历史卷）。本节=version-governance 真源扩展·元信息头规范（metadata-header-semantics.md）随窗同步引用。
+
+—— CAO 裁设计入册（date 现查见 commit·CEO 11:17 令 COS 转达·产出后 COS 面同步知会 BOD）
