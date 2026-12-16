@@ -6,7 +6,7 @@
   trimlc  本机 CC 宿主(~/.claude/projects)      jsonl   本地 move·两段通知
   trirlc  本机 8711 自研 face(.trirlc-v2/v2.db)  sqlite  在线快照 retain7·非破坏豁免通知
   trimmc  sg /home/fleet/.claude/projects       jsonl   ssh 取回 tar 流·两段通知
-  trirmc  河源同上(-J sg 绕行照守)               jsonl   同上·低频单连接
+  trirmc  河源同上(直连·2026-12-16 实勘删-J 绕行)      jsonl   同上·低频单连接
 
 两段式（CEO 22:08「归档前先让席位通知 COS 收口」）：
   run N   = notice：候档件写 pending-archive.jsonl（通知 COS/席·不归档）
@@ -61,7 +61,7 @@ REMOTE = {
                         'M-SG-47.245.122.61'],
                'base': '/home/fleet/.claude/projects'},
     'trirmc': {'argv': ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=30',
-                        '-J', 'root@M-SG-47.245.122.61', 'root@R-HY-8.155.54.79'],
+                        'R-HY-8.155.54.79'],
                'base': '/home/fleet/.claude/projects'},
 }
 

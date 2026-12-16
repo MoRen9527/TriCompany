@@ -91,7 +91,7 @@ foreach ($d in $daemonTargets) {
   $ok = $false
   try {
     if ($d.remote) {
-      $out = & ssh -o ConnectTimeout=8 -J sg-ecs-server $d.remote "curl -s -m 5 http://127.0.0.1:$($d.port)/healthz" 2>$null | Out-String
+      $out = & ssh -o ConnectTimeout=8 $d.remote "curl -s -m 5 http://127.0.0.1:$($d.port)/healthz" 2>$null | Out-String
     } else {
       $out = & curl.exe -s -m 5 ("http://127.0.0.1:{0}/healthz" -f $d.port) 2>$null | Out-String
     }
@@ -137,7 +137,7 @@ try {
 
 # ---------- LP-04 cost threshold (DS balance API direct, server-side key, zero value exfil) ----------
 try {
-  $balJson = & ssh -o ConnectTimeout=15 -J sg-ecs-server R-HY-8.155.54.79 'K=$(grep -oP "sk-[A-Za-z0-9]+" /home/fleet/.dsh/.credentials.yaml 2>/dev/null | head -1); curl -s -m 10 -H "Authorization: Bearer $K" https://api.deepseek.com/user/balance' 2>$null | Out-String
+  $balJson = & ssh -o ConnectTimeout=15 R-HY-8.155.54.79 'K=$(grep -oP "sk-[A-Za-z0-9]+" /home/fleet/.dsh/.credentials.yaml 2>/dev/null | head -1); curl -s -m 10 -H "Authorization: Bearer $K" https://api.deepseek.com/user/balance' 2>$null | Out-String
   $balCny = $null
   $m = [regex]::Match($balJson, '"balance_cny"\s*:\s*"?([\d.]+)')
   if ($m.Success) { $balCny = [double]$m.Groups[1].Value }

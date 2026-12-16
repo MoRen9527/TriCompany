@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'SilentlyContinue'
 
 function Get-AgentRegistry {
-  $out = & ssh -o ConnectTimeout=10 -J sg-ecs-server R-HY-8.155.54.79 "bash /home/fleet/.fade/os-probes/hy-agents.sh" 2>$null | Out-String
+  $out = & ssh -o ConnectTimeout=10 R-HY-8.155.54.79 "bash /home/fleet/.fade/os-probes/hy-agents.sh" 2>$null | Out-String
   if (-not ($out -match '"agents"')) { return $null }
   return $out
 }
