@@ -1886,6 +1886,27 @@ TriRLC 与中央面的连接（实例形态=TRIMC_BASE_URL 注入）系**运行�
 
 批准记录：CEO 令原句（BOD 3382n268 转录·「观察窗满入册」）→COS 23:28 转（五条今晚实证补强并）→CAO 铸条（date 现查 2026-12-06T23:29:03+08）即生效（D-52 先例形·CEO 直令直铸）。
 
+### D-104 席闲知识沉淀制——席闲整理 inbox 入 wiki·CHO 轮值督导·llm-wiki 形三判据（2026-12-16，CEO 22:08 口谕立制·BOD 转令·CAO 铸条即生效）
+
+**价值定位（CEO 口谕原意照录）**：员工提升对项目和公司理解 + 工作能力提升的知识沉淀。
+
+**三款正文**：
+
+1. **触发与范围**：席位闲时（无在途任务/无候办动作）整理**自己 inbox**（transcript 归档件+个人工作面原始资料）入**自己的 wiki**（`TriCompany-host-assets/knowledge/employees/<席>/wiki/`·与 inbox 平级）——只整理本席面·不跨席（跨席资料=指针引用非搬移）。
+2. **CHO 派工督导面**：闲席轮值整理由 CHO 派工与督导（节奏/优先席 CHO 定）·产出=wiki 增量（页面数/主题覆盖）随 CHO 面报——CAO 面=本条制度化与形态规范 owner·不代 CHO 派工。
+3. **llm-wiki 形三判据（可被 LLM 检索消费）**：
+   - **结构化 md**：一文一主题·frontmatter 齐（照 wiki/page-template.md 现行形：pageId/title/topicTags/pageStatus/updatedAt/sourceRefs）
+   - **索引在位**：wiki/README.md 目录+一句话导览·page-specs.json 页规格真源照役
+   - **指针正形**：引用事实指真源路径（sourceRefs）·禁复制全文入 wiki（wiki=整理面非存档面——原始资料留 inbox/树卷·wiki 出摘要+判读+指针）
+
+**整理正形四问（每页自检）**：这页主题是什么（title 一句）？哪些事实已确认（与推想分列）？真源在哪（sourceRefs 可点开）？对工作有什么用（消费场景一句）——四问不齐=未成页·留 inbox。
+
+**与既有面关系**：wiki 形态底座已役（README/page-specs.json/page-template.md 先例形）——本条立「席闲时该做+做到什么形」·不重造底座；学习腿四区（inbox/wiki/workbench/audit）分工照旧。
+
+**号位注**：D-104=现役 D-103 顺延·零跳号。
+
+批准记录：CEO 2026-12-16 22:08 口谕立制（BOD 22:11 转令「CAO 把这个写进制度」）→CAO 铸条（date 现查 2026-12-16T22:11:47+08）即生效（D-52/D-103 先例形·CEO 直令直铸）·CHO 转知随回执。
+
 ## 维护规则
 
 - 新纪律事故复盘后追加（格式：D-XX + 日期 + 根因一句 + 行为规则）
