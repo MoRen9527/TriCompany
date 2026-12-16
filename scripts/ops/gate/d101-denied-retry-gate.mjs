@@ -662,7 +662,7 @@ export function seatLabel(cwd) {
 // 切拦判据：观察窗命中≥3 且误命中=0 或满 72h 先到先裁（CTO 读数裁形·毕报样本入判）。
 
 const JUNCTION_RECURSIVE_RE = /\brm\s+(?=[^|;&]*\s-[a-z]*r)|\brm\s+-[a-z]*r[a-z]*\b|--recursive\b|\bremove-item\b[^|;&]*-recurse|\brmdir\s+\/s\b|\bdel\s+\/[srf]\b|\brimraf\b|shutil\.rmtree|\bfs\.rm(?:Sync)?\s*\([^)]*recursive|\bfs\.rmdir(?:Sync)?\b|\[system\.io\.(directory|file)\]::delete/i;
-const JUNCTION_HIGH_TARGET_RE = /node_modules|\/@[a-z0-9._-]+\/|(^|\/)(trimetaverse|tricompany|trirlc|tripilot|tricode|trimmc|trmlc|trrmc)(\/|$)/i;
+const JUNCTION_HIGH_TARGET_RE = /node_modules|\/@[a-z0-9._-]+\/|(^|\/)(trimetaverse|tricompany|trirlc|tripilot|tricode|trimmc|trimlc|trirmc)(\/|$)/i;
 
 export function junctionObserve(envelopeText, { logDir, seat, sid } = {}) {
   const out = { hit: false, logged: false, whitelisted: false, reason: null };
