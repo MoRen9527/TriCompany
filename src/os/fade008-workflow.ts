@@ -22,8 +22,10 @@ export const FOUR_FACE_MATRIX = ['M-service', 'M-local', 'R-service', 'R-local']
 // O3 ① 三类任务书 type 值域（CTO 定形 7c61eb663·CPO 定义卷 8955a0f1a §六五项移交）
 export const CHARTER_TYPES = ['ipd', 'agile', 'minimal'] as const;
 export type Fade008CharterType = (typeof CHARTER_TYPES)[number];
-// O3 ① source 四枚举（现役自由文本字段收紧·存量 legacy 不回溯）
-export const CHARTER_SOURCES = ['ipd-case', 'week-review', 'ceo-order', 'direct'] as const;
+// O3 ① source 四枚举（现役自由文本字段收紧·存量 legacy 不回溯）——小笔扩第五枚举
+// 'fade001-loop'（CTO 施工令 2026-12-16 07:53·CPO 回签 CONFIRM 会签锚 2d79cf433·勘正卷
+// adb36aff7 §六：语义正交贴切「进化 loop 产物转形」·映射既有任一枚举=扭曲）
+export const CHARTER_SOURCES = ['ipd-case', 'week-review', 'ceo-order', 'direct', 'fade001-loop'] as const;
 export type Fade008CharterSource = (typeof CHARTER_SOURCES)[number];
 // O3 ③ AAT 锚深三档（参数化照 AAT 契约件·零新契约件·AAT-04 锚深浅留席照守）
 export const ANCHOR_DEPTHS = ['full', 'batch', 'single'] as const;
@@ -221,6 +223,13 @@ export function createCharter(
   // 步4 一致性② direct 直派件冒充 ipd=入口纪律机械拦（R-g 照守）
   if (csource.value === 'direct' && ctype.value !== 'agile' && ctype.value !== 'minimal') {
     return { ok: false, http: 400, error: 'charter_source_direct_type_invalid' };
+  }
+  // 步5（O3 小笔·source 第五枚举 type 纪律·CTO 裁本席定·CPO 会签 2d79cf433）：fade001-loop
+  // 源收紧只 agile（三线分工线线对位——fade-001 进化线=agile 走 fade-008·快速修复条目 minimal
+  // 变体不采：minimal 需求 direct 源本覆盖）·独立第三线不触一致性①②（ipd⇔ipd-case·
+  // direct∈{agile,minimal}——fade001-loop+ipd 由步3①前置拦照守）
+  if (csource.value === 'fade001-loop' && ctype.value !== 'agile') {
+    return { ok: false, http: 400, error: 'charter_source_fade001_loop_type_invalid' };
   }
   // ── O3 ③ anchor_depth 三档（AAT 契约件参数化·默认随 type 联动 ipd→full/agile→batch/minimal→single；
   // 覆=席亲判担责不机械拦·机械只查 depth∈三值违=400 anchor_depth_invalid·AAT-04 照守）──

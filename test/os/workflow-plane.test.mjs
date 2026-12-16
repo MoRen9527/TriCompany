@@ -513,6 +513,31 @@ test('FADE008-05：O3 ④ legacy 无 type 读面标注形（存量零回溯·GET
   } finally { await srv.close(); }
 });
 
+test('FADE008-07：source 第五枚举 fade001-loop（CTO 小笔令 2026-12-16 07:53·CPO 回签 CONFIRM 锚 2d79cf433）', async () => {
+  const wf = baseWorkflow();
+  const { srv, base } = await makeServer(wf);
+  try {
+    // 铸造通案：fade001-loop+type=agile（三线分工·fade-001 进化线走 fade-008 agile 承接）
+    const ok1 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-001', type: 'agile', source: 'fade001-loop' }));
+    const ok1b = await ok1.json();
+    assert.equal(ok1.status, 200, JSON.stringify(ok1b));
+    assert.equal(ok1b.charter.source, 'fade001-loop');
+    assert.equal(ok1b.charter.type, 'agile');
+    assert.equal(ok1b.charter.anchor_depth, 'batch');   // agile 默认联动照守
+    // 现有校验①照守（零新增拦形·CPO 证）：fade001-loop+type=ipd → 步3①前置拦
+    const r2 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-002', type: 'ipd', source: 'fade001-loop' }));
+    assert.equal(r2.status, 400);
+    assert.match((await r2.json()).error, /^charter_type_source_mismatch_ipd$/);
+    // 新拒码独立第三线：fade001-loop+type=minimal → charter_source_fade001_loop_type_invalid
+    const r3 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-003', type: 'minimal', source: 'fade001-loop' }));
+    assert.equal(r3.status, 400);
+    assert.match((await r3.json()).error, /^charter_source_fade001_loop_type_invalid$/);
+    // 既有四枚举零回归复验：direct+agile 通（FADE008-01 ceo-order+agile 已绿）
+    const ok4 = await post(`${base}/v1/fade/008/charters`, charterBody({ charter_id: 'CH-20261216-O3L-004', type: 'agile', source: 'direct' }));
+    assert.equal(ok4.status, 200, JSON.stringify(await ok4.json()));
+  } finally { await srv.close(); }
+});
+
 test('FADE008-02：参数/状态负路径 + 跨域供料单 + 契约缺拒', async () => {
   const wf = baseWorkflow();
   const { srv, base } = await makeServer(wf);
