@@ -1009,6 +1009,26 @@ def _c1_pre_write_gates(run_dir: Path, sheet: dict) -> list[str]:
         if bool(_cc.get("present")) != (_cc.get("receipt_ref") is not None):
             reasons.append(f"p4_handoff_inconsistent:present={_cc.get('present')!r}"
                            f" receipt_ref={_cc.get('receipt_ref')!r}（P4 断言 3 present==receipt_ref 非空）")
+        # cho-10 false-pass 阻断（rc1-B1 n3·映射表语义落形）：三绑缺绑=不得绿——P1② 防硬写假绿
+        # 之外的正向缺绑红面（round_count/charter_ref/runid_origin 任一缺=红·照 all_bound 同域）
+        _unbound = [k for k in ("round_count", "charter_ref", "runid_origin") if sheet.get(k) is None]
+        if _unbound:
+            reasons.append(f"three_bindings_unbound:missing={_unbound}（cho-10 三绑缺绑阻断）")
+        # cao-6 时点倒挂判读（rc1-B1 n3·CEO v0.4 勘正链）：close 侧签发时点早于上游批时点=
+        # 倒挂红（D-47 现查形·signed_at 跨源 ISO 对表·源缺席=不判照三绑 gates 族形）
+        try:
+            _rul6 = run_dir / "ceo-ruling.json"
+            _cs6 = (sheet.get("close_signing") or {}).get("signed_at") if isinstance(sheet.get("close_signing"), dict) else None
+            if _rul6.is_file() and _cs6:
+                _rs6 = _json.loads(_rul6.read_text(encoding="utf-8")).get("signed_at")
+                if _rs6:
+                    import datetime as _dtb6
+                    _cdt6 = _dtb6.datetime.fromisoformat(str(_cs6).replace("Z", "+00:00"))
+                    _rdt6 = _dtb6.datetime.fromisoformat(str(_rs6).replace("Z", "+00:00"))
+                    if _cdt6 < _rdt6:
+                        reasons.append(f"cao6_signed_at_backwards:close={_cs6}<ruling={_rs6}（cao-6 时点倒挂）")
+        except Exception:  # noqa: BLE001
+            pass
         _evh = sheet.get("evidence_hashes") or {}
         _bad_ev = [k for k, v in _evh.items()
                    if not (isinstance(v, dict) and str(v.get("evidence_ref") or "").strip()
