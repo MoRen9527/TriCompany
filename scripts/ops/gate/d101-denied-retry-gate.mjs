@@ -652,6 +652,54 @@ export function seatLabel(cwd) {
   return { seat: seatFromCwd(cwd), src: 'cwd' };
 }
 
+// ---------- TD-026 层② junction 观察段（独立平行段·CEO 2026-12-16 19:23:22 批·CTO 派工 37132d3ab+勘正 ccf14ecd3）----------
+// log-only 形（第一步·零行为变更）：递归删除动作（D-101 v1.6 删除族递归 flag 复用）+目标高危特征
+// （node_modules 段/@scope 链接形路径/仓根直接删除形）命中→gate-d101.log 落（D-46 掩码前置：目标与
+// 命令文本只记 sha12 投影零原印）+零拦零拒（decision/退出码零变更）。
+// 独立 env 开关（CTO 边界钉：独立于既有 --mode observe|enforce 语义·防牵动·既有段零动）：
+//   GATE_JUNCTION_LOG_ONLY（默认 1=log-only·显式 0=切拦形候第二次在役变更——本版拦形未实现·置 0 仍 log-only+stderr 注）
+//   GATE_JUNCTION_ALLOWLIST（路径前缀分号分隔·命中=零日志零拦·默认空·显式配置优先·兜底三律照守）
+// 切拦判据：观察窗命中≥3 且误命中=0 或满 72h 先到先裁（CTO 读数裁形·毕报样本入判）。
+
+const JUNCTION_RECURSIVE_RE = /\brm\s+(?=[^|;&]*\s-[a-z]*r)|\brm\s+-[a-z]*r[a-z]*\b|--recursive\b|\bremove-item\b[^|;&]*-recurse|\brmdir\s+\/s\b|\bdel\s+\/[srf]\b|\brimraf\b|shutil\.rmtree|\bfs\.rm(?:Sync)?\s*\([^)]*recursive|\bfs\.rmdir(?:Sync)?\b|\[system\.io\.(directory|file)\]::delete/i;
+const JUNCTION_HIGH_TARGET_RE = /node_modules|\/@[a-z0-9._-]+\/|(^|\/)(trimetaverse|tricompany|trirlc|tripilot|tricode|trimmc|trmlc|trrmc)(\/|$)/i;
+
+export function junctionObserve(envelopeText, { logDir, seat, sid } = {}) {
+  const out = { hit: false, logged: false, whitelisted: false, reason: null };
+  try {
+    if (process.env.GATE_JUNCTION_LOG_ONLY === '0') {
+      out.reason = 'switch-0-but-enforce-not-implemented（第二步拦形候第二次在役变更·现仍 log-only）';
+    }
+    const allow = (process.env.GATE_JUNCTION_ALLOWLIST || '')
+      .split(';').map((s) => s.trim().replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()).filter(Boolean);
+    let env = null;
+    try { env = JSON.parse(envelopeText || '{}') || {}; } catch { return out; }
+    const cur = extractCurrent(env);
+    if (!cur.destructive || !cur.raw) return out;
+    const recursive = JUNCTION_RECURSIVE_RE.test(cur.raw);
+    if (!recursive) return out;
+    const normT = cur.targets.map((t) => String(t).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase());
+    const high = normT.some((t) => JUNCTION_HIGH_TARGET_RE.test(t))
+      || (/node_modules|@[a-z0-9._-]+\//i.test(cur.raw) && normT.length === 0);   // 目标解析不出+命令文本高危特征=保守观察形
+    if (!high) return out;
+    out.hit = true;
+    out.whitelisted = normT.length > 0 && normT.every((t) => allow.some((pfx) => t === pfx || t.startsWith(pfx + '/') || t.startsWith(pfx)));
+    if (out.whitelisted) return out;
+    if (!logDir) return out;
+    mkdirSync(logDir, { recursive: true });
+    appendFileSync(join(logDir, 'gate-d101.log'), JSON.stringify({
+      ts: new Date().toISOString(), gate: 'd101-junction', form: 'log-only',
+      seat: seat || null, seat_src: null, session_sha8: sid ? sha12(sid) : null,
+      tool: cur.tool, recursive: true, n_targets: cur.targets.length, unresolved: !!cur.unresolved,
+      targets_sha12: cur.targets.slice(0, 4).map((t) => sha12(t)),   // D-46 掩码前置：目标零原印
+      cmd_sha12: sha12(cur.raw),                                     // 命令文本零原印（含密值面不落）
+    }) + '\n', 'utf8');
+    out.logged = true;
+    console.error('[d101-gate TD-026 junction 观察段 log-only 命中——已落日志·零拦放行（观察窗·CTO 派工 37132d3ab）]');
+  } catch { /* junction 观察段零阻断（观察面故障不挡工具面·照闸失效姿态） */ }
+  return out;
+}
+
 export function run(envelopeText, { mode = DEFAULT_MODE, logDir, noLog = false, now = Date.now(), stateIO = true, caps = {} } = {}) {
   let envelope = null;
   try { envelope = JSON.parse(envelopeText); } catch { return { decision: 'PASS', reason: 'bad-envelope' }; }
@@ -900,6 +948,9 @@ if (isMain) {
     console.error(`[d101-gate] 闸自身异常——放行+留痕·请报 CTO：${e && e.message}`);
     process.exit(1);
   }
+  // TD-026 junction 观察段（独立平行段·decision/退出码零变更·CTO 边界钉：既有 --mode 语义零动）
+  junctionObserve(text, { logDir, seat: sl.seat, sid });
+
   if (!args.includes('--no-log') && r.decision !== 'PASS') {
     try {
       mkdirSync(logDir, { recursive: true });
