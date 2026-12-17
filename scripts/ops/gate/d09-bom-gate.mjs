@@ -12,7 +12,7 @@
 // 失效姿态：闸自身异常=fail-open+stderr 留痕（纪律闸非权限闸·故障不停摆全席工具面）
 // —— CTO 小狄 2026-12-18（D-110 A 档先批·批 2 第一件）
 
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
@@ -20,7 +20,7 @@ const DEFAULT_MODE = 'observe';
 
 function readStdin() {
   try {
-    return require('node:fs').readFileSync(0, 'utf8');
+    return readFileSync(0, 'utf8');
   } catch { return ''; }
 }
 
