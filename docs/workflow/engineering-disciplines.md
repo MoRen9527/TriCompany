@@ -1982,6 +1982,16 @@ TriRLC 与中央面的连接（实例形态=TRIMC_BASE_URL 注入）系**运行�
 
 **批准记录**：CEO 2026-12-18 01:36:43 令①修 B 批（BOD 转达·台账 17:37 行）→CAO 铸条（date 现查 2026-12-18T01:37:29+08）即生效·号位 D-110 顺延零跳号。
 
+### D-112 FADE 实例 skill 一律落 TriSkill 仓统一管理制（2026-12-18，CEO 01:43:00 批「D-112，批」独立条款形·CAO 铸条即生效）
+
+**条文**：FADE 实例配套 skill **一律落 TriSkill 仓**（`/d/Code/ai/TriSkill`·skills/engineering/ 类目·与 tri-fade011 族/tri-weekly-shift 同仓同规）——**禁散落四仓 .claude/skills 面或他处**；新 FADE 实例立法时配套 skill 同步 TriSkill 落位（实例立法与 skill 落位同窗）。
+
+**存量实锚（盘点卷 065bfc6a9 零迁移实证）**：tri-fade011 族三件＋tri-weekly-shift（FADE-001/012 配套）已合规在仓；FADE-002/003/004/006/008/009/010/PERF-001 零独立 skill 面（规范/机制/脚本面·无需迁）；四仓 .claude/skills 面零 FADE 系件——存量合规·零迁移动作。
+
+**边界注记**：anchors 工具族（TriRMC runtime/cognition 脚本面）＝**脚本工具非 skill 形**——不属本条域（CTO 工具面·D-110 工具面①已载）；skill 检索消费面（tri-d-lookup）＝D-110 skill 速查层同源在仓 ✓。
+
+**批准记录**：CEO 2026-12-18 01:43:00 批「D-112，批」（独立条款形·CAO 选定项照批·案源=01:36:43 归仓令+01:15:07 TriSkill 追加令）→CAO 铸条（date 现查 2026-12-18T01:43:35+08）即生效·号位 D-111 顺延零跳号。
+
 ## 维护规则
 
 - 新纪律事故复盘后追加（格式：D-XX + 日期 + 根因一句 + 行为规则）
