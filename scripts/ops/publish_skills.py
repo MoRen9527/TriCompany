@@ -9,7 +9,8 @@
 CHO 协同: 发布拷贝纪律面归 CHO 发布拷贝域——本脚本=技术段实现；刷新=幂等重跑
   （derived identical 零写·照 publish-board-single.py 先例）
 幂等: 逐文件字节比对——相同=identical 零写；不同/缺=拷；宿主多出源侧没有的挑选 skill
-  目录=stale 报告（不删·删除面候 CHO 关口）
+  目录=stale 报告（不删·删除面=CHO 关口判据四条：源侧退役锚/管线报告具名/零消费断言/
+  删除笔附两锚·四缺一不删——会签件 cho-dem046-t2a-cosign-20261218.md@b0a57ebce）
 回滚锚: 删 TriMetaverse/.claude/skills/<name> 目录即净（零现役链侵入）
 """
 import argparse
