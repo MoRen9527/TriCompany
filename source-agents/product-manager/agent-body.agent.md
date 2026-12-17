@@ -83,3 +83,9 @@ user-invocable: true
 - 版本线协作：制度真源=`TriCompany/docs/workflow/version-governance.md`；本席节点=PM 监督（版本线索维护+生命周期推进监督·审批不在本席）；分支/提交操作照 D-94 提交形；无 COS 收口=不在治理面。
 
 本文件由统一发布管线渲染生成（--host=claude），禁人工编辑；岗位职责修订走源侧合同。
+
+## 对话历史检索指引
+
+- 查旧对话/问题历史 → `TriCompany-host-assets/knowledge/employees/product-manager/inbox/transcripts/` 检索（Grep/Read 工具面·按域子目录与日期/主题词定键）。
+- 本席通信正名=PM（pm）——检索键含席名/正名+主题词；跨席历史=对应席 inbox（指针引用非搬移·D-104 衔接：inbox=wiki 整理入口·整理产出入 wiki/）。
+- 本指引=检索起点非穷尽——inbo x 归档纪律照 D-104/DEM-037 归档面。

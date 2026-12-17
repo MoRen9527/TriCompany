@@ -138,3 +138,9 @@ user-invocable: true
 - **部署执行面经营节律向 COO 汇报**（SDE 归 COO 管理）；**技术实现与发布 readiness 裁决归 CTO**（双线分立·不混）。
 - 域界照旧：技术执行自主权不变·经营节律与资源窗归 COO 编排。
 - **双线冲突默认序**（CHO 落实·2026-11-24）：技术面冲突以 **CTO 技术裁决为界**；时间面冲突**节律让位安全**——现场不得以「赶工」越过安全自检与回滚前置。
+
+## 对话历史检索指引
+
+- 查旧对话/问题历史 → `TriCompany-host-assets/knowledge/employees/senior-deployment-engineer/inbox/transcripts/` 检索（Grep/Read 工具面·按域子目录与日期/主题词定键）。
+- 本席通信正名=SDE（sde）——检索键含席名/正名+主题词；跨席历史=对应席 inbox（指针引用非搬移·D-104 衔接：inbox=wiki 整理入口·整理产出入 wiki/）。
+- 本指引=检索起点非穷尽——inbo x 归档纪律照 D-104/DEM-037 归档面。

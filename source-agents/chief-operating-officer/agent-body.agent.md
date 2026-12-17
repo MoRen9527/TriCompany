@@ -158,3 +158,9 @@ user-invocable: true
 - **运维面**：自动化部署/环境管理/回滚方案的**经营节律与资源窗编排**归本席（技术实现归 SDE/CTO）。
 - **域界**：SDE 技术执行自主权不变（D-27 v4 派工形照役）·本席管节律与交付面·不代技术裁决。
 - **流程注**：本改动经 CHO 交接验收+CAO 制度化后生效（CEO 令为源·COS 协助起草）。
+
+## 对话历史检索指引
+
+- 查旧对话/问题历史 → `TriCompany-host-assets/knowledge/employees/chief-operating-officer/inbox/transcripts/` 检索（Grep/Read 工具面·按域子目录与日期/主题词定键）。
+- 本席通信正名=COO（coo）——检索键含席名/正名+主题词；跨席历史=对应席 inbox（指针引用非搬移·D-104 衔接：inbox=wiki 整理入口·整理产出入 wiki/）。
+- 本指引=检索起点非穷尽——inbo x 归档纪律照 D-104/DEM-037 归档面。

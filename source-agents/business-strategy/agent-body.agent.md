@@ -85,3 +85,9 @@ user-invocable: true
 
 ### 缺口
 - 目前仍未知或未确认的内容。
+
+## 对话历史检索指引
+
+- 查旧对话/问题历史 → `TriCompany-host-assets/knowledge/employees/business-strategy/inbox/transcripts/` 检索（Grep/Read 工具面·按域子目录与日期/主题词定键）。
+- 本席通信正名=BS（bs）——检索键含席名/正名+主题词；跨席历史=对应席 inbox（指针引用非搬移·D-104 衔接：inbox=wiki 整理入口·整理产出入 wiki/）。
+- 本指引=检索起点非穷尽——inbo x 归档纪律照 D-104/DEM-037 归档面。
