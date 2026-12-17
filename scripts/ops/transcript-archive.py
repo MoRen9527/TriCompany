@@ -21,7 +21,7 @@
       python transcript-archive.py --live         # 实归档
       python transcript-archive.py --domain trimmc [--live]   # 单域过滤（运维便利）
 """
-import os, glob, json, re, shutil, sqlite3, subprocess, sys, tempfile, time, datetime, shlex
+import os, glob, json, re, hashlib, shutil, sqlite3, subprocess, sys, tempfile, time, datetime, shlex
 
 def _utcnow():
     return datetime.datetime.now(datetime.timezone.utc)
@@ -100,6 +100,140 @@ def resume_whitelist():
     except Exception:
         pass
     return ids
+
+
+# ---------- DEM-037 W2：席位会话注册表（append-only 流水+一行一会话 manifest 视图·双写） ----------
+REGISTRY = os.path.join(LOG_DIR, 'session-registry.jsonl')
+MANIFEST = os.path.join(LOG_DIR, 'session-manifest.jsonl')
+
+
+def _now_iso():
+    return _utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _iso_week():
+    y, w, _ = _utcnow().isocalendar()
+    return '%d-W%02d' % (y, w)
+
+
+def registry_append(rows):
+    if not rows:
+        return
+    os.makedirs(LOG_DIR, exist_ok=True)
+    with open(REGISTRY, 'a', encoding='utf-8') as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+
+
+def file_meta(path):
+    lines = 0
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            lines += chunk.count(b'\n')
+            h.update(chunk)
+    return lines, h.hexdigest()
+
+
+def scan_archived():
+    """③已搬集：四域 inbox/transcripts/<domain>/ 下全部已归档会话（活体扫描为源）。
+    路径形=<employees>/<seat>/inbox/transcripts/<domain>/<uuid>.jsonl——seat=parts[-5]。"""
+    out = {}
+    for p in glob.glob(os.path.join(_ASSETS, '*', 'inbox', 'transcripts', '*', '*.jsonl')):
+        parts = p.split(os.sep)
+        out[os.path.basename(p)[:-6]] = {'seat': parts[-5], 'domain': parts[-2], 'path': p}
+    return out
+
+
+def scan_live():
+    """①活体扫描集：本机 projects 下席位会话（正名行映射·席外计数不注册）。"""
+    root = os.path.expanduser('~/.claude/projects')
+    out = {}
+    unmapped = 0
+    for f in glob.glob(root + '/*/*.jsonl'):
+        sid = os.path.basename(f)[:-6]
+        try:
+            with open(f, 'rb') as fh:
+                head = fh.read(WINDOW).decode('utf-8', 'ignore')
+        except OSError:
+            continue
+        slug = match_slug(head)
+        if slug:
+            out[sid] = {'seat': slug, 'domain': 'trimlc', 'path': f}
+        else:
+            unmapped += 1
+    return out, unmapped
+
+
+def reconcile(live_mode=False):
+    """三方对表（DEM-037 W3）：①活体扫描集 ②注册表集 ③已搬集——差集补登记+告警。
+    ①−②/③−② =补登记（机械生成·活体为源注册表为账两手）；②−③ archived 缺档=损告警；
+    live∩archived 重叠=复活/复制异常告警。"""
+    arch = scan_archived()
+    live, unmapped = scan_live()
+    reg = {}
+    if os.path.exists(REGISTRY):
+        with open(REGISTRY, encoding='utf-8') as f:
+            for l in f:
+                try:
+                    r = json.loads(l)
+                    reg[r['sessionId']] = r
+                except Exception:
+                    pass
+    rows_add = []
+    for sid, a in arch.items():  # ③−②/账旧补档/seat 失配校正（append-only 校正行·视图取最新）
+        r = reg.get(sid)
+        if (not r) or r.get('status') != 'archived' or r.get('seat') != a['seat']:
+            try:
+                ln, sha = file_meta(a['path'])
+            except OSError:
+                continue
+            rows_add.append({'sessionId': sid, 'seat': a['seat'], 'domain': a['domain'],
+                             'week': _iso_week(), 'archived_at': _now_iso(),
+                             'archive_path': a['path'], 'lines': ln, 'sha256': sha,
+                             'status': 'archived'})
+    for sid, s in live.items():  # ①−② 活席补 pending
+        if sid not in reg:
+            rows_add.append({'sessionId': sid, 'seat': s['seat'], 'domain': s['domain'],
+                             'week': _iso_week(), 'archived_at': None,
+                             'archive_path': s['path'], 'lines': None, 'sha256': None,
+                             'status': 'pending'})
+    registry_append(rows_add) if live_mode else None
+    reg.update({r['sessionId']: r for r in rows_add})
+    set_live, set_arc = set(live), set(arch)
+    set_reg_arch = set(s for s in reg if reg[s].get('status') == 'archived')
+    d_reg_arc = set_reg_arch - set_arc          # ②−③ 账面 archived 缺档=损告警
+    overlap = set_live & set_arc                # 同 id 两栖=复活/复制异常告警
+    alarms = []
+    if d_reg_arc:
+        alarms.append({'action': 'reconcile-alarm', 'kind': 'archived-row-file-missing',
+                       'count': len(d_reg_arc), 'ids': sorted(d_reg_arc)[:10]})
+    if overlap:
+        alarms.append({'action': 'reconcile-alarm', 'kind': 'live-archived-overlap',
+                       'count': len(overlap), 'ids': sorted(overlap)[:10]})
+    # manifest 视图再生（一行一会话·tmp+rename 原子·live 门控）
+    if live_mode:
+        tmp = MANIFEST + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            for sid in sorted(reg):
+                r = reg[sid]
+                f.write(json.dumps({'sessionId': sid, 'seat': r.get('seat'), 'domain': r.get('domain'),
+                                    'week': r.get('week'), 'archived_at': r.get('archived_at'),
+                                    'archive_path': r.get('archive_path'), 'lines': r.get('lines'),
+                                    'sha256': r.get('sha256'), 'status': r.get('status')},
+                                   ensure_ascii=False) + '\n')
+        os.replace(tmp, MANIFEST)
+    print(f'  reconcile: live_mapped={len(set_live)} registry={len(reg)} archived={len(set_arc)} '
+          f'unmapped_live={unmapped} backfilled={len(rows_add)} alarms={len(alarms)}')
+    if live_mode:
+        log_rows([{'action': 'reconcile', 'live_mapped': len(set_live), 'registry': len(reg),
+                   'archived': len(set_arc), 'backfilled': len(rows_add)}] + alarms)
+    elif alarms:
+        print('  ALARM 明细（dry-run 亦打印）:')
+        for a in alarms:
+            print('   ', a['kind'], a['count'], a['ids'])
+    return {'live': len(set_live), 'reg': len(reg), 'arc': len(set_arc),
+            'backfill': len(rows_add), 'alarms': len(alarms)}
 
 
 def match_slug(head: str):
@@ -426,6 +560,10 @@ def main():
     only = None
     if '--domain' in sys.argv:
         only = sys.argv[sys.argv.index('--domain') + 1]
+    if '--reconcile' in sys.argv:
+        r = reconcile(live_mode=live)
+        print(f"[{'LIVE' if live else 'DRY-RUN'}] reconcile done: {r}")
+        return 0
     mode = 'LIVE' if live else 'DRY-RUN'
     print(f'[{mode}] 四域归档 阈值={THRESHOLD_HOURS}h 通知期={NOTE_HOURS}h')
     mig = migrate_legacy(live)
@@ -448,6 +586,7 @@ def main():
             log_rows([{'action': 'domain-error', 'domain': d, 'err': type(e).__name__}])
     if live:
         log_rows([{'action': 'run-summary-v2', 'mode': mode, 'domains': total}])
+        reconcile(live_mode=True)  # W3 接线：每轮归档毕三方对表（零候门间隙）
     return 0
 
 
