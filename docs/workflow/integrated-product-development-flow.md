@@ -1,8 +1,8 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.4
+版本：1.0.5
 日期：2026-12-18（升版）·初版 2026-07-03
-状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流待后续 sprint 定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
+状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续勘正窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
 ## 文档同步元信息
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.4→1.0.5（patch·两旧流程命名删除）：`process-improvement`/`project-delivery` 叙事与流程引用全清（CEO 10:42:20 定谳「过去改进 IPD 产生的两个流程命名·现在不需要了」）——§2.1 旧双线方法论整节（双线反复闭环+capability gate A/B/C+PLATFORM/WORKFLOW 旧 case 族引用）删→退役留痕注（现行优化形=minimal 流程管理·DEM-046 线·升版链即优化实例）；L41 三术语段②③删①保留；L96 WORKFLOW-002/L134 sprint/L5 sprint/L178 示例族号四处随清（L178 命名格式规则保留·示例换中性 DEMO 简称）；§2.3 sourceReplayCase=历史执行记录留痕保留；留痕形=升版记录+§2.1 退役注照例；BOD 核读定位照勘；version_approved_by=cao（patch 级）2026-12-18T10:43:16+08
+- cao_reviewed_by（1.0.5）: m-cao（§六三查✓）2026-12-18T10:43:16+08
 - 升版记录 1.0.3→1.0.4（patch·四点勘正）：①流程执行层段嵌 IPD 十段 mermaid 简图（段名+段序+门禁点位·D-107 段门注）；②运行宿主层去机器名去位置暴露——三处改 TD-024 域键形（本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）·「河源」等地名端口全清（L31/L194/L322）；③三层关系句勘正「不是同时包含三层，是存在或流经三层」+三术语正名（项目十段=IPD 十段同指/process-improvement=流程优化线非十段/project-delivery=交付 case 类别非阶段名——CEO 10:36:02 两问答）；④Copilot 旧叙事六处清（L34 整段删/L5 状态行/L90 TriMC 并清/L189 泛化/L370-372）——旧叙事段=两轮扫漏第三类·宿主阶段表述归 binding profile 不入本文档；version_approved_by=cao（patch 级）2026-12-18T10:38:10+08
 - cao_reviewed_by（1.0.4）: m-cao（§六三查✓）2026-12-18T10:38:10+08
 - 升版记录 1.0.2→1.0.3（patch·协同层主语勘正）：L27 协同层主语 TriCompany→**TriCompany OS（TOS·8708）**·TriCompany 仓=资产沉淀仓定位明示（CEO 2026-12-18 10:12:38 定谳）；L29/L320 TOS 归属随正（宿主层剥 TOS 归协同层——1.0.2 误归类自纠）；定位语义级全扫毕（仓路径/公司名用途 L9/23/40/79/149/167/303/307/399-401 合法不动）——**教训注载**：1.0.2 按旧架构名扫描漏「无旧名标记的语义过时」（TriCompany 定位本身过时）·定位语义级扫查法自此入勘正范围防三犯；version_approved_by=cao（patch 级）2026-12-18T10:14:23+08
@@ -38,7 +40,7 @@
 
    段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. `IPD` 不是同时包含三层，而是**存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）为 IPD 提供运行位置与流经路径；IPD 也不是与项目十段并行的第二套开发流程。**三术语正名（CEO 2026-12-18 10:36:02 两问答）**：①**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准；②**`process-improvement`**=IPD 自身流程优化线（WORKFLOW 类 case·对 IPD 流程本身做优化的线，**非十段之一**）；③**`project-delivery`**=主动交付线的 case 类别（CEO 需求下发到产品交付·IPD 十段全走，**非阶段名**）。process-improvement 可针对三层中任一位置优化；project-delivery 由三层共同协作完成交付。
+4. `IPD` 不是同时包含三层，而是**存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）为 IPD 提供运行位置与流经路径；IPD 也不是与项目十段并行的第二套开发流程。**术语同指注（CEO 2026-12-18 10:36:02 两问答·1.0.5 勘减）**：**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。（原②③两术语 `process-improvement`/`project-delivery` 已随旧流程命名退役删除·见 §2.1 退役留痕。）
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
@@ -58,26 +60,9 @@
 
 `IPD 市场雷达线 -> CEO / CEOChiefOfStaff 决策 -> 正式需求 / 任务 -> IPD 主动交付线`
 
-### 2.1 IPD 自身优化与固定验证桩闭环
+### 2.1 IPD 自身优化（旧双线方法论退役留痕）
 
-当前对 IPD 自身的优化，不应直接混在某一条 `project-delivery` case 里完成，而应固定采用双线反复闭环：
-
-1. 流程优化线：使用独立 `process-improvement + WORKFLOW` case，以 agile-improvement 方式优化 intake、dispatch、rollback、各阶段提交 / 签核、自测与门禁语义。
-2. 真实验证线：使用固定 `project-delivery` case 回放已优化能力。当前口径必须区分两条 `PLATFORM` case：`IPD-20260611-PLATFORM-001` 已完成 `ceo-demand -> delivery` 全链路 proving-ground replay，作为已验证能力与长期 contract 候选的证据基线；后续 Gate A / Gate B / Gate C 的继续优化与产品主线消费，转到 full-scope case `IPD-20260610-PLATFORM-001`。
-
-`IPD-20260610-PLATFORM-001` 的最终目标是逐步消费已并入的 IPD 基线并验证完整模型 API 平台主线，而不是继续把 `IPD-20260611-PLATFORM-001` 当成未完成的 Gate A/B/C 目标。当前建议按 capability gate 推进：
-
-- Gate A：`ceo-demand -> task-dispatch -> discovery -> intelligence -> package/signoff`
-- Gate B：`designing -> coding -> verify-integration`
-- Gate C：`redteam -> qa -> deployment -> assurance -> delivery`
-
-每轮规则固定为：
-
-`process-improvement workflow sprint（当前为 IPD-20260612-WORKFLOW-002） -> source-side 自测 -> 切片验证 -> IPD-20260610-PLATFORM-001 live replay / 产品主线消费 -> 继续 / 冻结 / 回退`
-
-若 `IPD-20260610-PLATFORM-001` 的 replay 或产品主线消费未通过，不直接在原 case 里口头解释为“流程已优化完成”，而是按缺陷来源回退到 `ceo-demand`、`task-dispatch`、`discovery` 或必要的后续阶段，再把问题回灌到 `IPD-20260612-WORKFLOW-002` 或下一条 workflow sprint case。
-
-基于 `IPD-20260611-PLATFORM-001` 已完成的 `ceo-demand -> delivery` proving-ground replay，当前已单独整理出一份供 `CPO / CTO` 联审的长期 contract 固化清单：[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)。主流程文档继续负责定义 canonical 流程；是否把 replay 中验证过的字段、scorecard schema、evidence policy 和放行规则升级为长期 contract，以该清单的联审结论为准。
+> **退役留痕（CEO 2026-12-18 10:42:20 令·1.0.5 勘正）**：旧 IPD 改进双线方法论已退役·现役不采——`process-improvement`（流程优化线）/`project-delivery`（真实验证线）两命名=过去改进 IPD 产生的流程命名，其反复闭环方法（含 capability gate A/B/C 与 `IPD-2026061x-PLATFORM/WORKFLOW` 系旧 case 族）一并退役。**现行优化形=minimal 流程管理（CEO 钦定·DEM-046 线）**——流程勘正直走升版链施工（本文档 1.0.1→1.0.5 升版链即现行优化实例），不立 sprint case。历史方法论原文见仓史（git log 本节 §2.1）。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。
 
 ### 2.2 联审 merge hook 与回写落点
 
@@ -93,7 +78,7 @@
 当前回写规则固定如下：
 
 1. 只有审批稿中被明确标记为 `APPROVE`，且签发区 `mergeReady = yes` 的项目，才允许合并回主流程真源。
-2. 被标记为 `FREEZE` 或 `REVISE` 的项目，不回写主流程真源，而是继续回写到 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md) 和 `WORKFLOW-002` backlog。
+2. 被标记为 `FREEZE` 或 `REVISE` 的项目，不回写主流程真源，而是继续回写到 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md) backlog。
 3. 任何需要同时改文档与 runtime 的 `APPROVE` 项，必须同轮或下一轮完成双写，避免 source truth 与 execution truth 再次分叉。
 4. 当前 merge hook 只服务于赛博公司研发阶段边界，不自动外推为生产级发布 contract。
 
@@ -131,7 +116,7 @@
 
 **FREEZE（5 项回流长期清单）：**
 
-QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛、default seed/mnemonic 细节、local-only deployment strategy 细节 → 继续回写 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)，作为下一轮 WORKFLOW sprint backlog seeds。
+QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛、default seed/mnemonic 细节、local-only deployment strategy 细节 → 继续回写 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)，作为后续优化 backlog seeds。
 
 ## 3. IPD 市场雷达线
 
@@ -175,7 +160,7 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 ### 4.0.1 IPD case 命名治理
 
 - 自 2026-06-11 起，TriCompany 公司级治理口径统一要求 `IPD case` 使用 **`IPD-YYYYMMDD-文字简称-序号`**；不再新建 `IPD-001` 这类纯序号 case。
-- `文字简称` 用于表达当前事项的最小可读主题，优先使用全大写 ASCII 短词；`序号` 固定为三位数，在同日同简称下从 `001` 递增，例如：`IPD-20260611-PLATFORM-001`、`IPD-20260611-WORKFLOW-001`。
+- `文字简称` 用于表达当前事项的最小可读主题，优先使用全大写 ASCII 短词；`序号` 固定为三位数，在同日同简称下从 `001` 递增，例如：`IPD-20260611-DEMO-001`、`IPD-20260611-DEMO-002`。
 - CLI 默认自动生成也遵循同一规则，会根据任务内容推导最小简称，避免 runtime、会议纪要、reference 目录和 handoff 文档各自发明不同命名。
 - Discovery / Intelligence reference 目录、owner-action package、阶段 work item、会议纪要和后续回填文档，都必须复用同一条 date-first case id，不得混用旧式编号。
 - 已存在的历史 case 可以保留原编号；但新建 case、重放 case 或重新进入 live 流程时，应优先迁到该规则。
