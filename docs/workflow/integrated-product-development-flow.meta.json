@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -138,6 +138,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T20:55:49+08",
       "record_raw": "- 升版记录 1.0.12→1.0.13（patch·§4 大白话重写）：CEO 起头收编+CAO 续完四段+tech_details 迁 json；version_approved_by=cao（patch 级）2026-12-18T20:55:49+08"
+    },
+    {
+      "from": "1.0.13",
+      "to": "1.0.14",
+      "type_tag": "patch·机读标志统一化",
+      "summary_raw": "CEO 21:06:43 口谕——全文扫同类：节头级实命中一处（§4.0.2·整节已迁 tech_details）加 CEO 手标同形「（机读部分，人读忽略）」；段落级指针行（§1/§2.1/§4 开场/§5 五处）已自明保持不重复标注（节头形适用整节机读·指针行已「见 json」自明）；活体标志非勘正留痕（正文可加·与零勘正痕迹两分不混）；version_approved_by=cao（patch 级）2026-12-18T21:07:13+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T21:07:13+08",
+      "record_raw": "- 升版记录 1.0.13→1.0.14（patch·机读标志统一化）：§4.0.2 节头同形标志+段落指针保持裁量；version_approved_by=cao（patch 级）2026-12-18T21:07:13+08"
     }
   ],
   "cao_reviews": [
@@ -205,6 +214,11 @@
       "field": "cao_reviewed_by（1.0.13）",
       "note": "§六三查✓",
       "at": "2026-12-18T20:55:49+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.14）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T21:07:13+08"
     }
   ],
   "retired_notes": [

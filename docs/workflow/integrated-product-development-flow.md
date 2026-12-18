@@ -77,7 +77,7 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 
 ## 4. IPD 公司需求线
 
-IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。
+IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。正式需求和任务来自于公司会议，经过 CEO / CEOChiefOfStaff 审批后形成的正式需求说明书。需求说明书进入IPD 流程执行层后，会按照既定的阶段和工作项推进，确保各环节的责任明确和任务可追踪。
 
 （本节 canonical 口径/runtime stage line/contract 字段/clarification sheet 槽位与 paused 状态机等机读细节见配套 meta json·tech_details；七件事大白话见上——对标谁/给谁用/多久/多少钱/怎么算成功/最小做什么/不做什么；总助问清才放行，问不清停在门口。）
 
@@ -91,7 +91,7 @@ IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。
 
 当关键槽位全部补齐后，`CEOChiefOfStaff` 还需要做一轮项目可行性判断；如果认为当前资源、目标、阶段边界或范围条件暂时不成立，可以先把 case 冻结为 `paused-frozen`。当条件补齐后，应通过 `unfreeze` 恢复，而不是把这类条件性问题直接写成拒签驳回。
 
-### 4.0.2 签核与 autopilot
+### 4.0.2 签核与 autopilot（机读部分，人读忽略）
 
 （web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
 
