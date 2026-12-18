@@ -1,6 +1,6 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.8
+版本：1.0.9
 日期：2026-12-18（升版）·初版 2026-07-03
 状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.8→1.0.9（patch·两支线定义与衔接·CEO 直改形收编）：**CEO 直改盘三处收编**（mtime 11:27:34 先于令 11:29:32 成例实勘·与 BOD 转录一致）——§1 三层句微调+§2 节头「总流程名与两条支线」+总名「TriCompany IPD」+**支线改名「IPD 主动交付线」→「IPD 公司需求线」**（公司会议需求草稿→CEO/COS 审批→正式需求说明书→启动 IPD 标准时序流程）+衔接规则文本两行；**CAO 联动**：名族散布十处随改（merge hook 落点 ×3→「4. 流程主线」/市场雷达线触发行→「公司需求线启动」/§4 节头+首句→「IPD 流程主线」/§5 准入/§6 门禁两处）——需求侧=公司需求线·执行侧=流程主线两分对齐 CEO 新架构；**衔接规则 mermaid 图落主文档**（两支线泳道+审批汇聚((审批汇聚))+正式需求说明书→段机十段·与十段简图同形）；CMO 席位 body 联动面候 CHO·本件不动（如实注不扩权）；version_approved_by=cao（patch 级）2026-12-18T11:30:01+08
+- cao_reviewed_by（1.0.9）: m-cao（§六三查✓）2026-12-18T11:30:01+08
 - 升版记录 1.0.7→1.0.8（patch·CEO 直改盘形收编+LR 补齐·COS 径裁 D-39 域内）：**CEO 通道直改盘两处收编**（mtime 11:02:43 先于令 11:04:08·令文「把我改的」自证笔迹·COS 三段证据链裁）——①简图门节点全删（S1..S10 方框直连·CEO 自选终极窄形·「(( ))空圆」两形裁量被 CEO 形覆盖）②L43「写流程路径，」→「共同为 IPD 提供运行位置与具体通路」（CEO 顺笔）；**CAO 补 CEO 令缺的半边**：flowchart TB→LR（CEO 令文「横向过来」·盘面原为 TB）；停手问询成例：撞窗先 mtime+diff 实勘比对令文时序再问询（防再撞注·COS 裁语）；version_approved_by=cao（patch 级）2026-12-18T11:06:36+08
 - cao_reviewed_by（1.0.8）: m-cao（§六三查✓）2026-12-18T11:06:36+08
 - 升版记录 1.0.6→1.0.7（patch·段门缩小）：十段简图段门节点 {{段门}}→((门)) 单字圆形×9（CEO 10:58:37 勘正·十段方框保持主视觉·段门语义由下方 D-107 注文字承载·选形=单字圆形较空心更可辨）；version_approved_by=cao（patch 级）2026-12-18T10:58:58+08
@@ -46,25 +48,35 @@
 
    段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. IPD **存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载），共同为 IPD 提供运行位置与具体通路。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
+4. IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
 
-## 2. 流程总名与两条线
+## 2. 总流程名与两条支线
 
-当前总名采用：
+当前总流程名：
 
-- `TriCompany IPD 双线闭环`
+- `TriCompany IPD`
 
-两条工作线分别为：
+两条工作支线分别为：
 
 - `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线只形成机会候选和市场真实需求判断，不直接启动开发。
-- `IPD 主动交付线`：由 CEO / CEOChiefOfStaff 正式下发需求或任务后启动；公司员工按 CMO、COO、CFO、CPO、CTO、开发执行、验收、运营、财务、总助收口的顺序参与，而流程主线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
+- `IPD 公司需求线`：由公司会议产生需求草稿， CEO / CEOChiefOfStaff 审批后成为正式需求说明书，启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作，公司需求线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
 
-两条线的衔接规则：
+两条支线与主线衔接规则：
+`IPD 市场雷达线 ->`
+`IPD 公司需求线-> CEO / CEOChiefOfStaff 审批 -> 正式需求说明书 -> IPD 流程主线`
 
-`IPD 市场雷达线 -> CEO / CEOChiefOfStaff 决策 -> 正式需求 / 任务 -> IPD 主动交付线`
+支线衔接图（两支线到审批位置汇聚·汇入 IPD 流程主线）：
+
+```mermaid
+flowchart LR
+    A1[IPD 市场雷达线<br/>CMO 主责·机会候选/需求判断] --> H((审批汇聚))
+    A2[IPD 公司需求线<br/>公司会议需求草稿] --> H
+    H -->|CEO / CEOChiefOfStaff 审批| B[正式需求说明书]
+    B --> M[IPD 流程主线<br/>段机十段推进]
+```
 
 ### 2.1 IPD 自身优化
 
@@ -76,9 +88,9 @@
 
 1. `CPO-Discovery-Contract`：对应 [ipd-product-acceptance-contract-cpo-review.md](ipd-product-acceptance-contract-cpo-review.md) 中 `Discovery` 最小输入 contract 的 `APPROVE` 项，默认回写到 `4.3 Discovery 标准动作：产品 / 官方手册 reference 发现包`。
 2. `CPO-Intelligence-Contract`：对应 `Intelligence` 最小收口 contract 的 `APPROVE` 项，默认回写到 `4.4 Intelligence 标准动作：开源代码 reference、CodeGraph 与正式 PRD`。
-3. `CPO-QA-Delivery-Contract`：对应 `QA` 验收语义与 `Delivery` 完成定义的 `APPROVE` 项，默认回写到 `4. 主动交付线` 阶段表、`6. 关键门禁` 和后续交付边界说明。
-4. `CTO-Stage-Template-Contract`：对应 [ipd-runtime-evidence-contract-cto-review.md](ipd-runtime-evidence-contract-cto-review.md) 中 `templateFields / standardFlow / handoffChecklist` 的 `APPROVE` 项，默认回写到 `4. 主动交付线` 阶段表和 `TriCompany/runtime/cognition/ipd_case_engine.py`。
-5. `CTO-Evidence-Policy-Contract`：对应后段 `evidence policy` 的 `APPROVE` 项，默认回写到 `4. 主动交付线` 各阶段说明、`6. 关键门禁` 与 runtime validator。
+3. `CPO-QA-Delivery-Contract`：对应 `QA` 验收语义与 `Delivery` 完成定义的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表、`6. 关键门禁` 和后续交付边界说明。
+4. `CTO-Stage-Template-Contract`：对应 [ipd-runtime-evidence-contract-cto-review.md](ipd-runtime-evidence-contract-cto-review.md) 中 `templateFields / standardFlow / handoffChecklist` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表和 `TriCompany/runtime/cognition/ipd_case_engine.py`。
+5. `CTO-Evidence-Policy-Contract`：对应后段 `evidence policy` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 各阶段说明、`6. 关键门禁` 与 runtime validator。
 6. `CTO-Signing-Release-Contract`：对应 `packageHash / signatureChain / release issuance / manual-ceo-signoff` 的 `APPROVE` 项，默认回写到 `4.0.2 Web3 签核与 autopilot` 与 runtime source。
 
 当前回写规则固定如下：
@@ -134,7 +146,7 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 | 2. 机会归类 | CMO | CPO、COO、CFO | 市场雷达材料 | 用户痛点、产品机会、运营机会、财务风险、待验证假设 |
 | 3. 初筛建议 | CMO | CEOChiefOfStaff | 高价值机会候选 | 机会建议、证据摘要、建议是否进入决策 |
 | 4. 决策分流 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 机会建议 | 丢弃、继续观察、补充调研、进入正式任务 |
-| 5. 主动线触发 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 正式任务决定 | IPD 主动交付线启动 |
+| 5. 主动线触发 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 正式任务决定 | IPD 公司需求线启动 |
 
 市场雷达线的最小证据要求：
 
@@ -143,9 +155,9 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 - 不能把未经验证的搜索材料包装成市场结论。
 - 不能绕过 CEO / CEOChiefOfStaff 决策直接要求流程执行层启动开发。
 
-## 4. IPD 主动交付线
+## 4. IPD 流程主线
 
-主动交付线用于把正式需求或任务推进到产品交付、运营和财务收口。
+IPD 流程主线用于把正式需求或任务推进到产品交付、运营和财务收口。
 
 对开发型产品，当前 canonical 口径已进一步落到 source-side runtime：IPD 流程执行层（段机+契约面）直接承接项目级十阶段主线，`TriCompany IPD case` 负责把员工参与、资料与核签要求一比一挂到这条主线上。
 
@@ -307,7 +319,7 @@ sequenceDiagram
 
 在当前 source-side runtime 里，流程执行层在既有模块场景可从 `Discovery` 的 `ModuleReadinessInit` 提前进入（完成命中模块标配审计与缺口 init）；在新模块场景可从 `Discovery` 的 `init` 提前进入（消费 `NewModuleBaselineRelease` 执行模块骨架初始化），并在 designing / coding 阶段持续承接段机推进；更早的公司侧分诊与更晚的经营复盘，仍由 TriCompany 组织员工参与和书面放行。
 
-1. CEO / CEOChiefOfStaff 已确认该事项进入 IPD 主动交付线。
+1. CEO / CEOChiefOfStaff 已确认该事项进入 IPD 流程主线。
 2. CMO 已提供最小市场证据或 CEO 明确允许跳过补证。
 3. COO 已给出上线节奏、试点路径或运营约束。
 4. CFO 已给出预算护栏、成本约束或停止条件。
@@ -350,7 +362,7 @@ sequenceDiagram
 | 门禁 | 决策 owner | 通过条件 |
 | --- | --- | --- |
 | 机会进入决策 | CEO / CEOChiefOfStaff | 市场雷达线提供足够机会信息，或 CEO 直接提出战略需求 |
-| 正式进入主动交付线 | CEO / CEOChiefOfStaff | 明确任务、目标、优先级、约束、owner，以及已由总助预梳理的 intake briefing（包含商业模式 / 阶段适配判断）；默认总助先签、CEO 终签 |
+| 正式进入 IPD 流程主线 | CEO / CEOChiefOfStaff | 明确任务、目标、优先级、约束、owner，以及已由总助预梳理的 intake briefing（包含商业模式 / 阶段适配判断）；默认总助先签、CEO 终签 |
 | 模块命中与初始化就绪 | CTO / CPO | 已形成 `ModuleTargetingReport`；涉及既有正式模块时 `ModuleReadinessInit` 已完成；涉及新正式模块时 `NewModuleBaselineRelease=approved` 且 `IPD runtime init` 已完成 |
 | PRD 就绪 | CPO | Discovery 真源草稿、市场证据、运营约束、预算护栏和产品范围可对齐 |
 | 技术实施就绪 | CTO | 技术路线、工程门禁、开发任务和依赖边界清楚 |
@@ -360,7 +372,7 @@ sequenceDiagram
 | 财务决算 | CFO | 实际成本、预算偏差、收益假设和停止条件可复核 |
 | 总助收口 | CEOChiefOfStaff | 证据、状态、阻塞、复盘和下一步动作可回填 |
 
-补充说明：对通过 `task-intake` 进入的 CEO freeform 任务，上表中的“正式进入主动交付线”默认还包含 `clarification sheet = ready-for-dispatch`。如果竞品 / 对标对象、目标用户场景、工期、预算、成功信号、最小范围或不做项仍缺失，总助必须先补问一轮，case 不得直接放入 Discovery。
+补充说明：对通过 `task-intake` 进入的 CEO freeform 任务，上表中的“正式进入 IPD 流程主线”默认还包含 `clarification sheet = ready-for-dispatch`（进入 IPD 流程主线）。如果竞品 / 对标对象、目标用户场景、工期、预算、成功信号、最小范围或不做项仍缺失，总助必须先补问一轮，case 不得直接放入 Discovery。
 
 补充说明 2：当 `CEOChiefOfStaff`、`CMO`、`CPO`、`CTO`、`COO`、`CFO` 或未来新增的 `roleAssignmentMatrix.canFreezeCase=true` 岗位在自己负责窗口内做出冻结判断时，case 会进入 `paused-frozen` 并停止后续自动推进；当冻结条件解除后，由原冻结岗位或 `CEOChiefOfStaff` 执行 `unfreeze` 恢复。只有拒签驳回才会把 case 打成 `blocked`。
 
