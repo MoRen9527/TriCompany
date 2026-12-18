@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -147,6 +147,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T21:07:13+08",
       "record_raw": "- 升版记录 1.0.13→1.0.14（patch·机读标志统一化）：§4.0.2 节头同形标志+段落指针保持裁量；version_approved_by=cao（patch 级）2026-12-18T21:07:13+08"
+    },
+    {
+      "from": "1.0.14",
+      "to": "1.0.15",
+      "type_tag": "patch·§4 指针句修复",
+      "summary_raw": "CEO 21:14:37 批三件——①七件事真正落正文列表（原「见上」自指落空实锚·列表形大白话七条）②指针句瘦身（删「见上」罗列·术语罗列归 json tech_details 对应键 clarity_seven_items·正文留一句人话指针）③CEO 直改收编=实勘已在 1.0.13 收编在库（mtime 21:07:23=1.0.14 写盘时刻无新直改·开场三句在链 afda7fd/837caf7·如实录零新收编）；version_approved_by=cao（patch 级）2026-12-18T21:14:58+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T21:14:58+08",
+      "record_raw": "- 升版记录 1.0.14→1.0.15（patch·§4 指针句修复）：七件事落列表+指针瘦身+直改在库实勘录；version_approved_by=cao（patch 级）2026-12-18T21:14:58+08"
     }
   ],
   "cao_reviews": [
@@ -219,6 +228,11 @@
       "field": "cao_reviewed_by（1.0.14）",
       "note": "§六三查✓",
       "at": "2026-12-18T21:07:13+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.15）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T21:14:58+08"
     }
   ],
   "retired_notes": [
@@ -304,6 +318,19 @@
     },
     "rdt_face": "过细技术讲解候 RDT 面 code-map 与 deep research 承接（COS 分诊单挂候勘·CEO 2026-12-18 20:54:19 指定）",
     "body_pointer": "正文 §4 开场指针+§4.0.2 指针行",
-    "migrated_at": "1.0.13"
+    "migrated_at": "1.0.13",
+    "clarity_seven_items": {
+      "note": "正文七件事大白话列表对应的机读槽位（clarification sheet 字段名见 section_4_intro_tech_raw）",
+      "items": {
+        "对标谁": "competitorReference",
+        "给谁用": "targetUserScenario",
+        "做多久": "deliveryWindow",
+        "花多少钱": "budget",
+        "怎么算成功": "successSignal",
+        "最小先做什么": "minimumScope",
+        "明确不做什么": "notDoing"
+      },
+      "migrated_at": "1.0.15"
+    }
   }
 }
