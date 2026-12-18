@@ -214,7 +214,7 @@ sequenceDiagram
     GATE-->>CEO: 段毕报（COS 台账收口·核门非核人）
 ```
 
-**图注（十维度对号）**：①输入=需求说明书入口 ②输出=盘点卷双产出（矩阵表+趋势图）③段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力 ④工具=gh cli 检索自动化+star-history ⑤skill=tri-grill 双（批前 PRE-PIPELINE 段用）⑥完成=两问都答 ⑦产出=件族三件 ⑧时序=批前磨锐（PRE-PIPELINE）→盘点→成表→handoff 固定接力 ⑨标准=榜单同类通用功能 ⑩坑=通用≠全部防贪多+上文断+理解偏。
+**图注（十维度对号）**：①输入=需求说明书入口 ②输出=盘点卷双产出（矩阵表+趋势图）③段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力 ④工具=gh cli 检索自动化+star-history ⑤skill=tri-grill-me 批前前置·tri-grill-docs INTELLIGENCE 正位（批前磨一次·批后各司）⑥完成=两问都答 ⑦产出=件族三件 ⑧时序=批前磨锐（PRE-PIPELINE）→盘点→成表→handoff 固定接力 ⑨标准=榜单同类通用功能 ⑩坑=通用≠全部防贪多+上文断+理解偏。
 
 **段位衔接注**：本时序图与 §5.3 五件套 reference 发现包为同段两层——五件套=Discovery 产物 contract（机械门消费面·CPO-Discovery-Contract）；时序图=段内角色/工具/skill/门禁的流程呈现（十维度串联）；INTELLIGENCE 跨段交接约束（无 Brief 不得进 Intelligence）在两层同义。
 

@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.21",
+    "version": "1.0.22",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -210,6 +210,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T02:04:30+08",
       "record_raw": "- 升版记录 1.0.20→1.0.21（patch·磨锐挪批前三处同步）：PRE-PIPELINE 定名+四步流程+进段纯自动化+时序图随改；version_approved_by=cao（patch 级）2026-12-19T02:04:30+08"
+    },
+    {
+      "from": "1.0.21",
+      "to": "1.0.22",
+      "type_tag": "patch·图注⑤ skill 分家勘正",
+      "summary_raw": "RDT 双面断言差面呈核——裁定 RDT 形为准（终裁令文「批前磨一次·批后各司」=tri-grill-me 批前前置+tri-grill-docs INTELLIGENCE 正位·我 1.0.21 图注⑤「双都批前」系施工粒度粗化）图注⑤勘正随批；version_approved_by=cao（patch 级）2026-12-19T02:08:14+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T02:08:14+08",
+      "record_raw": "- 升版记录 1.0.21→1.0.22（patch·图注⑤勘正）：RDT 差面对表裁定·skill 分家形落图注；version_approved_by=cao（patch 级）2026-12-19T02:08:14+08"
     }
   ],
   "cao_reviews": [
@@ -317,6 +326,11 @@
       "field": "cao_reviewed_by（1.0.21）",
       "note": "§六三查✓",
       "at": "2026-12-19T02:04:30+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.22）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T02:08:14+08"
     }
   ],
   "retired_notes": [
