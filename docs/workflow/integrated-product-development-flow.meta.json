@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.20",
+    "version": "1.0.21",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -201,6 +201,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T23:51:51+08",
       "record_raw": "- 升版记录 1.0.19→1.0.20（patch·选择器立+§5.1 主线全貌）：§2.4 立+§5.1 正位+支线 5.1.1；version_approved_by=cao（patch 级）2026-12-18T23:51:51+08"
+    },
+    {
+      "from": "1.0.20",
+      "to": "1.0.21",
+      "type_tag": "patch·七问磨锐挪批前（架构修正裁行·执行链①）",
+      "summary_raw": "CEO 02:03:47 终裁裁行——三处同步：①§2.4 选择器 IPD 行加 PRE-PIPELINE 磨锐段+定名段（产出件与说明书关系定形=磨锐产出件=需求说明书草案演进前身·七问答案卷并入草案·批签草案卷=定稿形态——五席条款全采措辞统一）②§4 四步流程（立想法入册→COS 单轮征询 48h→汇总草案 handoff 形→DEM 呈批·批签=D-107 同构放行凭证——CAO 留痕形全采）③§5.1 去七问磨锐重复（批前磨锐已毕+进段即纯自动化 D-108 形）+5.3.1 时序图节点图注随改；培训文档与 RDT 四文档同窗防漂移（A3 双面断言知会 RDT）；实勘零直改（mtime 2026-12-18T23:52:14）；version_approved_by=cao（patch 级）2026-12-19T02:04:30+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T02:04:30+08",
+      "record_raw": "- 升版记录 1.0.20→1.0.21（patch·磨锐挪批前三处同步）：PRE-PIPELINE 定名+四步流程+进段纯自动化+时序图随改；version_approved_by=cao（patch 级）2026-12-19T02:04:30+08"
     }
   ],
   "cao_reviews": [
@@ -303,6 +312,11 @@
       "field": "cao_reviewed_by（1.0.20）",
       "note": "§六三查✓",
       "at": "2026-12-18T23:51:51+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.21）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T02:04:30+08"
     }
   ],
   "retired_notes": [
