@@ -6,7 +6,7 @@
 
 本文定义赛博公司（ TriCompany） 当前阶段的集成产品开发流程（IPD 流程）。
 
-IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
+IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 当前项目真源改按以下三层关系理解：
 
@@ -104,19 +104,6 @@ IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。�
 ### 4.0.2 签核与 autopilot（机读部分，人读忽略）
 
 （web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
-
-| 阶段 | 主责 | 代理 | 段执行 | 门禁把关 | 参与 | 关键职责 | 输出 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Discovery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、CMO、CTO | 沉淀任务意图、目标边界、Discovery 真源草稿和 raw evidence pack；按总助拆解的研发任务搜索产品与官方手册并落到 `TriMetaverse/reference/discovery/<case-id>/`；当前默认由 CPO 搜索竞品、功能、官方手册并收 `DiscoveryReferenceFunctionalBrief`，由 CMO 验证需求是否合理、是否是真需求（当前可先占位）；如果 CMO 判断这不是市场真实需求，可在 Discovery 期间直接冻结 case；完成任务模块命中判断；对命中的既有正式模块准备标配审计与 init；如涉及新正式模块，同步生成模块标配单项发布草案 | Discovery package、reference source catalog、DiscoveryReferenceFunctionalBrief、ModuleTargetingReport、ModuleReadinessInitReport（如涉及既有模块）、NewModuleBaselineRelease（如涉及新模块） |
-| 2. Intelligence | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CMO、COO、CFO、CTO | 消费 `DiscoveryReferenceFunctionalBrief`；搜索相关开源代码并落到 `TriMetaverse/reference/intelligence/<case-id>/`；当前默认由 CTO 搜索开源代码、建立本地 CodeGraph、做 capability extraction，辅助 CPO 收正式 PRD；同步抽取可复用的测试思路、质量门、安全约束和运行前置条件，作为 Designing 输入；COO / CFO 的运营约束与预算护栏当前先占位，后续再补自动岗位实现；CPO / CTO / COO / CFO 在自己负责窗口都可以基于专业判断冻结 case；再把市场、运营、财务输入收口成正式 PRD / 项目计划 / 验收标准 | Intelligence package、reference source catalog、IntelligenceCapabilityExtractionMatrix、PRD、项目计划 |
-| 3. Designing | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 产出产品技术选型、系统架构、工程门禁、任务拆解、phase handoff、MVP 与 full-PRD phased plan；同时形成测试策略 / 测试用例基线、回归范围、安全与 redteam 前置设计，确保 Verify-Integration、QA 和 Redteam 有前置 contract 可执行 | Design package、架构方案、测试设计基线、安全设计说明、实施计划 |
-| 4. Coding | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 基于 Designing 阶段的架构、计划和测试基线执行开发实现；同步沉淀代码、测试资产、配置 / 迁移改动、失败 / 回滚记录和工程证据；如当前编码由宿主会话完成，也应保留切到 `fade-008` 标准外壳的适配空间（可换壳·段门+验收锚=编排契约不随壳变） | Coding package、源码改动、测试资产、配置 / 迁移改动、开发产物 |
-| 5. Verify-Integration | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 按 Designing 阶段定义的测试基线、phase handoff 和集成边界执行系统级验证、集成测试、回归测试和缺陷收口 | Verify package、integration / regression evidence |
-| 6. Redteam | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CEOChiefOfStaff | 执行对抗审查、安全验证、残余风险分级和整改要求；优先验证 Designing 阶段预置的安全假设、边界防护和 threat model 是否成立 | Redteam package、安全整改清单、残余风险说明 |
-| 7. QA | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 给出统一质量评分、release readiness 结论，并形成 candidate delivery manifest / report；评分至少覆盖设计缺陷、代码质量、架构合理性、测试覆盖率、回归情况、残余 bug 与修复成本、安全评估、并发性、稳定性和健壮性 | QA package、QA scorecard、candidate delivery manifest、candidate delivery report |
-| 8. Deployment | CTO | CTO（未来可切 deployee-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 先选择并执行最合适的 AI 自动化部署方案（如本地、单机、容器、k8s、渐进发布等），再沉淀部署证据、发布说明、上线窗口和 rollout plan | Deployment package、deployment strategy record、deployment evidence、rollout plan |
-| 9. Assurance | CTO | CTO（未来可切 tester-xxx / deployer-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（本地域 heartbeat 面·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助 | Assurance package、runtime observation report、recovery validation report、assurance evidence |
-| 10. Delivery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、COO、CFO、CTO | 形成最终交付结论、final delivery manifest / report、版本化 gate package、运营接管输入和后续动作 | Delivery package、final delivery manifest、final delivery report |
 
 ### 4.1 Discovery 标准动作：新模块单项发布
 
@@ -219,7 +206,24 @@ sequenceDiagram
 - `freeze` 是条件性暂停：当前 runtime 会把 case 置为 `paused-frozen` 并阻止继续 submit / signoff / autopilot；当冻结条件满足后，需要由原冻结岗位或 `CEOChiefOfStaff` 执行 `unfreeze` 恢复。
 - `reject` / `rejected` 是完全不同的语义：它表示当前提交内容不被接受或判断为不可行，case 会进入 `blocked`，需要责任岗位重提、重签或重走节点，而不是简单解冻。
 
-## 5. 流程执行层接入规则
+## 5. IPD 执行层十阶段
+
+十段谁干、交什么、谁把关，一张表讲完（表=执行层总览；每段标准动作见 §4.1–§4.5）。
+
+| 阶段 | 主责 | 代理 | 段执行 | 门禁把关 | 参与 | 关键职责 | 输出 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Discovery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、CMO、CTO | 沉淀任务意图、目标边界、Discovery 真源草稿和 raw evidence pack；按总助拆解的研发任务搜索产品与官方手册并落到 `TriMetaverse/reference/discovery/<case-id>/`；当前默认由 CPO 搜索竞品、功能、官方手册并收 `DiscoveryReferenceFunctionalBrief`，由 CMO 验证需求是否合理、是否是真需求（当前可先占位）；如果 CMO 判断这不是市场真实需求，可在 Discovery 期间直接冻结 case；完成任务模块命中判断；对命中的既有正式模块准备标配审计与 init；如涉及新正式模块，同步生成模块标配单项发布草案 | Discovery package、reference source catalog、DiscoveryReferenceFunctionalBrief、ModuleTargetingReport、ModuleReadinessInitReport（如涉及既有模块）、NewModuleBaselineRelease（如涉及新模块） |
+| 2. Intelligence | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CMO、COO、CFO、CTO | 消费 `DiscoveryReferenceFunctionalBrief`；搜索相关开源代码并落到 `TriMetaverse/reference/intelligence/<case-id>/`；当前默认由 CTO 搜索开源代码、建立本地 CodeGraph、做 capability extraction，辅助 CPO 收正式 PRD；同步抽取可复用的测试思路、质量门、安全约束和运行前置条件，作为 Designing 输入；COO / CFO 的运营约束与预算护栏当前先占位，后续再补自动岗位实现；CPO / CTO / COO / CFO 在自己负责窗口都可以基于专业判断冻结 case；再把市场、运营、财务输入收口成正式 PRD / 项目计划 / 验收标准 | Intelligence package、reference source catalog、IntelligenceCapabilityExtractionMatrix、PRD、项目计划 |
+| 3. Designing | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 产出产品技术选型、系统架构、工程门禁、任务拆解、phase handoff、MVP 与 full-PRD phased plan；同时形成测试策略 / 测试用例基线、回归范围、安全与 redteam 前置设计，确保 Verify-Integration、QA 和 Redteam 有前置 contract 可执行 | Design package、架构方案、测试设计基线、安全设计说明、实施计划 |
+| 4. Coding | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 基于 Designing 阶段的架构、计划和测试基线执行开发实现；同步沉淀代码、测试资产、配置 / 迁移改动、失败 / 回滚记录和工程证据；如当前编码由宿主会话完成，也应保留切到 `fade-008` 标准外壳的适配空间（可换壳·段门+验收锚=编排契约不随壳变） | Coding package、源码改动、测试资产、配置 / 迁移改动、开发产物 |
+| 5. Verify-Integration | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 按 Designing 阶段定义的测试基线、phase handoff 和集成边界执行系统级验证、集成测试、回归测试和缺陷收口 | Verify package、integration / regression evidence |
+| 6. Redteam | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CEOChiefOfStaff | 执行对抗审查、安全验证、残余风险分级和整改要求；优先验证 Designing 阶段预置的安全假设、边界防护和 threat model 是否成立 | Redteam package、安全整改清单、残余风险说明 |
+| 7. QA | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 给出统一质量评分、release readiness 结论，并形成 candidate delivery manifest / report；评分至少覆盖设计缺陷、代码质量、架构合理性、测试覆盖率、回归情况、残余 bug 与修复成本、安全评估、并发性、稳定性和健壮性 | QA package、QA scorecard、candidate delivery manifest、candidate delivery report |
+| 8. Deployment | CTO | CTO（未来可切 deployee-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 先选择并执行最合适的 AI 自动化部署方案（如本地、单机、容器、k8s、渐进发布等），再沉淀部署证据、发布说明、上线窗口和 rollout plan | Deployment package、deployment strategy record、deployment evidence、rollout plan |
+| 9. Assurance | CTO | CTO（未来可切 tester-xxx / deployer-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（本地域 heartbeat 面·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助 | Assurance package、runtime observation report、recovery validation report、assurance evidence |
+| 10. Delivery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、COO、CFO、CTO | 形成最终交付结论、final delivery manifest / report、版本化 gate package、运营接管输入和后续动作 | Delivery package、final delivery manifest、final delivery report |
+
+## 6. 流程执行层接入规则
 
 这里不要把流程执行层理解成表里某一个瞬时“开发执行”动作。
 
@@ -264,7 +268,7 @@ sequenceDiagram
 - 替 CFO 负责预算和决算。
 - 替 CTO 决定长期技术路线。
 
-## 6. 关键门禁
+## 7. 关键门禁
 
 `Merge hook: CPO-QA-Delivery-Contract`
 
@@ -289,7 +293,7 @@ sequenceDiagram
 
 补充说明 2：当 `CEOChiefOfStaff`、`CMO`、`CPO`、`CTO`、`COO`、`CFO` 或未来新增的 `roleAssignmentMatrix.canFreezeCase=true` 岗位在自己负责窗口内做出冻结判断时，case 会进入 `paused-frozen` 并停止后续自动推进；当冻结条件解除后，由原冻结岗位或 `CEOChiefOfStaff` 执行 `unfreeze` 恢复。只有拒签驳回才会把 case 打成 `blocked`。
 
-## 7. 当前阶段边界
+## 8. 当前阶段边界
 
 - 当前 IPD 流程是 docs-first 的公司级流程设计，优先服务当前公司研发阶段。
 - 当前 CMO / CPO / COO / CFO / CTO 已进入 live 运行，但不代表完整授权矩阵、自动数据管道、自动运营看板或自动财务系统已完成。
@@ -297,7 +301,7 @@ sequenceDiagram
 - 当前已新增 source-side 一比一 ten-phase runtime slice：CEO / 总助可先创建一条 IPD case；其中总助需先把机会信号、对当前商业模式的适配、对当前阶段的适配、公司现状、owner 建议、资源 envelope、前置条件、所需支持和预期成果整理成 intake briefing，再按“总助先签、CEO 终签”的顺序完成书面签核。签核通过后，runtime 会按 `DISCOVERY -> INTELLIGENCE -> DESIGNING -> CODING -> VERIFY-INTEGRATION -> REDTEAM -> QA -> DEPLOYMENT -> ASSURANCE -> DELIVERY` 的顺序生成阶段 work item，并把 `businessOwner / actingOwner / moduleExecutor / gateOwner`、participant roles、input requirements、phase package draft 与总助 / CEO 顺序签核挂到各 phase；autopilot 可自动执行该链路并对接段机产物。所有阶段都不允许仅靠 docs / workbench 产物假完成，只是各阶段对“真实 evidence”的定义不同：`Discovery / Intelligence / Designing` 需要满足各自真实研究 / 设计产物 contract，`CODING` 到 `DELIVERY` 还额外要求至少一类真实 source / test / deploy / runtime evidence。当前仍不等于 PRD 分叉并行、多分支 delivery 聚合或完整岗位 adapter 已完成。
 - 涉及正式宿主边界、长期模块边界或商业模式裁决时，应升级 BusinessStrategy。
 
-## 8. 市场雷达候选采集工具
+## 9. 市场雷达候选采集工具
 
 `CloakHQ/CloakBrowser` 可作为 CMO 市场雷达线的候选浏览器自动化采集工具，用于公开网页、竞品页面、公开评论区、公开榜单、行业新闻和热点页面的市场证据采集验证。
 
@@ -320,7 +324,7 @@ sequenceDiagram
 5. CAO / CompanyGovernanceRegistry 需确认内部使用和许可证边界，不得把二进制打包进对外产品或服务。
 6. 只有在 CMO、CTO、CFO 和 CAO 共同确认后，才能进入最小试点。
 
-## 9. Sources
+## 10. Sources
 
 - `TriCompany/docs/product/PROJECT.md`
 - `TriCompany/docs/workflow/chief-of-staff-rd-orchestration.md`

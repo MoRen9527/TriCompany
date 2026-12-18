@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.17",
+    "version": "1.0.18",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -174,6 +174,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T21:24:30+08",
       "record_raw": "- 升版记录 1.0.16→1.0.17（patch·五条逐条判）：留三迁两半·正文净瘦；version_approved_by=cao（patch 级）2026-12-18T21:24:30+08"
+    },
+    {
+      "from": "1.0.17",
+      "to": "1.0.18",
+      "type_tag": "patch·十阶段表单立章",
+      "summary_raw": "CEO 21:30:37 口谕——十阶段表挪出 §4.0.2 单立「## 5. IPD 执行层十阶段」（章名 CEO 形·表前一句定性引导）·后续章节自动顺延（原 §5→§6/§6→§7/§7→§8/§8→§9/§9→§10·倒序替换零串）·交叉引用联动（正文 L9「§4 十阶段表」→「§5」+json historical_records section 5→6/plane_definitions body_pointer §5→§6）；4.0.2 余部裁量=留 §4（签核属流程入口机制非十阶段介绍·机读标志保持）；实勘零直改（mtime 21:24:42）；version_approved_by=cao（patch 级）2026-12-18T21:31:05+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T21:31:05+08",
+      "record_raw": "- 升版记录 1.0.17→1.0.18（patch·十阶段表单立章）：新 §5+五节顺延+引用联动；version_approved_by=cao（patch 级）2026-12-18T21:31:05+08"
     }
   ],
   "cao_reviews": [
@@ -261,6 +270,11 @@
       "field": "cao_reviewed_by（1.0.17）",
       "note": "§六三查✓",
       "at": "2026-12-18T21:24:30+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.18）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T21:31:05+08"
     }
   ],
   "retired_notes": [
@@ -322,7 +336,7 @@
   },
   "historical_records": [
     {
-      "section": "2.3",
+      "section": "6",
       "batch": "IPD-FIRST-REAL-APPROVAL-BACKFILL-001",
       "content_raw": "### 2.3 第一次真实审批 merge 执行记录\n\n- batchId: `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`\n- executedAt: `2026-07-03`\n- sourceReplayCase: `IPD-20260611-PLATFORM-001`\n- approvalSurface: [ipd-first-real-approval-backfill-001.md](ipd-first-real-approval-backfill-001.md)\n\n**CPO APPROVE（7 项 through-pass）：**\n\n| 审批项 | merge hook | 落点 |\n| --- | --- | --- |\n| Discovery 五件套为最小通过条件 | `CPO-Discovery-Contract` | §4.3 |\n| 没有 DiscoveryReferenceFunctionalBrief 不得进 Intelligence | `CPO-Discovery-Contract` | §4.3 |\n| Intelligence 四件套为最小通过条件 | `CPO-Intelligence-Contract` | §4.4 |\n| PRD 范围只能来自 IntelligenceCapabilityExtractionMatrix | `CPO-Intelligence-Contract` | §4.4 |\n| QA = 统一评分 + candidate delivery + readiness | `CPO-QA-Delivery-Contract` | §4 + §6 |\n| Delivery 必须产出 final manifest / report | `CPO-QA-Delivery-Contract` | Delivery 阶段 |\n| Delivery 不等于生产级上线完成 | `CPO-QA-Delivery-Contract` | Delivery 边界 + §7 |\n\n**CTO APPROVE（8 项 through-pass，6 项需 runtime 双写）：**\n\n| 审批项 | merge hook | 落点 | 双写 |\n| --- | --- | --- | --- |\n| Scorecard 命名保留 | `CTO-Stage-Template-Contract` | §4 | 否 |\n| templateFields / standardFlow / handoffChecklist 进入稳定 contract | `CTO-Stage-Template-Contract` | §4 | ipd_case_engine.py + validation |\n| 真实 evidence 底线 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |\n| Coding 后不得 docs 假完成 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |\n| packageHash / signatureChain / release 四组对象 | `CTO-Signing-Release-Contract` | §4.0.2 + §6 | ipd_case_engine.py + validation |\n| manual-ceo-signoff 保留 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |\n| simulated wallet 签名原则 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |\n| Deployment / Assurance 分层 | `CTO-Evidence-Policy-Contract` | §4 | 否 |\n\n**FREEZE（5 项回流长期清单）：**\n\nQA 分值阈值、一票否决维度列表、candidate→final delivery 门槛、default seed/mnemonic 细节、local-only deployment strategy 细节 → 继续回写 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)，作为后续优化 backlog seeds。",
       "body_pointer": "正文 §2.3 一行指针"
@@ -331,7 +345,7 @@
   "plane_definitions": {
     "tricompany_repo": "`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）",
     "plane_ownership": "现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。",
-    "body_pointer": "正文 §1 第 1 条/§5 补充边界——指针行指本块",
+    "body_pointer": "正文 §1 第 1 条/§6 补充边界——指针行指本块",
     "migrated_at": "1.0.12",
     "裁量注": "L22 宿主层域键明细（TD-024 域键在定义句内）=定义主体非旁注·留正文不迁（防过度迁移·CEO 判据「与行文基本无关」不满足）"
   },
