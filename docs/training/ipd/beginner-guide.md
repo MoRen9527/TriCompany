@@ -356,6 +356,43 @@ TriMetaverse\reference\discovery\<case-id>\
 
 如果带 `--submit`，runtime 还会把这些文件作为 evidence 调用 `submit_stage_output(...)` 提交 Discovery 阶段。
 
+### 7.4 现势增补（2026-12-19 施工令）：Discovery 全链 walkthrough——从「需求说明书被批」到「Intelligence 门」
+
+> **令源与素材**：CEO 2026-12-19 00:46 口谕（施工令·BOD 转 COS 路由）；素材正身=主文档 `integrated-product-development-flow.md` **v1.0.20**（§2.4/§4/§5.1/§5.2/§5.3/§5.3.1/§5.5）+盘点卷格式模板 v0.1（`pm-dem046-inventory-template-v0.1-20261218.md`·CPO 验收 PASS）+DEM-046 四席清单十段十维度。**本节=现势人话版全链；上文 §7.1–7.3 为旧 planned 形历史章，现势以本节与主文档为准。**
+
+**第 0 站·需求说明书怎么来的（被批点）**：公司会议产生需求草稿 → CEO / CEOChiefOfStaff 审批 → **正式需求说明书**（主文档 §2 衔接图·两支线在「审批汇聚」点汇合）。被批=拿到进公司需求线的资格，但还没进 Discovery 门。
+
+**第 1 站·门口先过三流程选择器（主文档 §2.4）**：任务进门先选流程，总助 intake 分诊一眼判，判完各走各路不混用：
+
+| 判什么 | 走哪条 | 去向 |
+| --- | --- | --- |
+| 小活·单段能完·不动产品主体 | minimal | 直走，不立 case |
+| 已有产品/模块的细节迭代 | agile | fade-008 四步外壳承接 |
+| 新产品/新模块主体·需求说明书形态 | **IPD** | 公司需求线审批 → 十段主线 |
+
+判据程序面=fade-008-governance-loop §11（分支索引正身）。
+
+**第 2 站·判进 IPD·先答七问（主文档 §4）**：对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么。总助补问磨锐，机器侧=clarification sheet 七槽位；**问不清=case 停在 `paused-intake-clarification`，进不了 Discovery（硬闸）**。答齐后总助还要做一轮可行性判断——资源/目标/边界暂不成立可先 `paused-frozen`（条件补齐 `unfreeze` 恢复，不是拒签驳回）。
+
+**第 3 站·进 Discovery·主线六步（主文档 §5.1+§5.3.1 时序图）**：
+
+1. **两问定方向**（CPO）：需求靠谱吗 + 行业谁做过类似的；
+2. **七问磨锐**（CPO·skill=`tri-grill-me` + `tri-grill-docs` 双上岗）：把两问拆成可执行的追问；
+3. **CTO 盘点**（CPO 请办固定接力·工具=`gh cli` 检索自动化 + star-history 趋势图·现役零新装）：产出**盘点卷双产出**=功能矩阵表+趋势图；
+4. **功能矩阵成表**（CPO）：PRD 功能清单**逐条标参照来源**——可溯、无版权纠纷；
+5. **段门交三件**（CPO→段门）：**盘点卷+功能矩阵表+handoff 交棒件**——盘点卷缺失不批（D-107 程序化门禁·state+journal 留痕存在性校验·核门非核人）；
+6. **PASS → 交棒 Intelligence**（FSD/PM 四步接力 handoff·段毕报 COS 台账收口）。
+
+**第 4 站·段内两条模块支线（§5.1.1/§5.2）**：命中既有模块→`ModuleTargetingReport`（主模块/次模块/依赖/命中理由）→`ModuleReadinessInit`（identified→audited→init·只补标配缺口不做业务重构）；要开新正式模块→`NewModuleBaselineRelease`（candidate→approved→init·签核链 CPO 归属/CTO 技术抽取/CAO 治理/总助 CEO 放行）。
+
+**第 5 站·reference 发现包五件套（§5.3·产物 contract 层）**：runtime 在 Discovery 激活时自动生成 markdown 包草稿，CPO 在草稿上补真实内容——`reference-source-catalog.json` / `DiscoveryReferenceFunctionalBrief` / `DiscoveryCompetitorLandscape` / `DiscoveryCommonCapabilityMatrix` / `DiscoveryHighlightOpportunityMemo` + 原始材料，落 `TriMetaverse/reference/discovery/<case-id>/`。**只有链接、没有 Brief 和矩阵，不允许进开源代码搜索或 PRD 收口**。
+
+**沿途的暂停键（三态分野·别混）**：`paused-intake-clarification`（七问没答齐·门口停）／`paused-frozen`（条件性冻结·CMO 判非真需求可在 Discovery 期间直接冻、CPO/CTO/COO/CFO 各自窗口可冻、`unfreeze` 恢复）／`blocked`（**只有拒签驳回才进**——语义是「这版内容不行」，要重提重签，不是解冻能解决的）。
+
+**到 Intelligence 门**：跨段交接的硬约束=必须拿 `DiscoveryReferenceFunctionalBrief` 当直接输入（§5.4 第一句·不允许跳过产品研究直接写 PRD）。门那边接下来：开源代码搜索 → 本地 CodeGraph → `IntelligenceCapabilityExtractionMatrix` → 正式 PRD。
+
+**一图背记（十维度简版）**：输入=说明书入口｜输出=盘点卷双产出｜段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力｜工具=gh cli+star-history｜skill=tri-grill 双上岗｜完成=两问都答｜产出=件族三件｜时序=七问磨锐→盘点→成表→handoff 固定接力｜标准=榜单同类通用功能｜坑=「通用≠全部」防贪多。
+
 ## 8. Intelligence：开源代码 reference、CodeGraph 与 PRD 输入
 
 ### 8.1 输入

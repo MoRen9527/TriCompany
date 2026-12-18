@@ -87,6 +87,51 @@ CEO/总助以 freeform 任务进入 `task-intake` 时，总助**必须先补齐�
 
 `chief_of_staff_ipd_case autopilot` 三自动：自动提交阶段产物/自动顺序签核/桥接段机 run 的 phase result·gate·delivery bundle。**无显式凭据时 runtime 按岗位 default seed 生成 deterministic simulated wallet 自动签名——自动签核仍走签名协议，不是跳过签名**。CEO 签核点切人工=`manual-ceo-signoff` 或限制 `auto_approve_roles`（锚=`tech_details.section_4_intro_tech_raw`+`section_402_raw`）。
 
+## 六、Discovery 入口挂接形与段内机制（2026-12-19 施工令·工具/skill/态机）
+
+> 令源：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20（§2.4/§4/§4.0.1/§5.1/§5.2/§5.5）+盘点卷模板 v0.1。本节=机制层（§五为 tech_details 承接·本节为全链机制谱）。
+
+### 6.1 入口挂接形（从 task-intake 到段机 case）
+
+```text
+freeform 任务 → task-intake → clarification sheet 七槽位补齐（未齐=paused-intake-clarification）
+  → ready-for-dispatch → 总助可行性判断（不过=paused-frozen·unfreeze 可恢复）
+  → 正式需求说明书（公司需求线·CEO/COS 批） → 挂接段机项目级十阶段（D-107·stage-order 契约 SO-01）
+  → runtime 按 ten-phase 生成 work item（businessOwner/actingOwner/moduleExecutor/gateOwner 四字段挂相）
+```
+
+case 命名治理（§4.0.1）：`IPD-日期-简称-序号`（如 `IPD-20260611-DEMO-001`）——建号起全链材料复用同号；纯序号旧形不再新建。
+
+### 6.2 态机三态分野（附录 A §8 freezeControl 互链）
+
+| 态 | 触发 | 语义 | 出口 |
+| --- | --- | --- | --- |
+| `paused-intake-clarification` | 七槽位未补齐 | 门口停（硬闸） | 补齐即放行 |
+| `paused-frozen` | 冻结判断（总助可行性/CMO 非真需求/CPO~CFO 窗口） | 条件性暂停（stop submit/signoff/autopilot） | `unfreeze`（原岗位或总助） |
+| `blocked` | **拒签驳回（reject）** | 内容不被接受 | 责任岗位重提/重签/重走节点 |
+
+freeze=条件问题可解；reject=内容问题须重做——两语义机械分野，不可互替。新增岗位免硬编码：`roleAssignmentMatrix.canFreezeCase=true` 即自动获得冻结权限。
+
+### 6.3 段内工具与 skill 清单（§5.3.1 时序对号）
+
+| 工具/skill | 用在 | 产什么 |
+| --- | --- | --- |
+| `tri-grill-me` + `tri-grill-docs`（双 skill 上岗） | 七问磨锐（CPO） | 两问→可执行追问 |
+| `gh cli` 检索自动化 + star-history 趋势图（现役零新装） | CTO 盘点（CPO 请办固定接力） | 盘点卷双产出=功能矩阵表+趋势图 |
+| IPD runtime（自动包草稿） | Discovery/Intelligence 激活时 | markdown package 草稿（岗位补真实内容·`submit_stage_output` 提交） |
+| 盘点卷格式模板 v0.1 | 盘点产出格式正身 | `pm-dem046-inventory-template-v0.1-20261218.md`（W51 树·§零卷头必填+§一产品面/§二功能面五栏/§三差异面+验收锚 A1-A4·CPO 验收 PASS） |
+
+盘点卷五栏红线（模板 §二）：参照来源强制可溯源（双源印证=通用性加权·单源=孤证候复核）；复刻判读三值枚举（思想吸收/暂不复刻/反向差异·**禁「照抄」**=License 红线）；行为描述禁滑入实现方案（越界打回）。
+
+### 6.4 段门机制（核门非核人）
+
+段门=D-107 程序化段序门：段迁移三件（state/journal/门签）机械留痕·段序叙事零效力；Discovery 段门=三件存在性校验（**盘点卷+功能矩阵表+handoff 交棒件**·盘点卷缺失不批）。「审在不在」交给机器，「审好不好」留给岗位——门禁机械判据与岗位专业判断两分。
+
+### 6.5 模块两支线状态机（§5.1.1/§5.2）
+
+- 既有模块：`ModuleTargetingReport` → `ModuleReadinessInit`（`identified → audited → init`·标配审计 git/README/docs 六件套/.gitignore/CodeGraph·只补缺口不重构）；
+- 新正式模块：`NewModuleBaselineRelease`（`candidate → approved → init`·candidate 可迭代不得写成已落地；签核链=CPO 归属/CTO 技术抽取/CAO 治理/总助 CEO 放行）→ `IPD runtime init` 落模块骨架（流程层动作·不替代岗位判断）。
+
 ## 使用依据
 
 - 代码族实勘：TriCompany `runtime/cognition/` ls（2026-12-07）·TriRMC `src/fade001/` ls·TriMMC `src/orchestration/` find

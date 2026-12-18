@@ -410,7 +410,57 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 
 **候审面（如实注）**：IPD、FADE 协议与 TriCompany OS 的统一规划=DEM-030（入池待审·批前零动工）——规划落定后入口形可能再变，本教程随批更新。
 
-## 12. 真源回链
+## 12. Discovery 全链产品面速查（2026-12-19 增·施工令）
+
+> **令源**：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20 + 盘点卷模板 v0.1（CPO 验收 PASS）。**卷面历史注**：本卷 §2/§6 等旧章含 `project-delivery`/`process-improvement` 旧双线叙事=主文档 1.0.5 已退役面（历史教学卷·现行以主文档 1.0.20 为准；本节为现势速查）。
+
+### 13.1 三流程选择器（§2.4·进门第一判）
+
+| 流程 | 什么时候用 | 谁判 | 判完去哪 |
+|---|---|---|---|
+| minimal | 小活·单段能完·不动产品主体 | 总助 intake 分诊 | 直走不立 case |
+| agile | 已有产品/模块细节迭代 | 同上 | fade-008 四步外壳 |
+| IPD | 新主体·需求说明书形态 | 同上 | 公司需求线 → 十段主线 |
+
+### 13.2 七问 ↔ 七槽位（门口磨锐·§4）
+
+| 大白话七问 | 机读槽位（clarification sheet） |
+| --- | --- |
+| 对标谁 | `competitorReference` |
+| 给谁用 | `targetUserScenario` |
+| 做多久 | `deliveryWindow` |
+| 花多少钱 | `budgetGuardrail` |
+| 怎么算成功 | `successMetric` |
+| 最小先做什么 | `mustHaveScope` |
+| 明确不做什么 | `explicitOutOfScope` |
+
+未答齐=`paused-intake-clarification`；答齐后总助可行性判断不过=`paused-frozen`（unfreeze 恢复·非拒签）。
+
+### 13.3 Discovery 段内角色分工（§5.3.1 时序·人位面）
+
+| 角色 | 干什么 | 交什么 |
+| --- | --- | --- |
+| CEO | 需求入口（说明书批产） | 需求说明书 |
+| CPO（段主） | 两问定方向+七问磨锐+功能矩阵成表 | 段门三件 |
+| CTO（工具面） | 受请办盘点 | 盘点卷双产出（矩阵表+趋势图） |
+| COO（流程面） | 流程协调 | — |
+| FSD/PM | 接力 | 门禁 PASS 后四步 handoff 进 Intelligence |
+| 段门（D-107） | 存在性校验 | PASS/不批（盘点卷缺失不批）·段毕报 COS 台账 |
+
+### 13.4 产物清单（段门与交接面）
+
+| 产物 | 形 | 消费位 |
+| --- | --- | --- |
+| 盘点卷 | 三节骨架（产品面/功能面/差异面）+卷头必填+验收锚 A1-A4（模板 v0.1·PM 件） | 段门 G0+Intelligence 选对象+Designing 边界输入 |
+| reference 发现包五件套 | §5.3 五件+原始材料 | Intelligence 直接输入（无 Brief 不得进） |
+| `ModuleTargetingReport`+`ModuleReadinessInit` | 既有模块支线 | 后续业务开发准入 |
+| `NewModuleBaselineRelease` | 新模块支线（candidate→approved→init） | IPD runtime init |
+
+### 13.5 冻结权限速查（§5.5）
+
+总助（可行性）/CMO（非真需求·Discovery 期间）/CPO·CTO·COO·CFO（各自窗口）均可冻 case→`paused-frozen`；恢复=原岗位或总助 `unfreeze`；**拒签驳回才是 `blocked`**。
+
+## 13. 真源回链
 
 
 - `TriCompany-host-assets/docs/workflow/integrated-product-development-flow.md`
