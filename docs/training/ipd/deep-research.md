@@ -486,31 +486,26 @@ DST Downstream Stability Test，**下游稳定性验证**，用于确保 merge �
 
 ---
 
-## 5. 如何参与下一轮优化
+## 5. 如何参与下一轮优化（现行形·2026-12-19 勘正令改写）
+
+**现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳，升版链施工——不立 sprint case、不开 WORKFLOW/PLATFORM 优化 case**（旧双线已退役·见卷首档案注）。DEM-046 本次 IPD 优化即实例：四席清单十段十维度 → 主文档升版链 1.0.1→1.0.20 逐版施工（patch 级 CAO 合规核·涉语义面 CPO/CTO 复核）。
 
 ### 如果你发现了流程问题
 
-1. 在 `docs/workflow/operating-records/` 当前周的未决事项中记录
-2. CEOChiefOfStaff 在周度平移时判断是否需要开新的 WORKFLOW case
-3. 开新的 `process-improvement + WORKFLOW` case → agile sprint → PLATFORM 验证
-4. 验证通过后，启动新一轮 backfill 审批
-5. 更新本教程
+1. 在 `docs/workflow/operating-records/` 当前周记录问题与建议；
+2. 走 minimal 分诊（fade-008 §11 三判据）：流程类小改=直走升版链施工（主文档 §2.1「minimal 流程管理」）；跨步迭代=fade-008 四步外壳承接；
+3. 升版经版本合规核（patch 级 version_approved_by=CAO）+涉语义改动 CPO/CTO 复核；
+4. 更新本教程对应段落（培训同轮检查清单）。
 
-### 当前待优化的 FREEZE 项（下一轮 WORKFLOW backlog seeds）
+### 历史 FREEZE 项（backfill-001 历史回流·留档）
 
-| 项目 | 冻结原因 | 下一步 |
-|------|----------|--------|
-| QA 分值阈值 | 语义成立，具体阈值需 sprint 定版 | 后续 sprint 制定 + CPO 审批 |
-| 一票否决维度列表 | 维度列表需 sprint 定版 | 同上 |
-| candidate→final delivery 门槛 | 门槛条件需 sprint 定版 | 同上 |
-| default seed/mnemonic 细节 | 实现细节仍依赖 proving-ground | 待 runtime 成熟后由 CTO 提案 |
-| local-only deployment strategy 细节 | 当前仅是 Copilot-host 阶段策略 | 待切换至 TriMC 服务器正式版时重新评估 |
+五项（QA 分值阈值/一票否决维度/candidate→final delivery 门槛/default seed 细节/local-only deployment 策略）=first real approval 批次历史回流，仍在 [ipd-long-term-contract-solidification-list.md](../../workflow/ipd-long-term-contract-solidification-list.md) backlog——清单回写位照主文档 §2.1 继续有效；推进不再走 sprint case，候现行窗随批处理。
 
 ---
 
 ## 6. 主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界（2026-12-18 增）
 
-> **卷面历史注（先读）**：本卷 §1–§2 旧双线叙事（WORKFLOW/PLATFORM 验证桩→through-pass）系 2026-12-07 归拢自旧 deep-dive 的历史教学卷——主文档 1.0.5（2026-12-18）已退役旧双线命名，现行优化形=minimal 流程管理（升版链即实例）。历史章保留作 merge 机制教学案例，**现行面以主文档 v1.0.13+配套 meta json 为准**；本卷旧章重写候批面，不在本窗（如实注防误读）。
+> **退役档案注（先读·CEO 2026-12-19 01:13 勘正令升级）**：本卷 **§1–§5 全部**为旧双线（`process-improvement`+WORKFLOW / `project-delivery`+PLATFORM case 族）**历史教学档案**——2026-12-07 归拢自旧 deep-dive；主文档 1.0.5（2026-12-18）已退役两命名（retired_notes 留痕），三示例 case（`IPD-20260612-WORKFLOW-002`/`IPD-20260610-PLATFORM-001`/`IPD-20260611-PLATFORM-001`）叙事=历史案例，**不作现行流程讲**。**现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例·见 §五现行形改写）**。本卷现行面=§六（tech_details 承接）/§七（Discovery 设计逻辑）；现行面以主文档 **v1.0.20**+配套 meta json 为准。
 >
 > **令源**：CEO 2026-12-18 20:54 口谕+COS 触发令（台账 9d914888f）；真源=`integrated-product-development-flow.meta.json` `tech_details` 块（raw 留档）；机制面兄弟节=[code-map.md](code-map.md) §五。
 
@@ -562,6 +557,7 @@ Discovery 时序把「需求靠谱吗+行业谁做过类似的」放在**所有�
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| V0.4 | 2026-12-19 | 勘正清扫（CEO 01:13 令）：卷首档案注升级（§1–§5 全定性=退役档案·三 case 叙事清扫）+§5 重写现行形（minimal 挂 fade-008·DEM-046 实例·FREEZE 表改历史留档） |
 | V0.3 | 2026-12-19 | 增 §七「Discovery 全链设计逻辑深读」（六则：三分路由/两问先行/参照来源可溯/复刻判读三值/呈现-contract 两分/核门非核人）（CEO 00:46 施工令）；原 §7 版本历史顺延 §8 |
 | V0.2 | 2026-12-18 | 增 §六「主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界」（tech_details 承接·CEO 20:54 口谕+COS 触发令）+卷首历史注（§1–§2 旧双线=历史教学卷·主文档 1.0.5 已退役旧双线命名·重写候批面）；原 §6 版本历史顺延 §7 |
 | V0.1 | 2026-07-03 | 初稿：记录第一轮优化→审批→merge 全链路，覆盖 ceo-demand→Intelligence 业务流与代码流 |

@@ -29,7 +29,7 @@
 
 当前目标分两条线同步推进：
 
-1. IPD 全流程继续完善：当前按 `IPD-20260612-WORKFLOW-002` 这条 `process-improvement + WORKFLOW` 优化线修流程，再用 `IPD-20260610-PLATFORM-001` 这条 full-scope `project-delivery + PLATFORM` case 做受控 replay / 产品主线消费；`IPD-20260611-PLATFORM-001` 只作为已完成 `ceo-demand -> delivery` 全链路 proving-ground replay 的证据基线。
+1. IPD 全流程继续完善：**现役改善走 minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例）**——旧 `process-improvement + WORKFLOW` / `project-delivery + PLATFORM` 双 case 优化线已退役（主文档 1.0.5·留痕见配套 meta json retired_notes·CEO 2026-12-19 01:13 勘正令清扫）。
 2. IPD 教程同步完成：流程每改稳一段，本教程就补齐对应讲解，保证未来培训学院可复用。
 
 ## 1. 一句话先看懂 IPD CLI 在干什么
@@ -177,6 +177,8 @@ python -m runtime.cognition.chief_of_staff_ipd_case task-intake "做一个完整
 ```
 
 也可以显式补字段：
+
+> **示例命令注（CEO 2026-12-19 01:13 勘正令）**：本节及后文 CLI 示例中的 `IPD-20260629-PLATFORM-001` / `IPD-20260611-WORKFLOW-001` 等 id 与 `project-delivery` / `process-improvement` 分类=**历史命令形（已废弃叙事）**——现行 case 命名照主文档 §4.0.1 治理（`IPD-日期-简称-序号`·如 `IPD-20260611-DEMO-001`），caseCategory 现行枚举以 runtime 现形为准。示例保留作 CLI 参数形态教学。
 
 ```powershell
 python -m runtime.cognition.chief_of_staff_ipd_case task-intake `
@@ -636,12 +638,12 @@ TriDev 已有最小 run / gate / evidence 执行层，但完整岗位 adapter、
 
 本教程不是一次性完成后冻结。后续 IPD 每优化一段，都按这个规则更新：
 
-1. 先确认流程或代码已经在 `WORKFLOW-*` 优化线完成。
-2. 再确认 `IPD-20260610-PLATFORM-001` 的受控 replay / 产品主线消费通过；若引用 `IPD-20260611-PLATFORM-001`，只能把它写成已完成全链路 replay 的证据基线。
+1. 先确认改动已按现行「**minimal 模式挂 fade-008（升版链施工）**」完成——旧 `WORKFLOW-*` / `PLATFORM-*` 优化 case 线已退役（主文档 1.0.5·CEO 2026-12-19 01:13 勘正令）。
+2. 主文档升版链已落（版本号在配套 meta json 升版历史可查·现役 1.0.20）；旧 replay / Gate A/B/C 口径随双 case 退役不再适用。
 3. 然后更新本教程对应段落。
 4. 如果更新涉及产品判断，交 CPO 复核。
-5. 如果更新涉及 runtime、TriDev bridge、测试、部署或证据门禁，交 CTO 复核。
-6. 如果 `integrated-product-development-flow.md`、`platform-product-mainline-cutover.md`、`ipd-company-baseline-checklist.md` 或 `IPD-20260612-WORKFLOW-002` 改变 case 分工、Gate A/B/C 目标或 replay 口径，必须把本教程列入同轮检查清单；这次漏同步的原因，就是教程是 `source-only` training 真源，没有 active published-copy manifest 自动触发，且旧 `supportSyncRule` 只写了 runtime / stage contract，没有显式覆盖 case 分工与验证目标。
+5. 如果更新涉及 runtime、测试、部署或证据门禁，交 CTO 复核。
+6. 如果 `integrated-product-development-flow.md`（升版链）或 `ipd-company-baseline-checklist.md` 改变流程语义、门禁目标或口径，必须把本教程列入同轮检查清单；历史上漏同步的原因（教程=`source-only` training 真源无自动触发+旧 `supportSyncRule` 覆盖窄）照录防再犯。
 7. 如果更新涉及 training 发布位置，交 CEOChiefOfStaff 收口。
 8. 未来 TriTraining 模块成熟后，再把稳定版本发布为培训学院课程包。
 

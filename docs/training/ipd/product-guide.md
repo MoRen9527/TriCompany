@@ -44,6 +44,8 @@
 
 ## 2. 先分清两类 case
 
+> **退役档案框（CEO 2026-12-19 01:13 勘正令·全文清扫留痕形）**：本节起 §2–§6 为**旧双线（`process-improvement`+WORKFLOW / `project-delivery`+PLATFORM case 族）历史教学档案**——两命名已由主文档 1.0.5 退役（retired_notes 留痕），三示例 case（`IPD-20260612-WORKFLOW-002`/`IPD-20260610-PLATFORM-001`/`IPD-20260611-PLATFORM-001`）叙事=历史案例，不作现行流程讲。**现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例）**；现行产品面速查=本卷 §12（Discovery 全链）·现行全链叙事=beginner-guide §7.4。以下原文留档。
+
 ### 2.1 `process-improvement`
 
 这类 case 用来完善 IPD 流程自身，例如：

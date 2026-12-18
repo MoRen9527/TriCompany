@@ -548,6 +548,8 @@ constraints
 简单说，IPD 不怕需求还不完整，怕的是“不知道缺哪块”。slotAnswers 和 clarificationSheet 就是在解决这个问题。后续 intake signoff、自动暂停、owner action package，都很依赖这组字段。
 
 # 4. caseCategory / referenceTheme：给 case 定类型，决定后面怎么研究**
+
+> **退役注（CEO 2026-12-19 01:13 勘正令·留痕形）**：本节以下 `process-improvement` / `project-delivery` 分类、WORKFLOW/PLATFORM Case 示例与 `IPD-2026061x-*` case 号均=**已废弃旧叙事**（主文档 1.0.5 退役·retired_notes 留痕）——保留作历史字段教学示例。现行 case 命名照主文档 §4.0.1（`IPD-日期-简称-序号`）；现行优化线=minimal 挂 fade-008（见本卷 §六）。
 这两个字段不是普通文本，它们更像“路由字段”。
 
 1. caseCategory：这条 case 属于什么类型，比如更偏产品交付、流程优化、研究类事项之类。
