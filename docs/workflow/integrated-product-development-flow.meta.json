@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.19",
+    "version": "1.0.20",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -192,6 +192,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T21:33:43+08",
       "record_raw": "- 升版记录 1.0.18→1.0.19（patch·4.1-4.5 挪入 §5）：子节号 5.x 改形+引用联动+§4 剩余保持；version_approved_by=cao（patch 级）2026-12-18T21:33:43+08"
+    },
+    {
+      "from": "1.0.19",
+      "to": "1.0.20",
+      "type_tag": "patch·三流程选择器立+§5.1 主线全貌更新",
+      "summary_raw": "CEO 23:49:34 研究令·施工令 A——①§2.4 三流程选择器立（谁判=总助 intake 分诊/怎么判=三行判据表/判完路由=三去向·补缺口注：本节前无明文总纲本节补齐）②§5.1 主线全貌正位（两问→七问磨锐→盘点→成表→门禁三件→进 Intelligence·时序图正身指 §5.3.1 不重抄）+现文新模块单项发布缩 5.1.1 支线子节；实勘零直改（mtime 21:34:03=1.0.19 写盘时刻）；version_approved_by=cao（patch 级）2026-12-18T23:51:51+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T23:51:51+08",
+      "record_raw": "- 升版记录 1.0.19→1.0.20（patch·选择器立+§5.1 主线全貌）：§2.4 立+§5.1 正位+支线 5.1.1；version_approved_by=cao（patch 级）2026-12-18T23:51:51+08"
     }
   ],
   "cao_reviews": [
@@ -289,6 +298,11 @@
       "field": "cao_reviewed_by（1.0.19）",
       "note": "§六三查✓",
       "at": "2026-12-18T21:33:43+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.20）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T23:51:51+08"
     }
   ],
   "retired_notes": [

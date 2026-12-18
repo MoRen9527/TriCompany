@@ -56,6 +56,18 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 
 （历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
 
+### 2.4 三流程选择器
+
+任务进门先选流程——三个流程各干各的，不混用：
+
+| 流程 | 什么时候用 | 怎么判 | 判完去哪 |
+|---|---|---|---|
+| **minimal** | 小活，单段能完，不动产品主体 | 总助 intake 一眼看小（改个文档、小修小补类） | 直走，不立 case |
+| **agile** | 已有产品/模块的细节迭代 | 活是跨几步的迭代，但产品主体已经存在 | fade-008 四步外壳承接 |
+| **IPD** | 新产品/新模块主体，从需求说明书起步 | 需求说明书形态，要走十段全流程 | 公司需求线审批 → §4 主线十段 |
+
+**谁判**：总助 intake 分诊（fade-008 承接段入口复核）。**判据程序面**：fade-008-governance-loop.md §11（分支索引正身）。**判完路由**：按上表去向——判 minimal 直走、判 agile 进外壳、判 IPD 进公司需求线（§2 衔接图）。缺口注：本节前三流程选择无明文总纲，本节即补齐（CEO 2026-12-18 23:49:34 令）。
+
 ## 3. IPD 市场雷达线
 
 市场雷达线是被动机会发现机制，不等于正式立项。
@@ -123,7 +135,11 @@ IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。�
 | 9. Assurance | CTO | CTO（未来可切 tester-xxx / deployer-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（本地域 heartbeat 面·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助 | Assurance package、runtime observation report、recovery validation report、assurance evidence |
 | 10. Delivery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、COO、CFO、CTO | 形成最终交付结论、final delivery manifest / report、版本化 gate package、运营接管输入和后续动作 | Delivery package、final delivery manifest、final delivery report |
 
-### 5.1 Discovery 标准动作：新模块单项发布
+### 5.1 Discovery 主线全貌
+
+主线全貌（每段都走的线）：两问（需求靠谱吗 + 行业谁做过类似的）→ 七问磨锐（tri-grill-me + tri-grill-docs 双 skill）→ CTO 盘点（gh cli 检索自动化 + star-history 趋势图）→ 功能矩阵成表（逐条标参照来源）→ 段门三件（盘点卷 + 功能矩阵 + handoff 交棒件）→ 门禁 PASS → 进 Intelligence。全程十维度时序图正身=§5.3.1；本节不重抄图。
+
+#### 5.1.1 支线：新模块单项发布（命中新模块时走）
 
 - 当 `Discovery` 判断该事项需要新增正式模块（而非落到既有模块）时，必须同步形成 `NewModuleBaselineRelease`，并作为阶段内标准产物进入门禁。
 - `NewModuleBaselineRelease` 最小内容：
