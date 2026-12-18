@@ -1,7 +1,7 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.0
-日期：2026-07-03
+版本：1.0.1
+日期：2026-12-18（升版）·初版 2026-07-03
 状态：当前 Copilot-host live 阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流待后续 sprint 定版）
 
 ## 文档同步元信息
@@ -12,7 +12,11 @@
 - publishTier: source-only
 - supportPublishedCopy: TriCompany-host-assets/docs/workflow/integrated-product-development-flow.md
 - supportSyncRule: source 稳定语义变更后，active published-copy 需在同轮或下一轮追平
-- lastSyncedAt: 2026-07-07
+- lastSyncedAt: 2026-12-18T01:38:14Z
+- doc_family: ipd-main-flow
+- family_role: spec
+- 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- cao_reviewed_by: m-cao（CAO 版本合规检查·§六三查：三段式合规✓/patch 段位语义✓/批准字段在位✓）2026-12-18T09:38:14+08
 
 ## 1. 文档定位
 
@@ -226,6 +230,42 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 - 当前 runtime 在 Discovery 激活时会自动生成上述 markdown package 草稿；CPO 需要在自动草稿上继续补齐真实内容，而不是只保留空模板。
 - `DiscoveryReferenceFunctionalBrief` 不是对同目录其他文档的简单重复拷贝，而是把 `reference-source-catalog.json`、`DiscoveryCompetitorLandscape`、`DiscoveryCommonCapabilityMatrix`、`DiscoveryHighlightOpportunityMemo` 和原始材料统一归一后的工作摘要；它的目标是为后续 Intelligence 提供一份稳定、收口、可直接消费的输入 contract。
 - 如果 Discovery 只有原始链接、没有 `DiscoveryReferenceFunctionalBrief`、共性功能矩阵和亮点功能 memo，则不允许直接进入开源代码搜索或正式 PRD 收口。
+
+#### 4.3.1 DISCOVERY 段优化呈现：十维度时序图（DEM-046·2026-12-18 嵌入）
+
+> 本节=IPD 第一段（DISCOVERY）优化前 vs 优化后的流程定义正身呈现（CEO 2026-12-18 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」+09:33:43 时序图形勘正）；材料源=DEM-046 四席联署合卷（`TriMetaverse/docs/workflow/operating-records/2026-W51/trees/dem046-four-seat-checklist-20261218/cos-dem046-ceo-report-merged-20261218.md`·四席正身卷指针在合卷 §三）。本节为呈现层增补——§4.3 五件套标准动作语义零变更。
+
+**优化前（一句话）**：一句话想法进来→谁想起来谁散聊→gh cli 靠自觉查或不查→「感觉靠谱」就开干——无产物/无门禁/无标准/无时序（想法散·上文断·理解偏三坑裸奔）。
+
+**优化后时序图**：
+
+```mermaid
+sequenceDiagram
+    participant CEO as CEO（需求入口）
+    participant CPO as CPO（段主·产品）
+    participant CTO as CTO（工具面）
+    participant COO as COO（流程面）
+    participant FSD as FSD/PM（接力）
+    participant GATE as 段门（D-107 程序化）
+
+    CEO->>CPO: ①需求说明书入口（钦定单线起点·格式=v1.x 候批卷）
+    Note over CPO: ⑥完成什么=答两问：需求靠谱吗+行业谁做过类似的
+    CPO->>CPO: 七问磨锐（⑤skill=tri-grill-me+tri-grill-docs 双上岗）
+    CPO->>CTO: ③盘点请办（时序步 2·固定接力形⑧）
+    CTO->>CTO: ④gh cli 检索自动化+star-history 趋势图（现役零新装）
+    CTO-->>CPO: ②盘点卷双产出=功能矩阵表+趋势图
+    Note over CPO,CTO: ⑨标准=榜单同类通用功能=行业已验证需求模式<br/>（功能思想吸收+实现自研·License 友好族优先）
+    Note over CPO,GATE: ⑩坑规避=「通用≠全部」防贪多·上文断由交棒件补·理解偏由七问磨锐防
+    CPO->>CPO: 功能矩阵成表（PRD 功能清单逐条标参照来源·可溯无版权纠纷）
+    CPO->>GATE: ⑦产出件族=盘点卷+功能矩阵表+handoff 交棒件
+    GATE->>GATE: ⑤门禁=盘点卷缺失不批（D-107 三件留痕存在性校验·state+journal）
+    GATE-->>FSD: 门禁 PASS→四步接力 handoff 进 INTELLIGENCE（⑧跨段交接）
+    GATE-->>CEO: 段毕报（COS 台账收口·核门非核人）
+```
+
+**图注（十维度对号）**：①输入=需求说明书入口 ②输出=盘点卷双产出（矩阵表+趋势图）③段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力 ④工具=gh cli 检索自动化+star-history ⑤skill=tri-grill-me+tri-grill-docs ⑥完成=两问都答 ⑦产出=件族三件 ⑧时序=七问磨锐→盘点→成表→handoff 固定接力 ⑨标准=榜单同类通用功能 ⑩坑=通用≠全部防贪多+上文断+理解偏。
+
+**段位衔接注**：本时序图与 §4.3 五件套 reference 发现包为同段两层——五件套=Discovery 产物 contract（机械门消费面·CPO-Discovery-Contract）；时序图=段内角色/工具/skill/门禁的流程呈现（十维度串联）；INTELLIGENCE 跨段交接约束（无 Brief 不得进 Intelligence）在两层同义。
 
 ### 4.4 Intelligence 标准动作：开源代码 reference、CodeGraph 与正式 PRD
 
