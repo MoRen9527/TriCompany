@@ -9,14 +9,14 @@
 当前项目真源改按以下三层关系理解：
 
 1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。
-2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
+2. **IPD 流程执行层**承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
 
    ```mermaid
    flowchart LR
        S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
    ```
 
-   段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
+   段门与执行层机制注（D-107 段序门/SO-01 契约驱动/fade-008 标准外壳可换壳）见配套 meta json·mechanism_notes；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
 4. IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
@@ -50,57 +50,11 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 
 ### 2.2 联审 merge hook 与回写落点
 
-为避免 `CPO / CTO` 联审后再次出现“审批结论存在，但主流程真源不知道该改哪里”的分叉，当前主流程文档预埋以下 merge hook：
-
-1. `CPO-Discovery-Contract`：对应 [ipd-product-acceptance-contract-cpo-review.md](ipd-product-acceptance-contract-cpo-review.md) 中 `Discovery` 最小输入 contract 的 `APPROVE` 项，默认回写到 `4.3 Discovery 标准动作：产品 / 官方手册 reference 发现包`。
-2. `CPO-Intelligence-Contract`：对应 `Intelligence` 最小收口 contract 的 `APPROVE` 项，默认回写到 `4.4 Intelligence 标准动作：开源代码 reference、CodeGraph 与正式 PRD`。
-3. `CPO-QA-Delivery-Contract`：对应 `QA` 验收语义与 `Delivery` 完成定义的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表、`6. 关键门禁` 和后续交付边界说明。
-4. `CTO-Stage-Template-Contract`：对应 [ipd-runtime-evidence-contract-cto-review.md](ipd-runtime-evidence-contract-cto-review.md) 中 `templateFields / standardFlow / handoffChecklist` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表和 `TriCompany/runtime/cognition/ipd_case_engine.py`。
-5. `CTO-Evidence-Policy-Contract`：对应后段 `evidence policy` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 各阶段说明、`6. 关键门禁` 与 runtime validator。
-6. `CTO-Signing-Release-Contract`：对应 `packageHash / signatureChain / release issuance / manual-ceo-signoff` 的 `APPROVE` 项，默认回写到 `4.0.2 Web3 签核与 autopilot` 与 runtime source。
-
-当前回写规则固定如下：
-
-1. 只有审批稿中被明确标记为 `APPROVE`，且签发区 `mergeReady = yes` 的项目，才允许合并回主流程真源。
-2. 被标记为 `FREEZE` 或 `REVISE` 的项目，不回写主流程真源，而是继续回写到 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md) backlog。
-3. 任何需要同时改文档与 runtime 的 `APPROVE` 项，必须同轮或下一轮完成双写，避免 source truth 与 execution truth 再次分叉。
-4. 当前 merge hook 只服务于赛博公司研发阶段边界，不自动外推为生产级发布 contract。
+（联审挂点六件与回写规则四条=控制流档案，见配套 meta json·merge_hooks。）
 
 ### 2.3 第一次真实审批 merge 执行记录
 
-- batchId: `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`
-- executedAt: `2026-07-03`
-- sourceReplayCase: `IPD-20260611-PLATFORM-001`
-- approvalSurface: [ipd-first-real-approval-backfill-001.md](ipd-first-real-approval-backfill-001.md)
-
-**CPO APPROVE（7 项 through-pass）：**
-
-| 审批项 | merge hook | 落点 |
-| --- | --- | --- |
-| Discovery 五件套为最小通过条件 | `CPO-Discovery-Contract` | §4.3 |
-| 没有 DiscoveryReferenceFunctionalBrief 不得进 Intelligence | `CPO-Discovery-Contract` | §4.3 |
-| Intelligence 四件套为最小通过条件 | `CPO-Intelligence-Contract` | §4.4 |
-| PRD 范围只能来自 IntelligenceCapabilityExtractionMatrix | `CPO-Intelligence-Contract` | §4.4 |
-| QA = 统一评分 + candidate delivery + readiness | `CPO-QA-Delivery-Contract` | §4 + §6 |
-| Delivery 必须产出 final manifest / report | `CPO-QA-Delivery-Contract` | Delivery 阶段 |
-| Delivery 不等于生产级上线完成 | `CPO-QA-Delivery-Contract` | Delivery 边界 + §7 |
-
-**CTO APPROVE（8 项 through-pass，6 项需 runtime 双写）：**
-
-| 审批项 | merge hook | 落点 | 双写 |
-| --- | --- | --- | --- |
-| Scorecard 命名保留 | `CTO-Stage-Template-Contract` | §4 | 否 |
-| templateFields / standardFlow / handoffChecklist 进入稳定 contract | `CTO-Stage-Template-Contract` | §4 | ipd_case_engine.py + validation |
-| 真实 evidence 底线 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |
-| Coding 后不得 docs 假完成 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |
-| packageHash / signatureChain / release 四组对象 | `CTO-Signing-Release-Contract` | §4.0.2 + §6 | ipd_case_engine.py + validation |
-| manual-ceo-signoff 保留 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |
-| simulated wallet 签名原则 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |
-| Deployment / Assurance 分层 | `CTO-Evidence-Policy-Contract` | §4 | 否 |
-
-**FREEZE（5 项回流长期清单）：**
-
-QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛、default seed/mnemonic 细节、local-only deployment strategy 细节 → 继续回写 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)，作为后续优化 backlog seeds。
+（历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
 
 ## 3. IPD 市场雷达线
 

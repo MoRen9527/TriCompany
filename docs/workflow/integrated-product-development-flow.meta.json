@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -111,6 +111,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T11:47:06+08",
       "record_raw": "- 升版记录 1.0.9→1.0.10（patch·控制流分离施工）：正文↔meta json 分离（文档地图实验第一实例·CEO 11:46:11 令）——控制流迁 json（元信息/升版×9/签注×9/退役注×2）·正文纯人读化；version_approved_by=cao（patch 级）2026-12-18T11:47:06+08"
+    },
+    {
+      "from": "1.0.10",
+      "to": "1.0.11",
+      "type_tag": "patch·分离边界深化",
+      "summary_raw": "CEO 13:47:35 两问（机械控制流描述+merge hook 类迁 json）——三区迁出：§1 执行层括号注+简图段门注（mechanism_notes）/§2.2 整节（merge_hooks）/§2.3 历史执行记录（historical_records）·正文三处一行指针；裁量：§6 门禁表留正文（各席人读消费面·契约真源已在 stage-order.contract.json）/§4.3.1 图内门禁注留（mermaid 结构完整）；version_approved_by=cao（patch 级）2026-12-18T13:48:54+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T13:48:54+08",
+      "record_raw": "- 升版记录 1.0.10→1.0.11（patch·分离边界深化）：CEO 13:47:35 两问三区迁 json（mechanism_notes/merge_hooks/historical_records）·正文一行指针×3·§6 留正文裁量入卷；version_approved_by=cao（patch 级）2026-12-18T13:48:54+08"
     }
   ],
   "cao_reviews": [
@@ -163,6 +172,11 @@
       "field": "cao_reviewed_by（1.0.10）",
       "note": "§六三查✓",
       "at": "2026-12-18T11:47:06+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.11）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T13:48:54+08"
     }
   ],
   "retired_notes": [
@@ -197,5 +211,32 @@
     "schema_review": "schema v1.0 候 CTO 对表（自由度归 CAO/CTO·CEO 令）",
     "cmo_body": "CMO 席位 body 联动面候 CHO（1.0.9 如实注·不扩权）",
     "experiment": "实验+经验总结+DEM 入池三段进行中（批前不动其他文档·D-109 准备活）"
-  }
+  },
+  "mechanism_notes": [
+    {
+      "id": "mech-001",
+      "section": "1.执行层",
+      "content_raw": "2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的 IPD 十段推进。",
+      "body_pointer": "正文 §1 第 2 条主句（括号注迁出）"
+    },
+    {
+      "id": "mech-002",
+      "section": "1.简图下注",
+      "content_raw": "段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。",
+      "body_pointer": "正文简图下一行指针"
+    }
+  ],
+  "merge_hooks": {
+    "section": "2.2",
+    "content_raw": "### 2.2 联审 merge hook 与回写落点\n\n为避免 `CPO / CTO` 联审后再次出现“审批结论存在，但主流程真源不知道该改哪里”的分叉，当前主流程文档预埋以下 merge hook：\n\n1. `CPO-Discovery-Contract`：对应 [ipd-product-acceptance-contract-cpo-review.md](ipd-product-acceptance-contract-cpo-review.md) 中 `Discovery` 最小输入 contract 的 `APPROVE` 项，默认回写到 `4.3 Discovery 标准动作：产品 / 官方手册 reference 发现包`。\n2. `CPO-Intelligence-Contract`：对应 `Intelligence` 最小收口 contract 的 `APPROVE` 项，默认回写到 `4.4 Intelligence 标准动作：开源代码 reference、CodeGraph 与正式 PRD`。\n3. `CPO-QA-Delivery-Contract`：对应 `QA` 验收语义与 `Delivery` 完成定义的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表、`6. 关键门禁` 和后续交付边界说明。\n4. `CTO-Stage-Template-Contract`：对应 [ipd-runtime-evidence-contract-cto-review.md](ipd-runtime-evidence-contract-cto-review.md) 中 `templateFields / standardFlow / handoffChecklist` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 阶段表和 `TriCompany/runtime/cognition/ipd_case_engine.py`。\n5. `CTO-Evidence-Policy-Contract`：对应后段 `evidence policy` 的 `APPROVE` 项，默认回写到 `4. 流程主线` 各阶段说明、`6. 关键门禁` 与 runtime validator。\n6. `CTO-Signing-Release-Contract`：对应 `packageHash / signatureChain / release issuance / manual-ceo-signoff` 的 `APPROVE` 项，默认回写到 `4.0.2 Web3 签核与 autopilot` 与 runtime source。\n\n当前回写规则固定如下：\n\n1. 只有审批稿中被明确标记为 `APPROVE`，且签发区 `mergeReady = yes` 的项目，才允许合并回主流程真源。\n2. 被标记为 `FREEZE` 或 `REVISE` 的项目，不回写主流程真源，而是继续回写到 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md) backlog。\n3. 任何需要同时改文档与 runtime 的 `APPROVE` 项，必须同轮或下一轮完成双写，避免 source truth 与 execution truth 再次分叉。\n4. 当前 merge hook 只服务于赛博公司研发阶段边界，不自动外推为生产级发布 contract。",
+    "body_pointer": "正文 §2.2 一行指针"
+  },
+  "historical_records": [
+    {
+      "section": "2.3",
+      "batch": "IPD-FIRST-REAL-APPROVAL-BACKFILL-001",
+      "content_raw": "### 2.3 第一次真实审批 merge 执行记录\n\n- batchId: `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`\n- executedAt: `2026-07-03`\n- sourceReplayCase: `IPD-20260611-PLATFORM-001`\n- approvalSurface: [ipd-first-real-approval-backfill-001.md](ipd-first-real-approval-backfill-001.md)\n\n**CPO APPROVE（7 项 through-pass）：**\n\n| 审批项 | merge hook | 落点 |\n| --- | --- | --- |\n| Discovery 五件套为最小通过条件 | `CPO-Discovery-Contract` | §4.3 |\n| 没有 DiscoveryReferenceFunctionalBrief 不得进 Intelligence | `CPO-Discovery-Contract` | §4.3 |\n| Intelligence 四件套为最小通过条件 | `CPO-Intelligence-Contract` | §4.4 |\n| PRD 范围只能来自 IntelligenceCapabilityExtractionMatrix | `CPO-Intelligence-Contract` | §4.4 |\n| QA = 统一评分 + candidate delivery + readiness | `CPO-QA-Delivery-Contract` | §4 + §6 |\n| Delivery 必须产出 final manifest / report | `CPO-QA-Delivery-Contract` | Delivery 阶段 |\n| Delivery 不等于生产级上线完成 | `CPO-QA-Delivery-Contract` | Delivery 边界 + §7 |\n\n**CTO APPROVE（8 项 through-pass，6 项需 runtime 双写）：**\n\n| 审批项 | merge hook | 落点 | 双写 |\n| --- | --- | --- | --- |\n| Scorecard 命名保留 | `CTO-Stage-Template-Contract` | §4 | 否 |\n| templateFields / standardFlow / handoffChecklist 进入稳定 contract | `CTO-Stage-Template-Contract` | §4 | ipd_case_engine.py + validation |\n| 真实 evidence 底线 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |\n| Coding 后不得 docs 假完成 | `CTO-Evidence-Policy-Contract` | §6 + §7 | ipd_case_engine.py + validation |\n| packageHash / signatureChain / release 四组对象 | `CTO-Signing-Release-Contract` | §4.0.2 + §6 | ipd_case_engine.py + validation |\n| manual-ceo-signoff 保留 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |\n| simulated wallet 签名原则 | `CTO-Signing-Release-Contract` | §4.0.2 | ipd_case_engine.py + validation |\n| Deployment / Assurance 分层 | `CTO-Evidence-Policy-Contract` | §4 | 否 |\n\n**FREEZE（5 项回流长期清单）：**\n\nQA 分值阈值、一票否决维度列表、candidate→final delivery 门槛、default seed/mnemonic 细节、local-only deployment strategy 细节 → 继续回写 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)，作为后续优化 backlog seeds。",
+      "body_pointer": "正文 §2.3 一行指针"
+    }
+  ]
 }
