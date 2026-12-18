@@ -1,8 +1,8 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.3
+版本：1.0.4
 日期：2026-12-18（升版）·初版 2026-07-03
-状态：当前 Copilot-host live 阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流待后续 sprint 定版）
+状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流待后续 sprint 定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
 ## 文档同步元信息
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.3→1.0.4（patch·四点勘正）：①流程执行层段嵌 IPD 十段 mermaid 简图（段名+段序+门禁点位·D-107 段门注）；②运行宿主层去机器名去位置暴露——三处改 TD-024 域键形（本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）·「河源」等地名端口全清（L31/L194/L322）；③三层关系句勘正「不是同时包含三层，是存在或流经三层」+三术语正名（项目十段=IPD 十段同指/process-improvement=流程优化线非十段/project-delivery=交付 case 类别非阶段名——CEO 10:36:02 两问答）；④Copilot 旧叙事六处清（L34 整段删/L5 状态行/L90 TriMC 并清/L189 泛化/L370-372）——旧叙事段=两轮扫漏第三类·宿主阶段表述归 binding profile 不入本文档；version_approved_by=cao（patch 级）2026-12-18T10:38:10+08
+- cao_reviewed_by（1.0.4）: m-cao（§六三查✓）2026-12-18T10:38:10+08
 - 升版记录 1.0.2→1.0.3（patch·协同层主语勘正）：L27 协同层主语 TriCompany→**TriCompany OS（TOS·8708）**·TriCompany 仓=资产沉淀仓定位明示（CEO 2026-12-18 10:12:38 定谳）；L29/L320 TOS 归属随正（宿主层剥 TOS 归协同层——1.0.2 误归类自纠）；定位语义级全扫毕（仓路径/公司名用途 L9/23/40/79/149/167/303/307/399-401 合法不动）——**教训注载**：1.0.2 按旧架构名扫描漏「无旧名标记的语义过时」（TriCompany 定位本身过时）·定位语义级扫查法自此入勘正范围防三犯；version_approved_by=cao（patch 级）2026-12-18T10:14:23+08
 - cao_reviewed_by（1.0.3）: m-cao（§六三查✓）2026-12-18T10:14:23+08
 - 升版记录 1.0.1→1.0.2（patch·勘正清理）：过时内容十类清理（TriDev/Tride/TriHost/TriMC 旧架构主语与叙述=改写为现行执行层正形「D-107 段机+stage-order 契约+fade-008 承接可换壳」·旧四层分工段删+退役留痕注·死引用删·supportPublishedCopy 声明字段随删）——十阶段本体/各段 owner/gate 职责列零变更；CEO 09:48:01 质询令·过时清单盘点卷=TMV 3434fcf3e（COS 两点确认毕）；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:51:21+08
@@ -26,12 +28,18 @@
 
 当前项目真源改按以下三层关系理解：
 
-1. **`TriCompany OS`（TOS·8708 统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。（CEO 2026-12-18 10:12:38 定谳）
-2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的项目级十阶段推进。
-3. **运行宿主层**=本地域/服务域双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. `IPD` 是同时包含公司协同层、流程执行层与运行宿主层的统一交付体系，不是与项目十阶段并行的第二套开发流程。`process-improvement`（IPD 自身流程优化线）可能针对这三层中任一位置进行优化；`project-delivery`（项目交付线）由三层共同协作完成交付。
+1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。（CEO 2026-12-18 10:12:38 定谳）
+2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
 
-当前设计只代表赛博公司研发阶段和本地 Copilot-host 正式接管阶段，不代表生产级自动运营看板或完整授权矩阵已经完成。
+   ```mermaid
+   flowchart LR
+       S1[Discovery] --> G1{{段门}} --> S2[Intelligence] --> G2{{段门}} --> S3[Designing] --> G3{{段门}} --> S4[Coding] --> G4{{段门}} --> S5[Verify-Integration] --> G5{{段门}} --> S6[Redteam] --> G6{{段门}} --> S7[QA] --> G7{{段门}} --> S8[Deployment] --> G8{{段门}} --> S9[Assurance] --> G9{{段门}} --> S10[Delivery]
+   ```
+
+   段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
+3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
+4. `IPD` 不是同时包含三层，而是**存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）为 IPD 提供运行位置与流经路径；IPD 也不是与项目十段并行的第二套开发流程。**三术语正名（CEO 2026-12-18 10:36:02 两问答）**：①**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准；②**`process-improvement`**=IPD 自身流程优化线（WORKFLOW 类 case·对 IPD 流程本身做优化的线，**非十段之一**）；③**`project-delivery`**=主动交付线的 case 类别（CEO 需求下发到产品交付·IPD 十段全走，**非阶段名**）。process-improvement 可针对三层中任一位置优化；project-delivery 由三层共同协作完成交付。
+
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
 
@@ -87,7 +95,7 @@
 1. 只有审批稿中被明确标记为 `APPROVE`，且签发区 `mergeReady = yes` 的项目，才允许合并回主流程真源。
 2. 被标记为 `FREEZE` 或 `REVISE` 的项目，不回写主流程真源，而是继续回写到 [ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md) 和 `WORKFLOW-002` backlog。
 3. 任何需要同时改文档与 runtime 的 `APPROVE` 项，必须同轮或下一轮完成双写，避免 source truth 与 execution truth 再次分叉。
-4. 当前 merge hook 只服务于赛博公司研发阶段与本地 Copilot-host 正式接管边界，不自动外推为 `TriMC` 正式宿主或生产级发布 contract。
+4. 当前 merge hook 只服务于赛博公司研发阶段边界，不自动外推为生产级发布 contract。
 
 ### 2.3 第一次真实审批 merge 执行记录
 
@@ -186,12 +194,12 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 | 1. Discovery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、CMO、CTO | 沉淀任务意图、目标边界、Discovery 真源草稿和 raw evidence pack；按总助拆解的研发任务搜索产品与官方手册并落到 `TriMetaverse/reference/discovery/<case-id>/`；当前默认由 CPO 搜索竞品、功能、官方手册并收 `DiscoveryReferenceFunctionalBrief`，由 CMO 验证需求是否合理、是否是真需求（当前可先占位）；如果 CMO 判断这不是市场真实需求，可在 Discovery 期间直接冻结 case；完成任务模块命中判断；对命中的既有正式模块准备标配审计与 init；如涉及新正式模块，同步生成模块标配单项发布草案 | Discovery package、reference source catalog、DiscoveryReferenceFunctionalBrief、ModuleTargetingReport、ModuleReadinessInitReport（如涉及既有模块）、NewModuleBaselineRelease（如涉及新模块） |
 | 2. Intelligence | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CMO、COO、CFO、CTO | 消费 `DiscoveryReferenceFunctionalBrief`；搜索相关开源代码并落到 `TriMetaverse/reference/intelligence/<case-id>/`；当前默认由 CTO 搜索开源代码、建立本地 CodeGraph、做 capability extraction，辅助 CPO 收正式 PRD；同步抽取可复用的测试思路、质量门、安全约束和运行前置条件，作为 Designing 输入；COO / CFO 的运营约束与预算护栏当前先占位，后续再补自动岗位实现；CPO / CTO / COO / CFO 在自己负责窗口都可以基于专业判断冻结 case；再把市场、运营、财务输入收口成正式 PRD / 项目计划 / 验收标准 | Intelligence package、reference source catalog、IntelligenceCapabilityExtractionMatrix、PRD、项目计划 |
 | 3. Designing | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 产出产品技术选型、系统架构、工程门禁、任务拆解、phase handoff、MVP 与 full-PRD phased plan；同时形成测试策略 / 测试用例基线、回归范围、安全与 redteam 前置设计，确保 Verify-Integration、QA 和 Redteam 有前置 contract 可执行 | Design package、架构方案、测试设计基线、安全设计说明、实施计划 |
-| 4. Coding | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 基于 Designing 阶段的架构、计划和测试基线执行开发实现；同步沉淀代码、测试资产、配置 / 迁移改动、失败 / 回滚记录和工程证据；如当前编码由 Copilot 等宿主完成，也应保留切到 `fade-008` 标准外壳的适配空间（可换壳·段门+验收锚=编排契约不随壳变） | Coding package、源码改动、测试资产、配置 / 迁移改动、开发产物 |
+| 4. Coding | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 基于 Designing 阶段的架构、计划和测试基线执行开发实现；同步沉淀代码、测试资产、配置 / 迁移改动、失败 / 回滚记录和工程证据；如当前编码由宿主会话完成，也应保留切到 `fade-008` 标准外壳的适配空间（可换壳·段门+验收锚=编排契约不随壳变） | Coding package、源码改动、测试资产、配置 / 迁移改动、开发产物 |
 | 5. Verify-Integration | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 按 Designing 阶段定义的测试基线、phase handoff 和集成边界执行系统级验证、集成测试、回归测试和缺陷收口 | Verify package、integration / regression evidence |
 | 6. Redteam | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CEOChiefOfStaff | 执行对抗审查、安全验证、残余风险分级和整改要求；优先验证 Designing 阶段预置的安全假设、边界防护和 threat model 是否成立 | Redteam package、安全整改清单、残余风险说明 |
 | 7. QA | CTO | CTO | D-107 段机（stage-order 契约驱动） | CTO | CPO、CEOChiefOfStaff | 给出统一质量评分、release readiness 结论，并形成 candidate delivery manifest / report；评分至少覆盖设计缺陷、代码质量、架构合理性、测试覆盖率、回归情况、残余 bug 与修复成本、安全评估、并发性、稳定性和健壮性 | QA package、QA scorecard、candidate delivery manifest、candidate delivery report |
 | 8. Deployment | CTO | CTO（未来可切 deployee-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 先选择并执行最合适的 AI 自动化部署方案（如本地、单机、容器、k8s、渐进发布等），再沉淀部署证据、发布说明、上线窗口和 rollout plan | Deployment package、deployment strategy record、deployment evidence、rollout plan |
-| 9. Assurance | CTO | CTO（未来可切 tester-xxx / deployer-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（TriMLC 8713·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助 | Assurance package、runtime observation report、recovery validation report、assurance evidence |
+| 9. Assurance | CTO | CTO（未来可切 tester-xxx / deployer-xxx） | D-107 段机（stage-order 契约驱动） | CTO | COO、CFO、CEOChiefOfStaff | 沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（本地域 heartbeat 面·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助 | Assurance package、runtime observation report、recovery validation report、assurance evidence |
 | 10. Delivery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、COO、CFO、CTO | 形成最终交付结论、final delivery manifest / report、版本化 gate package、运营接管输入和后续动作 | Delivery package、final delivery manifest、final delivery report |
 
 ### 4.1 Discovery 标准动作：新模块单项发布
@@ -319,7 +327,7 @@ sequenceDiagram
 
 补充边界：
 
-> 旧架构 TriDev / Tride / TriHost / TriMC 四层分工规划已退役（2026-12-18 勘正留痕——两机四 daemon+TOS/dsh+agent-core 现役谱代之）。现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）；TOS=TriCompany OS（8708·公司协同层调度位）。
+> 旧架构 TriDev / Tride / TriHost / TriMC 四层分工规划已退役（2026-12-18 勘正留痕——四 daemon+TOS/dsh+agent-core 现役谱代之）。现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。
 
 流程执行层负责：
 
@@ -367,9 +375,9 @@ sequenceDiagram
 
 ## 7. 当前阶段边界
 
-- 当前 IPD 流程是 docs-first 的公司级流程设计，优先服务当前 Copilot-host live 阶段。
-- 当前 CMO / CPO / COO / CFO / CTO 已进入 Copilot-host live 阶段，但不代表完整授权矩阵、自动数据管道、自动运营看板或自动财务系统已完成。
-- 当前 source-side 已具备 Copilot-host 本地开发执行 engine 可靠性切片，但不代表 ten-stage 段机已在 source-side 全量拆开、也不代表完整岗位 adapter、自动任务调度或生产级交付平台已经完成。
+- 当前 IPD 流程是 docs-first 的公司级流程设计，优先服务当前公司研发阶段。
+- 当前 CMO / CPO / COO / CFO / CTO 已进入 live 运行，但不代表完整授权矩阵、自动数据管道、自动运营看板或自动财务系统已完成。
+- 当前 source-side 已具备本地开发执行 engine 可靠性切片，但不代表 IPD 十段段机已在 source-side 全量拆开、也不代表完整岗位 adapter、自动任务调度或生产级交付平台已经完成。
 - 当前已新增 source-side 一比一 ten-phase runtime slice：CEO / 总助可先创建一条 IPD case；其中总助需先把机会信号、对当前商业模式的适配、对当前阶段的适配、公司现状、owner 建议、资源 envelope、前置条件、所需支持和预期成果整理成 intake briefing，再按“总助先签、CEO 终签”的顺序完成书面签核。签核通过后，runtime 会按 `DISCOVERY -> INTELLIGENCE -> DESIGNING -> CODING -> VERIFY-INTEGRATION -> REDTEAM -> QA -> DEPLOYMENT -> ASSURANCE -> DELIVERY` 的顺序生成阶段 work item，并把 `businessOwner / actingOwner / moduleExecutor / gateOwner`、participant roles、input requirements、phase package draft 与总助 / CEO 顺序签核挂到各 phase；autopilot 可自动执行该链路并对接段机产物。所有阶段都不允许仅靠 docs / workbench 产物假完成，只是各阶段对“真实 evidence”的定义不同：`Discovery / Intelligence / Designing` 需要满足各自真实研究 / 设计产物 contract，`CODING` 到 `DELIVERY` 还额外要求至少一类真实 source / test / deploy / runtime evidence。当前仍不等于 PRD 分叉并行、多分支 delivery 聚合或完整岗位 adapter 已完成。
 - 涉及正式宿主边界、长期模块边界或商业模式裁决时，应升级 BusinessStrategy。
 
