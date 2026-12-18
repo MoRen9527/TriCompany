@@ -1,6 +1,6 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.7
+版本：1.0.8
 日期：2026-12-18（升版）·初版 2026-07-03
 状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.7→1.0.8（patch·CEO 直改盘形收编+LR 补齐·COS 径裁 D-39 域内）：**CEO 通道直改盘两处收编**（mtime 11:02:43 先于令 11:04:08·令文「把我改的」自证笔迹·COS 三段证据链裁）——①简图门节点全删（S1..S10 方框直连·CEO 自选终极窄形·「(( ))空圆」两形裁量被 CEO 形覆盖）②L43「写流程路径，」→「共同为 IPD 提供运行位置与具体通路」（CEO 顺笔）；**CAO 补 CEO 令缺的半边**：flowchart TB→LR（CEO 令文「横向过来」·盘面原为 TB）；停手问询成例：撞窗先 mtime+diff 实勘比对令文时序再问询（防再撞注·COS 裁语）；version_approved_by=cao（patch 级）2026-12-18T11:06:36+08
+- cao_reviewed_by（1.0.8）: m-cao（§六三查✓）2026-12-18T11:06:36+08
 - 升版记录 1.0.6→1.0.7（patch·段门缩小）：十段简图段门节点 {{段门}}→((门)) 单字圆形×9（CEO 10:58:37 勘正·十段方框保持主视觉·段门语义由下方 D-107 注文字承载·选形=单字圆形较空心更可辨）；version_approved_by=cao（patch 级）2026-12-18T10:58:58+08
 - cao_reviewed_by（1.0.7）: m-cao（§六三查✓）2026-12-18T10:58:58+08
 - 升版记录 1.0.5→1.0.6（patch·三勘正并窗）：①CEO 10:44:32 令——十段推进简图 flowchart LR→TB（纵列·九门点位保持）；②CEO 10:47:26 令·正文禁勘正痕迹——L43 改纯陈述形（BOD 现成文本·删否定句式/勘减标记/退役指涉）+L33 行内定谳注删+L63 节头纯陈述化+L231 引言纯陈述化+L5 字样净化（四处出处注归升版记录/退役注）；③CEO 10:49:50 补充令——L43「流经路径」改「具体通路」形（写流程路径·运行位置+具体通路）；**留痕纪律两分明示（CEO 定性·自此入册）**：正文=现行正形陈述（零勘正痕迹）·升版记录+退役留痕注=改动历史区（全谱留档不删）——历史在留痕区不在正文；正文同族扫查判据=勘正痕迹（历史对照语）清·共时定义语（L226「不是…而是…」定义句）与制度语义（L41/L256 D-107 机械留痕）保留非痕迹；version_approved_by=cao（patch 级）2026-12-18T10:51:43+08
@@ -38,8 +40,8 @@
 2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
 
    ```mermaid
-   flowchart TB
-       S1[Discovery] --> G1((门)) --> S2[Intelligence] --> G2((门)) --> S3[Designing] --> G3((门)) --> S4[Coding] --> G4((门)) --> S5[Verify-Integration] --> G5((门)) --> S6[Redteam] --> G6((门)) --> S7[QA] --> G7((门)) --> S8[Deployment] --> G8((门)) --> S9[Assurance] --> G9((门)) --> S10[Delivery]
+   flowchart LR
+       S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
    ```
 
    段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
