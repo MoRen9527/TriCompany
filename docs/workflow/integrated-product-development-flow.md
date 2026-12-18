@@ -1,8 +1,8 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.5
+版本：1.0.6
 日期：2026-12-18（升版）·初版 2026-07-03
-状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续勘正窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
+状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
 ## 文档同步元信息
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.5→1.0.6（patch·三勘正并窗）：①CEO 10:44:32 令——十段推进简图 flowchart LR→TB（纵列·九门点位保持）；②CEO 10:47:26 令·正文禁勘正痕迹——L43 改纯陈述形（BOD 现成文本·删否定句式/勘减标记/退役指涉）+L33 行内定谳注删+L63 节头纯陈述化+L231 引言纯陈述化+L5 字样净化（四处出处注归升版记录/退役注）；③CEO 10:49:50 补充令——L43「流经路径」改「具体通路」形（写流程路径·运行位置+具体通路）；**留痕纪律两分明示（CEO 定性·自此入册）**：正文=现行正形陈述（零勘正痕迹）·升版记录+退役留痕注=改动历史区（全谱留档不删）——历史在留痕区不在正文；正文同族扫查判据=勘正痕迹（历史对照语）清·共时定义语（L226「不是…而是…」定义句）与制度语义（L41/L256 D-107 机械留痕）保留非痕迹；version_approved_by=cao（patch 级）2026-12-18T10:51:43+08
+- cao_reviewed_by（1.0.6）: m-cao（§六三查✓）2026-12-18T10:51:43+08
 - 升版记录 1.0.4→1.0.5（patch·两旧流程命名删除）：`process-improvement`/`project-delivery` 叙事与流程引用全清（CEO 10:42:20 定谳「过去改进 IPD 产生的两个流程命名·现在不需要了」）——§2.1 旧双线方法论整节（双线反复闭环+capability gate A/B/C+PLATFORM/WORKFLOW 旧 case 族引用）删→退役留痕注（现行优化形=minimal 流程管理·DEM-046 线·升版链即优化实例）；L41 三术语段②③删①保留；L96 WORKFLOW-002/L134 sprint/L5 sprint/L178 示例族号四处随清（L178 命名格式规则保留·示例换中性 DEMO 简称）；§2.3 sourceReplayCase=历史执行记录留痕保留；留痕形=升版记录+§2.1 退役注照例；BOD 核读定位照勘；version_approved_by=cao（patch 级）2026-12-18T10:43:16+08
 - cao_reviewed_by（1.0.5）: m-cao（§六三查✓）2026-12-18T10:43:16+08
 - 升版记录 1.0.3→1.0.4（patch·四点勘正）：①流程执行层段嵌 IPD 十段 mermaid 简图（段名+段序+门禁点位·D-107 段门注）；②运行宿主层去机器名去位置暴露——三处改 TD-024 域键形（本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）·「河源」等地名端口全清（L31/L194/L322）；③三层关系句勘正「不是同时包含三层，是存在或流经三层」+三术语正名（项目十段=IPD 十段同指/process-improvement=流程优化线非十段/project-delivery=交付 case 类别非阶段名——CEO 10:36:02 两问答）；④Copilot 旧叙事六处清（L34 整段删/L5 状态行/L90 TriMC 并清/L189 泛化/L370-372）——旧叙事段=两轮扫漏第三类·宿主阶段表述归 binding profile 不入本文档；version_approved_by=cao（patch 级）2026-12-18T10:38:10+08
@@ -30,17 +32,17 @@
 
 当前项目真源改按以下三层关系理解：
 
-1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。（CEO 2026-12-18 10:12:38 定谳）
+1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。
 2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
 
    ```mermaid
-   flowchart LR
+   flowchart TB
        S1[Discovery] --> G1{{段门}} --> S2[Intelligence] --> G2{{段门}} --> S3[Designing] --> G3{{段门}} --> S4[Coding] --> G4{{段门}} --> S5[Verify-Integration] --> G5{{段门}} --> S6[Redteam] --> G6{{段门}} --> S7[QA] --> G7{{段门}} --> S8[Deployment] --> G8{{段门}} --> S9[Assurance] --> G9{{段门}} --> S10[Delivery]
    ```
 
    段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. `IPD` 不是同时包含三层，而是**存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）为 IPD 提供运行位置与流经路径；IPD 也不是与项目十段并行的第二套开发流程。**术语同指注（CEO 2026-12-18 10:36:02 两问答·1.0.5 勘减）**：**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。（原②③两术语 `process-improvement`/`project-delivery` 已随旧流程命名退役删除·见 §2.1 退役留痕。）
+4. IPD **存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）写流程路径，为 IPD 提供运行位置与具体通路。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
@@ -60,7 +62,7 @@
 
 `IPD 市场雷达线 -> CEO / CEOChiefOfStaff 决策 -> 正式需求 / 任务 -> IPD 主动交付线`
 
-### 2.1 IPD 自身优化（旧双线方法论退役留痕）
+### 2.1 IPD 自身优化
 
 > **退役留痕（CEO 2026-12-18 10:42:20 令·1.0.5 勘正）**：旧 IPD 改进双线方法论已退役·现役不采——`process-improvement`（流程优化线）/`project-delivery`（真实验证线）两命名=过去改进 IPD 产生的流程命名，其反复闭环方法（含 capability gate A/B/C 与 `IPD-2026061x-PLATFORM/WORKFLOW` 系旧 case 族）一并退役。**现行优化形=minimal 流程管理（CEO 钦定·DEM-046 线）**——流程勘正直走升版链施工（本文档 1.0.1→1.0.5 升版链即现行优化实例），不立 sprint case。历史方法论原文见仓史（git log 本节 §2.1）。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。
 
@@ -228,7 +230,7 @@ QA 分值阈值、一票否决维度列表、candidate→final delivery 门槛�
 
 #### 4.3.1 DISCOVERY 段优化呈现：十维度时序图（DEM-046·2026-12-18 嵌入）
 
-> 本节=IPD 第一段（DISCOVERY）优化前 vs 优化后的流程定义正身呈现（CEO 2026-12-18 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」+09:33:43 时序图形勘正）；材料源=DEM-046 四席联署合卷（`TriMetaverse/docs/workflow/operating-records/2026-W51/trees/dem046-four-seat-checklist-20261218/cos-dem046-ceo-report-merged-20261218.md`·四席正身卷指针在合卷 §三）。本节为呈现层增补——§4.3 五件套标准动作语义零变更。
+> 本节=DISCOVERY 段优化呈现：优化前 vs 优化后的流程定义呈现（十维度时序图）；材料源=DEM-046 四席联署合卷（`TriMetaverse/docs/workflow/operating-records/2026-W51/trees/dem046-four-seat-checklist-20261218/cos-dem046-ceo-report-merged-20261218.md`·四席正身卷指针在合卷 §三）。本节与 §4.3 为同段两层：本节=流程呈现层·§4.3=产物 contract 层（五件套标准动作）。
 
 **优化前（一句话）**：一句话想法进来→谁想起来谁散聊→gh cli 靠自觉查或不查→「感觉靠谱」就开干——无产物/无门禁/无标准/无时序（想法散·上文断·理解偏三坑裸奔）。
 
