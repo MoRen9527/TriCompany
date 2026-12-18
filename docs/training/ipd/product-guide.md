@@ -422,7 +422,7 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 |---|---|---|---|
 | minimal | 小活·单段能完·不动产品主体 | 总助 intake 分诊 | 直走不立 case |
 | agile | 已有产品/模块细节迭代 | 同上 | fade-008 四步外壳 |
-| IPD | 新主体·需求说明书形态 | 同上 | 公司需求线 → 十段主线 |
+| IPD | 新主体·需求说明书形态 | 同上 | PRE-PIPELINE 磨锐段 → DEM 呈批 → 十段主线 |
 
 ### 13.2 七问 ↔ 七槽位（门口磨锐·§4）
 
@@ -436,14 +436,15 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 | 最小先做什么 | `mustHaveScope` |
 | 明确不做什么 | `explicitOutOfScope` |
 
-未答齐=`paused-intake-clarification`；答齐后总助可行性判断不过=`paused-frozen`（unfreeze 恢复·非拒签）。
+**段位（1.0.21 磨锐挪批前）**：七问磨锐在 **PRE-PIPELINE 磨锐段**（批前·想法入册后、DEM 呈批前）——COS 单轮征询 48h（CEO+各席：CPO/CMO 商业可行性+CTO 技术面）·skill 时序=`tri-grill-me` 批前前置（磨 CEO 想法一次）·CMO `tri-cmo-judgment` 并行·`tri-grill-docs` INTELLIGENCE 段正位；七问答案卷并入草案、批签草案卷=说明书定稿+进 Discovery 放行凭证（D-107 同构留痕）。未答齐=`paused-intake-clarification`；批签后总助可行性判断不过=`paused-frozen`（unfreeze 恢复·非拒签）。**Discovery 段内无磨锐（进段即纯自动化·D-108）**。
 
 ### 13.3 Discovery 段内角色分工（§5.3.1 时序·人位面）
 
 | 角色 | 干什么 | 交什么 |
 | --- | --- | --- |
-| CEO | 需求入口（说明书批产） | 需求说明书 |
-| CPO（段主） | 两问定方向+七问磨锐+功能矩阵成表 | 段门三件 |
+| CEO+各席（批前） | PRE-PIPELINE 磨锐段：COS 单轮征询 48h（CPO/CMO 商业可行性+CTO 技术面·tri-grill-me 磨想法一次·tri-cmo-judgment 并行） | 七问答案卷并入草案→批签草案卷（DEM 呈批=定稿+放行凭证） |
+| CEO | DEM 呈批批签 | 说明书定稿 |
+| CPO（段主） | 两问复核+功能矩阵成表 | 段门三件 |
 | CTO（工具面） | 受请办盘点 | 盘点卷双产出（矩阵表+趋势图） |
 | COO（流程面） | 流程协调 | — |
 | FSD/PM | 接力 | 门禁 PASS 后四步 handoff 进 Intelligence |
@@ -453,6 +454,7 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 
 | 产物 | 形 | 消费位 |
 | --- | --- | --- |
+| 批签草案卷（PRE-PIPELINE 产出） | 七问答案卷并入草案=说明书草案演进前身·批签=定稿形态 | DEM 呈批→进 Discovery 放行凭证 |
 | 盘点卷 | 三节骨架（产品面/功能面/差异面）+卷头必填+验收锚 A1-A4（模板 v0.1·PM 件） | 段门 G0+Intelligence 选对象+Designing 边界输入 |
 | reference 发现包五件套 | §5.3 五件+原始材料 | Intelligence 直接输入（无 Brief 不得进） |
 | `ModuleTargetingReport`+`ModuleReadinessInit` | 既有模块支线 | 后续业务开发准入 |

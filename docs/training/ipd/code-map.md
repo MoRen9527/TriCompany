@@ -95,8 +95,10 @@ CEO/总助以 freeform 任务进入 `task-intake` 时，总助**必须先补齐�
 
 ```text
 freeform 任务 → task-intake → clarification sheet 七槽位补齐（未齐=paused-intake-clarification）
-  → ready-for-dispatch → 总助可行性判断（不过=paused-frozen·unfreeze 可恢复）
-  → 正式需求说明书（公司需求线·CEO/COS 批） → 挂接段机项目级十阶段（D-107·stage-order 契约 SO-01）
+  → 想法立册入公司需求册 → **PRE-PIPELINE 磨锐段（1.0.21·批前）**：COS 单轮征询 48h
+     （CEO+各席：CPO/CMO 商业可行性+CTO 技术面·七问磨锐）→ 七问答案卷并入草案=说明书草案演进前身
+  → DEM 呈批：批签草案卷=定稿形态+进 Discovery 放行凭证（D-107 同构留痕）
+  → 挂接段机项目级十阶段（stage-order 契约 SO-01·进段即纯自动化 D-108·段内无人协商）
   → runtime 按 ten-phase 生成 work item（businessOwner/actingOwner/moduleExecutor/gateOwner 四字段挂相）
 ```
 
@@ -116,7 +118,9 @@ freeze=条件问题可解；reject=内容问题须重做——两语义机械分
 
 | 工具/skill | 用在 | 产什么 |
 | --- | --- | --- |
-| `tri-grill-me` + `tri-grill-docs`（双 skill 上岗） | 七问磨锐（CPO） | 两问→可执行追问 |
+| `tri-grill-me` | PRE-PIPELINE 磨锐段（批前前置·1.0.21 挪位） | 磨 CEO 想法一次→七问可执行追问 |
+| `tri-cmo-judgment`（CMO·并行） | PRE-PIPELINE 征询段并行 | 商业可行性/真需求判断 |
+| `tri-grill-docs` | INTELLIGENCE 段正位（1.0.21 随裁） | 官方手册对照深读 |
 | `gh cli` 检索自动化 + star-history 趋势图（现役零新装） | CTO 盘点（CPO 请办固定接力） | 盘点卷双产出=功能矩阵表+趋势图 |
 | IPD runtime（自动包草稿） | Discovery/Intelligence 激活时 | markdown package 草稿（岗位补真实内容·`submit_stage_output` 提交） |
 | 盘点卷格式模板 v0.1 | 盘点产出格式正身 | `pm-dem046-inventory-template-v0.1-20261218.md`（W51 树·§零卷头必填+§一产品面/§二功能面五栏/§三差异面+验收锚 A1-A4·CPO 验收 PASS） |
@@ -125,7 +129,7 @@ freeze=条件问题可解；reject=内容问题须重做——两语义机械分
 
 ### 6.4 段门机制（核门非核人）
 
-段门=D-107 程序化段序门：段迁移三件（state/journal/门签）机械留痕·段序叙事零效力；Discovery 段门=三件存在性校验（**盘点卷+功能矩阵表+handoff 交棒件**·盘点卷缺失不批）。「审在不在」交给机器，「审好不好」留给岗位——门禁机械判据与岗位专业判断两分。
+段门=D-107 程序化段序门：段迁移三件（state/journal/门签）机械留痕·段序叙事零效力；**批签草案卷=进 Discovery 放行凭证（D-107 同构留痕·1.0.21）**；Discovery 段门=三件存在性校验（**盘点卷+功能矩阵表+handoff 交棒件**·盘点卷缺失不批）。「审在不在」交给机器，「审好不好」留给岗位——门禁机械判据与岗位专业判断两分。
 
 ### 6.5 模块两支线状态机（§5.1.1/§5.2）
 

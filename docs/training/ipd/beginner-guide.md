@@ -362,7 +362,7 @@ TriMetaverse\reference\discovery\<case-id>\
 
 > **令源与素材**：CEO 2026-12-19 00:46 口谕（施工令·BOD 转 COS 路由）；素材正身=主文档 `integrated-product-development-flow.md` **v1.0.20**（§2.4/§4/§5.1/§5.2/§5.3/§5.3.1/§5.5）+盘点卷格式模板 v0.1（`pm-dem046-inventory-template-v0.1-20261218.md`·CPO 验收 PASS）+DEM-046 四席清单十段十维度。**本节=现势人话版全链；上文 §7.1–7.3 为旧 planned 形历史章，现势以本节与主文档为准。**
 
-**第 0 站·需求说明书怎么来的（被批点）**：公司会议产生需求草稿 → CEO / CEOChiefOfStaff 审批 → **正式需求说明书**（主文档 §2 衔接图·两支线在「审批汇聚」点汇合）。被批=拿到进公司需求线的资格，但还没进 Discovery 门。
+**第 0 站·从想法到说明书（含批前磨锐·主文档 §4 四步流程 1.0.21）**：①**立想法入册**（想法进公司需求册）→②**PRE-PIPELINE 磨锐段**（COS 单轮征询 48h·CEO+各席：CPO/CMO 商业可行性+CTO 技术面等——**七问磨锐在此**·skill=`tri-grill-me` 批前前置磨 CEO 想法一次·CMO `tri-cmo-judgment` 并行）→③**汇总草案 handoff**（七问答案卷并入草案=说明书草案演进前身）→④**DEM 呈批**（CEO/COS 批签草案卷=**正式需求说明书定稿形态**·批签=进 Discovery 放行凭证·D-107 同构留痕）。批签=拿到进主线的资格，但还没进 Discovery 段。
 
 **第 1 站·门口先过三流程选择器（主文档 §2.4）**：任务进门先选流程，总助 intake 分诊一眼判，判完各走各路不混用：
 
@@ -370,20 +370,21 @@ TriMetaverse\reference\discovery\<case-id>\
 | --- | --- | --- |
 | 小活·单段能完·不动产品主体 | minimal | 直走，不立 case |
 | 已有产品/模块的细节迭代 | agile | fade-008 四步外壳承接 |
-| 新产品/新模块主体·需求说明书形态 | **IPD** | 公司需求线审批 → 十段主线 |
+| 新产品/新模块主体·需求说明书形态 | **IPD** | PRE-PIPELINE 磨锐段 → 公司需求线审批（DEM 呈批）→ 十段主线 |
 
 判据程序面=fade-008-governance-loop §11（分支索引正身）。
 
-**第 2 站·判进 IPD·先答七问（主文档 §4）**：对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么。总助补问磨锐，机器侧=clarification sheet 七槽位；**问不清=case 停在 `paused-intake-clarification`，进不了 Discovery（硬闸）**。答齐后总助还要做一轮可行性判断——资源/目标/边界暂不成立可先 `paused-frozen`（条件补齐 `unfreeze` 恢复，不是拒签驳回）。
+**第 2 站·七问去哪了（1.0.21 挪批前·随裁改）**：七问（对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么）**已在 PRE-PIPELINE 磨锐段问清**——七问答案卷并入草案、批签=定稿。机读侧 clarification sheet 七槽位闸仍在 intake 面：**槽位未齐=case 停 `paused-intake-clarification`**；批签后总助可行性判断不过仍可 `paused-frozen`（`unfreeze` 恢复·非拒签）。**Discovery 段内不再有磨锐环节——进段即纯自动化（D-108·段内无人协商）**。
 
-**第 3 站·进 Discovery·主线六步（主文档 §5.1+§5.3.1 时序图）**：
+**第 3 站·进 Discovery·主线五步（主文档 §5.1+§5.3.1 时序图 1.0.21）**：
 
-1. **两问定方向**（CPO）：需求靠谱吗 + 行业谁做过类似的；
-2. **七问磨锐**（CPO·skill=`tri-grill-me` + `tri-grill-docs` 双上岗）：把两问拆成可执行的追问；
-3. **CTO 盘点**（CPO 请办固定接力·工具=`gh cli` 检索自动化 + star-history 趋势图·现役零新装）：产出**盘点卷双产出**=功能矩阵表+趋势图；
-4. **功能矩阵成表**（CPO）：PRD 功能清单**逐条标参照来源**——可溯、无版权纠纷；
-5. **段门交三件**（CPO→段门）：**盘点卷+功能矩阵表+handoff 交棒件**——盘点卷缺失不批（D-107 程序化门禁·state+journal 留痕存在性校验·核门非核人）；
-6. **PASS → 交棒 Intelligence**（FSD/PM 四步接力 handoff·段毕报 COS 台账收口）。
+1. **两问复核**（CPO）：需求靠谱吗 + 行业谁做过类似的——批前磨锐已毕，段内首步复核定向；
+2. **CTO 盘点**（CPO 请办固定接力·工具=`gh cli` 检索自动化 + star-history 趋势图·现役零新装）：产出**盘点卷双产出**=功能矩阵表+趋势图；
+3. **功能矩阵成表**（CPO）：PRD 功能清单**逐条标参照来源**——可溯、无版权纠纷；
+4. **段门交三件**（CPO→段门）：**盘点卷+功能矩阵表+handoff 交棒件**——盘点卷缺失不批（D-107 程序化门禁·state+journal 留痕存在性校验·核门非核人）；
+5. **PASS → 交棒 Intelligence**（FSD/PM 四步接力 handoff·段毕报 COS 台账收口）。
+
+skill 时序定谳（批前磨一次·批后各段各司）：`tri-grill-me`=批前 PRE-PIPELINE 用；`tri-grill-docs`=**INTELLIGENCE 段正位**（官方手册对照·跨段随行）；CMO `tri-cmo-judgment`=批前并行。
 
 **第 4 站·段内两条模块支线（§5.1.1/§5.2）**：命中既有模块→`ModuleTargetingReport`（主模块/次模块/依赖/命中理由）→`ModuleReadinessInit`（identified→audited→init·只补标配缺口不做业务重构）；要开新正式模块→`NewModuleBaselineRelease`（candidate→approved→init·签核链 CPO 归属/CTO 技术抽取/CAO 治理/总助 CEO 放行）。
 
@@ -393,7 +394,7 @@ TriMetaverse\reference\discovery\<case-id>\
 
 **到 Intelligence 门**：跨段交接的硬约束=必须拿 `DiscoveryReferenceFunctionalBrief` 当直接输入（§5.4 第一句·不允许跳过产品研究直接写 PRD）。门那边接下来：开源代码搜索 → 本地 CodeGraph → `IntelligenceCapabilityExtractionMatrix` → 正式 PRD。
 
-**一图背记（十维度简版）**：输入=说明书入口｜输出=盘点卷双产出｜段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力｜工具=gh cli+star-history｜skill=tri-grill 双上岗｜完成=两问都答｜产出=件族三件｜时序=七问磨锐→盘点→成表→handoff 固定接力｜标准=榜单同类通用功能｜坑=「通用≠全部」防贪多。
+**一图背记（十维度简版·1.0.21）**：输入=批签草案卷（说明书定稿）｜输出=盘点卷双产出｜段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力｜工具=gh cli+star-history｜skill=tri-grill-me 批前+tri-grill-docs Intelligence 正位+tri-cmo-judgment 并行｜完成=两问都答｜产出=件族三件｜时序=批前磨锐（PRE-PIPELINE）→盘点→成表→handoff 固定接力｜标准=榜单同类通用功能｜坑=「通用≠全部」防贪多。
 
 ## 8. Intelligence：开源代码 reference、CodeGraph 与 PRD 输入
 
