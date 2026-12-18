@@ -1,6 +1,6 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.6
+版本：1.0.7
 日期：2026-12-18（升版）·初版 2026-07-03
 状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.6→1.0.7（patch·段门缩小）：十段简图段门节点 {{段门}}→((门)) 单字圆形×9（CEO 10:58:37 勘正·十段方框保持主视觉·段门语义由下方 D-107 注文字承载·选形=单字圆形较空心更可辨）；version_approved_by=cao（patch 级）2026-12-18T10:58:58+08
+- cao_reviewed_by（1.0.7）: m-cao（§六三查✓）2026-12-18T10:58:58+08
 - 升版记录 1.0.5→1.0.6（patch·三勘正并窗）：①CEO 10:44:32 令——十段推进简图 flowchart LR→TB（纵列·九门点位保持）；②CEO 10:47:26 令·正文禁勘正痕迹——L43 改纯陈述形（BOD 现成文本·删否定句式/勘减标记/退役指涉）+L33 行内定谳注删+L63 节头纯陈述化+L231 引言纯陈述化+L5 字样净化（四处出处注归升版记录/退役注）；③CEO 10:49:50 补充令——L43「流经路径」改「具体通路」形（写流程路径·运行位置+具体通路）；**留痕纪律两分明示（CEO 定性·自此入册）**：正文=现行正形陈述（零勘正痕迹）·升版记录+退役留痕注=改动历史区（全谱留档不删）——历史在留痕区不在正文；正文同族扫查判据=勘正痕迹（历史对照语）清·共时定义语（L226「不是…而是…」定义句）与制度语义（L41/L256 D-107 机械留痕）保留非痕迹；version_approved_by=cao（patch 级）2026-12-18T10:51:43+08
 - cao_reviewed_by（1.0.6）: m-cao（§六三查✓）2026-12-18T10:51:43+08
 - 升版记录 1.0.4→1.0.5（patch·两旧流程命名删除）：`process-improvement`/`project-delivery` 叙事与流程引用全清（CEO 10:42:20 定谳「过去改进 IPD 产生的两个流程命名·现在不需要了」）——§2.1 旧双线方法论整节（双线反复闭环+capability gate A/B/C+PLATFORM/WORKFLOW 旧 case 族引用）删→退役留痕注（现行优化形=minimal 流程管理·DEM-046 线·升版链即优化实例）；L41 三术语段②③删①保留；L96 WORKFLOW-002/L134 sprint/L5 sprint/L178 示例族号四处随清（L178 命名格式规则保留·示例换中性 DEMO 简称）；§2.3 sourceReplayCase=历史执行记录留痕保留；留痕形=升版记录+§2.1 退役注照例；BOD 核读定位照勘；version_approved_by=cao（patch 级）2026-12-18T10:43:16+08
@@ -37,12 +39,12 @@
 
    ```mermaid
    flowchart TB
-       S1[Discovery] --> G1{{段门}} --> S2[Intelligence] --> G2{{段门}} --> S3[Designing] --> G3{{段门}} --> S4[Coding] --> G4{{段门}} --> S5[Verify-Integration] --> G5{{段门}} --> S6[Redteam] --> G6{{段门}} --> S7[QA] --> G7{{段门}} --> S8[Deployment] --> G8{{段门}} --> S9[Assurance] --> G9{{段门}} --> S10[Delivery]
+       S1[Discovery] --> G1((门)) --> S2[Intelligence] --> G2((门)) --> S3[Designing] --> G3((门)) --> S4[Coding] --> G4((门)) --> S5[Verify-Integration] --> G5((门)) --> S6[Redteam] --> G6((门)) --> S7[QA] --> G7((门)) --> S8[Deployment] --> G8((门)) --> S9[Assurance] --> G9((门)) --> S10[Delivery]
    ```
 
    段门=D-107 程序化段序门（stage-order 契约 SO-01 驱动·段迁移三件 state/journal/门签机械留痕·段序叙事零效力）；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. IPD **存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载）写流程路径，为 IPD 提供运行位置与具体通路。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
+4. IPD **存在或流经三层**——公司协同层（TriCompany OS 调度）、流程执行层（段机推进）、运行宿主层（daemon 承载），共同为 IPD 提供运行位置与具体通路。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
