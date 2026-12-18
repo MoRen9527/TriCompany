@@ -1,36 +1,6 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.9
-日期：2026-12-18（升版）·初版 2026-07-03
-状态：当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）
-
-## 文档同步元信息
-
-- sourceOfTruth: TriCompany/docs/workflow/integrated-product-development-flow.md
-- publishedFrom: 当前文件（source）
-- syncMode: source-only
-- publishTier: source-only
-- lastSyncedAt: 2026-12-18T01:51:21Z
-- doc_family: ipd-main-flow
-- family_role: spec
-- 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
-- 升版记录 1.0.8→1.0.9（patch·两支线定义与衔接·CEO 直改形收编）：**CEO 直改盘三处收编**（mtime 11:27:34 先于令 11:29:32 成例实勘·与 BOD 转录一致）——§1 三层句微调+§2 节头「总流程名与两条支线」+总名「TriCompany IPD」+**支线改名「IPD 主动交付线」→「IPD 公司需求线」**（公司会议需求草稿→CEO/COS 审批→正式需求说明书→启动 IPD 标准时序流程）+衔接规则文本两行；**CAO 联动**：名族散布十处随改（merge hook 落点 ×3→「4. 流程主线」/市场雷达线触发行→「公司需求线启动」/§4 节头+首句→「IPD 流程主线」/§5 准入/§6 门禁两处）——需求侧=公司需求线·执行侧=流程主线两分对齐 CEO 新架构；**衔接规则 mermaid 图落主文档**（两支线泳道+审批汇聚((审批汇聚))+正式需求说明书→段机十段·与十段简图同形）；CMO 席位 body 联动面候 CHO·本件不动（如实注不扩权）；version_approved_by=cao（patch 级）2026-12-18T11:30:01+08
-- cao_reviewed_by（1.0.9）: m-cao（§六三查✓）2026-12-18T11:30:01+08
-- 升版记录 1.0.7→1.0.8（patch·CEO 直改盘形收编+LR 补齐·COS 径裁 D-39 域内）：**CEO 通道直改盘两处收编**（mtime 11:02:43 先于令 11:04:08·令文「把我改的」自证笔迹·COS 三段证据链裁）——①简图门节点全删（S1..S10 方框直连·CEO 自选终极窄形·「(( ))空圆」两形裁量被 CEO 形覆盖）②L43「写流程路径，」→「共同为 IPD 提供运行位置与具体通路」（CEO 顺笔）；**CAO 补 CEO 令缺的半边**：flowchart TB→LR（CEO 令文「横向过来」·盘面原为 TB）；停手问询成例：撞窗先 mtime+diff 实勘比对令文时序再问询（防再撞注·COS 裁语）；version_approved_by=cao（patch 级）2026-12-18T11:06:36+08
-- cao_reviewed_by（1.0.8）: m-cao（§六三查✓）2026-12-18T11:06:36+08
-- 升版记录 1.0.6→1.0.7（patch·段门缩小）：十段简图段门节点 {{段门}}→((门)) 单字圆形×9（CEO 10:58:37 勘正·十段方框保持主视觉·段门语义由下方 D-107 注文字承载·选形=单字圆形较空心更可辨）；version_approved_by=cao（patch 级）2026-12-18T10:58:58+08
-- cao_reviewed_by（1.0.7）: m-cao（§六三查✓）2026-12-18T10:58:58+08
-- 升版记录 1.0.5→1.0.6（patch·三勘正并窗）：①CEO 10:44:32 令——十段推进简图 flowchart LR→TB（纵列·九门点位保持）；②CEO 10:47:26 令·正文禁勘正痕迹——L43 改纯陈述形（BOD 现成文本·删否定句式/勘减标记/退役指涉）+L33 行内定谳注删+L63 节头纯陈述化+L231 引言纯陈述化+L5 字样净化（四处出处注归升版记录/退役注）；③CEO 10:49:50 补充令——L43「流经路径」改「具体通路」形（写流程路径·运行位置+具体通路）；**留痕纪律两分明示（CEO 定性·自此入册）**：正文=现行正形陈述（零勘正痕迹）·升版记录+退役留痕注=改动历史区（全谱留档不删）——历史在留痕区不在正文；正文同族扫查判据=勘正痕迹（历史对照语）清·共时定义语（L226「不是…而是…」定义句）与制度语义（L41/L256 D-107 机械留痕）保留非痕迹；version_approved_by=cao（patch 级）2026-12-18T10:51:43+08
-- cao_reviewed_by（1.0.6）: m-cao（§六三查✓）2026-12-18T10:51:43+08
-- 升版记录 1.0.4→1.0.5（patch·两旧流程命名删除）：`process-improvement`/`project-delivery` 叙事与流程引用全清（CEO 10:42:20 定谳「过去改进 IPD 产生的两个流程命名·现在不需要了」）——§2.1 旧双线方法论整节（双线反复闭环+capability gate A/B/C+PLATFORM/WORKFLOW 旧 case 族引用）删→退役留痕注（现行优化形=minimal 流程管理·DEM-046 线·升版链即优化实例）；L41 三术语段②③删①保留；L96 WORKFLOW-002/L134 sprint/L5 sprint/L178 示例族号四处随清（L178 命名格式规则保留·示例换中性 DEMO 简称）；§2.3 sourceReplayCase=历史执行记录留痕保留；留痕形=升版记录+§2.1 退役注照例；BOD 核读定位照勘；version_approved_by=cao（patch 级）2026-12-18T10:43:16+08
-- cao_reviewed_by（1.0.5）: m-cao（§六三查✓）2026-12-18T10:43:16+08
-- 升版记录 1.0.3→1.0.4（patch·四点勘正）：①流程执行层段嵌 IPD 十段 mermaid 简图（段名+段序+门禁点位·D-107 段门注）；②运行宿主层去机器名去位置暴露——三处改 TD-024 域键形（本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）·「河源」等地名端口全清（L31/L194/L322）；③三层关系句勘正「不是同时包含三层，是存在或流经三层」+三术语正名（项目十段=IPD 十段同指/process-improvement=流程优化线非十段/project-delivery=交付 case 类别非阶段名——CEO 10:36:02 两问答）；④Copilot 旧叙事六处清（L34 整段删/L5 状态行/L90 TriMC 并清/L189 泛化/L370-372）——旧叙事段=两轮扫漏第三类·宿主阶段表述归 binding profile 不入本文档；version_approved_by=cao（patch 级）2026-12-18T10:38:10+08
-- cao_reviewed_by（1.0.4）: m-cao（§六三查✓）2026-12-18T10:38:10+08
-- 升版记录 1.0.2→1.0.3（patch·协同层主语勘正）：L27 协同层主语 TriCompany→**TriCompany OS（TOS·8708）**·TriCompany 仓=资产沉淀仓定位明示（CEO 2026-12-18 10:12:38 定谳）；L29/L320 TOS 归属随正（宿主层剥 TOS 归协同层——1.0.2 误归类自纠）；定位语义级全扫毕（仓路径/公司名用途 L9/23/40/79/149/167/303/307/399-401 合法不动）——**教训注载**：1.0.2 按旧架构名扫描漏「无旧名标记的语义过时」（TriCompany 定位本身过时）·定位语义级扫查法自此入勘正范围防三犯；version_approved_by=cao（patch 级）2026-12-18T10:14:23+08
-- cao_reviewed_by（1.0.3）: m-cao（§六三查✓）2026-12-18T10:14:23+08
-- 升版记录 1.0.1→1.0.2（patch·勘正清理）：过时内容十类清理（TriDev/Tride/TriHost/TriMC 旧架构主语与叙述=改写为现行执行层正形「D-107 段机+stage-order 契约+fade-008 承接可换壳」·旧四层分工段删+退役留痕注·死引用删·supportPublishedCopy 声明字段随删）——十阶段本体/各段 owner/gate 职责列零变更；CEO 09:48:01 质询令·过时清单盘点卷=TMV 3434fcf3e（COS 两点确认毕）；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:51:21+08
-- cao_reviewed_by（1.0.1）: m-cao 2026-12-18T09:38:14+08
-- cao_reviewed_by（1.0.2）: m-cao（CAO 版本合规检查·§六三查：三段式合规✓/patch 段位语义✓/批准字段在位✓）2026-12-18T09:51:21+08
+配套元数据（版本/升版历史/审批签注/退役留痕·控制流）：[integrated-product-development-flow.meta.json](integrated-product-development-flow.meta.json)
 
 ## 1. 文档定位
 
@@ -64,10 +34,6 @@
 - `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线只形成机会候选和市场真实需求判断，不直接启动开发。
 - `IPD 公司需求线`：由公司会议产生需求草稿， CEO / CEOChiefOfStaff 审批后成为正式需求说明书，启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作，公司需求线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
 
-两条支线与主线衔接规则：
-`IPD 市场雷达线 ->`
-`IPD 公司需求线-> CEO / CEOChiefOfStaff 审批 -> 正式需求说明书 -> IPD 流程主线`
-
 支线衔接图（两支线到审批位置汇聚·汇入 IPD 流程主线）：
 
 ```mermaid
@@ -80,7 +46,7 @@ flowchart LR
 
 ### 2.1 IPD 自身优化
 
-> **退役留痕（CEO 2026-12-18 10:42:20 令·1.0.5 勘正）**：旧 IPD 改进双线方法论已退役·现役不采——`process-improvement`（流程优化线）/`project-delivery`（真实验证线）两命名=过去改进 IPD 产生的流程命名，其反复闭环方法（含 capability gate A/B/C 与 `IPD-2026061x-PLATFORM/WORKFLOW` 系旧 case 族）一并退役。**现行优化形=minimal 流程管理（CEO 钦定·DEM-046 线）**——流程勘正直走升版链施工（本文档 1.0.1→1.0.5 升版链即现行优化实例），不立 sprint case。历史方法论原文见仓史（git log 本节 §2.1）。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。
+IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
 
 ### 2.2 联审 merge hook 与回写落点
 
@@ -330,7 +296,7 @@ sequenceDiagram
 
 补充边界：
 
-> 旧架构 TriDev / Tride / TriHost / TriMC 四层分工规划已退役（2026-12-18 勘正留痕——四 daemon+TOS/dsh+agent-core 现役谱代之）。现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。
+现行分工：现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。（旧架构文档史见配套 meta json·retired_notes）
 
 流程执行层负责：
 
