@@ -10,16 +10,15 @@ IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行
 
 当前项目真源改按以下三层关系理解：
 
-1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
-2. **IPD 流程执行层**承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
+1. IPD 是 **公司协同层** 即 **`TriCompany OS`（TOS·统一调度位）** 中的标准流程之一。TOS是公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行中枢。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
+2. **IPD 流程执行层** 是程序控制时序，承担开发型项目的 不同自动化流程，IPD最完整和复杂的十段推进，简图（段名+段序+门禁点位）如下：
 
    ```mermaid
    flowchart LR
        S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
    ```
 
-   段门与执行层机制注（D-107 段序门/SO-01 契约驱动/fade-008 标准外壳可换壳）见配套 meta json·mechanism_notes；十段名与段序正身=§4 十阶段表。
-3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
+3. **IPD 运行宿主层** 是配合IPD任务执行的具体位置，即本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TOS=TriCompany OS 归公司协同层·见上）交互共同协作完成IPD流程。
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
@@ -49,11 +48,11 @@ flowchart LR
 
 IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
 
-### 2.2 联审 merge hook 与回写落点
+### 2.2 联审 merge hook 与回写落点（机读部分，人读忽略）
 
 （联审挂点六件与回写规则四条=控制流档案，见配套 meta json·merge_hooks。）
 
-### 2.3 第一次真实审批 merge 执行记录
+### 2.3 第一次真实审批 merge 执行记录（机读部分，人读忽略）
 
 （历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
 
@@ -76,25 +75,11 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 - 不能把未经验证的搜索材料包装成市场结论。
 - 不能绕过 CEO / CEOChiefOfStaff 决策直接要求流程执行层启动开发。
 
-## 4. IPD 流程主线
+## 4. IPD 公司需求线
 
-IPD 流程主线用于把正式需求或任务推进到产品交付、运营和财务收口。
+IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。
 
-对开发型产品，当前 canonical 口径已进一步落到 source-side runtime：IPD 流程执行层（段机+契约面）直接承接项目级十阶段主线，`TriCompany IPD case` 负责把员工参与、资料与核签要求一比一挂到这条主线上。
-
-当前 source-side runtime 已开始按 discovery 到 delivery 的 ten-phase stage line 生成 work item、phase package draft、书面签核和自动推进；阶段 contract 已显式带出 `businessOwner / actingOwner / moduleExecutor / gateOwner`，其中 IPD 流程执行层（段机）作为 Discovery 到 Delivery 的统一执行引擎，当前默认由 CPO / CTO 担任业务或代理 owner。`chief_of_staff_ipd_case autopilot` 已可自动提交阶段产物、自动完成顺序签核，并在可用时桥接段机 run 的 phase result / gate / delivery bundle；默认全自动签核，也支持在 CEO 签核点切到人工暂停模式。当前仍未完成的是 PRD 分叉并行、多分支 delivery 聚合、独立 phase package schema 族和完整岗位 adapter。
-
-当前 IPD 入口新增 `clarification sheet`。当 CEO / 总助以 freeform 任务进入 `task-intake` 时，总助必须先补齐关键槽位，才能正式把事项分派到 Discovery：
-
-- `competitorReference`：如果原始需求没有竞品 / 对标对象，总助必须补问一轮。
-- `targetUserScenario`：首轮目标用户与使用场景。
-- `deliveryWindow`：期望工期 / 节奏。
-- `budgetGuardrail`：预算护栏 / 成本窗口。
-- `successMetric`：首轮成功信号。
-- `mustHaveScope`：必须交付的最小范围。
-- `explicitOutOfScope`：明确不做项。
-
-当前 runtime 已把这些槽位写入 intake brief；未补齐时，case 会停在 `paused-intake-clarification`，不允许进入 Discovery。
+（本节 canonical 口径/runtime stage line/contract 字段/clarification sheet 槽位与 paused 状态机等机读细节见配套 meta json·tech_details；七件事大白话见上——对标谁/给谁用/多久/多少钱/怎么算成功/最小做什么/不做什么；总助问清才放行，问不清停在门口。）
 
 ### 4.0.1 IPD case 命名治理
 
@@ -106,14 +91,11 @@ IPD 流程主线用于把正式需求或任务推进到产品交付、运营和�
 
 当关键槽位全部补齐后，`CEOChiefOfStaff` 还需要做一轮项目可行性判断；如果认为当前资源、目标、阶段边界或范围条件暂时不成立，可以先把 case 冻结为 `paused-frozen`。当条件补齐后，应通过 `unfreeze` 恢复，而不是把这类条件性问题直接写成拒签驳回。
 
-### 4.0.2 Web3 签核与 autopilot
+### 4.0.2 签核与 autopilot
 
-- 当前 intake 和 stage signoff 都已切到 `packageHash + signerAddress + publicKey + signature` 的 web3-simulated 签核包。
-- 人工签核时，可以通过 `--signing-key` 或 `--mnemonic` 显式提供凭据。
-- autopilot 默认仍可自动推进，因为当没有显式凭据输入时，runtime 会按岗位 default seed 生成 deterministic simulated wallet 进行自动签名；这表示“自动签核仍走签名协议”，不表示跳过签名。
-- 如果需要保留人工 CEO 签核点，可通过 `manual-ceo-signoff` 或限制 `auto_approve_roles` 让 autopilot 在对应签核点暂停。
+（web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
 
-| 阶段 | businessOwner | actingOwner | moduleExecutor | gateOwner | 参与 | 关键职责 | 输出 |
+| 阶段 | 主责 | 代理 | 段执行 | 门禁把关 | 参与 | 关键职责 | 输出 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Discovery | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CEO、CMO、CTO | 沉淀任务意图、目标边界、Discovery 真源草稿和 raw evidence pack；按总助拆解的研发任务搜索产品与官方手册并落到 `TriMetaverse/reference/discovery/<case-id>/`；当前默认由 CPO 搜索竞品、功能、官方手册并收 `DiscoveryReferenceFunctionalBrief`，由 CMO 验证需求是否合理、是否是真需求（当前可先占位）；如果 CMO 判断这不是市场真实需求，可在 Discovery 期间直接冻结 case；完成任务模块命中判断；对命中的既有正式模块准备标配审计与 init；如涉及新正式模块，同步生成模块标配单项发布草案 | Discovery package、reference source catalog、DiscoveryReferenceFunctionalBrief、ModuleTargetingReport、ModuleReadinessInitReport（如涉及既有模块）、NewModuleBaselineRelease（如涉及新模块） |
 | 2. Intelligence | CPO | CPO | D-107 段机（stage-order 契约驱动） | CPO | CEOChiefOfStaff、CMO、COO、CFO、CTO | 消费 `DiscoveryReferenceFunctionalBrief`；搜索相关开源代码并落到 `TriMetaverse/reference/intelligence/<case-id>/`；当前默认由 CTO 搜索开源代码、建立本地 CodeGraph、做 capability extraction，辅助 CPO 收正式 PRD；同步抽取可复用的测试思路、质量门、安全约束和运行前置条件，作为 Designing 输入；COO / CFO 的运营约束与预算护栏当前先占位，后续再补自动岗位实现；CPO / CTO / COO / CFO 在自己负责窗口都可以基于专业判断冻结 case；再把市场、运营、财务输入收口成正式 PRD / 项目计划 / 验收标准 | Intelligence package、reference source catalog、IntelligenceCapabilityExtractionMatrix、PRD、项目计划 |

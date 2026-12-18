@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.12",
+    "version": "1.0.13",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -129,6 +129,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T20:20:13+08",
       "record_raw": "- 升版记录 1.0.11→1.0.12（patch·纯机读性注记迁移）：CEO 第三类扩展（仓定位/分工速览→plane_definitions）·L22 定义主体留正文裁量；version_approved_by=cao（patch 级）2026-12-18T20:20:13+08"
+    },
+    {
+      "from": "1.0.12",
+      "to": "1.0.13",
+      "type_tag": "patch·§4 大白话重写（CEO 盘上起头+CAO 续完）",
+      "summary_raw": "CEO 20:54:19 口谕——CEO 直改盘起头（§1 三层大白话化+§2.2/2.3 机读标注+§4 节头「IPD 公司需求线」开场直书·mtime 20:52:26 成例三现收编）；CAO 续完四段：canonical/runtime/owner 字段/槽位明细/paused 机制段迁 json tech_details（去处=RDT 面 code-map 与 deep research）+4.0.2 整节迁+十阶段表列头大白话化（主责/代理/段执行/门禁把关·字段映射存 json）+七件事大白话保留；version_approved_by=cao（patch 级）2026-12-18T20:55:49+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T20:55:49+08",
+      "record_raw": "- 升版记录 1.0.12→1.0.13（patch·§4 大白话重写）：CEO 起头收编+CAO 续完四段+tech_details 迁 json；version_approved_by=cao（patch 级）2026-12-18T20:55:49+08"
     }
   ],
   "cao_reviews": [
@@ -191,6 +200,11 @@
       "field": "cao_reviewed_by（1.0.12）",
       "note": "§六三查✓",
       "at": "2026-12-18T20:20:13+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.13）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T20:55:49+08"
     }
   ],
   "retired_notes": [
@@ -219,6 +233,11 @@
       "version": "1.0.9",
       "evidence": "mtime 11:27:34 先于令 11:29:32·与 BOD 转录一致",
       "edits": "§1 三层句微调+§2 节头+总名 TriCompany IPD+支线改名 IPD 公司需求线+衔接规则文本"
+    },
+    {
+      "version": "1.0.13",
+      "evidence": "mtime 20:52:26 先于令 20:54:58·成例三现（CEO 盘上起头·令文续完指令）",
+      "edits": "§1 三层句大白话化（标准流程之一/调度运行中枢/程序控制时序/配合IPD任务执行的具体位置）+§2.2/§2.3 节头「（机读部分，人读忽略）」标注形+§4 节头改「IPD 公司需求线」+开场句直书——CAO 续完剩余四段（canonical 段/槽位明细/4.0.2/表列头）"
     }
   ],
   "pending": {
@@ -259,5 +278,18 @@
     "body_pointer": "正文 §1 第 1 条/§5 补充边界——指针行指本块",
     "migrated_at": "1.0.12",
     "裁量注": "L22 宿主层域键明细（TD-024 域键在定义句内）=定义主体非旁注·留正文不迁（防过度迁移·CEO 判据「与行文基本无关」不满足）"
+  },
+  "tech_details": {
+    "section_4_intro_tech_raw": "对开发型产品，当前 canonical 口径已进一步落到 source-side runtime：IPD 流程执行层（段机+契约面）直接承接项目级十阶段主线，`TriCompany IPD case` 负责把员工参与、资料与核签要求一比一挂到这条主线上。\n\n当前 source-side runtime 已开始按 discovery 到 delivery 的 ten-phase stage line 生成 work item、phase package draft、书面签核和自动推进；阶段 contract 已显式带出 `businessOwner / actingOwner / moduleExecutor / gateOwner`，其中 IPD 流程执行层（段机）作为 Discovery 到 Delivery 的统一执行引擎，当前默认由 CPO / CTO 担任业务或代理 owner。`chief_of_staff_ipd_case autopilot` 已可自动提交阶段产物、自动完成顺序签核，并在可用时桥接段机 run 的 phase result / gate / delivery bundle；默认全自动签核，也支持在 CEO 签核点切到人工暂停模式。当前仍未完成的是 PRD 分叉并行、多分支 delivery 聚合、独立 phase package schema 族和完整岗位 adapter。\n\n当前 IPD 入口新增 `clarification sheet`。当 CEO / 总助以 freeform 任务进入 `task-intake` 时，总助必须先补齐关键槽位，才能正式把事项分派到 Discovery：\n\n- `competitorReference`：如果原始需求没有竞品 / 对标对象，总助必须补问一轮。\n- `targetUserScenario`：首轮目标用户与使用场景。\n- `deliveryWindow`：期望工期 / 节奏。\n- `budgetGuardrail`：预算护栏 / 成本窗口。\n- `successMetric`：首轮成功信号。\n- `mustHaveScope`：必须交付的最小范围。\n- `explicitOutOfScope`：明确不做项。\n\n当前 runtime 已把这些槽位写入 intake brief；未补齐时，case 会停在 `paused-intake-clarification`，不允许进入 Discovery。",
+    "section_402_raw": "### 4.0.2 Web3 签核与 autopilot\n\n- 当前 intake 和 stage signoff 都已切到 `packageHash + signerAddress + publicKey + signature` 的 web3-simulated 签核包。\n- 人工签核时，可以通过 `--signing-key` 或 `--mnemonic` 显式提供凭据。\n- autopilot 默认仍可自动推进，因为当没有显式凭据输入时，runtime 会按岗位 default seed 生成 deterministic simulated wallet 进行自动签名；这表示“自动签核仍走签名协议”，不表示跳过签名。\n- 如果需要保留人工 CEO 签核点，可通过 `manual-ceo-signoff` 或限制 `auto_approve_roles` 让 autopilot 在对应签核点暂停。",
+    "table_field_mapping": {
+      "businessOwner": "主责",
+      "actingOwner": "代理",
+      "moduleExecutor": "段执行",
+      "gateOwner": "门禁把关"
+    },
+    "rdt_face": "过细技术讲解候 RDT 面 code-map 与 deep research 承接（COS 分诊单挂候勘·CEO 2026-12-18 20:54:19 指定）",
+    "body_pointer": "正文 §4 开场指针+§4.0.2 指针行",
+    "migrated_at": "1.0.13"
   }
 }
