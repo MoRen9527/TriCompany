@@ -508,8 +508,31 @@ DST Downstream Stability Test，**下游稳定性验证**，用于确保 merge �
 
 ---
 
-## 6. 版本历史
+## 6. 主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界（2026-12-18 增）
+
+> **卷面历史注（先读）**：本卷 §1–§2 旧双线叙事（WORKFLOW/PLATFORM 验证桩→through-pass）系 2026-12-07 归拢自旧 deep-dive 的历史教学卷——主文档 1.0.5（2026-12-18）已退役旧双线命名，现行优化形=minimal 流程管理（升版链即实例）。历史章保留作 merge 机制教学案例，**现行面以主文档 v1.0.13+配套 meta json 为准**；本卷旧章重写候批面，不在本窗（如实注防误读）。
+>
+> **令源**：CEO 2026-12-18 20:54 口谕+COS 触发令（台账 9d914888f）；真源=`integrated-product-development-flow.meta.json` `tech_details` 块（raw 留档）；机制面兄弟节=[code-map.md](code-map.md) §五。
+
+### 6.1 为什么自动签核也要走完整签名协议（取舍一：协议完整性 ≠ 谁按的手）
+
+直觉上「机器自动批」可以记一笔就完，但现役形把签核包做成 `packageHash + signerAddress + publicKey + signature` 四元组——**hash 绑内容、地址+公钥绑身份、签名绑行为**，每次签核（含 autopilot 的）都可机读验证、可审计、可回放。取舍逻辑：**协议面（签没签、签的是什么、用什么身份签）与人工性（谁实际按的手）分离**——autopilot 保留协议面（审计链不断），人工性由 CEO 签核点控制。这就是「自动签核仍走签名协议，不是跳过签名」的准确含义。
+
+### 6.2 default seed deterministic wallet 为什么不是作弊（取舍二：确定性换审计一致性）
+
+autopilot 无显式凭据时，按**岗位 default seed 生成 deterministic simulated wallet** 签名——同岗位同 seed 恒得同地址，于是「这条自动签名是谁（哪个岗位的自动化）签的」在审计里恒定可辨。若每次随机生成，自动签核的审计面就散了。人工侧对应物=`--signing-key`/`--mnemonic` 显式凭据（真人工、真凭据）。
+
+### 6.3 CEO 签核点的人工保留（取舍三：自动化到边界止步）
+
+`manual-ceo-signoff` 保留+`auto_approve_roles` 可收窄——设计意图与公司裁决分级同构：**可自动化的顺序签核交给 autopilot，CEO 保留权点不自动**。需要人工暂停的签核点，autopilot 走到那里即停（paused 形），等显式签核再续。
+
+### 6.4 现势边界（未完成面·如实注）
+
+主文档摘出段明列四件**未完成**：①PRD 分叉并行；②多分支 delivery 聚合；③独立 phase package schema 族；④完整岗位 adapter（锚=`tech_details.section_4_intro_tech_raw` 末句）。培训口径：这四件是**现势边界不是缺陷承诺**——涉及并行/聚合语义，开工候需求与裁决，勿当既有能力讲。
+
+## 7. 版本历史
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| V0.2 | 2026-12-18 | 增 §六「主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界」（tech_details 承接·CEO 20:54 口谕+COS 触发令）+卷首历史注（§1–§2 旧双线=历史教学卷·主文档 1.0.5 已退役旧双线命名·重写候批面）；原 §6 版本历史顺延 §7 |
 | V0.1 | 2026-07-03 | 初稿：记录第一轮优化→审批→merge 全链路，覆盖 ceo-demand→Intelligence 业务流与代码流 |

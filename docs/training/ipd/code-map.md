@@ -40,6 +40,53 @@ IPD 入口现势形=**TriMMC 侧 `ipd_stage_machine` 入口件**（BOD 2026-12-0
 - `ipd_bridge.ts` 内部接口面（候随批）。
 - 统一规划变量：DEM-030（IPD/FADE/OS 统一规划）入池待审·批前零动工——落定后本篇随批大版更新。
 
+## 五、主文档 §4 摘出技术细节机制谱（IPD 公司需求线·tech_details 承接·2026-12-18）
+
+> **令源与真源锚**：CEO 2026-12-18 20:54 口谕（主文档 §4「IPD 公司需求线」大白话重写·过细技术摘出）+COS 触发令（台账 9d914888f·触发件两件已达）。真源=主文档 `TriCompany/docs/workflow/integrated-product-development-flow.md` **v1.0.13**（正文 §4/§4.0.2 指针行）+配套 `integrated-product-development-flow.meta.json` **`tech_details` 块**（raw 全文留档）；runtime 真源=`TriCompany/runtime/cognition/ipd_case_engine.py`+`chief_of_staff_ipd_case_validation.py`。本节=机制层讲解（四件套：大白话+机制+锚+回链），**不替代真源**。
+
+### 5.1 canonical 口径已落到 source-side runtime（大白话：流程不止写在纸上，已经长在代码里）
+
+「canonical 口径」=当前作准的口径。主文档 §4 摘出段的技术含义：IPD 的作准形态已从文档定义落到 **source-side runtime**——流程执行层（D-107 段机+stage-order 契约 SO-01）直接承接项目级十阶段主线，`TriCompany IPD case` 把员工参与、资料与核签要求**一比一挂到这条主线上**（锚=`tech_details.section_4_intro_tech_raw`·回链主文档 §4 开场指针行）。读代码的人要知道：改流程=改契约+改 runtime 双写，不是只改文档。
+
+### 5.2 ten-phase stage line 的四类产物
+
+source-side runtime 按 discovery→delivery 十段线自动生成四类产物：**work item**（工作项）/**phase package draft**（段包草稿）/**书面签核**/**自动推进**（锚同上）。大白话：runtime 不等人催——每段自己产包、自己找签、签完自己走下一段。
+
+### 5.3 owner 四字段（十阶段表列头大白话↔机读字段映射）
+
+| 机读字段（阶段 contract 显式带出） | 主文档表列头（1.0.13 大白话化） |
+| --- | --- |
+| `businessOwner` | 主责 |
+| `actingOwner` | 代理 |
+| `moduleExecutor` | 段执行 |
+| `gateOwner` | 门禁把关 |
+
+现值注：流程执行层（段机）作为 Discovery→Delivery 统一执行引擎，业务/代理 owner 现默认=CPO/CTO（锚=`tech_details.table_field_mapping`+`section_4_intro_tech_raw`）。
+
+### 5.4 clarification sheet 七槽位与 paused 态（入口闸·硬闸）
+
+CEO/总助以 freeform 任务进入 `task-intake` 时，总助**必须先补齐七槽位**才能把事项分派进 Discovery：
+
+| 槽位 | 大白话 |
+| --- | --- |
+| `competitorReference` | 竞品/对标对象（原始需求没有就得补问一轮） |
+| `targetUserScenario` | 首轮目标用户与使用场景 |
+| `deliveryWindow` | 期望工期/节奏 |
+| `budgetGuardrail` | 预算护栏/成本窗口 |
+| `successMetric` | 首轮成功信号 |
+| `mustHaveScope` | 必须交付的最小范围 |
+| `explicitOutOfScope` | 明确不做项 |
+
+槽位由 runtime 写入 intake brief；**未补齐=case 停在 `paused-intake-clarification` 态，进不了 Discovery**（锚=`tech_details.section_4_intro_tech_raw` 末段）。字段本身详解见附录 A §3（slotAnswers/clarificationSheet）——那里讲字段语义，本节讲闸机制，两处互链不重复。
+
+### 5.5 web3-simulated 签核包（intake+stage signoff 统一形）
+
+签核包四元组=`packageHash + signerAddress + publicKey + signature`；人工签核经 `--signing-key` 或 `--mnemonic` 显式供凭据（锚=`tech_details.section_402_raw`·回链主文档 §4.0.2 指针行）。字段面与附录 A §6（release/package 字段）互链。为什么自动签核也算「签过」——取舍讨论归 [deep-research.md](deep-research.md) §六。
+
+### 5.6 autopilot 机制面（取舍讨论归 deep-research §六）
+
+`chief_of_staff_ipd_case autopilot` 三自动：自动提交阶段产物/自动顺序签核/桥接段机 run 的 phase result·gate·delivery bundle。**无显式凭据时 runtime 按岗位 default seed 生成 deterministic simulated wallet 自动签名——自动签核仍走签名协议，不是跳过签名**。CEO 签核点切人工=`manual-ceo-signoff` 或限制 `auto_approve_roles`（锚=`tech_details.section_4_intro_tech_raw`+`section_402_raw`）。
+
 ## 使用依据
 
 - 代码族实勘：TriCompany `runtime/cognition/` ls（2026-12-07）·TriRMC `src/fade001/` ls·TriMMC `src/orchestration/` find
