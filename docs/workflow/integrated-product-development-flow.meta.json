@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.18",
+    "version": "1.0.19",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -183,6 +183,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T21:31:05+08",
       "record_raw": "- 升版记录 1.0.17→1.0.18（patch·十阶段表单立章）：新 §5+五节顺延+引用联动；version_approved_by=cao（patch 级）2026-12-18T21:31:05+08"
+    },
+    {
+      "from": "1.0.18",
+      "to": "1.0.19",
+      "type_tag": "patch·4.1-4.5 挪入执行层章",
+      "summary_raw": "CEO 21:33:19 口谕——4.1-4.5 子节整体挪入 §5（子节号 5.1-5.5·4.3.1→5.3.1·顺序保持原样形）·块内引用联动（§4.3→§5.3 两处）+§5 引导句联动（§5.1–§5.5）·§4 剩余面保持（开场+4.0.1+4.0.2）·json section 键零联动（无 4.1-4.5 键·naming_rules_detail=4.0.1 留 §4 不变）；实勘零直改（mtime 21:31:34=1.0.18 写盘时刻）；version_approved_by=cao（patch 级）2026-12-18T21:33:43+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T21:33:43+08",
+      "record_raw": "- 升版记录 1.0.18→1.0.19（patch·4.1-4.5 挪入 §5）：子节号 5.x 改形+引用联动+§4 剩余保持；version_approved_by=cao（patch 级）2026-12-18T21:33:43+08"
     }
   ],
   "cao_reviews": [
@@ -275,6 +284,11 @@
       "field": "cao_reviewed_by（1.0.18）",
       "note": "§六三查✓",
       "at": "2026-12-18T21:31:05+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.19）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T21:33:43+08"
     }
   ],
   "retired_notes": [
