@@ -4,11 +4,13 @@
 
 ## 1. 文档定位
 
-本文定义 TriCompany 当前阶段的集成产品开发流程（IPD 流程）。
+本文定义赛博公司（ TriCompany） 当前阶段的集成产品开发流程（IPD 流程）。
+
+IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 当前项目真源改按以下三层关系理解：
 
-1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。
+1. **`TriCompany OS`（TOS·统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
 2. **IPD 流程执行层**承担开发型项目的 IPD 十段推进。十段推进简图（段名+段序+门禁点位）：
 
    ```mermaid
@@ -18,7 +20,6 @@
 
    段门与执行层机制注（D-107 段序门/SO-01 契约驱动/fade-008 标准外壳可换壳）见配套 meta json·mechanism_notes；十段名与段序正身=§4 十阶段表。
 3. **运行宿主层**=本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
-4. IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§4 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
@@ -250,7 +251,7 @@ sequenceDiagram
 
 补充边界：
 
-现行分工：现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。（旧架构文档史见配套 meta json·retired_notes）
+（三层归属速览见配套 meta json·plane_definitions；旧架构文档史见 retired_notes）
 
 流程执行层负责：
 
