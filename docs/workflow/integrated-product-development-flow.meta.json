@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.15",
+    "version": "1.0.16",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -156,6 +156,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-18T21:14:58+08",
       "record_raw": "- 升版记录 1.0.14→1.0.15（patch·§4 指针句修复）：七件事落列表+指针瘦身+直改在库实勘录；version_approved_by=cao（patch 级）2026-12-18T21:14:58+08"
+    },
+    {
+      "from": "1.0.15",
+      "to": "1.0.16",
+      "type_tag": "patch·§4.0.1 命名主规则补段首",
+      "summary_raw": "CEO 21:21:13 口谕——§4.0.1 段首补命名主规则总纲（CAO 主笔·一句人读形：唯一编号+统一格式+全链复用不另起名）·细节 bullets 原样跟随展开；实勘=零直改（mtime 21:15:16=1.0.15 写盘时刻·纯施工令）；version_approved_by=cao（patch 级）2026-12-18T21:21:41+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-18T21:21:41+08",
+      "record_raw": "- 升版记录 1.0.15→1.0.16（patch·命名主规则补段首）：§4.0.1 总纲一句+细节展开跟随；version_approved_by=cao（patch 级）2026-12-18T21:21:41+08"
     }
   ],
   "cao_reviews": [
@@ -233,6 +242,11 @@
       "field": "cao_reviewed_by（1.0.15）",
       "note": "§六三查✓",
       "at": "2026-12-18T21:14:58+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.16）",
+      "note": "§六三查✓",
+      "at": "2026-12-18T21:21:41+08"
     }
   ],
   "retired_notes": [
