@@ -1,6 +1,6 @@
 # 集成产品开发流程（IPD 流程）
 
-版本：1.0.2
+版本：1.0.3
 日期：2026-12-18（升版）·初版 2026-07-03
 状态：当前 Copilot-host live 阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流待后续 sprint 定版）
 
@@ -14,6 +14,8 @@
 - doc_family: ipd-main-flow
 - family_role: spec
 - 升版记录 1.0.0→1.0.1（patch·呈现增补）：§4.3.1 DISCOVERY 段优化时序图嵌入（DEM-046 四席联署材料·CEO 09:30:09 令「更新在 IPD 主文档=流程定义正身卷真源落位·非另开呈报卷」）——既有五件套标准动作语义零变更·纯呈现层增补；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:38:14+08
+- 升版记录 1.0.2→1.0.3（patch·协同层主语勘正）：L27 协同层主语 TriCompany→**TriCompany OS（TOS·8708）**·TriCompany 仓=资产沉淀仓定位明示（CEO 2026-12-18 10:12:38 定谳）；L29/L320 TOS 归属随正（宿主层剥 TOS 归协同层——1.0.2 误归类自纠）；定位语义级全扫毕（仓路径/公司名用途 L9/23/40/79/149/167/303/307/399-401 合法不动）——**教训注载**：1.0.2 按旧架构名扫描漏「无旧名标记的语义过时」（TriCompany 定位本身过时）·定位语义级扫查法自此入勘正范围防三犯；version_approved_by=cao（patch 级）2026-12-18T10:14:23+08
+- cao_reviewed_by（1.0.3）: m-cao（§六三查✓）2026-12-18T10:14:23+08
 - 升版记录 1.0.1→1.0.2（patch·勘正清理）：过时内容十类清理（TriDev/Tride/TriHost/TriMC 旧架构主语与叙述=改写为现行执行层正形「D-107 段机+stage-order 契约+fade-008 承接可换壳」·旧四层分工段删+退役留痕注·死引用删·supportPublishedCopy 声明字段随删）——十阶段本体/各段 owner/gate 职责列零变更；CEO 09:48:01 质询令·过时清单盘点卷=TMV 3434fcf3e（COS 两点确认毕）；version_approved_by=cao（patch 级·version-governance §六）2026-12-18T09:51:21+08
 - cao_reviewed_by（1.0.1）: m-cao 2026-12-18T09:38:14+08
 - cao_reviewed_by（1.0.2）: m-cao（CAO 版本合规检查·§六三查：三段式合规✓/patch 段位语义✓/批准字段在位✓）2026-12-18T09:51:21+08
@@ -24,9 +26,9 @@
 
 当前项目真源改按以下三层关系理解：
 
-1. `TriCompany` 负责公司侧流程、员工参与、资料组织、门禁完善与书面核签——即 IPD 的**公司协同层**。
+1. **`TriCompany OS`（TOS·8708 统一调度位）**承担 IPD 的**公司协同层**——公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行位；`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）。（CEO 2026-12-18 10:12:38 定谳）
 2. **IPD 流程执行层**（现役正形=D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）承担开发型项目的项目级十阶段推进。
-3. **运行宿主层**=本地域/服务域双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）+TOS（8708 统一调度位）承载公司运行宿主与交互主控。
+3. **运行宿主层**=本地域/服务域双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）承载公司运行宿主与交互主控（TOS=TriCompany OS 归公司协同层·见上）。
 4. `IPD` 是同时包含公司协同层、流程执行层与运行宿主层的统一交付体系，不是与项目十阶段并行的第二套开发流程。`process-improvement`（IPD 自身流程优化线）可能针对这三层中任一位置进行优化；`project-delivery`（项目交付线）由三层共同协作完成交付。
 
 当前设计只代表赛博公司研发阶段和本地 Copilot-host 正式接管阶段，不代表生产级自动运营看板或完整授权矩阵已经完成。
@@ -317,7 +319,7 @@ sequenceDiagram
 
 补充边界：
 
-> 旧架构 TriDev / Tride / TriHost / TriMC 四层分工规划已退役（2026-12-18 勘正留痕——两机四 daemon+TOS/dsh+agent-core 现役谱代之）。现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）+TOS 8708 统一调度。
+> 旧架构 TriDev / Tride / TriHost / TriMC 四层分工规划已退役（2026-12-18 勘正留痕——两机四 daemon+TOS/dsh+agent-core 现役谱代之）。现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（TriRLC 8711 / TriMLC 8713=本地域·TriMMC 8712 / TriRMC 8710=服务域/河源）；TOS=TriCompany OS（8708·公司协同层调度位）。
 
 流程执行层负责：
 
