@@ -95,7 +95,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    S1[复杂优化入需求池] --> S2[磨锐七问] --> S3[汇总草案 handoff呈批] --> S4[CEO批] --> S5[IPD入口] --> S6[走agile]
+    S1[复杂优化入需求池] --> S2[COO 组织需求评审·含磨锐七问] --> S3[COS DEM呈批] --> S4[CEO 批] --> S5[IPD执行层入口] --> S6[分叉走agile（fade-008 四步外壳·磨锐后决策点）]
 ```
 
 （机读部分，人读忽略）流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
@@ -111,6 +111,7 @@ flowchart LR
 （历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
 
 ## 3. IPD 需求入口详述
+
 ### 3.1 IPD 市场雷达线
 
 市场雷达线是被动机会发现机制，不等于正式立项。

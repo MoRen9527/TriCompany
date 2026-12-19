@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.27",
+    "version": "1.0.28",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -264,6 +264,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T16:39:06+08",
       "record_raw": "- 升版记录 1.0.26→1.0.27（patch·叙事对齐）：章题收编+三处微调+两类区分裁量；version_approved_by=cao（patch 级）2026-12-19T16:39:06+08"
+    },
+    {
+      "from": "1.0.27",
+      "to": "1.0.28",
+      "type_tag": "patch·§2.3 agile 简图对齐 §3.2",
+      "summary_raw": "CEO 17:32:46 口谕·BOD 实勘差面照勘——agile 简图三差落笔（S2 磨锐七问→COO 组织需求评审·含磨锐七问【组织面对齐】/S3 汇总草案 handoff 呈批→COS DEM呈批/S5 IPD 入口→IPD执行层入口）；**S6 裁量=保留独立站**（分叉点独站形——S6=磨锐后决策点去向「走 agile（fade-008 四步外壳）」·与 §2.2 磨锐后分叉语义一致·图形化路线终点清晰不并入）；minimal 简图不在令面不动；**成例九现收编**（mtime 16:40:28 先于令 17:33:36——§2.3 CEO 盘上重写双简图形·minimal 简图首现·零覆盖收编）；version_approved_by=cao（patch 级）2026-12-19T17:33:43+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T17:33:43+08",
+      "record_raw": "- 升版记录 1.0.27→1.0.28（patch·agile 简图对齐）：三差落笔+S6 独立站裁量；version_approved_by=cao（patch 级）2026-12-19T17:33:43+08"
     }
   ],
   "cao_reviews": [
@@ -401,6 +410,11 @@
       "field": "cao_reviewed_by（1.0.27）",
       "note": "§六三查✓",
       "at": "2026-12-19T16:39:06+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.28）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T17:33:43+08"
     }
   ],
   "retired_notes": [
@@ -459,6 +473,11 @@
       "version": "1.0.27",
       "evidence": "mtime 16:34:40 先于令 16:37:53·成例八现",
       "edits": "§5 章题「IPD 执行层十阶段」→「IPD full-ipd路由十阶段全解」"
+    },
+    {
+      "version": "1.0.28",
+      "evidence": "mtime 16:40:28 先于令 17:33:36·成例九现",
+      "edits": "§2.3 重写双简图形（1、简单优化 minimal 六站简图首现/2、复杂优化 agile 六站简图·CEO 盘上画）"
     }
   ],
   "pending": {
