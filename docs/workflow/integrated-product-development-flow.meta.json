@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.25",
+    "version": "1.0.26",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -246,6 +246,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T16:18:55+08",
       "record_raw": "- 升版记录 1.0.24→1.0.25（patch·full-ipd 定名）：候名落笔+雷达线表 CEO 顺手笔收编；version_approved_by=cao（patch 级）2026-12-19T16:18:55+08"
+    },
+    {
+      "from": "1.0.25",
+      "to": "1.0.26",
+      "type_tag": "patch·两简图对齐（CEO 现拍）",
+      "summary_raw": "CEO 16:30:01 口谕·BOD 实勘差面三处照勘——①§3.1 雷达线阶段表补 S6「CEO批」/S7「IPD执行层入口」两行（第 5 行输出改待审批件）+七站衔接句 ②§3.2 四步流程②主体对齐 COO 组织面（对应 CEO 简图 S2「COO 组织需求评审含磨锐」·COS 征询/汇总草案=S2 组织内动作·1.0.21 终裁语义不推翻）③引用面 grep 零漏确认（线名未改）；**CEO 盘上画图收编**（mtime 16:29:21 先于令 16:31:19 成例七现——§3.1 七站简图+§3.2 五站简图本体系 CEO 盘上画·零改收编）；version_approved_by=cao（patch 级）2026-12-19T16:31:26+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T16:31:26+08",
+      "record_raw": "- 升版记录 1.0.25→1.0.26（patch·两简图对齐）：S6/S7 补行+COO 组织面对齐+引用零漏；version_approved_by=cao（patch 级）2026-12-19T16:31:26+08"
     }
   ],
   "cao_reviews": [
@@ -373,6 +382,11 @@
       "field": "cao_reviewed_by（1.0.25）",
       "note": "§六三查✓",
       "at": "2026-12-19T16:18:55+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.26）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T16:31:26+08"
     }
   ],
   "retired_notes": [
@@ -421,6 +435,11 @@
       "version": "1.0.25",
       "evidence": "mtime 16:17:43 与裁名 16:17:45 同刻·成例六现",
       "edits": "市场雷达线表两行对齐新语义（决策分流去向「进入需求池」+第 5 阶段「待审批」形）"
+    },
+    {
+      "version": "1.0.26",
+      "evidence": "mtime 16:29:21 先于令 16:31:19·成例七现",
+      "edits": "§3.1 雷达线七站简图本体+§3.2 公司需求线五站简图本体（CEO 盘上画·BOD 实勘简图与 mermaid 一致零改）"
     }
   ],
   "pending": {
