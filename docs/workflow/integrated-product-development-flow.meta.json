@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.23",
+    "version": "1.0.24",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -228,6 +228,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T10:41:08+08",
       "record_raw": "- 升版记录 1.0.22→1.0.23（patch·分支选择器简图+CEO 大重组盘收编）：§2.2 简图落+重组收编；version_approved_by=cao（patch 级）2026-12-19T10:41:08+08"
+    },
+    {
+      "from": "1.0.23",
+      "to": "1.0.24",
+      "type_tag": "patch·三分支流程语义勘正",
+      "summary_raw": "CEO 16:09:15 勘正令——语义四条：①minimal 即时支路独立（即时审批不等周日评审·需求池也挂账·直接走 fade-008 不用 discovery→coding 段壳）②agile 与 full-ipd 决策前同形（都周日评审也都可单审·都走磨锐段·决策点在磨锐段之后·full-ipd 候 CPO 正名）③共同前置=需求池/磨锐段·分叉点=磨锐后·简图照此重画 ④三分支入口件模板各形=候模板面标注不施工；**CEO 盘上微调收编**（mtime 15:52:15 先于令 16:09:15 成例五现——§2.2 节头改「IPD 入口分支路由」+简图挪节首+入口词改「需求说明书」）；PRE-PIPELINE 语义扩=IPD 专属→agile/full-ipd 共同前置；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T16:10:35+08",
+      "record_raw": "- 升版记录 1.0.23→1.0.24（patch·三分支语义勘正）：即时支路独立+磨锐后分叉+共同前置+简图重画+模板候办标注；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08"
     }
   ],
   "cao_reviews": [
@@ -345,6 +354,11 @@
       "field": "cao_reviewed_by（1.0.23）",
       "note": "§六三查✓",
       "at": "2026-12-19T10:41:08+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.24）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T16:10:35+08"
     }
   ],
   "retired_notes": [
@@ -383,6 +397,11 @@
       "version": "1.0.23",
       "evidence": "mtime 10:26:40 先于令 10:40:21·成例四现",
       "edits": "§1 全大白话化+§2 重组「IPD流程概述」（2.1 层级细分 2.1.1/2.1.2·选择器挪 §2.2 正名·2.4/2.5 机读标志保持）+§3「IPD 需求入口详述」（3.1 雷达线/3.2 公司需求线合并）+§4「IPD case 命名治理」独立章（4.1 签核）——市场雷达线定义改「形成需求草案提交审批」"
+    },
+    {
+      "version": "1.0.24",
+      "evidence": "mtime 15:52:15 先于令 16:09:15·成例五现",
+      "edits": "§2.2 节头改「IPD 入口分支路由」+简图挪节首+入口词改「需求说明书」"
     }
   ],
   "pending": {
