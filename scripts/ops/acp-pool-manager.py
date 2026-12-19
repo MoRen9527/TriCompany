@@ -80,8 +80,13 @@ def cmd_probe_transport():
         return 1
 
 
-def cmd_spawn(session_id, arm):
-    """一会话一进程 spawn（--arm gated·候 CTO T4 验收六案）。"""
+def cmd_spawn(session_id, arm, profile=None, cwd=None):
+    """一会话一进程 spawn（--arm gated·解封=CEO minimal 批令·DEM-054 T-B 在役）。
+
+    DEM-054 扩展: --profile acp-<seat>（per-seat 缺省=acp T4a 形）·--cwd /srv/fleet
+    （FSD 装配卷 554dcbc6f 定谳=serve 统一起点·缺省=POOL/sessions/<id> T4a 形）
+    sessions/<id> 隔离面保留（日志位·两层面并存零冲突照装配卷）。
+    """
     aff = affinity_load()
     e = aff.get(session_id)
     if e:
@@ -91,17 +96,20 @@ def cmd_spawn(session_id, arm):
             return 0
         except OSError:
             pass
-    wd = os.path.join(SESSIONS, session_id)
-    os.makedirs(wd, exist_ok=True)
+    profile = profile or 'acp'
+    serve_cwd = cwd or os.path.join(SESSIONS, session_id)
+    iso_dir = os.path.join(SESSIONS, session_id)          # 隔离工作面（保留）
+    os.makedirs(iso_dir, exist_ok=True)
     if not arm:
-        print(f'[spawn] {session_id[:8]} 计划形（未 arm·工作目录已备 {wd}）——spawn 候 CTO T4 验收')
+        print(f'[spawn] {session_id[:8]} 计划形（未 arm·profile={profile} serve_cwd={serve_cwd}）——gated 解封随 CEO minimal 批令')
         return 0
-    p = subprocess.Popen([DSH22, '--profile', 'acp'], cwd=wd,
+    p = subprocess.Popen([DSH22, '--profile', profile], cwd=serve_cwd,
                          stdin=subprocess.DEVNULL, stdout=open(LOGS + f'/{session_id}.log', 'ab'),
                          stderr=subprocess.STDOUT, start_new_session=True)
-    aff[session_id] = {'pid': p.pid, 'profile': 'acp', 'started_at': _iso(), 'workdir': wd}
+    aff[session_id] = {'pid': p.pid, 'profile': profile, 'started_at': _iso(),
+                       'workdir': iso_dir, 'serve_cwd': serve_cwd}
     affinity_save(aff)
-    print(f'[spawn] {session_id[:8]} pid={p.pid}（armed）')
+    print(f'[spawn] {session_id[:8]} pid={p.pid} profile={profile} serve_cwd={serve_cwd}（armed）')
     return 0
 
 
@@ -148,7 +156,13 @@ def main():
     if a and a[0] == 'probe-transport':
         return cmd_probe_transport()
     if a and a[0] == 'spawn' and len(a) >= 2:
-        return cmd_spawn(a[1], '--arm' in a)
+        profile = None
+        cwd = None
+        if '--profile' in a:
+            profile = a[a.index('--profile') + 1]
+        if '--cwd' in a:
+            cwd = a[a.index('--cwd') + 1]
+        return cmd_spawn(a[1], '--arm' in a, profile=profile, cwd=cwd)
     if a and a[0] == 'stop' and len(a) >= 2:
         return cmd_stop(a[1])
     if a and a[0] == 'guardian-once':
