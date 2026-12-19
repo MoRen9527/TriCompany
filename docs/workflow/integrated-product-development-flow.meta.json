@@ -233,7 +233,7 @@
       "from": "1.0.23",
       "to": "1.0.24",
       "type_tag": "patch·三分支流程语义勘正",
-      "summary_raw": "CEO 16:09:15 勘正令——语义四条：①minimal 即时支路独立（即时审批不等周日评审·需求池也挂账·直接走 fade-008 不用 discovery→coding 段壳）②agile 与 full-ipd 决策前同形（都周日评审也都可单审·都走磨锐段·决策点在磨锐段之后·full-ipd 候 CPO 正名）③共同前置=需求池/磨锐段·分叉点=磨锐后·简图照此重画 ④三分支入口件模板各形=候模板面标注不施工；**CEO 盘上微调收编**（mtime 15:52:15 先于令 16:09:15 成例五现——§2.2 节头改「IPD 入口分支路由」+简图挪节首+入口词改「需求说明书」）；PRE-PIPELINE 语义扩=IPD 专属→agile/full-ipd 共同前置；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08",
+      "summary_raw": "CEO 16:09:15 勘正令——语义四条：①minimal 即时支路独立（即时审批不等周日评审·需求池也挂账·直接走 fade-008 不用 discovery→coding 段壳）②agile 与 full-ipd 决策前同形（都周日评审也都可单审·都走磨锐段·决策点在磨锐段之后·full-ipd 候 CPO 正名）③共同前置=需求池/磨锐段·分叉点=磨锐后·简图照此重画 ④三分支入口件模板各形=候模板面标注不施工；**CEO 盘上微调收编**（mtime 15:52:15 先于令 16:09:15 成例五现——§2.2 节头改「IPD 入口分支路由」+简图挪节首+入口词改「需求说明书」）；PRE-PIPELINE 语义扩=IPD 专属→agile/full-ipd 共同前置；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08；mid-turn 两笔并入（16:10:15/16:10:35）：minimal≠裸走=单层 fade-008 外壳套壳直走（壳形保留可替换）·agile=多层完整壳——层次差=两流程差异点之一",
       "approved_by": "cao",
       "approved_at": "2026-12-19T16:10:35+08",
       "record_raw": "- 升版记录 1.0.23→1.0.24（patch·三分支语义勘正）：即时支路独立+磨锐后分叉+共同前置+简图重画+模板候办标注；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08"
