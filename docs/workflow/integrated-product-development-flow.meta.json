@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.29",
+    "version": "1.0.30",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -282,6 +282,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T17:43:57+08",
       "record_raw": "- 升版记录 1.0.28→1.0.29（patch·命名管理 json 立）：简称来源定形+关联键族+独立 json；version_approved_by=cao（patch 级）2026-12-19T17:43:57+08"
+    },
+    {
+      "from": "1.0.29",
+      "to": "1.0.30",
+      "type_tag": "patch·关联键=完整整串快勘",
+      "summary_raw": "CEO 17:47:49 勘正（指正即令）——1.0.29「编号=关联键」表述有漏（裸序号仅同日同简称维度唯一·跨日跨简称撞号）——id_as_relation_key 增 composite_key 键面（三元组合成唯一·关联键=整串非裸序号）+§4 正文精确化（完整编号整串）；version_approved_by=cao（patch 级）2026-12-19T17:48:20+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T17:48:20+08",
+      "record_raw": "- 升版记录 1.0.29→1.0.30（patch·关联键=完整整串）：composite_key 键面+正文精确化；version_approved_by=cao（patch 级）2026-12-19T17:48:20+08"
     }
   ],
   "cao_reviews": [
@@ -429,6 +438,11 @@
       "field": "cao_reviewed_by（1.0.29）",
       "note": "§六三查✓",
       "at": "2026-12-19T17:43:57+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.30）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T17:48:20+08"
     }
   ],
   "retired_notes": [
