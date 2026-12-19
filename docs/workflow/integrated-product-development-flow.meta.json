@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.26",
+    "version": "1.0.27",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -255,6 +255,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T16:31:26+08",
       "record_raw": "- 升版记录 1.0.25→1.0.26（patch·两简图对齐）：S6/S7 补行+COO 组织面对齐+引用零漏；version_approved_by=cao（patch 级）2026-12-19T16:31:26+08"
+    },
+    {
+      "from": "1.0.26",
+      "to": "1.0.27",
+      "type_tag": "patch·十阶段叙事对齐 full-ipd 路由",
+      "summary_raw": "CEO 16:37:53 口谕——§5 章题 CEO 盘改「IPD full-ipd路由十阶段全解」收编入笔（mtime 16:34:40 成例八现）+三处微调随语境：§5 引导句带路由语境+minimal/agile 不经本章注、§3 需求线挂接勘正（1.0.24 分叉语义残留修·磨锐后按分支路由挂接）、§6 第 1 条 full-ipd 路由归属轻调；**两类表述区分裁量**：「full-ipd 十阶段」专名带路由归属改（三处）·「执行层」泛称保留不混改（L9 同指注/L51 衔接图分叉前粒度/L65/L75/L81 已带路由零改/L313/333/379 语境已锚定·§5.1-5.5 子节标题泛称保留——动作名非路由名·章题已带归属不叠）；json 章节键族零联动（键=节号非章名）；version_approved_by=cao（patch 级）2026-12-19T16:39:06+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T16:39:06+08",
+      "record_raw": "- 升版记录 1.0.26→1.0.27（patch·叙事对齐）：章题收编+三处微调+两类区分裁量；version_approved_by=cao（patch 级）2026-12-19T16:39:06+08"
     }
   ],
   "cao_reviews": [
@@ -387,6 +396,11 @@
       "field": "cao_reviewed_by（1.0.26）",
       "note": "§六三查✓",
       "at": "2026-12-19T16:31:26+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.27）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T16:39:06+08"
     }
   ],
   "retired_notes": [
@@ -440,6 +454,11 @@
       "version": "1.0.26",
       "evidence": "mtime 16:29:21 先于令 16:31:19·成例七现",
       "edits": "§3.1 雷达线七站简图本体+§3.2 公司需求线五站简图本体（CEO 盘上画·BOD 实勘简图与 mermaid 一致零改）"
+    },
+    {
+      "version": "1.0.27",
+      "evidence": "mtime 16:34:40 先于令 16:37:53·成例八现",
+      "edits": "§5 章题「IPD 执行层十阶段」→「IPD full-ipd路由十阶段全解」"
     }
   ],
   "pending": {

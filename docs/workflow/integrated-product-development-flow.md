@@ -37,7 +37,7 @@ IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、
 需求来源分别为：
 
 - `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线在形成机会候选和市场真实需求判断后，形成需求草案，提交给 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。
-- `IPD 公司需求线`：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
+- `IPD 公司需求线`：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线磨锐后按分支路由挂接（§2.2：agile 四步外壳或 full-ipd 十段——full-ipd 路由挂接 IPD 段机·D-107 程序化·stage-order 契约驱动）。
 
 审批通过的需求说明书，可启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作。
 
@@ -180,10 +180,9 @@ flowchart LR
 
 （web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
 
+## 5. IPD full-ipd路由十阶段全解
 
-## 5. IPD 执行层十阶段
-
-十段谁干、交什么、谁把关，一张表讲完（表=执行层总览；每段标准动作见 §5.1–§5.5）。
+full-ipd 路由十段谁干、交什么、谁把关，一张表讲完（表=full-ipd 执行层总览；每段标准动作见 §5.1–§5.5；minimal 单层壳直走、agile 四步外壳不经本章十段）。
 
 | 阶段 | 主责 | 代理 | 段执行 | 门禁把关 | 参与 | 关键职责 | 输出 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -309,7 +308,7 @@ sequenceDiagram
 
 更准确地说，在当前 canonical 口径里：
 
-1. **IPD 流程执行层**（D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）是开发型项目从 `Discovery` 到 `Delivery` 的十阶段流程执行层。
+1. **IPD 流程执行层**（D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）是 full-ipd 路由下开发型项目从 `Discovery` 到 `Delivery` 的十阶段流程执行层。
 2. `TriCompany IPD case` 是公司侧任务、资料、门禁、核签和跨岗位协同层。
 3. 赛博公司的员工在十阶段各节点参与提交资料、完善门禁、形成可签发版本号的 gate package，再由总助 / CEO 决定是否放行下一阶段。
 4. 当前 source-side runtime 已按 ten-stage 提供 discovery 到 delivery 的一比一 stage line，并显式区分 `businessOwner / actingOwner / moduleExecutor / gateOwner`；PRD 分叉并行、多分支 delivery 聚合、独立 package schema 族和完整岗位 adapter 仍待继续补齐。
