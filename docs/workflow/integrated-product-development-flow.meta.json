@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.22",
+    "version": "1.0.23",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -219,6 +219,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T02:08:14+08",
       "record_raw": "- 升版记录 1.0.21→1.0.22（patch·图注⑤勘正）：RDT 差面对表裁定·skill 分家形落图注；version_approved_by=cao（patch 级）2026-12-19T02:08:14+08"
+    },
+    {
+      "from": "1.0.22",
+      "to": "1.0.23",
+      "type_tag": "patch·三分支选择器简图",
+      "summary_raw": "CEO 10:40:21 口谕——§2.2（CEO 重组后选择器正身位·原 §2.4）落三分支路由 flowchart LR 简图（任务进门→intake 分诊→三判三路由·PRE-PIPELINE 定名+批签草案卷=定稿形态要点入图·照十段简图图族形）；**CEO 大重组盘收编**（mtime 10:26:40 先于令 10:40:21 成例四现——§1 大白话化+§2 重组「IPD流程概述」2.1 层级细分+选择器挪 §2.2 正名+§3 需求入口详述合并原 §3/§4+§4 命名治理独立章——零覆盖原样收编）；version_approved_by=cao（patch 级）2026-12-19T10:41:08+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T10:41:08+08",
+      "record_raw": "- 升版记录 1.0.22→1.0.23（patch·分支选择器简图+CEO 大重组盘收编）：§2.2 简图落+重组收编；version_approved_by=cao（patch 级）2026-12-19T10:41:08+08"
     }
   ],
   "cao_reviews": [
@@ -331,6 +340,11 @@
       "field": "cao_reviewed_by（1.0.22）",
       "note": "§六三查✓",
       "at": "2026-12-19T02:08:14+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.23）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T10:41:08+08"
     }
   ],
   "retired_notes": [
@@ -364,6 +378,11 @@
       "version": "1.0.13",
       "evidence": "mtime 20:52:26 先于令 20:54:58·成例三现（CEO 盘上起头·令文续完指令）",
       "edits": "§1 三层句大白话化（标准流程之一/调度运行中枢/程序控制时序/配合IPD任务执行的具体位置）+§2.2/§2.3 节头「（机读部分，人读忽略）」标注形+§4 节头改「IPD 公司需求线」+开场句直书——CAO 续完剩余四段（canonical 段/槽位明细/4.0.2/表列头）"
+    },
+    {
+      "version": "1.0.23",
+      "evidence": "mtime 10:26:40 先于令 10:40:21·成例四现",
+      "edits": "§1 全大白话化+§2 重组「IPD流程概述」（2.1 层级细分 2.1.1/2.1.2·选择器挪 §2.2 正名·2.4/2.5 机读标志保持）+§3「IPD 需求入口详述」（3.1 雷达线/3.2 公司需求线合并）+§4「IPD case 命名治理」独立章（4.1 签核）——市场雷达线定义改「形成需求草案提交审批」"
     }
   ],
   "pending": {

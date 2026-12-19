@@ -4,59 +4,54 @@
 
 ## 1. 文档定位
 
-本文定义赛博公司（ TriCompany） 当前阶段的集成产品开发流程（IPD 流程）。
+本文定义IPD（集成产品开发流程）是赛博公司（ TriCompany） 当前阶段的自动化开发流程。
 
-IPD **存在或流经** 公司协同层（TriCompany OS 调度）、流程执行层（段机推进）和 运行宿主层（daemon 承载）。**项目十段=IPD 十段**——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
+IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、流程执行层（段机推进，IPD核心流程）和 运行宿主层（TOS和各域承载）。**项目十段=IPD 十段**——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 当前项目真源改按以下三层关系理解：
 
-1. IPD 是 **公司协同层** 即 **`TriCompany OS`（TOS·统一调度位）** 中的标准流程之一。TOS是公司侧流程、员工参与、资料组织、门禁完善与书面核签的调度运行中枢。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
-2. **IPD 流程执行层** 是程序控制时序，承担开发型项目的 不同自动化流程，IPD最完整和复杂的十段推进，简图（段名+段序+门禁点位）如下：
+1. IPD 是 **公司协同层** 即 **`TriCompany OS`（TOS·统一调度位）** 中的标准流程之一。TOS是公司调度枢纽，公司流程、员工职责、资料组织、门禁完善与书面核签等都在TOS统一规划。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
+2. **IPD 流程执行层** 是IPD的核心实现，是程序控制时序+岗位智能自动化，承担不同规模项目的自动开发流程。IPD自动开发大项目的标准十段推进流程，简图（段名+段序+门禁点位）如下：
 
    ```mermaid
    flowchart LR
        S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
    ```
 
-3. **IPD 运行宿主层** 是配合IPD任务执行的具体位置，即本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TOS=TriCompany OS 归公司协同层·见上）交互共同协作完成IPD流程。
-
+3. **IPD 运行宿主层** 是IPD实现和任务执行的具体环境，即TOS+本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TOS=TriCompany OS 归公司协同层·见上）交互共同协作完成IPD流程。
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
 
-## 2. 总流程名与两条支线
+## 2. IPD流程概述
+
+### 2.1 IPD 流程概述
+
+#### 2.1.1 总流程名
 
 当前总流程名：
 
-- `TriCompany IPD`
+- `TriCompany IPD (集成产品开发流程)`
 
-两条工作支线分别为：
+#### 2.1.2 需求来源与汇聚
 
-- `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线只形成机会候选和市场真实需求判断，不直接启动开发。
-- `IPD 公司需求线`：由公司会议产生需求草稿， CEO / CEOChiefOfStaff 审批后成为正式需求说明书，启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作，公司需求线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
+需求来源分别为：
 
-支线衔接图（两支线到审批位置汇聚·汇入 IPD 流程主线）：
+- `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线在形成机会候选和市场真实需求判断后，形成需求草案，提交给 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。
+- `IPD 公司需求线`：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线默认挂接到 IPD 段机（D-107 程序化·stage-order 契约驱动）的项目级十阶段。
+
+审批通过的需求说明书，可启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作。
+
+需求来源汇入IPD流程执行层示意图（两支线到审批位置汇聚·汇入 IPD 段机推进）：
 
 ```mermaid
 flowchart LR
     A1[IPD 市场雷达线<br/>CMO 主责·机会候选/需求判断] --> H((审批汇聚))
     A2[IPD 公司需求线<br/>公司会议需求草稿] --> H
     H -->|CEO / CEOChiefOfStaff 审批| B[正式需求说明书]
-    B --> M[IPD 流程主线<br/>段机十段推进]
+    B --> M[IPD 流程执行层<br/>段机十段推进]
 ```
 
-### 2.1 IPD 自身优化
-
-IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
-
-### 2.2 联审 merge hook 与回写落点（机读部分，人读忽略）
-
-（联审挂点六件与回写规则四条=控制流档案，见配套 meta json·merge_hooks。）
-
-### 2.3 第一次真实审批 merge 执行记录（机读部分，人读忽略）
-
-（历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
-
-### 2.4 三流程选择器
+### 2.2 IPD 入口三流程分支选择器
 
 任务进门先选流程——三个流程各干各的，不混用：
 
@@ -70,7 +65,49 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 
 **谁判**：总助 intake 分诊（fade-008 承接段入口复核）。**判据程序面**：fade-008-governance-loop.md §11（分支索引正身）。**判完路由**：按上表去向——判 minimal 直走、判 agile 进外壳、判 IPD 进公司需求线（§2 衔接图）。缺口注：本节前三流程选择无明文总纲，本节即补齐（CEO 2026-12-18 23:49:34 令）。
 
-## 3. IPD 市场雷达线
+分支路由简图：
+
+```mermaid
+flowchart LR
+    IN[任务进门] --> TG{总助 intake 分诊}
+    TG -->|小活·单段能完| MIN[minimal 直走<br/>不立 case]
+    TG -->|老产品细节迭代| AG[agile<br/>fade-008 四步外壳]
+    TG -->|新产品主体·需求说明书| PP[PRE-PIPELINE 磨锐段<br/>七问批前磨锐]
+    PP --> DEM[DEM 呈批<br/>批签草案卷=定稿形态]
+    DEM --> MAIN[§4 主线十段]
+```
+
+### 2.3 IPD 自身优化
+
+IPD 自身优化
+1、简单优化直走IPD流程执行层最简流程 **minimal 流程**，简化流程示意如下：
+
+```mermaid
+flowchart LR
+    S1[快速优化需求] --> S2[cos整理需求说明书呈批] --> S3[CEO批] --> S4[IPD入口] --> S5[minimal] --> S6[直达Coding段走FADE-008外壳]
+```
+
+2、复杂优化走IPD流程执行层 **agile 流程**，简化流程示意如下：
+
+```mermaid
+flowchart LR
+    S1[复杂优化入需求池] --> S2[磨锐七问] --> S3[汇总草案 handoff呈批] --> S4[CEO批] --> S5[IPD入口] --> S6[走agile]
+```
+
+（机读部分，人读忽略）流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
+
+
+
+### 2.4 联审 merge hook 与回写落点（机读部分，人读忽略）
+
+（联审挂点六件与回写规则四条=控制流档案，见配套 meta json·merge_hooks。）
+
+### 2.5 第一次真实审批 merge 执行记录（机读部分，人读忽略）
+
+（历史执行记录：batchId `IPD-FIRST-REAL-APPROVAL-BACKFILL-001`·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）
+
+## 3. IPD 需求入口详述
+### 3.1 IPD 市场雷达线
 
 市场雷达线是被动机会发现机制，不等于正式立项。
 
@@ -89,7 +126,7 @@ IPD 自身优化采用 **minimal 流程管理**——流程勘正直走升版链
 - 不能把未经验证的搜索材料包装成市场结论。
 - 不能绕过 CEO / CEOChiefOfStaff 决策直接要求流程执行层启动开发。
 
-## 4. IPD 公司需求线
+### 3.2 IPD 公司需求线
 
 IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。正式需求和任务来自于公司会议，经过 CEO / CEOChiefOfStaff 审批后形成的正式需求说明书。需求说明书进入IPD 流程执行层后，会按照既定的阶段和工作项推进，确保各环节的责任明确和任务可追踪。
 
@@ -107,7 +144,7 @@ IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。�
 
 技术细节见配套 meta json·tech_details。
 
-### 4.0.1 IPD case 命名治理
+## 4. IPD case 命名治理
 
 **命名主规则：每个 IPD 任务一个唯一编号，全公司统一用 `IPD-日期-简称-序号` 格式（如 `IPD-20260611-DEMO-001`）——从建号那一刻起，流程里所有材料（runtime、会议纪要、reference、handoff）都复用这一个编号，不再另起名。**
 
@@ -117,7 +154,7 @@ IPD 公司需求线用于把正式需求或任务推进到IPD流程执行层。�
 
 当关键槽位全部补齐后，`CEOChiefOfStaff` 还需要做一轮项目可行性判断；如果认为当前资源、目标、阶段边界或范围条件暂时不成立，可以先把 case 冻结为 `paused-frozen`。当条件补齐后，应通过 `unfreeze` 恢复，而不是把这类条件性问题直接写成拒签驳回。
 
-### 4.0.2 签核与 autopilot（机读部分，人读忽略）
+### 4.1 签核与 autopilot（机读部分，人读忽略）
 
 （web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
 
