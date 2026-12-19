@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.24",
+    "version": "1.0.25",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -237,6 +237,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T16:10:35+08",
       "record_raw": "- 升版记录 1.0.23→1.0.24（patch·三分支语义勘正）：即时支路独立+磨锐后分叉+共同前置+简图重画+模板候办标注；version_approved_by=cao（patch 级）2026-12-19T16:10:35+08"
+    },
+    {
+      "from": "1.0.24",
+      "to": "1.0.25",
+      "type_tag": "patch·full-ipd 定名落笔",
+      "summary_raw": "CEO 16:17:45 裁名令——IPD 路由名定「full-ipd」（CPO 候选首选采纳·maximal 落选·D-109 已裁可直接执行）——候名句定名落笔（表行定名注·其余 full-ipd 同文已一致零改）；**CEO 盘上顺手笔收编**（mtime 16:17:43 与裁名同刻·成例六现——市场雷达线表两行对齐新语义：决策分流去向改「进入需求池」+第 5 阶段改「待审批|需求池中说明书草案|正式需求说明书」）；version_approved_by=cao（patch 级）2026-12-19T16:18:55+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T16:18:55+08",
+      "record_raw": "- 升版记录 1.0.24→1.0.25（patch·full-ipd 定名）：候名落笔+雷达线表 CEO 顺手笔收编；version_approved_by=cao（patch 级）2026-12-19T16:18:55+08"
     }
   ],
   "cao_reviews": [
@@ -359,6 +368,11 @@
       "field": "cao_reviewed_by（1.0.24）",
       "note": "§六三查✓",
       "at": "2026-12-19T16:10:35+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.25）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T16:18:55+08"
     }
   ],
   "retired_notes": [
@@ -402,6 +416,11 @@
       "version": "1.0.24",
       "evidence": "mtime 15:52:15 先于令 16:09:15·成例五现",
       "edits": "§2.2 节头改「IPD 入口分支路由」+简图挪节首+入口词改「需求说明书」"
+    },
+    {
+      "version": "1.0.25",
+      "evidence": "mtime 16:17:43 与裁名 16:17:45 同刻·成例六现",
+      "edits": "市场雷达线表两行对齐新语义（决策分流去向「进入需求池」+第 5 阶段「待审批」形）"
     }
   ],
   "pending": {

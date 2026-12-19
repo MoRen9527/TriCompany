@@ -72,7 +72,7 @@ flowchart LR
 |---|---|---|---|
 | **minimal 即时支路** | 小任务即时修 | 总助 intake 一眼看小（改个文档、小修小补类） | 需求池挂账+说明书**即时审批**（不等周日评审）·**单层 fade-008 外壳套壳直走**（跳 discovery→coding 段壳·壳形保留可替换——minimal≠裸走） |
 | **agile**（与 full-ipd 决策前同形） | 细节迭代·主体已存 | **磨锐后判**（决策点在磨锐段之后） | fade-008 四步外壳承接 |
-| **full-ipd**（候 CPO 正名） | 新产品/新模块主体 | **磨锐后判**（决策点在磨锐段之后） | DEM 呈批→十段全流程 |
+| **full-ipd**（1.0.25 定名·CEO 2026-12-19 16:17:45 裁·CPO 候选首选采纳·maximal 落选） | 新产品/新模块主体 | **磨锐后判**（决策点在磨锐段之后） | DEM 呈批→十段全流程 |
 
 **共同前置与分叉点（1.0.24 语义勘正）**：agile 与 full-ipd **决策前同形**——都进需求池候审（也都可以单拿出来直接审）、都走 PRE-PIPELINE 磨锐段；**决策点在磨锐段之后**（磨锐完才判 agile 还是 full-ipd）。**层次差=两流程差异点之一**：minimal=单层 fade-008 壳直走，agile=多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。三分支入口件模板各形=候模板面（本版标注不施工）。minimal 即时支路独立于此前置（即时审批不等周日评审）。
 
@@ -120,8 +120,8 @@ flowchart LR
 | 1. 日常市场扫描 | CMO | CEOChiefOfStaff、CPO、COO、CFO | 竞品、行业新闻、热点、用户反馈、公司内部需求、销售或运营线索 | 市场雷达日报 / 周报 |
 | 2. 机会归类 | CMO | CPO、COO、CFO | 市场雷达材料 | 用户痛点、产品机会、运营机会、财务风险、待验证假设 |
 | 3. 初筛建议 | CMO | CEOChiefOfStaff | 高价值机会候选 | 机会建议、证据摘要、建议是否进入决策 |
-| 4. 决策分流 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 机会建议 | 丢弃、继续观察、补充调研、进入正式任务 |
-| 5. 主动线触发 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 正式任务决定 | IPD 公司需求线启动 |
+| 4. 决策分流 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 机会建议 | 丢弃、继续观察、补充调研、进入需求池 |
+| 5. 待审批 | CEO / CEOChiefOfStaff | CMO、CPO、COO、CFO、CTO | 需求池中需求说明书草案 | 正式需求说明书 |
 
 市场雷达线的最小证据要求：
 
