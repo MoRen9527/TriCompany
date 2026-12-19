@@ -1,0 +1,46 @@
+{
+  "schema_note": "IPD case 命名管理档案 v1.0（CEO 2026-12-19 17:43:01 令·主文档 1.0.29 立）——编号注册表+简称来源规则+产出文档关联键族",
+  "naming_rule": {
+    "format": "IPD-YYYYMMDD-文字简称-序号",
+    "example": "IPD-20260611-DEMO-001",
+    "since": "2026-06-11",
+    "细则档": "配套 meta.json·tech_details.naming_rules_detail（历史细则 raw 全文）"
+  },
+  "short_name_source": {
+    "source": "需求说明书",
+    "rule": "标题关键词形——需求说明书标题取 2-4 个大写英文关键词，连字符相接为简称；标题不可提取时总助 intake 拟定并留痕",
+    "定形版": "1.0.29"
+  },
+  "id_as_relation_key": {
+    "principle": "编号=关联键——需求说明书与 IPD 全程产出文档共用同一 case id",
+    "linked_artifacts": [
+      "需求说明书",
+      "Discovery package（含 reference source catalog/五件套）",
+      "Intelligence package",
+      "Design package",
+      "Coding package",
+      "Verify package",
+      "Redteam package",
+      "QA package",
+      "Deployment package",
+      "Assurance package",
+      "Delivery package",
+      "runtime work item/phase package",
+      "会议纪要",
+      "reference 目录",
+      "handoff 文档"
+    ],
+    "禁止": "混用旧式编号或另起名"
+  },
+  "registry": {
+    "note": "编号注册表——case 建号时登记一行（机读消费面）",
+    "columns": [
+      "case_id",
+      "简称来源（标题关键词/总助拟定）",
+      "建号时点",
+      "当前分支（minimal/agile/full-ipd）",
+      "状态"
+    ],
+    "cases": []
+  }
+}

@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.28",
+    "version": "1.0.29",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -273,6 +273,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T17:33:43+08",
       "record_raw": "- 升版记录 1.0.27→1.0.28（patch·agile 简图对齐）：三差落笔+S6 独立站裁量；version_approved_by=cao（patch 级）2026-12-19T17:33:43+08"
+    },
+    {
+      "from": "1.0.28",
+      "to": "1.0.29",
+      "type_tag": "patch·命名管理 json 立",
+      "summary_raw": "CEO 17:43:01 口谕——①简称来源定形=取自需求说明书（标题关键词形 2-4 大写英文关键词·不可提取时总助拟定留痕）②编号关联面定形=编号为关联键（需求说明书+十段 package 全族+runtime/纪要/reference/handoff·linked_artifacts 14 类清点）③新建独立命名管理 json=ipd-case-naming.json（registry 注册表空表待 case 建号登记+简称来源规则+关联键族·与 meta naming_rules_detail 互指针不重复承载——meta 键=历史 raw 档·新 json=活管理面）④§4 主规则句补来源+指针+bullets 对齐；实勘零直改（mtime 17:34:00=1.0.28 写盘时刻）·独立命名 json 实勘不存在新建（BOD 实勘一致）；培训四卷涉同文 RDT 对表（已预告 RDT 面·随改单另派）；version_approved_by=cao（patch 级）2026-12-19T17:43:57+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-19T17:43:57+08",
+      "record_raw": "- 升版记录 1.0.28→1.0.29（patch·命名管理 json 立）：简称来源定形+关联键族+独立 json；version_approved_by=cao（patch 级）2026-12-19T17:43:57+08"
     }
   ],
   "cao_reviews": [
@@ -415,6 +424,11 @@
       "field": "cao_reviewed_by（1.0.28）",
       "note": "§六三查✓",
       "at": "2026-12-19T17:33:43+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.29）",
+      "note": "§六三查✓",
+      "at": "2026-12-19T17:43:57+08"
     }
   ],
   "retired_notes": [
@@ -548,7 +562,8 @@
       "section": "4.0.1",
       "raw_full": "- 自 2026-06-11 起，TriCompany 公司级治理口径统一要求 `IPD case` 使用 **`IPD-YYYYMMDD-文字简称-序号`**；不再新建 `IPD-001` 这类纯序号 case。\n- `文字简称` 用于表达当前事项的最小可读主题，优先使用全大写 ASCII 短词；`序号` 固定为三位数，在同日同简称下从 `001` 递增，例如：`IPD-20260611-DEMO-001`、`IPD-20260611-DEMO-002`。\n- CLI 默认自动生成也遵循同一规则，会根据任务内容推导最小简称，避免 runtime、会议纪要、reference 目录和 handoff 文档各自发明不同命名。\n- Discovery / Intelligence reference 目录、owner-action package、阶段 work item、会议纪要和后续回填文档，都必须复用同一条 date-first case id，不得混用旧式编号。\n- 已存在的历史 case 可以保留原编号；但新建 case、重放 case 或重新进入 live 流程时，应优先迁到该规则。",
       "judgment": "逐条判：条1 起点+禁纯序号=人知留（大白话化）；条2 简称大写+递增=人知留（大白话化）·ASCII/三位数细则=机读迁；条3 CLI 推导=机读迁；条4 复用范围清单=机读迁（语义已并入主规则总纲「所有材料复用」）；条5 老号不动+新号新规=人知留（大白话化）",
-      "migrated_at": "1.0.17"
+      "migrated_at": "1.0.17",
+      "活管理面": "docs/workflow/ipd-case-naming.json（1.0.29 立·编号注册表+简称来源+关联键族·本键=历史细则 raw 档）"
     }
   }
 }
