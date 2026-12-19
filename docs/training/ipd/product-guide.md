@@ -414,17 +414,17 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 
 ## 12. Discovery 全链产品面速查（2026-12-19 增·施工令）
 
-> **令源**：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20 + 盘点卷模板 v0.1（CPO 验收 PASS）。**卷面历史注**：本卷 §2/§6 等旧章含 `project-delivery`/`process-improvement` 旧双线叙事=主文档 1.0.5 已退役面（历史教学卷·现行以主文档 1.0.20 为准；本节为现势速查）。
+> **令源**：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20 + 盘点卷模板 v0.1（CPO 验收 PASS）。**卷面历史注**：本卷 §2/§6 等旧章含 `project-delivery`/`process-improvement` 旧双线叙事=主文档 1.0.5 已退役面（历史教学卷·现行以主文档 1.0.25 为准；本节为现势速查）。
 
-### 13.1 三流程选择器（§2.4·进门第一判）
+### 12.1 三流程选择器（§2.4·进门第一判·1.0.24/25 形）
 
-| 流程 | 什么时候用 | 谁判 | 判完去哪 |
+| 支路 | 什么时候用 | 谁判 | 判完去哪 |
 |---|---|---|---|
-| minimal | 小活·单段能完·不动产品主体 | 总助 intake 分诊 | 直走不立 case |
-| agile | 已有产品/模块细节迭代 | 同上 | fade-008 四步外壳 |
-| IPD | 新主体·需求说明书形态 | 同上 | PRE-PIPELINE 磨锐段 → DEM 呈批 → 十段主线 |
+| **minimal 即时支路** | 小任务即时修 | 总助 intake 一眼看小 | 池挂账+**即时审批**（不等周日评审）·单层 fade-008 壳直走 |
+| **agile**（与 full-ipd 决策前同形） | 细节迭代·主体已存 | **磨锐后判**（决策点在磨锐段之后） | fade-008 四步外壳（多层完整壳） |
+| **full-ipd**（1.0.25 定名·maximal 落选） | 新产品/新模块主体 | **磨锐后判**（同上） | DEM 呈批→十段全流程 |
 
-### 13.2 七问 ↔ 七槽位（门口磨锐·§4）
+### 12.2 七问 ↔ 七槽位（门口磨锐·§4）
 
 | 大白话七问 | 机读槽位（clarification sheet） |
 | --- | --- |
@@ -436,9 +436,9 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 | 最小先做什么 | `mustHaveScope` |
 | 明确不做什么 | `explicitOutOfScope` |
 
-**段位（1.0.21 磨锐挪批前）**：七问磨锐在 **PRE-PIPELINE 磨锐段**（批前·想法入册后、DEM 呈批前）——COS 单轮征询 48h（CEO+各席：CPO/CMO 商业可行性+CTO 技术面）·skill 时序=`tri-grill-me` 批前前置（磨 CEO 想法一次）·CMO `tri-cmo-judgment` 并行·`tri-grill-docs` INTELLIGENCE 段正位；七问答案卷并入草案、批签草案卷=说明书定稿+进 Discovery 放行凭证（D-107 同构留痕）。未答齐=`paused-intake-clarification`；批签后总助可行性判断不过=`paused-frozen`（unfreeze 恢复·非拒签）。**Discovery 段内无磨锐（进段即纯自动化·D-108）**。
+**段位（1.0.21 磨锐挪批前·1.0.24 语义扩）**：七问磨锐在 **PRE-PIPELINE 磨锐段**（agile/full-ipd **共同前置段**·想法入册后、分叉决策点前）——COS 单轮征询 48h（CEO+各席：CPO/CMO 商业可行性+CTO 技术面）·skill 时序=`tri-grill-me` 批前前置（磨 CEO 想法一次）·CMO `tri-cmo-judgment` 并行·`tri-grill-docs` INTELLIGENCE 段正位；七问答案卷并入草案、批签草案卷=说明书定稿+full-ipd 线进 Discovery 放行凭证（D-107 同构留痕）。未答齐=`paused-intake-clarification`；批签后总助可行性判断不过=`paused-frozen`（unfreeze 恢复·非拒签）。**full-ipd 线 Discovery 段内无磨锐（进段即纯自动化·D-108）**。
 
-### 13.3 Discovery 段内角色分工（§5.3.1 时序·人位面）
+### 12.3 Discovery 段内角色分工（§5.3.1 时序·人位面）
 
 | 角色 | 干什么 | 交什么 |
 | --- | --- | --- |
@@ -450,7 +450,7 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 | FSD/PM | 接力 | 门禁 PASS 后四步 handoff 进 Intelligence |
 | 段门（D-107） | 存在性校验 | PASS/不批（盘点卷缺失不批）·段毕报 COS 台账 |
 
-### 13.4 产物清单（段门与交接面）
+### 12.4 产物清单（段门与交接面）
 
 | 产物 | 形 | 消费位 |
 | --- | --- | --- |
@@ -460,7 +460,7 @@ python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-
 | `ModuleTargetingReport`+`ModuleReadinessInit` | 既有模块支线 | 后续业务开发准入 |
 | `NewModuleBaselineRelease` | 新模块支线（candidate→approved→init） | IPD runtime init |
 
-### 13.5 冻结权限速查（§5.5）
+### 12.5 冻结权限速查（§5.5）
 
 总助（可行性）/CMO（非真需求·Discovery 期间）/CPO·CTO·COO·CFO（各自窗口）均可冻 case→`paused-frozen`；恢复=原岗位或总助 `unfreeze`；**拒签驳回才是 `blocked`**。
 

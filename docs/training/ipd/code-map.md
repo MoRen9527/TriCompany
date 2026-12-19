@@ -95,11 +95,15 @@ CEO/总助以 freeform 任务进入 `task-intake` 时，总助**必须先补齐�
 
 ```text
 freeform 任务 → task-intake → clarification sheet 七槽位补齐（未齐=paused-intake-clarification）
-  → 想法立册入公司需求册 → **PRE-PIPELINE 磨锐段（1.0.21·批前）**：COS 单轮征询 48h
-     （CEO+各席：CPO/CMO 商业可行性+CTO 技术面·七问磨锐）→ 七问答案卷并入草案=说明书草案演进前身
-  → DEM 呈批：批签草案卷=定稿形态+进 Discovery 放行凭证（D-107 同构留痕）
-  → 挂接段机项目级十阶段（stage-order 契约 SO-01·进段即纯自动化 D-108·段内无人协商）
-  → runtime 按 ten-phase 生成 work item（businessOwner/actingOwner/moduleExecutor/gateOwner 四字段挂相）
+  → 说明书进门 → 需求池挂账 → 三支路（1.0.24/25 形）：
+  ├─ **minimal 即时支路**：小任务·即时审批不等周日评审·单层 fade-008 壳直走（跳 discovery→coding 段壳·minimal≠裸走）
+  └─ **PRE-PIPELINE 磨锐段（agile/full-ipd 共同前置·1.0.21 定名 1.0.24 语义扩）**：COS 单轮征询 48h
+     （CEO+各席：CPO/CMO 商业可行性+CTO 技术面·七问磨锐·tri-grill-me 批前·tri-cmo-judgment 并行）
+     → 七问答案卷并入草案=说明书草案演进前身 → **磨锐后分叉决策点（1.0.24）**：
+        ├─ agile（细节迭代·主体已存）→ fade-008 四步外壳（多层完整壳）
+        └─ full-ipd（1.0.25 定名·maximal 落选）→ DEM 呈批：批签草案卷=定稿+进 Discovery 放行凭证（D-107 同构留痕）
+           → 挂接段机项目级十阶段（stage-order 契约 SO-01·进段即纯自动化 D-108·段内无人协商）
+           → runtime 按 ten-phase 生成 work item（businessOwner/actingOwner/moduleExecutor/gateOwner 四字段挂相）
 ```
 
 case 命名治理（§4.0.1）：`IPD-日期-简称-序号`（如 `IPD-20260611-DEMO-001`）——建号起全链材料复用同号；纯序号旧形不再新建。

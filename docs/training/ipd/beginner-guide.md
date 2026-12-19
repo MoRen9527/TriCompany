@@ -362,19 +362,19 @@ TriMetaverse\reference\discovery\<case-id>\
 
 > **令源与素材**：CEO 2026-12-19 00:46 口谕（施工令·BOD 转 COS 路由）；素材正身=主文档 `integrated-product-development-flow.md` **v1.0.20**（§2.4/§4/§5.1/§5.2/§5.3/§5.3.1/§5.5）+盘点卷格式模板 v0.1（`pm-dem046-inventory-template-v0.1-20261218.md`·CPO 验收 PASS）+DEM-046 四席清单十段十维度。**本节=现势人话版全链；上文 §7.1–7.3 为旧 planned 形历史章，现势以本节与主文档为准。**
 
-**第 0 站·从想法到说明书（含批前磨锐·主文档 §4 四步流程 1.0.21）**：①**立想法入册**（想法进公司需求册）→②**PRE-PIPELINE 磨锐段**（COS 单轮征询 48h·CEO+各席：CPO/CMO 商业可行性+CTO 技术面等——**七问磨锐在此**·skill=`tri-grill-me` 批前前置磨 CEO 想法一次·CMO `tri-cmo-judgment` 并行）→③**汇总草案 handoff**（七问答案卷并入草案=说明书草案演进前身）→④**DEM 呈批**（CEO/COS 批签草案卷=**正式需求说明书定稿形态**·批签=进 Discovery 放行凭证·D-107 同构留痕）。批签=拿到进主线的资格，但还没进 Discovery 段。
+**第 0 站·从想法到说明书（含批前磨锐·主文档 §4 四步流程·1.0.24 语义扩=agile/full-ipd 共同前置）**：①**立想法入册**（想法进公司需求册）→②**PRE-PIPELINE 磨锐段**（COS 单轮征询 48h·CEO+各席：CPO/CMO 商业可行性+CTO 技术面等——**七问磨锐在此**·skill=`tri-grill-me` 批前前置磨 CEO 想法一次·CMO `tri-cmo-judgment` 并行）→③**汇总草案 handoff**（七问答案卷并入草案=说明书草案演进前身）→④**DEM 呈批**（CEO/COS 批签草案卷=**正式需求说明书定稿形态**·批签=full-ipd 线进 Discovery 放行凭证·D-107 同构留痕）。批签=拿到进主线的资格，但还没进 Discovery 段；agile 线同走磨锐（决策前同形）·磨锐后分叉走外壳。
 
-**第 1 站·门口先过三流程选择器（主文档 §2.4）**：任务进门先选流程，总助 intake 分诊一眼判，判完各走各路不混用：
+**第 1 站·进门先挂需求池·三分支路由（主文档 §2.4·1.0.24/25 形）**：说明书进门→需求池挂账→三支路各走各路：
 
-| 判什么 | 走哪条 | 去向 |
-| --- | --- | --- |
-| 小活·单段能完·不动产品主体 | minimal | 直走，不立 case |
-| 已有产品/模块的细节迭代 | agile | fade-008 四步外壳承接 |
-| 新产品/新模块主体·需求说明书形态 | **IPD** | PRE-PIPELINE 磨锐段 → 公司需求线审批（DEM 呈批）→ 十段主线 |
+| 支路 | 什么时候用 | 怎么判 | 判完去哪 |
+| --- | --- | --- | --- |
+| **minimal 即时支路** | 小任务即时修（改文档、小修小补） | 总助 intake 一眼看小 | 需求池挂账+**即时审批**（不等周日评审）·**单层 fade-008 壳直走**（跳 discovery→coding 段壳·minimal≠裸走） |
+| **agile**（与 full-ipd 决策前同形） | 细节迭代·主体已存 | **磨锐后判**（决策点在磨锐段之后） | fade-008 四步外壳（多层完整壳） |
+| **full-ipd**（1.0.25 定名·CEO 裁·maximal 落选） | 新产品/新模块主体 | **磨锐后判**（同上） | DEM 呈批→十段全流程 |
 
-判据程序面=fade-008-governance-loop §11（分支索引正身）。
+**共同前置与分叉点**：agile 与 full-ipd **决策前同形**——都走 PRE-PIPELINE 磨锐段，**磨锐完才分叉**判 agile 还是 full-ipd；层次差=minimal 单层壳／agile 多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。判据程序面=fade-008-governance-loop §11（分支索引正身）。
 
-**第 2 站·七问去哪了（1.0.21 挪批前·随裁改）**：七问（对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么）**已在 PRE-PIPELINE 磨锐段问清**——七问答案卷并入草案、批签=定稿。机读侧 clarification sheet 七槽位闸仍在 intake 面：**槽位未齐=case 停 `paused-intake-clarification`**；批签后总助可行性判断不过仍可 `paused-frozen`（`unfreeze` 恢复·非拒签）。**Discovery 段内不再有磨锐环节——进段即纯自动化（D-108·段内无人协商）**。
+**第 2 站·七问去哪了（1.0.21 挪批前·1.0.24 语义扩）**：七问（对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么）**已在 PRE-PIPELINE 磨锐段问清**（agile/full-ipd 共同前置段）——七问答案卷并入草案、批签=定稿。机读侧 clarification sheet 七槽位闸仍在 intake 面：**槽位未齐=case 停 `paused-intake-clarification`**；批签后总助可行性判断不过仍可 `paused-frozen`（`unfreeze` 恢复·非拒签）。**full-ipd 线 Discovery 段内不再有磨锐环节——进段即纯自动化（D-108·段内无人协商）**。
 
 **第 3 站·进 Discovery·主线五步（主文档 §5.1+§5.3.1 时序图 1.0.21）**：
 
