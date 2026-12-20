@@ -1,0 +1,472 @@
+<!doctype html>
+<!-- IPD 主文档 html 审阅层·DEMO-054 html 层试点件（CEO 16:18 试点令·CAO 结构 spec 3bbd370e0·FSD 承制 1691 号派工）
+     D-114 审阅件形族：单文件自包含·双主题内联·mermaid 内联渲染·零真源回写（套正身纪律）
+     三形关联：md 真源（integrated-product-development-flow.md 1.0.30）↔ json 机读（.meta.json schema 1.0.0）↔ html 审阅（本件）
+     同步义务：md 升版→本件同窗追平（A3 双面断言族·同步对=双面扩三面） -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPD 集成产品开发流程·审阅件</title>
+<meta name="claude:search" content="IPD 集成产品开发流程审阅件：本件=TriCompany IPD 流程 html 审阅层（三层关系之第三层：md 真源 integrated-product-development-flow.md 1.0.30·json 机读 integrated-product-development-flow.meta.json schema 1.0.0·html 审阅=本件）。十节全映射（§1 文档定位/§2 流程概述/§3 需求入口详述/§4 命名治理/§5 full-ipd 十阶段/§6 接入规则/§7 关键门禁/§8 阶段边界/§9 采集工具/§10 Sources）·八张 mermaid 正身投影（十段简图/需求汇聚/分支路由/minimal/agile/雷达线/公司线/十维度时序图）·双主题·D-114 审阅件纪律。关联：ipd-company-baseline-checklist.md·ipd-case-naming.json·fade-008-governance-loop.md。">
+<style>
+:root { color-scheme: light; }
+:root { --bg:#f6f7f9; --card:#ffffff; --ink:#1c2330; --dim:#5b6675; --line:#dfe4ea; --accent:#2b6cb0; --accent2:#3182ce; --chip:#edf2f7; --ok:#276749; --warn:#975a16; --code:#f2f4f7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#14171c; --card:#1d2129; --ink:#e6eaf0; --dim:#98a2b3; --line:#2e3540; --accent:#63b3ed; --accent2:#4fd1c5; --chip:#232a35; --ok:#68d391; --warn:#f6e05e; --code:#171b22; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#14171c; --card:#1d2129; --ink:#e6eaf0; --dim:#98a2b3; --line:#2e3540; --accent:#63b3ed; --accent2:#4fd1c5; --chip:#232a35; --ok:#68d391; --warn:#f6e05e; --code:#171b22; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px clamp(16px, 4vw, 56px) 64px; background: var(--bg); color: var(--ink); font: 15px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+header { max-width: 1080px; margin: 0 auto 28px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+.sub { color: var(--dim); font-size: 13px; }
+.toolbar { position: sticky; top: 0; z-index: 9; max-width: 1080px; margin: 0 auto 20px; padding: 8px 0; background: var(--bg); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.toc { max-width: 1080px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { font-size: 12.5px; color: var(--accent); text-decoration: none; background: var(--chip); border-radius: 20px; padding: 3px 11px; }
+.toc a:hover { background: var(--accent); color: var(--card); }
+main { max-width: 1080px; margin: 0 auto; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin-bottom: 22px; }
+h2 { font-size: 19px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 20px 0 8px; color: var(--accent); }
+h4 { font-size: 14px; margin: 16px 0 6px; }
+p, li { margin: 6px 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--chip); white-space: nowrap; }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; font-family: Consolas, "Courier New", monospace; }
+.panel { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; background: var(--chip); }
+.panel .cap { font-size: 12px; color: var(--dim); margin-bottom: 8px; }
+.mermaid { display: block; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+blockquote { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--dim); background: var(--chip); border-radius: 0 8px 8px 0; }
+.metachip { display: inline-block; font-size: 11.5px; color: var(--dim); border: 1px dashed var(--line); border-radius: 6px; padding: 2px 9px; margin: 2px 4px 2px 0; }
+footer { max-width: 1080px; margin: 28px auto 0; color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>集成产品开发流程（IPD 流程）·审阅件</h1>
+  <div class="sub">
+    <span class="metachip">md 真源 1.0.30</span><span class="metachip">json 机读 schema 1.0.0</span><span class="metachip">html 审阅层=本件</span><span class="metachip">D-114 审阅件纪律</span><span class="metachip">试点件·CEO 16:18 令</span>
+  </div>
+</header>
+<div class="toolbar">
+  <span class="sub">主题：</span>
+  <button onclick="setTheme('light')">浅色</button>
+  <button onclick="setTheme('dark')">深色</button>
+  <button onclick="setTheme('auto')">跟随系统</button>
+  <span class="sub" style="margin-left:12px">Mermaid：</span>
+  <button onclick="renderMM()">渲染全部图</button>
+</div>
+<nav class="toc">
+  <a href="#s1">§1 文档定位</a><a href="#s2">§2 流程概述</a><a href="#s3">§3 需求入口详述</a><a href="#s4">§4 命名治理</a><a href="#s5">§5 十阶段全解</a><a href="#s6">§6 接入规则</a><a href="#s7">§7 关键门禁</a><a href="#s8">§8 阶段边界</a><a href="#s9">§9 采集工具</a><a href="#s10">§10 Sources</a><a href="#meta">伴生 meta 面板</a>
+</nav>
+<main>
+
+<section id="s1"><h2>§1 文档定位</h2>
+<p>本文定义 IPD（集成产品开发流程）是赛博公司（TriCompany）当前阶段的自动化开发流程。</p>
+<p>IPD <strong>存在或流经</strong> 公司协同层（TriCompany OS 公司调度枢纽）、流程执行层（段机推进，IPD 核心流程）和运行宿主层（TOS 和各域承载）。<strong>项目十段=IPD 十段</strong>——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。</p>
+<p>当前项目真源改按以下三层关系理解：</p>
+<ol>
+<li>IPD 是<strong>公司协同层</strong>即 <code>TriCompany OS</code>（TOS·统一调度位）中的标准流程之一。TOS 是公司调度枢纽，公司流程、员工职责、资料组织、门禁完善与书面核签等都在 TOS 统一规划。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）</li>
+<li><strong>IPD 流程执行层</strong> 是 IPD 的核心实现，是程序控制时序+岗位智能自动化，承担不同规模项目的自动开发流程。IPD 自动开发大项目的标准十段推进流程，简图（段名+段序+门禁点位）如下：</li>
+</ol>
+<div class="panel"><div class="cap">图 1·IPD 十段简图（LR·正身投影 §1）</div>
+<pre class="mermaid">
+flowchart LR
+    S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
+</pre></div>
+<ol start="3">
+<li><strong>IPD 运行宿主层</strong> 是 IPD 实现和任务执行的具体环境，即 TOS+本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TOS=TriCompany OS 归公司协同层·见上）交互共同协作完成 IPD 流程。</li>
+</ol>
+<p>当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 <a href="ipd-company-baseline-checklist.md">ipd-company-baseline-checklist.md</a>。后续任何流程优化若要宣称「进入公司级 IPD 基线」，默认按该清单执行回写与校验。</p>
+</section>
+
+<section id="s2"><h2>§2 IPD 流程概述</h2>
+<h3>2.1 IPD 流程概述</h3>
+<h4>2.1.1 总流程名</h4>
+<p>当前总流程名：<code>TriCompany IPD (集成产品开发流程)</code></p>
+<h4>2.1.2 需求来源与汇聚</h4>
+<p>需求来源分别为：</p>
+<ul>
+<li><code>IPD 市场雷达线</code>：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线在形成机会候选和市场真实需求判断后，形成需求草案，提交给 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。</li>
+<li><code>IPD 公司需求线</code>：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线磨锐后按分支路由挂接（§2.2：agile 四步外壳或 full-ipd 十段——full-ipd 路由挂接 IPD 段机·D-107 程序化·stage-order 契约驱动）。</li>
+</ul>
+<p>审批通过的需求说明书，可启动 IPD 标准时序流程；公司员工按 IPD 规定流程和顺序参与 IPD 分工协作。</p>
+<div class="panel"><div class="cap">图 2·需求来源汇入 IPD 流程执行层（两支线到审批位置汇聚·正身投影 §2.1.2）</div>
+<pre class="mermaid">
+flowchart LR
+    A1[IPD 市场雷达线<br/>CMO 主责·机会候选/需求判断] --> H((审批汇聚))
+    A2[IPD 公司需求线<br/>公司会议需求草稿] --> H
+    H -->|CEO / CEOChiefOfStaff 审批| B[正式需求说明书]
+    B --> M[IPD 流程执行层<br/>段机十段推进]
+</pre></div>
+<h3>2.2 IPD 入口分支路由</h3>
+<div class="panel"><div class="cap">图 3·入口分支路由简图（正身投影 §2.2）</div>
+<pre class="mermaid">
+flowchart LR
+    IN[需求说明书进门] --> POOL[需求池挂账]
+    POOL -->|小任务·即时审批| MIN[minimal 即时支路<br/>不等周日评审<br/>单层 fade-008 壳直走]
+    POOL -->|磨锐段| PP[PRE-PIPELINE 磨锐<br/>七问批前磨锐]
+    PP --> BR{磨锐后分叉<br/>决策点}
+    BR -->|细节迭代·主体已存| AG[agile<br/>fade-008 四步外壳]
+    BR -->|新产品主体| FI[full-ipd<br/>DEM 呈批→十段全流程]
+</pre></div>
+<p>需求说明书进门先选流程——三个流程各干各的，不混用：</p>
+<table>
+<tr><th>支路</th><th>什么时候用</th><th>怎么判</th><th>判完去哪</th></tr>
+<tr><td><strong>minimal 即时支路</strong></td><td>小任务即时修</td><td>总助 intake 一眼看小（改个文档、小修小补类）</td><td>需求池挂账+说明书<strong>即时审批</strong>（不等周日评审）·<strong>单层 fade-008 外壳套壳直走</strong>（跳 discovery→coding 段壳·壳形保留可替换——minimal≠裸走）</td></tr>
+<tr><td><strong>agile</strong>（与 full-ipd 决策前同形）</td><td>细节迭代·主体已存</td><td><strong>磨锐后判</strong>（决策点在磨锐段之后）</td><td>fade-008 四步外壳承接</td></tr>
+<tr><td><strong>full-ipd</strong>（1.0.25 定名·CEO 2026-12-19 16:17:45 裁·CPO 候选首选采纳·maximal 落选）</td><td>新产品/新模块主体</td><td><strong>磨锐后判</strong>（决策点在磨锐段之后）</td><td>DEM 呈批→十段全流程</td></tr>
+</table>
+<p><strong>共同前置与分叉点（1.0.24 语义勘正）</strong>：agile 与 full-ipd <strong>决策前同形</strong>——都进需求池候审（也都可以单拿出来直接审）、都走 PRE-PIPELINE 磨锐段；<strong>决策点在磨锐段之后</strong>（磨锐完才判 agile 还是 full-ipd）。<strong>层次差=两流程差异点之一</strong>：minimal=单层 fade-008 壳直走，agile=多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。三分支入口件模板各形=候模板面（本版标注不施工）。minimal 即时支路独立于此前置（即时审批不等周日评审）。</p>
+<p><strong>PRE-PIPELINE 磨锐段</strong>（agile 与 full-ipd 共同前置段·1.0.21 定名·1.0.24 语义扩）：需求想法入册后、分叉决策点前的七问磨锐段——CEO+各席（CPO/CMO 商业可行性、CTO 技术面等相关人员）单轮征询磨锐；产出件与说明书关系定形：<strong>磨锐产出件=需求说明书草案演进前身，七问答案卷并入草案，批签草案卷=说明书草案定稿形态</strong>。</p>
+<p><strong>谁判</strong>：总助 intake 分诊（fade-008 承接段入口复核）。<strong>判据程序面</strong>：fade-008-governance-loop.md §11（分支索引正身）。<strong>判完路由</strong>：按上表去向——minimal 即时支路即时审批直走 fade-008；磨锐段后分叉判 agile 进外壳、判 full-ipd 进 DEM 呈批十段。缺口注：本节前三流程选择无明文总纲，本节即补齐（CEO 2026-12-18 23:49:34 令）。</p>
+<h3>2.3 IPD 自身优化</h3>
+<p>1、简单优化直走 IPD 流程执行层最简流程 <strong>minimal 流程</strong>，简化流程示意如下：</p>
+<div class="panel"><div class="cap">图 4·minimal 简化流程（正身投影 §2.3）</div>
+<pre class="mermaid">
+flowchart LR
+    S1[快速优化需求] --> S2[cos整理需求说明书呈批] --> S3[CEO批] --> S4[IPD入口] --> S5[minimal] --> S6[直达Coding段走FADE-008外壳]
+</pre></div>
+<p>2、复杂优化走 IPD 流程执行层 <strong>agile 流程</strong>，简化流程示意如下：</p>
+<div class="panel"><div class="cap">图 5·agile 简化流程（正身投影 §2.3）</div>
+<pre class="mermaid">
+flowchart LR
+    S1[复杂优化入需求池] --> S2[COO 组织需求评审·含磨锐七问] --> S3[COS DEM呈批] --> S4[CEO 批] --> S5[IPD执行层入口] --> S6[分叉走agile（fade-008 四步外壳·磨锐后决策点）]
+</pre></div>
+<p>（机读部分，人读忽略）流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（<a href="ipd-long-term-contract-solidification-list.md">ipd-long-term-contract-solidification-list.md</a>）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）</p>
+<h3>2.4 联审 merge hook 与回写落点（机读部分，人读忽略）</h3>
+<p>（联审挂点六件与回写规则四条=控制流档案，见配套 meta json·merge_hooks。）</p>
+<h3>2.5 第一次真实审批 merge 执行记录（机读部分，人读忽略）</h3>
+<p>（历史执行记录：batchId <code>IPD-FIRST-REAL-APPROVAL-BACKFILL-001</code>·CPO 7 项/CTO 8 项审批表+FREEZE 5 项回流=历史档案，见配套 meta json·historical_records。）</p>
+</section>
+
+<section id="s3"><h2>§3 IPD 需求入口详述</h2>
+<h3>3.1 IPD 市场雷达线</h3>
+<p>市场雷达线是被动机会发现机制，不等于正式立项。</p>
+<div class="panel"><div class="cap">图 6·雷达线流程简图（正身投影 §3.1）</div>
+<pre class="mermaid">
+flowchart LR
+    S1[日常市场扫描] --> S2[机会归类] --> S3[初筛建议] --> S4[决策分流] --> S5[待审批] --> S6[CEO批] --> S7[IPD执行层入口]
+</pre></div>
+<table>
+<tr><th>阶段</th><th>主责</th><th>参与</th><th>输入</th><th>输出</th></tr>
+<tr><td>1. 日常市场扫描</td><td>CMO</td><td>CEOChiefOfStaff、CPO、COO、CFO</td><td>竞品、行业新闻、热点、用户反馈、公司内部需求、销售或运营线索</td><td>市场雷达日报 / 周报</td></tr>
+<tr><td>2. 机会归类</td><td>CMO</td><td>CPO、COO、CFO</td><td>市场雷达材料</td><td>用户痛点、产品机会、运营机会、财务风险、待验证假设</td></tr>
+<tr><td>3. 初筛建议</td><td>CMO</td><td>CEOChiefOfStaff</td><td>高价值机会候选</td><td>机会建议、证据摘要、建议是否进入决策</td></tr>
+<tr><td>4. 决策分流</td><td>CEO / CEOChiefOfStaff</td><td>CMO、CPO、COO、CFO、CTO</td><td>机会建议</td><td>丢弃、继续观察、补充调研、进入需求池</td></tr>
+<tr><td>5. 待审批</td><td>CEO / CEOChiefOfStaff</td><td>CMO、CPO、COO、CFO、CTO</td><td>需求池中需求说明书草案</td><td>待审批件</td></tr>
+<tr><td>6. CEO批</td><td>CEO</td><td>CEOChiefOfStaff、CMO、CPO、COO、CFO、CTO</td><td>待审批件</td><td>正式需求说明书</td></tr>
+<tr><td>7. IPD执行层入口</td><td>CEOChiefOfStaff</td><td>各席按 §2.2 分支路由</td><td>正式需求说明书</td><td>进 IPD 执行层（分支路由 §2.2）</td></tr>
+</table>
+<p>七站衔接：S5 待审批产出件经 <strong>S6 CEO 批</strong>后成正式需求说明书，<strong>S7 进 IPD 执行层入口</strong>（分支路由见 §2.2）。</p>
+<p>市场雷达线的最小证据要求：</p>
+<ul>
+<li>来源、时间、样本范围和可信度。</li>
+<li>事实、判断、假设和待验证问题分开写。</li>
+<li>不能把未经验证的搜索材料包装成市场结论。</li>
+<li>不能绕过 CEO / CEOChiefOfStaff 决策直接要求流程执行层启动开发。</li>
+</ul>
+<h3>3.2 IPD 公司需求线</h3>
+<p>IPD 公司需求线用于把正式需求或任务推进到 IPD 流程执行层。正式需求和任务来自于公司会议，经过 CEO / CEOChiefOfStaff 审批后形成的正式需求说明书。需求说明书进入 IPD 流程执行层后，会按照既定的阶段和工作项推进，确保各环节的责任明确和任务可追踪。</p>
+<div class="panel"><div class="cap">图 7·公司需求线流程简图（正身投影 §3.2）</div>
+<pre class="mermaid">
+flowchart LR
+    S1[需求想法入池] --> S2[COO 组织需求评审（含磨锐）] --> S3[COS DEM呈批] --> S4[CEO 批] --> S5[IPD执行层入口]
+</pre></div>
+<p><strong>四步流程（磨锐挪批前·1.0.21）</strong>：①<strong>立想法入册</strong>（想法进公司需求册）→②<strong>COO 组织需求评审·含磨锐</strong>（COO 为组织面·对应简图 S2；COS 单轮征询 48h 与汇总草案为其组织内动作·CPO/CMO 商业可行性+CTO 技术面等相关人员·七问磨锐——1.0.21 终裁语义不推翻·只对齐组织主责表述）→③<strong>汇总草案 handoff 形</strong>（七问答案卷并入草案=说明书草案演进前身）→④<strong>DEM 呈批</strong>（批签草案卷=定稿形态；批签=进 Discovery 放行凭证·D-107 同构留痕）。</p>
+<p>进 Discovery 前，总助先问清七件事，问清才放行，问不清停在门口：</p>
+<ol>
+<li><strong>对标谁</strong>——有没有竞品或对标对象。</li>
+<li><strong>给谁用</strong>——目标用户和使用场景。</li>
+<li><strong>做多久</strong>——期望工期和节奏。</li>
+<li><strong>花多少钱</strong>——预算范围。</li>
+<li><strong>怎么算成功</strong>——成功信号是什么。</li>
+<li><strong>最小先做什么</strong>——最小可交付范围。</li>
+<li><strong>明确不做什么</strong>——不做项边界。</li>
+</ol>
+<p>技术细节见配套 meta json·tech_details。</p>
+</section>
+
+<section id="s4"><h2>§4 IPD case 命名治理</h2>
+<p><strong>命名主规则：每个 IPD 任务一个唯一编号，全公司统一用 <code>IPD-日期-简称-序号</code> 格式（如 <code>IPD-20260611-DEMO-001</code>）——从建号那一刻起，流程里所有材料（runtime、会议纪要、reference、handoff）都复用同一个<strong>完整编号整串</strong>（日期+简称+序号三元组合成唯一·裸序号跨日跨简称会撞号），不再另起名。</strong></p>
+<p>简称来自<strong>需求说明书</strong>（标题关键词形·细则与编号注册表见配套 <a href="ipd-case-naming.json">ipd-case-naming.json</a>）。</p>
+<ul>
+<li>2026-06-11 起全公司统一这套格式；纯序号编号（<code>IPD-001</code> 这种）不再新建。</li>
+<li>简称用大写英文短词（取自需求说明书标题关键词）；编号同日同简称自动从 001 往上加。</li>
+<li>老编号不动；新建、重放或重新进流程的，都按新规则来。</li>
+</ul>
+<p>当关键槽位全部补齐后，<code>CEOChiefOfStaff</code> 还需要做一轮项目可行性判断；如果认为当前资源、目标、阶段边界或范围条件暂时不成立，可以先把 case 冻结为 <code>paused-frozen</code>。当条件补齐后，应通过 <code>unfreeze</code> 恢复，而不是把这类条件性问题直接写成拒签驳回。</p>
+<h4>4.1 签核与 autopilot（机读部分，人读忽略）</h4>
+<p>（web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）</p>
+</section>
+
+<section id="s5"><h2>§5 IPD full-ipd 路由十阶段全解</h2>
+<p>full-ipd 路由十段谁干、交什么、谁把关，一张表讲完（表=full-ipd 执行层总览；每段标准动作见 §5.1–§5.5；minimal 单层壳直走、agile 四步外壳不经本章十段）。</p>
+<table>
+<tr><th>阶段</th><th>主责</th><th>代理</th><th>段执行</th><th>门禁把关</th><th>参与</th><th>关键职责</th><th>输出</th></tr>
+<tr><td>1. Discovery</td><td>CPO</td><td>CPO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CPO</td><td>CEOChiefOfStaff、CEO、CMO、CTO</td><td>沉淀任务意图、目标边界、Discovery 真源草稿和 raw evidence pack；按总助拆解的研发任务搜索产品与官方手册并落到 <code>TriMetaverse/reference/discovery/&lt;case-id&gt;/</code>；当前默认由 CPO 搜索竞品、功能、官方手册并收 <code>DiscoveryReferenceFunctionalBrief</code>，由 CMO 验证需求是否合理、是否是真需求（当前可先占位）；如果 CMO 判断这不是市场真实需求，可在 Discovery 期间直接冻结 case；完成任务模块命中判断；对命中的既有正式模块准备标配审计与 init；如涉及新正式模块，同步生成模块标配单项发布草案</td><td>Discovery package、reference source catalog、DiscoveryReferenceFunctionalBrief、ModuleTargetingReport、ModuleReadinessInitReport（如涉及既有模块）、NewModuleBaselineRelease（如涉及新模块）</td></tr>
+<tr><td>2. Intelligence</td><td>CPO</td><td>CPO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CPO</td><td>CEOChiefOfStaff、CMO、COO、CFO、CTO</td><td>消费 <code>DiscoveryReferenceFunctionalBrief</code>；搜索相关开源代码并落到 <code>TriMetaverse/reference/intelligence/&lt;case-id&gt;/</code>；当前默认由 CTO 搜索开源代码、建立本地 CodeGraph、做 capability extraction，辅助 CPO 收正式 PRD；同步抽取可复用的测试思路、质量门、安全约束和运行前置条件，作为 Designing 输入；COO / CFO 的运营约束与预算护栏当前先占位，后续再补自动岗位实现；CPO / CTO / COO / CFO 在自己负责窗口都可以基于专业判断冻结 case；再把市场、运营、财务输入收口成正式 PRD / 项目计划 / 验收标准</td><td>Intelligence package、reference source catalog、IntelligenceCapabilityExtractionMatrix、PRD、项目计划</td></tr>
+<tr><td>3. Designing</td><td>CTO</td><td>CTO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>CPO、CEOChiefOfStaff</td><td>产出产品技术选型、系统架构、工程门禁、任务拆解、phase handoff、MVP 与 full-PRD phased plan；同时形成测试策略 / 测试用例基线、回归范围、安全与 redteam 前置设计，确保 Verify-Integration、QA 和 Redteam 有前置 contract 可执行</td><td>Design package、架构方案、测试设计基线、安全设计说明、实施计划</td></tr>
+<tr><td>4. Coding</td><td>CTO</td><td>CTO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>CPO、CEOChiefOfStaff</td><td>基于 Designing 阶段的架构、计划和测试基线执行开发实现；同步沉淀代码、测试资产、配置 / 迁移改动、失败 / 回滚记录和工程证据；如当前编码由宿主会话完成，也应保留切到 <code>fade-008</code> 标准外壳的适配空间（可换壳·段门+验收锚=编排契约不随壳变）</td><td>Coding package、源码改动、测试资产、配置 / 迁移改动、开发产物</td></tr>
+<tr><td>5. Verify-Integration</td><td>CTO</td><td>CTO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>CPO、CEOChiefOfStaff</td><td>按 Designing 阶段定义的测试基线、phase handoff 和集成边界执行系统级验证、集成测试、回归测试和缺陷收口</td><td>Verify package、integration / regression evidence</td></tr>
+<tr><td>6. Redteam</td><td>CTO</td><td>CTO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>CEOChiefOfStaff</td><td>执行对抗审查、安全验证、残余风险分级和整改要求；优先验证 Designing 阶段预置的安全假设、边界防护和 threat model 是否成立</td><td>Redteam package、安全整改清单、残余风险说明</td></tr>
+<tr><td>7. QA</td><td>CTO</td><td>CTO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>CPO、CEOChiefOfStaff</td><td>给出统一质量评分、release readiness 结论，并形成 candidate delivery manifest / report；评分至少覆盖设计缺陷、代码质量、架构合理性、测试覆盖率、回归情况、残余 bug 与修复成本、安全评估、并发性、稳定性和健壮性</td><td>QA package、QA scorecard、candidate delivery manifest、candidate delivery report</td></tr>
+<tr><td>8. Deployment</td><td>CTO</td><td>CTO（未来可切 deployee-xxx）</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>COO、CFO、CEOChiefOfStaff</td><td>先选择并执行最合适的 AI 自动化部署方案（如本地、单机、容器、k8s、渐进发布等），再沉淀部署证据、发布说明、上线窗口和 rollout plan</td><td>Deployment package、deployment strategy record、deployment evidence、rollout plan</td></tr>
+<tr><td>9. Assurance</td><td>CTO</td><td>CTO（未来可切 tester-xxx / deployer-xxx）</td><td>D-107 段机（stage-order 契约驱动）</td><td>CTO</td><td>COO、CFO、CEOChiefOfStaff</td><td>沉淀运行观察、回滚演练、恢复验证、告警 / 性能 / 成本复核、残余风险追踪和 assurance evidence，形成保驾窗口内的稳定性结论；daemon heartbeat（本地域 heartbeat 面·heartbeat-dualrun-contract）在此阶段持续扫描 stage 审批超时（48h）和产出超时（72h），ALERT/ERROR 推送总助</td><td>Assurance package、runtime observation report、recovery validation report、assurance evidence</td></tr>
+<tr><td>10. Delivery</td><td>CPO</td><td>CPO</td><td>D-107 段机（stage-order 契约驱动）</td><td>CPO</td><td>CEOChiefOfStaff、CEO、COO、CFO、CTO</td><td>形成最终交付结论、final delivery manifest / report、版本化 gate package、运营接管输入和后续动作</td><td>Delivery package、final delivery manifest、final delivery report</td></tr>
+</table>
+<h3>5.1 Discovery 主线全貌</h3>
+<p>主线全貌（每段都走的线）：<strong>批前磨锐已毕</strong>（PRE-PIPELINE 段·批签草案卷=进段放行凭证·D-107 同构留痕）→ 两问复核（需求靠谱吗 + 行业谁做过类似的）→ CTO 盘点（gh cli 检索自动化 + star-history 趋势图）→ 功能矩阵成表（逐条标参照来源）→ 段门三件（盘点卷 + 功能矩阵 + handoff 交棒件）→ 门禁 PASS → 进 Intelligence——<strong>进段即纯自动化</strong>（D-108 自动化承载形·段内无人协商环节）。全程十维度时序图正身=§5.3.1（图随 1.0.21 勘正）；本节不重抄图。</p>
+<h4>5.1.1 支线：新模块单项发布（命中新模块时走）</h4>
+<ul>
+<li>当 <code>Discovery</code> 判断该事项需要新增正式模块（而非落到既有模块）时，必须同步形成 <code>NewModuleBaselineRelease</code>，并作为阶段内标准产物进入门禁。</li>
+<li><code>NewModuleBaselineRelease</code> 最小内容：
+<ol>
+<li>模块归属路由与边界结论（既有模块 / 新正式模块）。</li>
+<li>模块标配骨架：独立 git 仓、<code>README.md</code>、<code>docs/</code> 六件套、根级 <code>.gitignore</code>、本地 CodeGraph 初始化计划。</li>
+<li><code>vendor-extraction-profile</code>：source、version anchor、subpath 映射、patch 策略、回滚点与审计说明。</li>
+<li>owner 与签核链：CPO（归属）、CTO（技术与抽取）、CAO（治理）、总助与 CEO（放行）。</li>
+</ol></li>
+<li>发布状态机固定为 <code>candidate -&gt; approved -&gt; init</code>：
+<ul>
+<li><code>candidate</code>：Discovery 草案阶段，可迭代，不得写成已落地模块。</li>
+<li><code>approved</code>：完成跨岗位签核，允许进入初始化执行。</li>
+<li><code>init</code>：由 <code>IPD runtime init</code> 消费已签核发布包并落下模块骨架。</li>
+</ul></li>
+<li><code>IPD runtime init</code> 属于流程层执行动作，不替代 CPO 的归属判断、CTO 的长期技术路线设计和后续 <code>INTELLIGENCE / DESIGNING</code> 的正式收口。</li>
+</ul>
+<h3>5.2 Discovery 标准动作：既有模块命中与就绪初始化</h3>
+<ul>
+<li>当 <code>Discovery</code> 判断任务应落在既有正式模块时，必须先形成 <code>ModuleTargetingReport</code>，明确主模块、次模块、依赖关系和命中理由。</li>
+<li><code>ModuleTargetingReport</code> 完成后，由 IPD runtime 对命中模块执行 <code>ModuleReadinessInit</code>，状态机固定为 <code>identified -&gt; audited -&gt; init</code>：
+<ul>
+<li><code>identified</code>：模块命中清单已确认。</li>
+<li><code>audited</code>：完成标配审计（git、<code>README.md</code>、<code>docs/</code> 六件套、<code>.gitignore</code>、CodeGraph）。</li>
+<li><code>init</code>：只对缺口做基线补齐，不做业务重构。</li>
+</ul></li>
+<li><code>ModuleReadinessInit</code> 通过后，才允许进入后续 <code>INTELLIGENCE / DESIGNING / CODING</code> 的业务开发阶段。</li>
+</ul>
+<h3>5.3 Discovery 标准动作：产品 / 官方手册 reference 发现包</h3>
+<p><code>Merge hook: CPO-Discovery-Contract</code></p>
+<ul>
+<li><code>Discovery</code> 现在固定带一条 reference 发现动作：CPO 必须根据总助拆解后的研发任务，全网搜索符合情况的产品及其官方手册，并把一手材料下载到 <code>TriMetaverse/reference/discovery/&lt;case-id&gt;/</code>。</li>
+<li>Discovery reference 发现包最少包含：
+<ol>
+<li><code>reference-source-catalog.json</code>：记录产品名、来源链接、是否官方、下载位置、用途说明。</li>
+<li><code>discovery-reference-functional-brief.md</code>：统一命名为 <code>DiscoveryReferenceFunctionalBrief</code>，总结典型功能、输入输出、边界、不做项和待验证问题。</li>
+<li><code>discovery-competitor-landscape.md</code>：统一命名为 <code>DiscoveryCompetitorLandscape</code>，登记竞品、官方入口、手册入口、核心功能和差异点。</li>
+<li><code>discovery-common-capability-matrix.md</code>：统一命名为 <code>DiscoveryCommonCapabilityMatrix</code>，抽取共性功能、输入输出和当前阶段边界。</li>
+<li><code>discovery-highlight-opportunity-memo.md</code>：统一命名为 <code>DiscoveryHighlightOpportunityMemo</code>，沉淀亮点功能、差异化机会和后续需要 Intelligence 深挖的点。</li>
+<li>原始材料：官网页面、官方 README、官方 docs、API 手册、产品说明页、定价页或其他一手资料快照。</li>
+</ol></li>
+<li>当前 runtime 在 Discovery 激活时会自动生成上述 markdown package 草稿；CPO 需要在自动草稿上继续补齐真实内容，而不是只保留空模板。</li>
+<li><code>DiscoveryReferenceFunctionalBrief</code> 不是对同目录其他文档的简单重复拷贝，而是把 <code>reference-source-catalog.json</code>、<code>DiscoveryCompetitorLandscape</code>、<code>DiscoveryCommonCapabilityMatrix</code>、<code>DiscoveryHighlightOpportunityMemo</code> 和原始材料统一归一后的工作摘要；它的目标是为后续 Intelligence 提供一份稳定、收口、可直接消费的输入 contract。</li>
+<li>如果 Discovery 只有原始链接、没有 <code>DiscoveryReferenceFunctionalBrief</code>、共性功能矩阵和亮点功能 memo，则不允许直接进入开源代码搜索或正式 PRD 收口。</li>
+</ul>
+<h4>5.3.1 DISCOVERY 段优化呈现：十维度时序图（DEM-046·2026-12-18 嵌入）</h4>
+<blockquote>本节=DISCOVERY 段优化呈现：优化前 vs 优化后的流程定义呈现（十维度时序图）；材料源=DEM-046 四席联署合卷（cos-dem046-ceo-report-merged-20261218.md·四席正身卷指针在合卷 §三）。本节与 §5.3 为同段两层：本节=流程呈现层·§4.3=产物 contract 层（五件套标准动作）。</blockquote>
+<p><strong>优化前（一句话）</strong>：一句话想法进来→谁想起来谁散聊→gh cli 靠自觉查或不查→「感觉靠谱」就开干——无产物/无门禁/无标准/无时序（想法散·上文断·理解偏三坑裸奔）。</p>
+<div class="panel"><div class="cap">图 8·优化后十维度时序图（sequenceDiagram·正身投影 §5.3.1）</div>
+<pre class="mermaid">
+sequenceDiagram
+    participant CEO as CEO（需求入口）
+    participant CPO as CPO（段主·产品）
+    participant CTO as CTO（工具面）
+    participant COO as COO（流程面）
+    participant FSD as FSD/PM（接力）
+    participant GATE as 段门（D-107 程序化）
+
+    CEO->>CPO: ①需求说明书入口（钦定单线起点·格式=v1.x 候批卷）
+    Note over CPO: ⑥完成什么=答两问：需求靠谱吗+行业谁做过类似的
+    CPO->>CPO: 批前磨锐已毕（PRE-PIPELINE 批签草案卷为凭）
+    CPO->>CTO: ③盘点请办（时序步 2·固定接力形⑧）
+    CTO->>CTO: ④gh cli 检索自动化+star-history 趋势图（现役零新装）
+    CTO-->>CPO: ②盘点卷双产出=功能矩阵表+趋势图
+    Note over CPO,CTO: ⑨标准=榜单同类通用功能=行业已验证需求模式<br/>（功能思想吸收+实现自研·License 友好族优先）
+    Note over CPO,GATE: ⑩坑规避=「通用≠全部」防贪多·上文断由交棒件补·理解偏由七问磨锐防
+    CPO->>CPO: 功能矩阵成表（PRD 功能清单逐条标参照来源·可溯无版权纠纷）
+    CPO->>GATE: ⑦产出件族=盘点卷+功能矩阵表+handoff 交棒件
+    GATE->>GATE: ⑤门禁=盘点卷缺失不批（D-107 三件留痕存在性校验·state+journal）
+    GATE-->>FSD: 门禁 PASS→四步接力 handoff 进 INTELLIGENCE（⑧跨段交接）
+    GATE-->>CEO: 段毕报（COS 台账收口·核门非核人）
+</pre></div>
+<p><strong>图注（十维度对号）</strong>：①输入=需求说明书入口 ②输出=盘点卷双产出（矩阵表+趋势图）③段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力 ④工具=gh cli 检索自动化+star-history ⑤skill=tri-grill-me 批前前置·tri-grill-docs INTELLIGENCE 正位（批前磨一次·批后各司）⑥完成=两问都答 ⑦产出=件族三件 ⑧时序=批前磨锐（PRE-PIPELINE）→盘点→成表→handoff 固定接力 ⑨标准=榜单同类通用功能 ⑩坑=通用≠全部防贪多+上文断+理解偏。</p>
+<p><strong>段位衔接注</strong>：本时序图与 §5.3 五件套 reference 发现包为同段两层——五件套=Discovery 产物 contract（机械门消费面·CPO-Discovery-Contract）；时序图=段内角色/工具/skill/门禁的流程呈现（十维度串联）；INTELLIGENCE 跨段交接约束（无 Brief 不得进 Intelligence）在两层同义。</p>
+<h3>5.4 Intelligence 标准动作：开源代码 reference、CodeGraph 与正式 PRD</h3>
+<p><code>Merge hook: CPO-Intelligence-Contract</code></p>
+<ul>
+<li><code>Intelligence</code> 固定以前一阶段的 <code>DiscoveryReferenceFunctionalBrief</code> 为直接输入，不允许跳过产品 / 官方手册研究直接写 PRD。</li>
+<li>Intelligence 最少包含三步：
+<ol>
+<li>根据 <code>DiscoveryReferenceFunctionalBrief</code> 搜索相关开源代码，把代码快照或锚点记录落到 <code>TriMetaverse/reference/intelligence/&lt;case-id&gt;/</code>。</li>
+<li>对主要代码参考建立本地 CodeGraph；如果复用中心 reference 锚点，也必须在 intelligence 目录记录锚点路径和索引位置。若当前宿主暂未挂载 CodeGraph，至少要先登记待建索引动作和结构化深读范围。</li>
+<li>基于代码深入分析形成 <code>intelligence-capability-extraction-matrix.md</code>，统一命名为 <code>IntelligenceCapabilityExtractionMatrix</code>，明确纳入 / 后置 / 排除项，再据此书写正式 PRD。</li>
+<li>同步提取测试思路、质量门、安全约束、并发 / 稳定性风险和运行前置条件，为 Designing 阶段形成测试与 security-by-design 基线。</li>
+</ol></li>
+<li>Intelligence markdown package 还必须包含：
+<ol>
+<li><code>intelligence-opensource-landscape.md</code>：统一命名为 <code>IntelligenceOpenSourceLandscape</code>，登记开源仓库、公开资料、参考价值和深读优先级。</li>
+<li><code>intelligence-codegraph-analysis.md</code>：统一命名为 <code>IntelligenceCodegraphAnalysis</code>，记录 CodeGraph 深读重点、核心模块、调用链和与需求的对应关系。</li>
+<li><code>intelligence-architecture-option-memo.md</code>：统一命名为 <code>IntelligenceArchitectureOptionMemo</code>，总结共性功能与亮点功能的架构选型、实现思路和首轮取舍建议。</li>
+</ol></li>
+<li>当前 runtime 在 Intelligence 激活时会自动生成上述 markdown package 草稿；CTO 需要基于上一阶段资料继续补齐真实代码分析与架构判断。</li>
+<li>正式 PRD 只能基于 <code>IntelligenceCapabilityExtractionMatrix</code> 提取符合我们需求的功能，不得直接照搬上游代码结构、商业假设或合规假设。</li>
+</ul>
+<h3>5.5 专业冻结权限</h3>
+<ul>
+<li><code>CEOChiefOfStaff</code>：在 intake <code>clarification sheet = ready-for-dispatch</code> 后，必须再做一轮项目可行性判断；如果认为项目当前不可行，可以直接冻结 case。</li>
+<li><code>ChiefMarketingOfficer</code>：在 <code>Discovery</code> 期间，如果调研后确认这不是市场真实需求，可以直接冻结 case。</li>
+<li><code>ChiefProductOfficer</code>、<code>ChiefTechnologyOfficer</code>、<code>ChiefOperatingOfficer</code>、<code>ChiefFinancialOfficer</code>：在自己负责的阶段窗口内，可以基于产品、技术、运营、财务判断冻结 case。</li>
+<li>未来新增的 IPD 员工不再需要硬编码单独规则；只要进入 IPD 的 <code>roleAssignmentMatrix</code> 且 <code>canFreezeCase=true</code>，就自动具备同样的冻结权限。</li>
+<li><code>freeze</code> 是条件性暂停：当前 runtime 会把 case 置为 <code>paused-frozen</code> 并阻止继续 submit / signoff / autopilot；当冻结条件满足后，需要由原冻结岗位或 <code>CEOChiefOfStaff</code> 执行 <code>unfreeze</code> 恢复。</li>
+<li><code>reject</code> / <code>rejected</code> 是完全不同的语义：它表示当前提交内容不被接受或判断为不可行，case 会进入 <code>blocked</code>，需要责任岗位重提、重签或重走节点，而不是简单解冻。</li>
+</ul>
+</section>
+
+<section id="s6"><h2>§6 流程执行层接入规则</h2>
+<p>这里不要把流程执行层理解成表里某一个瞬时「开发执行」动作。</p>
+<p>更准确地说，在当前 canonical 口径里：</p>
+<ol>
+<li><strong>IPD 流程执行层</strong>（D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）是 full-ipd 路由下开发型项目从 <code>Discovery</code> 到 <code>Delivery</code> 的十阶段流程执行层。</li>
+<li><code>TriCompany IPD case</code> 是公司侧任务、资料、门禁、核签和跨岗位协同层。</li>
+<li>赛博公司的员工在十阶段各节点参与提交资料、完善门禁、形成可签发版本号的 gate package，再由总助 / CEO 决定是否放行下一阶段。</li>
+<li>当前 source-side runtime 已按 ten-stage 提供 discovery 到 delivery 的一比一 stage line，并显式区分 <code>businessOwner / actingOwner / moduleExecutor / gateOwner</code>；PRD 分叉并行、多分支 delivery 聚合、独立 package schema 族和完整岗位 adapter 仍待继续补齐。</li>
+</ol>
+<p>在当前 source-side runtime 里，流程执行层在既有模块场景可从 <code>Discovery</code> 的 <code>ModuleReadinessInit</code> 提前进入（完成命中模块标配审计与缺口 init）；在新模块场景可从 <code>Discovery</code> 的 <code>init</code> 提前进入（消费 <code>NewModuleBaselineRelease</code> 执行模块骨架初始化），并在 designing / coding 阶段持续承接段机推进；更早的公司侧分诊与更晚的经营复盘，仍由 TriCompany 组织员工参与和书面放行。</p>
+<ol>
+<li>CEO / CEOChiefOfStaff 已确认该事项进入 IPD 流程主线。</li>
+<li>CMO 已提供最小市场证据或 CEO 明确允许跳过补证。</li>
+<li>COO 已给出上线节奏、试点路径或运营约束。</li>
+<li>CFO 已给出预算护栏、成本约束或停止条件。</li>
+<li>CPO 已给出 PRD、MVP 范围、验收标准和项目计划。</li>
+<li>CTO 已给出技术路线、开发任务拆解和工程门禁。</li>
+<li>若涉及新正式模块：<code>NewModuleBaselineRelease</code> 已达到 <code>approved</code>，且 <code>IPD runtime init</code> 已完成首轮骨架初始化。</li>
+<li>若涉及既有正式模块：<code>ModuleTargetingReport</code> 已确认，且 <code>ModuleReadinessInit</code> 已完成。</li>
+</ol>
+<p>补充边界：（三层归属速览见配套 meta json·plane_definitions；旧架构文档史见 retired_notes）</p>
+<p>流程执行层负责：</p>
+<ul>
+<li>维护开发型项目的十阶段流程层、phase state、分叉与版本包签发。</li>
+<li>建立开发 run。</li>
+<li>沉淀从 discovery 到 delivery 的 gate / evidence / artifact / 版本包。</li>
+<li>绑定 PRD、技术方案、市场证据、运营计划和预算护栏为输入证据。</li>
+<li>执行阶段 gate、artifact 记录、digest 校验、failure / rollback / resume 和 release bundle。</li>
+<li>将可验收产物交回 CTO / CPO。</li>
+<li>将交付证据提供给 COO 做运营接管，提供给 CFO 做决算复盘。</li>
+</ul>
+<p>流程执行层不负责：</p>
+<ul>
+<li>决定是否立项。</li>
+<li>替 CMO 做市场判断。</li>
+<li>替 CPO 写产品范围和验收标准。</li>
+<li>替 COO 负责运营复盘。</li>
+<li>替 CFO 负责预算和决算。</li>
+<li>替 CTO 决定长期技术路线。</li>
+</ul>
+</section>
+
+<section id="s7"><h2>§7 关键门禁</h2>
+<p><code>Merge hook: CPO-QA-Delivery-Contract</code><br><code>Merge hook: CTO-Evidence-Policy-Contract</code><br><code>Merge hook: CTO-Signing-Release-Contract</code></p>
+<table>
+<tr><th>门禁</th><th>决策 owner</th><th>通过条件</th></tr>
+<tr><td>机会进入决策</td><td>CEO / CEOChiefOfStaff</td><td>市场雷达线提供足够机会信息，或 CEO 直接提出战略需求</td></tr>
+<tr><td>正式进入 IPD 流程主线</td><td>CEO / CEOChiefOfStaff</td><td>明确任务、目标、优先级、约束、owner，以及已由总助预梳理的 intake briefing（包含商业模式 / 阶段适配判断）；默认总助先签、CEO 终签</td></tr>
+<tr><td>模块命中与初始化就绪</td><td>CTO / CPO</td><td>已形成 <code>ModuleTargetingReport</code>；涉及既有正式模块时 <code>ModuleReadinessInit</code> 已完成；涉及新正式模块时 <code>NewModuleBaselineRelease=approved</code> 且 <code>IPD runtime init</code> 已完成</td></tr>
+<tr><td>PRD 就绪</td><td>CPO</td><td>Discovery 真源草稿、市场证据、运营约束、预算护栏和产品范围可对齐</td></tr>
+<tr><td>技术实施就绪</td><td>CTO</td><td>技术路线、工程门禁、开发任务和依赖边界清楚</td></tr>
+<tr><td>流程执行层接入</td><td>CTO / CPO</td><td>PRD、验收标准、技术任务和输入证据齐备；若涉及新正式模块，还需 <code>NewModuleBaselineRelease=approved</code> 且 <code>IPD runtime init</code> 已完成；若涉及既有正式模块，还需 <code>ModuleTargetingReport</code> 与 <code>ModuleReadinessInit</code> 已完成</td></tr>
+<tr><td>产品验收</td><td>CPO</td><td>交付产物满足 PRD 与验收标准</td></tr>
+<tr><td>运营接管</td><td>COO</td><td>rollout、观察指标、恢复动作和复盘机制明确</td></tr>
+<tr><td>财务决算</td><td>CFO</td><td>实际成本、预算偏差、收益假设和停止条件可复核</td></tr>
+<tr><td>总助收口</td><td>CEOChiefOfStaff</td><td>证据、状态、阻塞、复盘和下一步动作可回填</td></tr>
+</table>
+<p>补充说明：对通过 <code>task-intake</code> 进入的 CEO freeform 任务，上表中的「正式进入 IPD 流程主线」默认还包含 <code>clarification sheet = ready-for-dispatch</code>（进入 IPD 流程主线）。如果竞品 / 对标对象、目标用户场景、工期、预算、成功信号、最小范围或不做项仍缺失，总助必须先补问一轮，case 不得直接放入 Discovery。</p>
+<p>补充说明 2：当 <code>CEOChiefOfStaff</code>、<code>CMO</code>、<code>CPO</code>、<code>CTO</code>、<code>COO</code>、<code>CFO</code> 或未来新增的 <code>roleAssignmentMatrix.canFreezeCase=true</code> 岗位在自己负责窗口内做出冻结判断时，case 会进入 <code>paused-frozen</code> 并停止后续自动推进；当冻结条件解除后，由原冻结岗位或 <code>CEOChiefOfStaff</code> 执行 <code>unfreeze</code> 恢复。只有拒签驳回才会把 case 打成 <code>blocked</code>。</p>
+</section>
+
+<section id="s8"><h2>§8 当前阶段边界</h2>
+<ul>
+<li>当前 IPD 流程是 docs-first 的公司级流程设计，优先服务当前公司研发阶段。</li>
+<li>当前 CMO / CPO / COO / CFO / CTO 已进入 live 运行，但不代表完整授权矩阵、自动数据管道、自动运营看板或自动财务系统已完成。</li>
+<li>当前 source-side 已具备本地开发执行 engine 可靠性切片，但不代表 IPD 十段段机已在 source-side 全量拆开、也不代表完整岗位 adapter、自动任务调度或生产级交付平台已经完成。</li>
+<li>当前已新增 source-side 一比一 ten-phase runtime slice：CEO / 总助可先创建一条 IPD case；其中总助需先把机会信号、对当前商业模式的适配、对当前阶段的适配、公司现状、owner 建议、资源 envelope、前置条件、所需支持和预期成果整理成 intake briefing，再按「总助先签、CEO 终签」的顺序完成书面签核。签核通过后，runtime 会按 <code>DISCOVERY -&gt; INTELLIGENCE -&gt; DESIGNING -&gt; CODING -&gt; VERIFY-INTEGRATION -&gt; REDTEAM -&gt; QA -&gt; DEPLOYMENT -&gt; ASSURANCE -&gt; DELIVERY</code> 的顺序生成阶段 work item，并把 <code>businessOwner / actingOwner / moduleExecutor / gateOwner</code>、participant roles、input requirements、phase package draft 与总助 / CEO 顺序签核挂到各 phase；autopilot 可自动执行该链路并对接段机产物。所有阶段都不允许仅靠 docs / workbench 产物假完成，只是各阶段对「真实 evidence」的定义不同：<code>Discovery / Intelligence / Designing</code> 需要满足各自真实研究 / 设计产物 contract，<code>CODING</code> 到 <code>DELIVERY</code> 还额外要求至少一类真实 source / test / deploy / runtime evidence。当前仍不等于 PRD 分叉并行、多分支 delivery 聚合或完整岗位 adapter 已完成。</li>
+<li>涉及正式宿主边界、长期模块边界或商业模式裁决时，应升级 BusinessStrategy。</li>
+</ul>
+</section>
+
+<section id="s9"><h2>§9 市场雷达候选采集工具</h2>
+<p><code>CloakHQ/CloakBrowser</code> 可作为 CMO 市场雷达线的候选浏览器自动化采集工具，用于公开网页、竞品页面、公开评论区、公开榜单、行业新闻和热点页面的市场证据采集验证。</p>
+<p>当前只登记为候选工具，不直接写成已生产接入能力，也不直接进入 reference / vendor 吸收链。若后续决定吸收其代码或二进制能力，必须按项目级开源吸收链执行：<code>TriMetaverse/reference -&gt; 目标模块/vendor -&gt; 真实实现</code>。</p>
+<p>候选事实：</p>
+<ul>
+<li>上游仓库：<code>https://github.com/CloakHQ/CloakBrowser</code></li>
+<li>当前定位：Stealth Chromium / Playwright 替代工具，服务 browser automation 与 web scraping 场景。</li>
+<li>源码许可：仓库 wrapper 源码标注为 MIT License。</li>
+<li>二进制许可：CloakBrowser Chromium binary 使用单独 Binary License；允许组织内部运行，但限制再分发、转售、重新打包和面向第三方的 SaaS / OEM 嵌入。</li>
+<li>当前风险：该工具强调反 bot detection、anti-detect、captcha / Cloudflare 场景，必须按合法公开数据采集、站点条款、robots / rate limit、隐私和授权边界使用。</li>
+</ul>
+<p>准入门禁：</p>
+<ol>
+<li>CMO 只可把它用于公开市场信息、竞品公开页面、新闻、公开评论和公开趋势材料的采集验证。</li>
+<li>禁止用于未授权登录、绕过认证、账户批量注册、凭证尝试、金融 / 医疗 / 政府等敏感系统访问或任何未授权数据采集。</li>
+<li>CTO 需先评估安装、运行隔离、二进制来源校验、版本固定、日志、速率限制和失败回滚。</li>
+<li>CFO 需评估代理、服务器、存储、调用和维护成本。</li>
+<li>CAO / CompanyGovernanceRegistry 需确认内部使用和许可证边界，不得把二进制打包进对外产品或服务。</li>
+<li>只有在 CMO、CTO、CFO 和 CAO 共同确认后，才能进入最小试点。</li>
+</ol>
+</section>
+
+<section id="s10"><h2>§10 Sources</h2>
+<ul>
+<li><code>TriCompany/docs/product/PROJECT.md</code></li>
+<li><code>TriCompany/docs/workflow/chief-of-staff-rd-orchestration.md</code></li>
+<li><code>TriCompany/docs/registry/product-state.md</code></li>
+<li><code>TriMetaverse/docs/三元宇宙架构与模块说明.md</code></li>
+<li><code>https://github.com/CloakHQ/CloakBrowser</code></li>
+</ul>
+</section>
+
+<section id="meta"><h2>伴生 meta json 键摘要（机读注·人读参考）</h2>
+<p>机读层正身=<a href="integrated-product-development-flow.meta.json">integrated-product-development-flow.meta.json</a>（schema 1.0.0）——本面板=键面摘要（机读注·与 html 层互指针面）：</p>
+<table>
+<tr><th>键族</th><th>承载面</th></tr>
+<tr><td><code>identity</code></td><td>doc_family=ipd-main-flow·family_role=spec·title·body_file·meta_file·version（1.0.30）·schema_version（1.0.0）</td></tr>
+<tr><td><code>status</code></td><td>current（当前阶段陈述）·initial_date（2026-07-03）·last_synced_at·sync_mode=source-only·publish_tier=source-only</td></tr>
+<tr><td><code>separation_contract</code></td><td>业务流与控制流分离（CEO 2026-12-18 11:46:11 令）：body_rule=正文现行正形零勘正痕迹·meta_rule=元信息/升版历史/审批签注/退役留痕=控制流全谱留档</td></tr>
+<tr><td><code>upgrade_history</code></td><td>升版链 30 条（from/to/type_tag/summary_raw——1.0.0→1.0.30 全谱）</td></tr>
+<tr><td><code>cao_reviews</code></td><td>审批签注 30 条（CAO 面·与升版链同窗）</td></tr>
+<tr><td><code>merge_hooks</code></td><td>联审挂点六件与回写规则四条（§2.4 控制流档案）</td></tr>
+<tr><td><code>historical_records</code></td><td>IPD-FIRST-REAL-APPROVAL-BACKFILL-001（§2.5 历史档案）</td></tr>
+<tr><td><code>plane_definitions</code></td><td>三层归属速览（§1/§6 面）</td></tr>
+<tr><td><code>tech_details</code></td><td>机读技术细节（§3.2 七问/§4.1 签核 autopilot 面）</td></tr>
+<tr><td><code>retired_notes</code></td><td>退役留痕（旧方法论/旧架构文档史面）</td></tr>
+</table>
+</section>
+
+</main>
+<footer>
+  本件=审阅件位（D-114 双形纪律·不回写真源）·真源=<a href="integrated-product-development-flow.md">integrated-product-development-flow.md</a>·机读=<a href="integrated-product-development-flow.meta.json">.meta.json</a>·md 升版→本件同窗追平（同步对=双面扩三面）·FSD 承制 1691 号派工·CAO 结构 spec 3bbd370e0
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+function setTheme(t) {
+  try {
+    if (t === 'auto') { localStorage.removeItem('ipd-review-theme'); document.documentElement.removeAttribute('data-theme'); }
+    else { localStorage.setItem('ipd-review-theme', t); document.documentElement.setAttribute('data-theme', t); }
+  } catch (e) { if (t !== 'auto') document.documentElement.setAttribute('data-theme', t); }
+}
+(function initTheme() {
+  try { const t = localStorage.getItem('ipd-review-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+})();
+function renderMM() {
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: true, theme: (document.documentElement.getAttribute('data-theme') === 'dark' || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches && !document.documentElement.hasAttribute('data-theme'))) ? 'dark' : 'default', securityLevel: 'loose', fontFamily: 'inherit' });
+    mermaid.run ? mermaid.run({ querySelector: '.mermaid' }) : mermaid.init(undefined, '.mermaid');
+  }
+}
+window.addEventListener('load', renderMM);
+</script>
+</body>
+</html>
