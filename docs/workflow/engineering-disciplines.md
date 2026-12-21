@@ -2027,7 +2027,7 @@ TriRLC 与中央面的连接（实例形态=TRIMC_BASE_URL 注入）系**运行�
 
 **三层体系衔接**：真源（md/json·文档地图 1.0.9-1.0.13 分离形）→审阅件（HTML·本条）→培训件（RDT 面）——真源变更→审阅件同步→培训件同步（同窗防漂移）。
 
-**经验卷**：`TriMetaverse/…/2026-W51/trees/dem051-review-timing-design/cao-visual-review-rules-20261220.md`（对象件勘读+两次迭代+选形判据素材）。
+**经验卷**：`TriMetaverse/…/demand-pool-attachments/DEM-051/cao-visual-review-rules-20261220.md`（对象件勘读+两次迭代+选形判据素材）。
 
 **批准记录**：CEO 2026-12-20 15:59 令（fade014 经验立制·BOD 转达·CAO 归口）→CAO 立制（经验卷+本条随卷）→BOD 候收呈 CEO。号位 D-113 顺延零跳号。
 
