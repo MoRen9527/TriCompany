@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-001 周平面迁移教程（由浅入深·纯迁移域） · RDT 教程</title>
+<meta name="claude:search" content="FADE-001 周平面迁移教程（由浅入深·纯迁移域）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-001/README.md。&lt;! GOVERNANCE: 本教程卷真源在 TriCompany/docs/training/fade 001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 001/READM">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-001</div>
+  <h1>FADE-001 周平面迁移教程（由浅入深·纯迁移域）</h1>
+  <div class="meta"><span>版本 2.4.0（2026-12-07 目录结构标准化批·CEO 追令·RDT 小吴；2.3.4=d…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#现役终态速览2026-11-14">现役终态速览（2026-11-14）</a></li><li><a href="#这套教程讲什么">这套教程讲什么</a></li><li><a href="#学习路径与每步验证">学习路径与每步验证</a></li><li><a href="#姊妹实例fade-012每日工作进度维护">姊妹实例：FADE-012（每日工作进度维护）</a></li><li><a href="#主卷与依据源code-mapmd-附录-a">主卷与依据源（code-map.md 附录 A）</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li><li><a href="#与既有培训件的关系">与既有培训件的关系</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程卷真源在 TriCompany/docs/training/fade-001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-001/README.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>版本：2.4.0（2026-12-07 目录结构标准化批·CEO 追令·RDT 小吴；2.3.4=debug→test 门槛勘正注；2.3.3=周拍前真根禁跑守则；2.3.2=D-91 守则注；2.3.1=DP-022 对表补丁；2.3.0=三如实注闭环更新批；2.2.0=触发+loop 补编批；2.1.0=栏 B 完善批；2.0.0=2026-11-14 重写令批·RDT 小吴执笔；规格姊妹篇见 <a href="../fade-002/README.md">fade-002/</a>）</p>
+<blockquote>
+<p><strong>目录结构标准化批（v2.4.0·2026-12-07·CEO 追令·BOD 转）</strong>：本目录改为<strong>四标准文档形</strong>（每主题一文件夹×beginner-guide/product-guide/code-map/deep-research）——
+①<a href="beginner-guide.md">beginner-guide.md</a>（原 01 十阶段入门）；
+②<a href="product-guide.md">product-guide.md</a>（原 02 产品版＋<strong>附录 A=原 07 触发章全文</strong>）；
+③<a href="code-map.md">code-map.md</a>（原 03 代码版＋<strong>附录 A=原 05 主卷全文</strong>）；
+④<a href="deep-research.md">deep-research.md</a>（原 04 深度研究＋<strong>附录 A=原 06 deep-dive 全文＋附录 B=原 08 loop 章全文</strong>）。
+四散篇全文合入<strong>零内容丢失</strong>；旧八篇文件名退役，仓内存量引用已全量改锚。</p>
+<p><strong>触发+loop 补编批（2026-11-23·CEO 直令「把触发和 loop 也包含进教程」·BOD 转·DP-20261123-025·COS 补号 19:59）</strong>：
+新增两章——<strong>触发章（现 product-guide.md 附录 A）</strong>（触发形态全景/runId 四形与 COS 签发制/点火前四件/preflight+qualify 双门/三件前置 ceo-ruling-mount-号/协议段号×实现段号错位如实注 DP-022 在办）；
+<strong>loop 章（现 deep-research.md 附录 B）</strong>（round_runner 单进程 while 四态六边/FUSE 仅 test/chain_runner 段序驱动/轮末七席联审两对象 A/B+31 维冻结表+comparability/improvements 六字段→生成器→charter→呈 CEO 批 M4-v2→施工→再点火 M7-v2/M6/M1-M9 全景/W48 真实弧线）。
+教程线零触链遵行（payload/jobs.json/daemon/链面脚本零触碰）。</p>
+<p><strong>三如实注闭环更新批（v2.3.0·2026-11-23）</strong>：DP-026 三如实注闭环（DP-027 落码 TriRMC <strong>5ade74f</strong>·round_runner 实跑 <strong>48/48</strong>+CAO 冻结裁 7d8a37c8f+CHO 会签 75998626e）——deep-research.md 附录 B（原 08 章）§2.2 改「双对象门槛主形」/§2.3 改「FUSE 按 test 态分支已落」/§4.4 改「口径统一形+分歧登记（CHO_B80.6 vs CAO_B60 并列）」；product-guide.md 附录 A（原 07 章）§六 DP-022 段号对表经四向核<strong>未检出对表卷</strong>，维持「在办」+闭环核注（候卷达面后随批改「已对表」）。</p>
+<p><strong>门槛勘正注（v2.3.4·2026-12-06·CEO 令）</strong>：<strong>debug→test 门槛 90→95</strong>（A&gt;95 且 B&gt;95）——代码 S7 已落 TriRMC <strong>0800121</strong>（round+rollback 95/95 全绿）；deep-research.md 附录 B（原 08 章）各 90 读处已加勘注（历史口径不回改）。<code>JOINT_GRADE_THRESHOLD=90</code>=charter-skip 常量（现役仍 90）——与状态门槛同步候 CTO 定（如实注）。</p>
+<p><strong>DP-022 对表补丁（v2.3.1·2026-11-23）</strong>：CTO 对表卷 <strong>e642f6051</strong> 达面——product-guide.md 附录 A（原 07 章）§六 改「<strong>已对表（两轨映射表在卷）</strong>」+口诀正名「<strong>触发=隐形第 0 道</strong>·两轨 1..10 对齐·唯一功能差=段 7（协议 rubric 展示↔实现 score_skill 演进面）」；旧「段 1=触发」表述转历史读法加注。零行为变更。</p>
+<p><strong>重写批（2026-11-14·CEO 19:48:54 直令「fade-001 重写」·COS 19:49 派工·台账 609 笔）</strong>：
+两条不合格点对表修正——①入门篇（01）此前只加头注未见十阶段全景正文 → 本批 <strong>01 全部重写</strong>，
+十阶段链全景（十段问题链表+触发面+横切保障）为入门主体；②fade-012（每日工作进度）内容此前
+掺和在 fade-001 文档内 → 本批<strong>全部实际拆出</strong>至 <a href="../fade-012/README.md">../fade-012/</a> 草稿卷
+（机制面/工作流与理据两聚合稿+两历史档 git mv 迁入），<strong>本目录现纯 FADE-001 迁移域零混装</strong>。
+01-04 内容面以 05 稿（现 code-map.md 附录 A）十阶段总览为基准下沉对齐现役终态。</p>
+<p><strong>栏 B 完善批（2026-11-15·CEO 批令 14:46:56 七席联审开闸·COS 派工 14:47:37）</strong>：五项——
+①教程族九件协议对表（v2.0.0→v2.0.6 现役·七档演进注记·兑现联动承诺——三通识件升 v1.2.0+六 deep-dive 补头注）；
+②<strong>本目录新增专属 deep-dive（现 deep-research.md 附录 A）</strong>（002~007 全有独缺 001 修正·CAO 联审面②b）；
+③段×席位 owner×上报路由稳态表<strong>草稿</strong>（deep-research.md 附录 A §五·候 CHO×RDT 会签·候首拍后窗·CHO 候吸收表 #4）；
+④域资产族点名表段（product-guide.md §2.4·CPO 验收补条）；⑤契约形×实走形双滞后对表（deep-research.md 附录 A §三主承载+beginner-guide.md Q4+product/code-map 挂点·CAO 面②c）。
+教程线零触链遵行（payload/jobs.json/daemon/链面脚本零触碰）。</p>
+</blockquote>
+<h2 id="现役终态速览2026-11-14">现役终态速览（2026-11-14）</h2>
+<p>FADE-001 现役=<strong>十阶段链</strong>：bash payload 触发（段 1 preflight/段 2 qualify·基座）+段 3-10 Python CLI 全家（plan_scope/dce_steps/verify/score_cli+score_engine/score_rubric/close_skill/close_cli/notify_done·<code>runtime/cognition/</code> 全实装+测试全绿 184 passed）。
+关键态：十阶段形 payload 在役（2026-11-13 22:12 换锚·cmd_len=2750/md5=4e1c7df5）+vB 形备档（复原判定面专用）·托转序列事件驱动（候 CEO 锁定）；<strong>score 引擎实弹态</strong>（run_state ok≠评分 pass·engine_absent=缺件异常）；段 5 verify <strong>γ 终态形</strong>（旧周 trees/ 目录存在性判据·δ 分叉消除）；首拍=<strong>周日 23:50 硬锚</strong>+首拍预期态判读表 v2；<strong>两层窗</strong>：预演形（验证毕·零生产触）≠生产形真值（候首拍）。</p>
+<p><strong>2026-11-15 增补（联审当日）</strong>：预演 10:50 run 实态勘定（单文件 <code>.shift-ade.json</code> 实走形·契约形×实走形六缺口候链面收敛）+e 锚已裁（CTO af86f74e6·二写安全全链幂等内建）+七席联审开闸三栏施工——对表细目见 deep-research.md 附录 A §三。</p>
+<p><strong>2026-11-23 增补（触发+loop 补编）</strong>：FADE-001 长出第二条触发路=<strong>进化环点火</strong>（<code>TriRMC/scripts/fade001-ignite.ts</code>→round_runner 单进程 while）——十段链之外新增 loop 层：四态状态机（debug/test/prod/joint_review）/FUSE 仅 test/轮末七席联审（两对象 A/B·31 维冻结表·comparability）/improvements→charter→呈 CEO 批（M4-v2）→施工→自动再点火（M7-v2）闭环；M1-M9 九条款完备。专章见 product-guide.md 附录 A（触发章）与 deep-research.md 附录 B（loop 章）。</p>
+<p><strong>2026-12-07 增补（rc.2 预发布点火现势）</strong>：rc.1（十段全过·dce dry_run 形）→ <strong>rc.2（12-07·dce execute 真检 verdict=pass·score 89.5 pass·九 attempt 闸矩阵全拦对全解·轮间纸消费闭环实证·形甲 test 态收口）</strong>——链面 COS 验收 PASS（W50 树 <code>20261207-rc2-ignite-closeout/cos-acceptance-20261207.md</code>）；close partial=test 态设计内（joint_review=debug 执行子态缺=正形拦非缺陷·候定形）；debug→test 状态门槛已改 <strong>A&gt;95 且 B&gt;95</strong>（12-06 CEO 勘正·deep-research.md 附录 B 勘注齐）。rc.3 无自动触发=下轮新批面（候批归 CEO）。</p>
+<h2 id="这套教程讲什么">这套教程讲什么</h2>
+<p>FADE-001（周平面迁移，登记册在册完整档·迁移域首评 PASS 90/100）是 TriCompany 的"工作台自动翻页"实例：</p>
+<ul>
+<li><strong>周日自动翻页</strong>：河源 TriRMC cron 到点（首拍硬锚 23:50）起跑十阶段链——该不该跑→有资格吗→迁什么→跑→迁对没→有没有分→怎么评→复盘收口→有终点→到达人，每段一问一卷面，fail-closed，幂等可重跑。</li>
+</ul>
+<p>四篇由浅入深（附录随卷），按起点选入口：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>卷</th>
+<th>文件（附录）</th>
+<th>读者与目标</th>
+<th>预计耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 入门</td>
+<td><a href="beginner-guide.md">beginner-guide.md</a></td>
+<td>零基础新人：十阶段全景入门，跑通全链自测</td>
+<td>~30 分钟</td>
+</tr>
+<tr>
+<td>② 产品面</td>
+<td><a href="product-guide.md">product-guide.md</a>（附录 A=触发章）</td>
+<td>使用者/协作者/运维值班：十段工作流、使用旅程、值守判读、域资产族点名表；点火参与/值守者加读附录 A（runId 四形与签发制、点火前四件、双门、三件前置、段号对表）</td>
+<td>~45 分钟＋附录 ~1 小时</td>
+</tr>
+<tr>
+<td>③ 代码地图</td>
+<td><a href="code-map.md">code-map.md</a>（附录 A=十段逐段主卷）</td>
+<td>接手工程师：十阶段执行体地图/迁移器本体/TriRMC cron 面（跨河源实勘边界如实标注）；附录 A=十段逐段现役终态正文（①②④的更新修正依据源·按段查阅）</td>
+<td>~半天</td>
+</tr>
+<tr>
+<td>④ 深研</td>
+<td><a href="deep-research.md">deep-research.md</a>（附录 A=deep-dive·附录 B=loop 章）</td>
+<td>维护者/架构研究者：设计理据、拓扑演进、真实事件复盘、协议立法对照、契约形×实走形对表、owner 稳态草表（候会签）；进化环值守/评审/改造者加读附录 B（轮编排、轮末七席联审、charter 闭环、M1-M9、W48 弧线）</td>
+<td>~半天＋附录 ~2.5 小时</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议路径：新人 ①→②（半天上手）；接手工程师 ①→②→③（一天接手）；维护者全程 ①→④；参与进化环（点火/值守/评审）重点读 ② 附录 A＋④ 附录 B。</p>
+<h2 id="学习路径与每步验证">学习路径与每步验证</h2>
+<ol start="0">
+<li>读①，验证 = 能背出十段问题链（该不该跑→有资格吗→迁什么→跑→迁对没→有没有分→怎么评→复盘收口→有终点→到达人），并跑通全链自测 <code>python -m pytest runtime/cognition/ -q</code>（TriCompany 仓根·基线 184 passed·smoke 口径）。</li>
+<li>读②正文，验证 = 能复述"周日首拍会发生什么（十段）/冻结窗口为什么存在/首拍异常怎么分级上报"三件事，并对判读表 v2 说出"run_state ok≠评分 pass"；读②附录 A（触发章），验证 = 能说出 runId 四形与签发四步、点火前四件各查什么、preflight/qualify 双门分工、三件前置（ceo-ruling/mount/号）缺一后果，以及"协议段1=触发 vs 实现段1=preflight"错位（DP-022 <strong>已对表</strong>·两轨映射表在卷 e642f6051）。</li>
+<li>读③正文，验证 = 能说出十段链段 3-10 五件主段产物文件名与 run_id 贯穿语义，能指出本机 clone 与河源部署态的边界（运行态以 API 读数为准）；按段查阅③附录 A（主卷），验证 = 能对任一段说出"大白话干什么/代码在哪/亲手查证命令"三件套。</li>
+<li>读④正文，验证 = 能复述幂等链与十段分立两条设计理据，及案 b（参照系误判）/案 c（旗标体例）各自根因与防再犯机制；读④附录 A（deep-dive），验证 = 能说清契约形与实走形的六缺口差异及各自施工去向，能沿 run_id 读一次实走 run 卷，能说出 owner 稳态表的草稿态与会签流程（候 CHO×RDT·会签前不作正式职责引用）；读④附录 B（loop 章），验证 = 能口述"轮 vs 点火 vs 进化"三词区别、debug/test/prod 三态进入条件与停点、A/B 出分到再点火五步（M7-v2），并能打开一轮 joint-review.json 说出 seat_means/comparability/dimension_table_version 各义。</li>
+</ol>
+<h2 id="姊妹实例fade-012每日工作进度维护">姊妹实例：FADE-012（每日工作进度维护）</h2>
+<p>原双域叙事中「维护域②（每日工作进度）」的全部机制——patrol 巡检兜底、双笔迹单写者、23h→10min 重建承诺、Score shadow 评分——<strong>已拆出为独立实例 FADE-012</strong>（registry 条目 v2.2.0·0c54864·候 CEO 追认），其培训草稿卷见 <strong><a href="../fade-012/README.md">../fade-012/</a></strong>（机制面/工作流与理据两聚合稿+两历史档·2026-11-14 随重写令落位）。本目录不再混讲 012 内容。</p>
+<h2 id="主卷与依据源code-mapmd-附录-a">主卷与依据源（code-map.md 附录 A）</h2>
+<ul>
+<li><a href="code-map.md">code-map.md</a> 附录 A（原 05 主卷·draft 形·FADE 规范十阶段制大纲）——<strong>本目录四文档的更新修正依据源</strong>：第一段「触发执行」已填充=cron 触发七层全链导读+11-08 轮 15 秒死活体实锚+F1-F6 发现全档；段 2-10 已填充现役终态正文（2026-11-14 重更新批）。四文档后续修订以本附录为依据源——读正文前建议先看附录 A 现势段，防旧基线与新拆解结论不一致。</li>
+</ul>
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>登记册：<code>TriCompany/docs/engineering/fade-registry.md</code>（FADE-001 条：十段表+档位+齿条）</li>
+<li>协议正身：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code>（§2.5 终态门/§2.6 试卷冻结/§2.7/§2.8）</li>
+<li>执行体：<code>TriCompany/runtime/cognition/</code> 十件 CLI（§见 <a href="code-map.md">code-map.md</a>）+ <code>weekly_plane_shift</code>（迁移器本体·段 4 内核）</li>
+<li>迁移域规范：<code>TriMMC/docs/ops/trimc-cron-plane-shift-runbook.md</code>（时点修正注记+§7 冻结窗口）</li>
+<li>试卷：<code>TriCompany/docs/engineering/fade-papers/FADE-001-paper.json</code>（迁移域 90/100·冻结链零改动）</li>
+<li>纪律：<code>TriCompany/docs/workflow/engineering-disciplines.md</code>（D-02 cron state/D-04 时刻）</li>
+<li><strong>现役终态卷（TriMetaverse 仓 W46 树·git 在链）</strong>：判据锚卷 <code>.../trees/fade001-phase1-build-20261114/值守预期形-十阶段形判据锚-20261113.md</code>（在役五条族）·payload 供形正形 <code>.../trees/fade001-tenstage-deploy-20261115/cto-fsd-payload-supply-20261113.md</code>·首拍预期态判读表 v2 <code>.../trees/fade001-tenstage-deploy-20261115/cto-firstshot-expected-state-brief-20261114.md</code>·γ 终态定谳 <code>.../trees/fade001-tenstage-review-20261114/cto-gamma-impl-acceptance-20261114.md</code></li>
+</ul>
+<p>遇到冲突回真源，不回教程。</p>
+<h2 id="与既有培训件的关系">与既有培训件的关系</h2>
+<ul>
+<li>本目录现役基线=<strong>2026-11-14 十阶段链终态</strong>（深研附录 A=2026-11-15 栏 B 补编·联审当日实锚；产品附录 A＋深研附录 B=2026-11-23 触发+loop 补编·DP-025 实锚）；code-map.md 附录 A（原 05 稿）为依据源，四文档以其为基准下沉。</li>
+<li>2026-12-07 目录结构标准化批后本目录=<strong>四标准文档形</strong>，旧八篇文件名（01-十阶段入门.md 等）退役（映射见版本行下方批注）。</li>
+<li>双域时代两篇深度教程已迁 <a href="../fade-012/README.md">../fade-012/</a>（deep-research.md 合稿+附录 A·08-28 基线历史档·2026-12-07 目录标准化批更形）。</li>
+<li>姊妹篇 <a href="../fade-002/README.md">fade-002/</a>：FADE-002 讲发布域管线（源侧→发布面同步）；本目录讲 FADE-001 平面迁移实例。两实例共用 FADE 协议通识课（<a href="../fade/beginner-guide.md">FADE 小白</a>/<a href="../fade/product-guide.md">产品版</a>/<a href="../fade/code-map.md">代码深潜</a>）。</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="README.md">README.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

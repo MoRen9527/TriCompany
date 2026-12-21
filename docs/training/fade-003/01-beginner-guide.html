@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-003 小白版——公司的学习笔记是怎么记的 · RDT 教程</title>
+<meta name="claude:search" content="FADE-003 小白版——公司的学习笔记是怎么记的——RDT 技术培训教程（讲解面·非真源）。源 md：fade-003/01-beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 003/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 003/01 beg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-003</div>
+  <h1>FADE-003 小白版——公司的学习笔记是怎么记的</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话说清这是什么">一、一句话说清这是什么</a></li><li><a href="#二为什么需要它立册前的三个真实翻车">二、为什么需要它（立册前的三个真实翻车）</a></li><li><a href="#三只需要先懂三个词">三、只需要先懂三个词</a></li><li><a href="#四一个比喻贯穿全程给公司周刊投稿">四、一个比喻贯穿全程：给公司周刊投稿</a></li><li><a href="#五活体证据审计日志里的三条真实一生">五、活体证据：审计日志里的三条真实一生</a></li><li><a href="#六最小体验读懂一条审计链纯读零风险">六、最小体验：读懂一条审计链（纯读，零风险）</a></li><li><a href="#七三个最常见的新人疑问">七、三个最常见的新人疑问</a></li><li><a href="#八带走的三句话心智模型">八、带走的三句话心智模型</a></li><li><a href="#九往下读哪">九、往下读哪</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-003/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-003/01-beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-09</li>
+</ul>
+<p>读者：完全零基础的新人。不需要懂 FADE 协议。
+目标：30 分钟后，你能说出"一条经验从想记到记完"要过哪几关，并读懂一条真实审计记录。</p>
+<hr />
+<h2 id="一一句话说清这是什么">一、一句话说清这是什么</h2>
+<blockquote>
+<p>公司有一本周记（每周一册），谁在工作中踩了坑、悟了招，就往当周那册里记一条。
+<strong>FADE-003 把"记一条"做成了带质检的流水线：先领号、再过审、排版上版、打分、主编签字——
+全程一个编号（runId）贯穿，每一步都留痕。</strong></p>
+</blockquote>
+<p>它的分数是全公司实例里最高的（98/100），但它的出身是一个<strong>真实翻车</strong>：2026-08-18 之前，
+有个 agent 记周记时跳过规范、自创结构、还把内部 commit 索引表塞了进去——公司据此立册，
+把"记周记"从靠自觉变成了靠流水线。</p>
+<h2 id="二为什么需要它立册前的三个真实翻车">二、为什么需要它（立册前的三个真实翻车）</h2>
+<p>规范正身里原样记着三条反模式，每条都是真事：</p>
+<ol>
+<li><strong>跳过规范查找</strong>：没读固定格式，凭记忆开写——自创了"理论小节"结构。</li>
+<li><strong>跨周找旧模板</strong>：格式该以最近一周为准，实际抓了 4 周前的旧模板，错过了格式演进。</li>
+<li><strong>内部台账入册</strong>：把 commit 哈希索引表塞进周记——那是工程审计信息，不是能对外分享的共学内容。</li>
+</ol>
+<p>教训的本质：<strong>写什么靠判断（人的活），格式、位置、去重、脱敏必须靠规则（机器的活）</strong>。
+FADE-003 就是把后半句做成了 CLI。</p>
+<h2 id="三只需要先懂三个词">三、只需要先懂三个词</h2>
+<p><strong>1. runId（一条周记的身份证）</strong>
+动笔之前先"领号"（<code>begin</code> 命令），拿到一个 8 位编号。之后过审、上版、打分、签字，每一步
+都报这个号——审计日志里凭它能拼出这条周记完整的一生。</p>
+<p><strong>2. 五件结构（固定格式）</strong>
+每条周记固定五件：<strong>现象 / 具体表现 / 解决方案 / 问题影响 / 当前经验（项目经验+模型自查）</strong>。
+格式由 CLI 代码保证（JSON 进、固定结构出），不依赖 agent 自觉——这就是"确定性"。</p>
+<p><strong>3. 收口五查（C1-C5）</strong>
+写完不算完：落盘路径对不对（当周目录）／五件齐不齐／文件头更新没／git 提交没／回报 CEO 没。
+五查全过才给签字（APPROVED）。</p>
+<h2 id="四一个比喻贯穿全程给公司周刊投稿">四、一个比喻贯穿全程：给公司周刊投稿</h2>
+<ul>
+<li><strong>begin（领号）</strong> = 到编辑部登记领稿号，顺便查重（同题提示）</li>
+<li><strong>qualify（过审）</strong> = 初审两件事：格式齐不齐＋<strong>脱敏扫描</strong>（API key、私人内容一律拦下）</li>
+<li><strong>append（上版）</strong> = 排版进当周那册，自动编为 2.1、2.2……只追加不改旧文</li>
+<li><strong>score（打分）</strong> = 机检部分（S1-S7：结构/元信息/去重/链路/脱敏复扫/守恒）+ 评委打分
+  （W1-W4：现象捕捉/方案可操作/影响真实/经验提炼）</li>
+<li><strong>close（签字付印）</strong> = 主编终审。<strong>注意：主编的签字机器还要再验一遍</strong>——机器验不过，
+  你签"approved"也没用，先给你退回（ESCALATED）。这是这家周刊最硬的一条规矩。</li>
+</ul>
+<h2 id="五活体证据审计日志里的三条真实一生">五、活体证据：审计日志里的三条真实一生</h2>
+<p>打开 <code>TriMetaverse/docs/workflow/operating-records/项目级 AI 共学周记/journal-run-log.jsonl</code>，
+每行一个 JSON，按时间排——这是流水线的监控录像：</p>
+<p><strong>第一生（脱敏拦下真钥匙）</strong>：</p>
+<pre><code class="language-json">{&quot;runId&quot;:&quot;0f1a4035&quot;,&quot;action&quot;:&quot;qualify&quot;,&quot;verdict&quot;:&quot;ESCALATED&quot;,&quot;hits&quot;:[&quot;疑似 API key（sk-…）&quot;]}
+</code></pre>
+<p>有人差点把 API key 写进周记——脱敏扫描当场拦下，转人工裁决。<strong>这一行就是"机器守门"的实证。</strong></p>
+<p><strong>第二生（先碰壁再走通）</strong>：</p>
+<pre><code>541da30c begin → QUALIFIED → append BLOCKED（当周文件不存在）→ init 建草稿 → QUALIFIED → APPENDED（2.1）
+</code></pre>
+<p>一个真实 run 的完整弯路：文件不存在被挡→先建草稿→重走→成功。BLOCKED 不是失败，是流水线
+在告诉你"缺一步前置"。细看日志还有个彩蛋：init 建草稿那行记在<strong>搭档编号 dde77db9</strong> 名下——
+建草稿另领一号，重走才回本号。照第六节拼 541da30c 全链时，记得把搭档号那两行也拼进来。</p>
+<p><strong>第三生（98 分登顶）</strong>：</p>
+<pre><code>7a85e3e0 begin → QUALIFIED → APPENDED(2.2) → score PASS（机检满分 80+评委 18/20=98）→ APPROVED
+</code></pre>
+<p>全公司实例最高分的诞生记录——2026-08-28，FADE-003 凭这条 run 升格完整档。</p>
+<p><strong>第四生（机器否决主编）</strong>：</p>
+<pre><code>541da30c close ESCALATED（agent 签的是 approved！）→ close APPROVED
+</code></pre>
+<p>同一稿第一次 close，agent 判"过"，机器查 run 链不过——<strong>先 ESCALATED</strong>；补齐后第二次
+close 才 APPROVED。"Close CLI 是校验者而非发起者"不是口号，是日志里的一行。</p>
+<h2 id="六最小体验读懂一条审计链纯读零风险">六、最小体验：读懂一条审计链（纯读，零风险）</h2>
+<ol>
+<li>打开上面的 jsonl，任选一个 runId，把它的所有行按时间拼起来。</li>
+<li>对照第四节的生命周期，说出这条 run 走到了哪一步、卡在哪（如果有）。</li>
+<li>打开 W35 周记（<code>docs/workflow/operating-records/2026-W35/project-ai-community-weekly-2026-W35.md</code>），
+   找到 2.1 和 2.2 两条——它们就是第二生和第三生的成品。</li>
+</ol>
+<p><strong>验证</strong>：能指着日志说出"这条 run 的哪一步被谁拦过、最后怎么过的"——小白版毕业。</p>
+<h2 id="七三个最常见的新人疑问">七、三个最常见的新人疑问</h2>
+<p><strong>Q1：什么该记、什么不该记？</strong>
+四问：<strong>可复述</strong>（有具体现象）？<strong>有产出</strong>（有方案或教训）？<strong>可对外</strong>（脱敏后能分享）？
+<strong>有共学价值</strong>（对"用 AI 做项目的人"通用）？四问全过才记；内部工程台账（commit 索引、排期）
+不入册——那是第三条翻车的教训。</p>
+<p><strong>Q2：写错了能改吗？</strong>
+能，但有铁律：<strong>只追加不改旧文</strong>是默认；修订走 RETRY 通道——评分不过线退回重做
+（stage=score），修订后<strong>必须重评</strong>（retry 之后同 runId 有 score PASS 才允许 APPROVED，
+机器可校验）。别人已签发的条目是绝对禁区。</p>
+<p><strong>Q3：最近几周怎么没见新周记？</strong>
+如实现状：现存周记在 W34/W35，W36/W37 尚无新册——记周记的触发目前还是手动/指令
+（自动化挂 backlog），有值得记的才记，不是每周硬凑。这属于实例的诚实边界，不是故障。</p>
+<h2 id="八带走的三句话心智模型">八、带走的三句话心智模型</h2>
+<ol>
+<li><strong>先领号再动笔，一个号走到底</strong>——审计链的根。</li>
+<li><strong>格式机器管，判断人来管</strong>——五件结构/去重/脱敏是 CLI 的事，四问/语义裁决是 agent 的事。</li>
+<li><strong>机器可以否决 agent 的"approved"</strong>——校验者不发起，发起者不终裁。</li>
+</ol>
+<h2 id="九往下读哪">九、往下读哪</h2>
+<ul>
+<li>记一条周记的完整操作旅程 → <a href="02-product-guide.md">产品版 02-product-guide.md</a></li>
+<li>journal-cli.mjs 代码地图 → <a href="03-code-map.md">代码版 03-code-map.md</a></li>
+<li>立册史、80 卡线教训与 98 分升档复盘 → <a href="04-deep-research.md">深度研究版 04-deep-research.md</a></li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>反模式与生命周期原文：<code>ade-journal-recording-spec.md</code> v1.1（2026-09-08 全文实读）</li>
+<li>审计标本：journal-run-log.jsonl（0f1a4035/541da30c/7a85e3e0/dde77db9 四 runId 原行引用）</li>
+<li>五件结构：<code>.github/prompts/项目级 AI 共学周记.prompt.md</code>（格式真源，spec §2.3 转录）</li>
+<li>周记成品：W35 project-ai-community-weekly-2026-W35.md（在盘确认）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="01-beginner-guide.md">01-beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

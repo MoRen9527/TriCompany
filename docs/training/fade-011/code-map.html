@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-011 代码地图——触发链七步与亲手查证 · RDT 教程</title>
+<meta name="claude:search" content="FADE-011 代码地图——触发链七步与亲手查证——RDT 技术培训教程（讲解面·非真源）。源 md：fade-011/code-map.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 011/code m">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-011</div>
+  <h1>FADE-011 代码地图——触发链七步与亲手查证</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一文件地图三个代码正身两个数据面">一、文件地图（三个代码正身+两个数据面）</a></li><li><a href="#二触发链七步逐步代码锚查证命令">二、触发链七步（逐步代码锚+查证命令）</a></li><li><a href="#三run-树形貌数据面实锚2026-11-10-实勘-64-例">三、run 树形貌（数据面实锚·2026-11-10 实勘 64 例）</a></li><li><a href="#四改造热力图哪里最可能动">四、改造热力图（哪里最可能动）</a></li><li><a href="#五接手自测四问">五、接手自测四问</a></li><li><a href="#六真源指针教程不替代真源">六、真源指针（教程不替代真源）</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-011/code-map.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-11-10（代码锚全部当次实勘）</li>
+</ul>
+<p>读者：要接手 fade011/EW 相关代码的研发新人。目标：30 分钟后，你能对着本地图独立读懂触发链每一步、亲手跑查证命令、知道改哪个文件前先看哪个真源。</p>
+<hr />
+<h2 id="一文件地图三个代码正身两个数据面">一、文件地图（三个代码正身+两个数据面）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>文件</th>
+<th>规模/位置锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EW 实现正身</strong></td>
+<td><code>TriCompany/runtime/cognition/source_publish_check.py</code></td>
+<td>L3546 起 EW 参数系 / L3956 触发面隔离 / <strong>L4286 起 EW 段（触发链注释+常量=最佳读物）</strong></td>
+</tr>
+<tr>
+<td>每日审计</td>
+<td><code>TriCompany/runtime/cognition/fade_instance_audit.py</code></td>
+<td>全实例执行审计（fade011 系为主）</td>
+</tr>
+<tr>
+<td>协议正身</td>
+<td><code>TriCompany/docs/engineering/fade-protocol-spec.md</code></td>
+<td>§8.6 触发探测 / §2.4 安全门</td>
+</tr>
+<tr>
+<td>指纹状态</td>
+<td><code>&lt;source-root&gt;/.ade/event-watch/state.json</code></td>
+<td>跨批次持久指纹（文件 hash+Git head/refs）</td>
+</tr>
+<tr>
+<td>审计卷宗</td>
+<td><code>&lt;source-root&gt;/.ade/event-watch/</code></td>
+<td>events.jsonl 变更日志 + reports/<run_id>.json envelope</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>读代码第一站</strong>：<code>source_publish_check.py</code> L4286-4311 的触发链注释块——作者把整条链的
+设计意图写成了 24 行注释，比任何教程都权威。本地图第三节就是它的展开。</p>
+<hr />
+<h2 id="二触发链七步逐步代码锚查证命令">二、触发链七步（逐步代码锚+查证命令）</h2>
+<blockquote>
+<p>第 0 步常识：<code>--event-watch</code> 是<strong>独立触发面</strong>——禁止与业务 scope/<code>--close</code>/<code>--score</code>/<code>--watch</code>
+组合使用（L3956-3965 双入口硬校验，fail-closed）。</p>
+</blockquote>
+<pre><code class="language-powershell"># 第 0 步查证：看触发面隔离校验
+Get-Content D:\Code\ai\TriCompany\runtime\cognition\source_publish_check.py | Select-Object -Skip 3955 -First 12
+</code></pre>
+<p><strong>第 1 步·监听</strong>：默认盯三个目录（<code>EVENT_WATCH_DEFAULT_DIRS</code>，L4313）——<code>source-agents/</code>、
+<code>docs/engineering/</code>、<code>.github/manifests/</code>；可用 <code>--watch-dirs</code> 覆盖。</p>
+<p><strong>第 2 步·指纹</strong>：每次扫描算指纹 = 文件 hash 表 ∪ Git HEAD/refs；与 state.json 里上次指纹对比。</p>
+<p><strong>第 3 步·批次化去重</strong>：同一次变更的文件事件与 Git 事件<strong>并集合并</strong>（同一变更不双触发）；
+指纹未变 → action=deduped 不触发；首扫只建基线（state_known）不触发。</p>
+<p><strong>第 4 步·scope 派生</strong>：按变更路径派生检查范围——<code>source-agents/</code> 变更→发布一致性检查；
+manifest 变更→publish-agents+project-docs；<code>docs/engineering/</code> 等→check。</p>
+<p><strong>第 5 步·默认 dry-run</strong>：检查以 envelope 报告输出，<strong>零写入</strong>。</p>
+<p><strong>第 6 步·sync 建议门</strong>：单批次变更文件数 ≥5（<code>EVENT_WATCH_DEFAULT_THRESHOLD</code>）或触碰关键文件
+（两份 manifest / <code>.agent.md</code> 后缀，L4319-4325）→ 建议 sync；<code>--auto-sync</code> 显式传入才真写
+（project-docs 永不自动写——硬编码）。</p>
+<p><strong>第 7 步·审计落盘</strong>：events.jsonl（变更日志）+ reports/<run_id>.json（envelope）+ state.json（指纹）。</p>
+<pre><code class="language-powershell"># 第 1-7 步一站式查证：读触发链注释+全部常量（最佳读物·24 行注释+常量定义）
+Get-Content D:\Code\ai\TriCompany\runtime\cognition\source_publish_check.py | Select-Object -Skip 4285 -First 60
+
+# 参数系查证（--event-watch/--watch/--interval/--watch-dirs/--auto-sync 门/--threshold）
+Get-Content D:\Code\ai\TriCompany\runtime\cognition\source_publish_check.py | Select-Object -Skip 3545 -First 65
+</code></pre>
+<hr />
+<h2 id="三run-树形貌数据面实锚2026-11-10-实勘-64-例">三、run 树形貌（数据面实锚·2026-11-10 实勘 64 例）</h2>
+<p>每张自动工单落 <code>TriMetaverse/docs/workflow/operating-records/&lt;周&gt;/trees/fade011-ew-runs/</code>：</p>
+<pre><code>fade-w-fade011-ew-&lt;hash12&gt;/        ← run 树（hash12=运行实例标识）
+├── plan.md                        ← 程序化计划（FADE-011 S5.1 driver·plan skill 正身接线）
+├── reports/
+│   ├── node-qualify.md            ← 五节点报告（链成率审计的计数单位）
+│   ├── node-plan.md
+│   ├── node-dce.md
+│   ├── node-score.md
+│   ├── node-close.md
+│   └── close-output.json          ← 终态审计输出
+└── artifacts/
+    └── dce-output.md              ← DCE 段产物
+</code></pre>
+<pre><code class="language-powershell"># 查证：任意取一例核对结构
+Get-ChildItem D:\Code\ai\TriMetaverse\docs\workflow\operating-records\2026-W45\trees\fade011-ew-runs\fade-w-fade011-ew-0090af2c1df3\ -Recurse -File | Select-Object -ExpandProperty Name
+</code></pre>
+<p><strong>注意 <code>{week}</code> 字面目录</strong>：<code>fade011-ew-runs/</code> 下另有一本 <code>README-POINTER.md</code> 记载两张落进
+字面 <code>{week}</code> 路径的 run 树（2026-11-04 排障插曲·dist 未重建旧代码触发）——CTO 裁原地保留，
+<strong>接手者勿清理</strong>，先读 POINTER。</p>
+<hr />
+<h2 id="四改造热力图哪里最可能动">四、改造热力图（哪里最可能动）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面</th>
+<th>位置</th>
+<th>改动前必读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加监听目录/改阈值</td>
+<td><code>EVENT_WATCH_DEFAULT_DIRS/_THRESHOLD/_INTERVAL</code>（L4313-4345）</td>
+<td>spec §8.6+§2.4 安全门</td>
+</tr>
+<tr>
+<td>加关键文件/后缀</td>
+<td><code>EVENT_WATCH_CRITICAL_RELS/_SUFFIXES</code></td>
+<td>触发建议面=敏感面，宁窄勿宽</td>
+</tr>
+<tr>
+<td>触发逻辑本体</td>
+<td>EW 段函数群（L4286 起）</td>
+<td>先读 24 行触发链注释·改后跑 validation</td>
+</tr>
+<tr>
+<td>每日审计读数</td>
+<td><code>fade_instance_audit.py</code></td>
+<td>审计口径变更=CFO/CHO 消费面变化，先对消费面</td>
+</tr>
+<tr>
+<td>生命周期法条</td>
+<td>spec L449 批认注（CTO 11-04 具法条效力）</td>
+<td>幂等八段续跑/EXECUTING 唯一改写段/RETRY 无出边</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="五接手自测四问">五、接手自测四问</h2>
+<ol>
+<li>EW 和 <code>--watch</code> 循环是什么关系？（<code>--event-watch</code>=单次扫描，定时巡检链的交接点；<code>--watch</code>=前台循环带 <code>--interval</code>。两者都禁与业务 scope 组合。）</li>
+<li>为什么首扫只建基线？（防 daemon 每次启动都触发一轮无意义检查——幂等设计，state.json 是相册。）</li>
+<li>关键文件清单里为什么是两份 manifest+.agent.md？（manifest=发布映射真源，.agent.md=员工 live entry 源——这些变了必须建议同步，属「变更即建议 sync」的硬清单。）</li>
+<li>删一张历史 run 树要什么流程？（不是 rm——先读 POINTER+事故卷：DB/盘双记账，禁单侧删除，处置归 CTO 裁。）</li>
+</ol>
+<hr />
+<h2 id="六真源指针教程不替代真源">六、真源指针（教程不替代真源）</h2>
+<ul>
+<li>代码正身：<code>TriCompany/runtime/cognition/source_publish_check.py</code>（EW 段 L4286 起）</li>
+<li>协议：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code> §8.6/§2.4</li>
+<li>设计纵深与工程史：<a href="deep-research.md">deep-research.md</a></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="code-map.md">code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

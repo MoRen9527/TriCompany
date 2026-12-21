@@ -60,6 +60,7 @@
 - 当前 CPO、CTO 已可分别同步产品功能、技术架构和工程流程培训输入；其他职能培训师待未来独立启用。
 - 培训内容必须明确区分已实现、草案中、待验证、待初始化。
 - 培训内容不得替代 registry、设计文档、代码真源或中央策略裁决。
+- 教程 HTML 层（D-117·照 D-114 html 形族·2026-12-21 起）：每篇教程 md 伴生同目录同名 `.html`（md=编辑面真源文本·html=教程呈现层·讲解面非真源·回链照旧）；md 改动后同窗再生成——TriCompany 仓根跑 `python docs/training/_tools/tutorial_html.py --all docs/training`（或该目录跑 `python _tools/tutorial_html.py --all .`）。
 
 ## 待补培训主题
 

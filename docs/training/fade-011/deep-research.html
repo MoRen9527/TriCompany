@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-011 深度研究——幂等、安全门、解耦设计与工程史 · RDT 教程</title>
+<meta name="claude:search" content="FADE-011 深度研究——幂等、安全门、解耦设计与工程史——RDT 技术培训教程（讲解面·非真源）。源 md：fade-011/deep-research.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 011/deep r">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-011</div>
+  <h1>FADE-011 深度研究——幂等、安全门、解耦设计与工程史</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一三个核心设计决策对照触发链注释块-l4286-4311">一、三个核心设计决策（对照触发链注释块 L4286-4311）</a><ul><li><a href="#决策-1定时轮询指纹30s不是实时文件系统-watcher">决策 1：定时轮询指纹（30s），不是实时文件系统 watcher</a></li><li><a href="#决策-2指纹-文件-hash-表-git-headrefs">决策 2：指纹 = 文件 hash 表 ∪ Git HEAD/refs</a></li><li><a href="#决策-3触发面与执行面彻底解耦">决策 3：触发面与执行面彻底解耦</a></li></ul></li><li><a href="#二幂等三件套不重复触发不乱触发的三层防线">二、幂等三件套（不重复触发、不乱触发的三层防线）</a></li><li><a href="#三安全门三层写入通道的层层收窄">三、安全门三层（写入通道的层层收窄）</a></li><li><a href="#四工程史三段它怎么长成现在这样">四、工程史三段（它怎么长成现在这样）</a></li><li><a href="#五两起事故的工程复盘教训提炼">五、两起事故的工程复盘（教训提炼）</a></li><li><a href="#六风险与改造面培训视角观察非裁决">六、风险与改造面（培训视角观察·非裁决）</a></li><li><a href="#七真源指针教程不替代真源">七、真源指针（教程不替代真源）</a></li><ul><li><a href="#文档同步元信息_1">文档同步元信息</a></li><li><a href="#第-1-段触发执行">第 1 段·触发执行</a></li><li><a href="#第-2-段agent-qualify">第 2 段·Agent qualify</a></li><li><a href="#第-3-段plan-skill">第 3 段·plan skill</a></li><li><a href="#第-4-段dce">第 4 段·DCE</a></li><li><a href="#第-5-段verify-cli">第 5 段·verify cli</a></li><li><a href="#第-6-段score-cli">第 6 段·score cli</a></li><li><a href="#第-7-段score-skill">第 7 段·score skill</a></li><li><a href="#第-8-段close-skill">第 8 段·close skill</a></li><li><a href="#第-9-段close-cli">第 9 段·close cli</a></li><li><a href="#第-10-段结论与动作">第 10 段·结论与动作</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li></ul></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-011/deep-research.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-11-10（代码锚当次实勘）</li>
+</ul>
+<p>读者：要维护或改造 EW 的工程师与架构研究者。目标：读懂三个核心设计决策的「为什么」、
+两起在案事故的根因归属、改造时哪些面是敏感面——以及哪些结论要等数据、不要预判。</p>
+<hr />
+<h2 id="一三个核心设计决策对照触发链注释块-l4286-4311">一、三个核心设计决策（对照触发链注释块 L4286-4311）</h2>
+<h3 id="决策-1定时轮询指纹30s不是实时文件系统-watcher">决策 1：定时轮询指纹（30s），不是实时文件系统 watcher</h3>
+<ul>
+<li>spec §8.6 只定原则（检测即触发·触发与执行解耦），实现选型是轮询：<code>--interval</code> 默认
+  30.0 秒（常量 L4345 <code>EVENT_WATCH_DEFAULT_INTERVAL</code>）。</li>
+<li>为什么选轮询（培训解读，以注释块原文为准）：与守护进程生命周期解耦（重启不丢机制）、
+  跨平台行为一致、且能覆盖 <strong>Git 提交层事件</strong>——文件系统 watcher 天然抓不到「一次 commit
+  改了十个文件」这种语义单元。代价=最长 30 秒触发延迟，对内部文件同步场景完全够用。</li>
+<li>查证：</li>
+</ul>
+<pre><code class="language-powershell">Get-Content D:\Code\ai\TriCompany\runtime\cognition\source_publish_check.py | Select-Object -Skip 4285 -First 60
+</code></pre>
+<h3 id="决策-2指纹-文件-hash-表-git-headrefs">决策 2：指纹 = 文件 hash 表 ∪ Git HEAD/refs</h3>
+<ul>
+<li>注释块原文表述：指纹取两个来源的并集。</li>
+<li>为什么两者都要（培训解读）：文件 hash 抓<strong>工作区未提交改动</strong>，Git 状态抓<strong>提交/回滚层
+  事件</strong>——单看任一来源都有盲区，并集互为兜底。指纹持久化在
+  <code>&lt;source-root&gt;/.ade/event-watch/state.json</code>，跨批次、跨重启可比。</li>
+</ul>
+<h3 id="决策-3触发面与执行面彻底解耦">决策 3：触发面与执行面彻底解耦</h3>
+<ul>
+<li>触发面的全部产出=「开一张 run 工单」（落 operating-records 树）；执行面=五节点链，
+  独立演化。</li>
+<li>架构价值的实证：Phase 2「十段全自动通」改造全部发生在执行面，触发面零改动——
+  改执行逻辑不动触发逻辑，两边各自演进互不牵连。</li>
+</ul>
+<hr />
+<h2 id="二幂等三件套不重复触发不乱触发的三层防线">二、幂等三件套（不重复触发、不乱触发的三层防线）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>防线</th>
+<th>机制</th>
+<th>防的是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 指纹未变 → deduped</td>
+<td>state.json 存上次指纹；本次对比相同=无事件，不开工</td>
+<td>同一批变更被反复扫描时重复开工</td>
+</tr>
+<tr>
+<td>② 首扫只建基线（state_known）</td>
+<td>state 无记录时只写入指纹、不触发</td>
+<td>daemon 每次启动都全量触发一轮无意义检查</td>
+</tr>
+<tr>
+<td>③ 批次化去重</td>
+<td>同一变更产生的文件事件与 Git 事件并集合并，只开一张单</td>
+<td>「一次提交改 N 文件」被算成 N+1 次事件</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>失效模式两则（都是实证，不是推演）</strong>：</p>
+<ol>
+<li>{week} 字面目录事故（2026-11-04）的本质=「执行面代码旧于触发面期望」——排障窗旧代码
+   实例触发，路径模板 <code>{week}</code> 未被展开。幂等三件套本身没坏，坏的是<strong>发布链</strong>（dist 未重建）。</li>
+<li>值席单侧删除事故（2026-10-23 事故卷）的本质=「幂等设计只覆盖触发面，不覆盖档案面」——
+   档案的一致性靠 DB checkpoint 与盘面<strong>双记账对账</strong>，任何单侧动手即破坏。
+   两起都不姓「触发逻辑」——这是接手者最容易误诊的方向。</li>
+</ol>
+<hr />
+<h2 id="三安全门三层写入通道的层层收窄">三、安全门三层（写入通道的层层收窄）</h2>
+<ol>
+<li><strong>dry-run 默认</strong>：检查结果只落 envelope 报告，零写入（spec §2.4 安全门）。</li>
+<li><strong><code>--auto-sync</code> 显式开启</strong>：命令行显式传入才允许 sync 类写入——不存在隐式写通道。</li>
+<li><strong>project-docs 类别级禁自动写</strong>：代码常量硬编码，连 <code>--auto-sync</code> 也不豁免。</li>
+</ol>
+<p>第四道辅助闸：<strong>关键文件清单</strong>（两份 manifest + <code>.agent.md</code> 后缀，L4319-4325）——
+触碰即「建议 sync」。设计取向是宁窄勿宽：触发建议面是敏感面，误报一次 sync 建议
+的代价高于漏报一次（sync 本身还有人审）。</p>
+<pre><code class="language-powershell"># 查证：协议两节原文（§2.4 安全门 / §8.6 触发探测）
+Select-String -Path D:\Code\ai\TriCompany\docs\engineering\fade-protocol-spec.md -Pattern '^## .*2\.4|^## .*8\.6'
+# 查证：常量与关键文件清单定义
+Get-Content D:\Code\ai\TriCompany\runtime\cognition\source_publish_check.py | Select-Object -Skip 4300 -First 46
+</code></pre>
+<hr />
+<h2 id="四工程史三段它怎么长成现在这样">四、工程史三段（它怎么长成现在这样）</h2>
+<ol>
+<li><strong>002 补齐项期</strong>：EW 机制最早是给 FADE-002（发布域管线）补的触发探测能力——
+   <code>source_publish_check.py</code> 的 <code>--event-watch</code> 参数系（L3546 起）。</li>
+<li><strong>独立实例化期</strong>：机制升格为 FADE-011 独立实例；生命周期法条在协议 L449 批认注
+   （CTO 2026-11-04 签发·具法条效力）：幂等八段续跑 / EXECUTING 唯一改写段 / RETRY 无出边。</li>
+<li><strong>Phase 2 全自动化期</strong>：十段全自动通落地（S1-S5 顺序工序制·排窗已废·完成即报）；
+   彩排 S1 评分 14.5/15 在卷（audit 脚本注释引）；开跑后基线数据收集窗中。
+   排期单真源：<code>TriMetaverse/docs/execution/fade-011-automation-phase2-plan-20261103.md</code>。</li>
+</ol>
+<p>现势读数（2026-11-10 实勘）：64 张 run 树在卷，每日审计
+（<code>fade_instance_audit.py</code>）读数口径=触发量/链成率/verdict 分布，其他实例向 fade011 看齐。</p>
+<hr />
+<h2 id="五两起事故的工程复盘教训提炼">五、两起事故的工程复盘（教训提炼）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>事故一：{week} 字面目录</th>
+<th>事故二：值席单侧删除</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时点</td>
+<td>2026-11-04（排障窗）</td>
+<td>2026-10-23</td>
+</tr>
+<tr>
+<td>根因</td>
+<td>dist 未重建→旧代码触发，模板未展开</td>
+<td>绕过双记账纪律，单侧删盘面文件</td>
+</tr>
+<tr>
+<td>裁决</td>
+<td>CTO 裁原地保留（一致性优先）</td>
+<td>事故卷归档+纪律重申</td>
+</tr>
+<tr>
+<td>教训（一句）</td>
+<td>改代码必须连带重建运行时副本（D-03 dist 纪律同族）</td>
+<td>双记账档案禁单侧动手，「删个文件夹」=破坏性操作</td>
+</tr>
+<tr>
+<td>留痕</td>
+<td>同目录 <code>README-POINTER.md</code></td>
+<td><code>事故卷-值席违规单侧删除两run树-20261023.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>共同点</strong>：两起都不是触发逻辑的 bug，都是<strong>系统边界外的操作</strong>砸了系统——
+守夜人没失职，失职的是绕过门禁的手。接手者在排障时先把这条记牢：先查操作面，
+再怀疑机制面。</p>
+<hr />
+<h2 id="六风险与改造面培训视角观察非裁决">六、风险与改造面（培训视角观察·非裁决）</h2>
+<ul>
+<li><strong>改造热区</strong>：回指 <a href="code-map.md">03 代码地图 §四</a>热力图——常量/关键文件清单/触发逻辑
+  本体/审计口径/生命周期法条五处，各附改动前必读。</li>
+<li><strong>候数据不候预判</strong>：开跑后基线数据收集窗中，两轮后升实质结论（CHO 评估注在案）——
+  本教程如实记录这个状态，不提前下「运行良好/有问题」的结论。</li>
+<li><strong>席位纪律提醒</strong>（培训面复述，裁决面在真源）：手动运行=CEO/人工通道；run 树与排障
+  产物处置=CTO 裁；审计与报告零 token 值面（D-46 同样约束本实例产物）。</li>
+</ul>
+<hr />
+<h2 id="七真源指针教程不替代真源">七、真源指针（教程不替代真源）</h2>
+<ul>
+<li>触发链注释块+常量：<code>TriCompany/runtime/cognition/source_publish_check.py</code> L4286-4345</li>
+<li>协议：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code> §8.6 / §2.4 / L449 批认注</li>
+<li>Phase 2 排期单：<code>TriMetaverse/docs/execution/fade-011-automation-phase2-plan-20261103.md</code></li>
+<li>事故卷与 POINTER：<code>TriMetaverse/docs/workflow/operating-records/2026-W45/trees/fade011-ew-runs/</code></li>
+<li>CEO 裁令：<code>TriMetaverse/docs/memory/fade011-manual-run-ceo-channel-only.md</code></li>
+</ul>
+<hr />
+<h1 id="附录-afade-规范十阶段骨架improvement-draft自-fade-011-improvement-draftmd-全文合入2026-12-07-目录标准化批">附录 A：FADE 规范十阶段骨架（improvement-draft·自 fade-011-improvement-draft.md 全文合入·2026-12-07 目录标准化批）</h1>
+<!-- GOVERNANCE: 本稿真源在 TriCompany/docs/training/fade-011/，由 RDT 维护；draft 形制·讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h1 id="fade-011-改进稿临时依据与记录draft">FADE-011 改进稿（临时依据与记录·draft）</h1>
+<h2 id="文档同步元信息_1">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-011/deep-research.md（附录 A·自 fade-011-improvement-draft.md 合入·2026-12-07）</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-11-10（骨架立稿·各段候填充）</li>
+</ul>
+<blockquote>
+<p><strong>本稿定形（CEO 2026-11-10 21:11 令·BOD 任务书转办）</strong>：本稿=fade-011 目录的
+<strong>临时依据和记录</strong>——边研究边更新，本目录 01-04 四文档的修订<strong>以本稿为依据源</strong>。
+形制对位 fade-001 的 <a href="../fade-001/05-trigger-chain-draft.md">05-trigger-chain-draft.md</a>。</p>
+<p><strong>同步机制（三方完善制·CEO 2026-11-10 20:59 令）</strong>：本稿大纲=FADE 规范十阶段，
+与 BOD×CEO 拆解进度同步丰富——BOD 每完成一段拆解通知 RDT，RDT 丰富对应段。
+<strong>当前状态：十段全部骨架占位，不预写。</strong> 拆解推进到哪段，哪段才填。</p>
+</blockquote>
+<hr />
+<h2 id="第-1-段触发执行">第 1 段·触发执行</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富（EW 触发链七层/指纹/幂等——材料基础已在
+<a href="code-map.md">code-map.md</a> 与 <a href="deep-research.md">deep-research.md</a>，候拆解结论对齐后落稿）。
+本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-2-段agent-qualify">第 2 段·Agent qualify</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-3-段plan-skill">第 3 段·plan skill</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-4-段dce">第 4 段·DCE</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-5-段verify-cli">第 5 段·verify cli</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-6-段score-cli">第 6 段·score cli</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-7-段score-skill">第 7 段·score skill</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-8-段close-skill">第 8 段·close skill</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-9-段close-cli">第 9 段·close cli</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<h2 id="第-10-段结论与动作">第 10 段·结论与动作</h2>
+<blockquote>
+<p>候填充：BOD×CEO 拆解推进至本段时丰富。本段当前状态：骨架占位，不预写。</p>
+</blockquote>
+<hr />
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>拆解进度与丰富令：BOD 信面（三方完善制同步机制）</li>
+<li>协议正身：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code></li>
+<li>本目录四版教程：<a href="README.md">README.md</a>（01→04 由浅入深）</li>
+<li>对位稿：<a href="../fade-001/05-trigger-chain-draft.md">fade-001/05-trigger-chain-draft.md</a></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

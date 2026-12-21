@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-002 代码版——source_publish_check 研发实现地图 · RDT 教程</title>
+<meta name="claude:search" content="FADE-002 代码版——source_publish_check 研发实现地图——RDT 技术培训教程（讲解面·非真源）。源 md：fade-002/03-code-map.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 002/03 cod">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-002</div>
+  <h1>FADE-002 代码版——source_publish_check 研发实现地图</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一培训判断与学习路径">一、培训判断与学习路径</a></li><li><a href="#二文件地图4688-行六区">二、文件地图（4688 行六区）</a></li><li><a href="#三命令族全表build_parserl3033-3286">三、命令族全表（build_parser，L3033-3286）</a></li><li><a href="#四合同常量区l256-336先读这里再读执行流">四、合同常量区（L256-336）——先读这里再读执行流</a></li><li><a href="#五三业务-scope-执行流">五、三业务 scope 执行流</a><ul><li><a href="#51-run_project_doc_syncl1735-2034manifest-驱动双分支">5.1 run_project_doc_sync（L1735-2034）——manifest 驱动双分支</a></li><li><a href="#52-run_agent_publishl1351-1559四步流水">5.2 run_agent_publish（L1351-1559）——四步流水</a></li><li><a href="#53-run_check-_execute_syncl3289-起">5.3 run_check / _execute_sync（L3289 起）</a></li></ul></li><li><a href="#六claude-session-渲染线2026-09-新增旧教程未载">六、claude-session 渲染线（2026-09 新增，旧教程未载）</a></li><li><a href="#七保护链三层含写根修复现行版">七、保护链三层（含写根修复现行版）</a></li><li><a href="#八生命周期close-cli-与-score-cli">八、生命周期：Close CLI 与 Score CLI</a></li><li><a href="#九event-watch-触发面">九、event-watch 触发面</a></li><li><a href="#十退出码契约ci-可感知的拒绝路径">十、退出码契约（CI 可感知的拒绝路径）</a></li><li><a href="#十一接手任务清单第一周">十一、接手任务清单（第一周）</a></li><li><a href="#十二校验套件地图18-类-180-项">十二、校验套件地图（18 类 180 项）</a></li><li><a href="#十三使用依据">十三、使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-002/03-code-map.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-05</li>
+</ul>
+<p>读者：要接手 <code>source_publish_check</code> 的工程师。
+纪律声明：本文全部行号锚为 <strong>2026-09-05 对 4688 行现行版实读</strong>（<code>TriCompany/runtime/cognition/source_publish_check.py</code>，下称 CLI；校验套件下称 validation）。代码演进后行号会漂，<strong>锚点语义优先于行号</strong>——接手时先 <code>git log --oneline &lt;file&gt;</code> 看有无结构性变更，再按符号名重定位。
+前置：已读 <a href="01-beginner-guide.md">小白版</a> 与 <a href="02-product-guide.md">产品版</a>。</p>
+<hr />
+<h2 id="一培训判断与学习路径">一、培训判断与学习路径</h2>
+<p>学完本篇你应能：①不看文档说出任一参数属于哪个 scope、写开关是哪个；②逐字段读懂 envelope 并手验守恒不变量；③指出任一保护链条的代码位置与触发条件；④跑通校验套件并知道改动后必须跑哪一族。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步</th>
+<th>做什么</th>
+<th>验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>读§二文件地图，建立 4688 行的心理分区</td>
+<td>能说出六区的行号范围</td>
+</tr>
+<tr>
+<td>2</td>
+<td>读§三命令族，对照 <code>build_parser</code>（L3033）</td>
+<td>任指一参数能说出 scope 归属</td>
+</tr>
+<tr>
+<td>3</td>
+<td>读§四合同常量区（L256-336）</td>
+<td>手验一份 envelope 的守恒不变量</td>
+</tr>
+<tr>
+<td>4</td>
+<td>读§五§六执行流三主函数</td>
+<td>能画出 project-docs 双分支流程图</td>
+</tr>
+<tr>
+<td>5</td>
+<td>跑§十一接手任务 1-3</td>
+<td>套件全绿 + dry-run 输出可解读</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="二文件地图4688-行六区">二、文件地图（4688 行六区）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>区</th>
+<th>行段（约）</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常量区·同步域</td>
+<td>L38-103</td>
+<td>扫描范围/排除规则/保护清单/五件套后缀</td>
+</tr>
+<tr>
+<td>常量区·宿主渲染</td>
+<td>L105-253</td>
+<td>HostRenderSpec/三宿主注册表/session-body 键/M-001 注入常量</td>
+</tr>
+<tr>
+<td>常量区·协议合同</td>
+<td>L256-336</td>
+<td>envelope 协议/词表/run-id/终态/评分阈值</td>
+</tr>
+<tr>
+<td>数据类与工具函数</td>
+<td>L344-1035</td>
+<td>SyncItem/AgentPublishItem/ProjectDocSyncItem 三报告族 + run-id/路径/片段加载工具</td>
+</tr>
+<tr>
+<td>执行流</td>
+<td>L1037-2760</td>
+<td>渲染→发布→三业务 scope→容器→close→score</td>
+</tr>
+<tr>
+<td>argparse 与 main</td>
+<td>L3033-3924</td>
+<td>参数族→scope 互斥→五路分发→退出码聚合</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="三命令族全表build_parserl3033-3286">三、命令族全表（build_parser，L3033-3286）</h2>
+<p><strong>基座</strong>：<code>--source-root</code>（默认 <code>.</code>，TriCompany 仓根）/ <code>--support-root</code>（默认 <code>../TriMetaverse</code>）/ <code>--format json</code>（唯一取值）/ <code>--scope</code>（stderr 打印检测范围报告，审计用）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>参数</th>
+<th>语义锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目录同步域</td>
+<td><code>--check</code> / <code>--sync</code></td>
+<td>sync 必须配 check（L3894-3899 反向校验）</td>
+</tr>
+<tr>
+<td>项目真源域</td>
+<td><code>--project-docs</code> / <code>--project-docs-execute</code> / <code>--project-docs-manifest</code> / <code>--workspace-root</code> / <code>--project-doc-ids</code> / <code>--project-doc-candidate ID=PATH</code></td>
+<td>candidate 可重复 append（L3138-3144）；格式错 L3770-3784 拒</td>
+</tr>
+<tr>
+<td>员工发布域</td>
+<td><code>--publish-agents</code> / <code>--agent-execute</code> / <code>--host {copilot,claude,claude-session}</code> / <code>--employees</code></td>
+<td>host 取值=注册表键（L3092）；employees 只滤 role-agent</td>
+</tr>
+<tr>
+<td>运行标识</td>
+<td><code>--run-id</code></td>
+<td>显式优先于时间戳派生；合法性 <code>ADE_RUN_ID_PATTERN</code>（L316）；<code>--watch</code> 下被拒（L3632-3638）</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td><code>--close</code> / <code>--verdict</code> / <code>--evidence-ref</code> / <code>--source-revision</code> / <code>--ade-data-dir</code></td>
+<td>close 与业务 scope/score 互斥（L3639-3650）</td>
+</tr>
+<tr>
+<td>评分</td>
+<td><code>--score</code> / <code>--score-paper</code> / <code>--score-report</code> / <code>--score-quality-scores</code> / <code>--score-threshold</code></td>
+<td>输出评分合同非 envelope</td>
+</tr>
+<tr>
+<td>触发面</td>
+<td><code>--event-watch</code> / <code>--watch</code> / <code>--interval</code> / <code>--watch-dirs</code> / <code>--no-git</code> / <code>--auto-sync</code> / <code>--sync-threshold</code> / <code>--audit-dir</code> / <code>--state-file</code></td>
+<td>与一切业务/lifecycle 互斥（L3620-3631）</td>
+</tr>
+</tbody>
+</table></div>
+<p>互斥矩阵是手写的（L3615-3650）：五组 if 每组 stderr 报错+rc=1。<strong>没有</strong> argparse <code>add_mutually_exclusive_group</code>——改动互斥规则时五处都要看，这是第一个接手陷阱。</p>
+<h2 id="四合同常量区l256-336先读这里再读执行流">四、合同常量区（L256-336）——先读这里再读执行流</h2>
+<ul>
+<li><code>ADE_PROTOCOL="ade-report"</code>（L267）：<strong>代码级冻结合同</strong>。ADE 概念已退役但字段值不改——存量消费方都按它解析（spec §2.2 明文保留历史命名）。</li>
+<li><code>ADE_SCOPES</code>（L269）：三业务域。<code>close</code>/<code>event-watch</code> 复用 envelope 形状但<strong>不进</strong>此表（L306-309、L322 注释）。</li>
+<li><code>ADE_ACTIONS</code>（L275-291）+ <code>ADE_ACTIONS_PER_SCOPE</code>（L293-310）：action 词表契约化，每 action 带一行语义注释（dry-run 意图/派生一致/触发面专属三值都在这）。</li>
+<li><code>ADE_RUN_ID_PATTERN</code>（L316）：run_id 同时是 close 审计文件名，必须文件系统安全。</li>
+<li><code>ADE_CLOSE_VERDICTS</code>（L319）/<code>ADE_CLOSE_STATE_*</code>（L327-328）：CLOSED 唯一终态写；一切校验失败=CLOSE_REJECTED 且非零 rc，<strong>永不静默</strong>。</li>
+<li><code>ADE_SCORE_DEFAULT_THRESHOLD=80.0</code>（L336）：阈值回退链=显式参数→试卷声明→80。</li>
+</ul>
+<p><strong>守恒不变量</strong>（协议 §2.2）：<code>summary.total == len(items)</code> 且 <code>total == changed + skipped + errors</code>。validation 的 <code>EnvelopeContractTests</code>（L1510 起）强制。手验方法见§十一任务 2。</p>
+<h2 id="五三业务-scope-执行流">五、三业务 scope 执行流</h2>
+<h3 id="51-run_project_doc_syncl1735-2034manifest-驱动双分支">5.1 run_project_doc_sync（L1735-2034）——manifest 驱动双分支</h3>
+<p>流程：resolve manifest→逐 entry→<code>_resolve_project_doc_path</code>（L1641-1661：拒绝对路径/盘符相对/<code>..</code> 越界）→<code>_is_protected_target</code> 命中即 <code>error:protected_target</code>（L1855-1861）→按 <code>sync_mode</code> 分支：</p>
+<ul>
+<li><strong>published-copy</strong>（L1890-1931）：源/目标 SHA-256 相等→<code>in_sync</code>；不等→dry-run 记 <code>planned_update/planned_create</code>（after_hash=源 hash），execute 才 <code>shutil.copy2</code> 字节复制→<code>updated/created</code>。</li>
+<li><strong>published-summary</strong>（L1933-2031）：先验目标头部四字段元信息门 <code>_summary_metadata_errors</code>（L1690-1710：sourceOfTruth 须等于 manifest source、syncMode 须为 published-summary、sourceRevision 须 <code>sha256:&lt;当前源hash&gt;</code>、lastSyncedAt 非空）→门过即 <code>in_sync</code>（reason=source_revision_match）；门不过则<strong>必须</strong>有候选（<code>requires_candidate</code>，L1947-1956）——候选经同样的元信息门+存在性校验后才允许复制（L1958-2031）。<strong>CLI 从不生成摘要内容</strong>，这是 docstring 原文级承诺（L1745-1747）。</li>
+<li>状态聚合 <code>_finalize_project_doc_report</code>（L1713-1732）：errors&gt;0→fail；needs_plan&gt;0→partial；否则 pass。</li>
+</ul>
+<h3 id="52-run_agent_publishl1351-1559四步流水">5.2 run_agent_publish（L1351-1559）——四步流水</h3>
+<ol>
+<li><strong>整轮否决</strong>（L1396-1437）：<code>_derive_allowed_agent_targets</code>→<code>_derive_host_target</code> 派生<strong>最终写目标</strong>→任一命中 <code>_is_agent_publish_target_protected</code> 即整 run 拒绝（<code>protected_target_rejected</code>），派生失败同罪。"被污染的 manifest 一次都不许写"——不是逐条跳过。</li>
+<li><strong>条目过滤</strong>（L1439-1455）：<code>--employees</code> 滤 role-agent；claude-session 面再滤——无 <code>sessionBody</code> 键的条目<strong>零行为</strong>（不产 item 不计数，L1440-1446）；随后 M-001 公共段 run 级单次抽取（L1447-1453，失败 stderr 警告不阻塞）。</li>
+<li><strong>逐条目</strong>：M0d 预检 <code>_source_files_preflight</code>（L1323-1348，sourceFiles 六键齐备+<code>TriCompany/source-agents/</code> 前缀+存在性）→源解析→宿主目标派生→<strong>写根解析</strong>（L1503-1514，见§七）→<code>_publish_single_agent</code>。</li>
+<li><strong>结果聚合</strong>（L1540-1557）：report target 统一改写为宿主派生后的最终写目标（消费方读真实写面）。</li>
+</ol>
+<p><code>_publish_single_agent</code>（L1095-1240 附近）：渲染面算 render(源+模板) 的 hash 与目标比对（同=<code>derived_identical</code>，异=<code>derived_drift</code>），复制面直接比文件 hash（同=<code>skipped_identical</code>）——同一份 live 文件在两种面下走不同 action 词表。写入走 <code>write_bytes</code>（渲染面）或 <code>copy2</code>（复制面），前后 hash 进 item。</p>
+<h3 id="53-run_check-_execute_syncl3289-起">5.3 run_check / _execute_sync（L3289 起）</h3>
+<p>四路 diff（doc 哈希/源码 git diff+哈希回退/manifest JSON 语义 diff/CodeGraph 结构），策略表在 main 的 <code>--scope</code> 报告里可见（L3874-3881）。<code>--sync</code> 执行后<strong>复跑一次 check</strong> 取 after 态（L3841-3848），before/after 双快照进 change_summary——"先写后报"的字段化。</p>
+<h2 id="六claude-session-渲染线2026-09-新增旧教程未载">六、claude-session 渲染线（2026-09 新增，旧教程未载）</h2>
+<ul>
+<li><strong>宿主注册</strong>：<code>HOST_RENDER_REGISTRY["claude-session"]</code>（L214-225）——<code>target_root=".claude/hub/"</code>、后缀 <code>.session.md</code>、无 frontmatter（L219）、无工具映射、保护前缀=<code>.claude/hub/</code>、尾附 <code>CLAUDE_SESSION_DERIVED_MARKER</code>（L160-162）。</li>
+<li><strong>片段加载</strong>：<code>_resolve_session_body_path</code>（L671）/<code>_load_session_body_payload</code>（L690-713）——未声明/文件缺/读失败三类显式错误码，<strong>不静默</strong>（测试 L3484/L3504 钉死）。</li>
+<li><strong>组合公式</strong> <code>_compose_session_payload</code>（L770-788）：</li>
+</ul>
+<p><code>text
+  渲染正文 = 合成件 body 全量直入 − stripSections 剥离（零剥离起步，L720-736）
+           + M-001 全席公共段（可选，正交插入）
+           + "## 会话面补充（session-body）" 分隔段 + 席专属片段尾追（L717）</code></p>
+<ul>
+<li><strong>M-001 公共段通道</strong>（L242-253 常量 + <code>_extract_m001_public_section</code> L739-767）：<strong>运行时读取</strong>纪律册正身（<code>M001_SOURCE_REL</code> L247），按段头正则（L249）抽段，节头统一换"真源投影"头（L251），尾注常量缀段尾（L253）。<strong>正身段缺位=跳过注入+stderr 警告，不阻塞渲染</strong>（L754-756）——这是"幻影真源案"后立法的两步解耦（见<a href="04-deep-research.md">深度研究版</a>案 2）。你若是在岗员工席，本会话 system prompt 里的"状态条机械合同"段就是这条通道的产物。</li>
+<li><strong>调用点</strong>：<code>_publish_single_agent</code> L1133-1156——片段错误→显式 error item 不落盘；组合后交 <code>_render_agent_payload</code> 走无 frontmatter 路径。</li>
+</ul>
+<h2 id="七保护链三层含写根修复现行版">七、保护链三层（含写根修复现行版）</h2>
+<ol>
+<li><strong>静态翻转门</strong> <code>_is_agent_publish_target_protected</code>（L831-885）：逃逸形态（绝对/根相对/<code>..</code>）恒保护→五件套后缀恒保护→binding-profiles 恒保护→<strong>只有宿主 <code>protected_prefix</code> 是授权落区，其余一切路径全保护</strong>（L877-885 翻转逻辑注释：防 <code>.github/agents-backup</code> 这类兄弟变体目录）。</li>
+<li><strong>写根解析</strong> <code>_resolve_agent_target_path</code>（L791-828）：<strong>b 案 manifest 前缀感知</strong>——target 带 <code>TriMetaverse/</code> 前缀→live 根=调用方传入的 <code>live_root</code>（<code>source_root.parent / "TriMetaverse"</code>，L1510-1514）；无前缀→support_root。resolve 后 <code>relative_to</code> 复核防越界。此函数是写根 bug（3200b89）的修复落点，docstring 带裁示锚（L796-800）。</li>
+<li><strong>project-docs 侧同族门</strong> <code>_resolve_project_doc_path</code>（L1641-1661）+ <code>protected_target</code> 检查（L1855-1861）。</li>
+</ol>
+<p>为什么这三层都要存在：第 1 层拦"清单写了禁区"，第 2 层拦"合法清单被解析到仓外"，第 3 层是另一 scope 的同构防线——纵深防御，单层失守不破功。</p>
+<h2 id="八生命周期close-cli-与-score-cli">八、生命周期：Close CLI 与 Score CLI</h2>
+<ul>
+<li><strong>run_close</strong>（L2412-2500）：四输入校验（<code>_validate_close_inputs</code> L2326，evidence 须可解析为存在文件或 http(s)/file URL，L2310）→失败返回 CLOSE_REJECTED envelope；<strong>同一 run 二次 close 被 <code>run_already_closed</code> 拒</strong>（L2453-2464）——状态转换单次性；成功写 <code>&lt;data_dir&gt;/&lt;run_id&gt;.close-ade.json</code> 五字段审计记录（L2468-2478）。</li>
+<li><strong>score</strong>（<code>_iter_report_envelopes</code> L2507 归一 bare/container 两形态→<code>_find_item_evidence</code> L2524 在 envelope 里找试卷 evidence_ref→<code>score_assessment</code> L2614 合并覆盖分与语义分→双门槛判定）。Score CLI 输出<strong>评分合同</strong>（item/score/max/evidence_ref/omission+total+required_all_passed+verdict），不是 envelope——协议 §2.2 的明文例外。</li>
+</ul>
+<h2 id="九event-watch-触发面">九、event-watch 触发面</h2>
+<p>参数见§三触发面组；main 分发 L3652-3660。核心语义：指纹=文件 SHA-256 ∪ Git HEAD/refs（裸仓看 refs——push 不改 HEAD 符号引用，注释在 <code>EventWatchGitState</code> 附近）；首扫建基线不触发（防 daemon 启动即误报）；同指纹=单条 <code>deduped</code> 且<strong>不写事件日志</strong>（防噪音）；顶层 status 只表达触发面健康度，业务结果下沉 <code>scope_specific</code>（否则巡检把"等候选"常态天天报成故障）。<code>--auto-sync</code> 是唯一显式写入口，且 project-docs 永不自动写（测试 <code>test_project_docs_never_executes_with_auto_sync</code> 钉死）。</p>
+<h2 id="十退出码契约ci-可感知的拒绝路径">十、退出码契约（CI 可感知的拒绝路径）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L3658</td>
+<td>event-watch：批次 fail→1</td>
+</tr>
+<tr>
+<td>L3675</td>
+<td>close：非 CLOSED→1（含 CLOSE_REJECTED）</td>
+</tr>
+<tr>
+<td>L3713</td>
+<td>score：verdict≠PASS→1</td>
+</tr>
+<tr>
+<td>L3797-3798</td>
+<td>project-docs：status=fail→1</td>
+</tr>
+<tr>
+<td>L3815-3816</td>
+<td>publish-agents：errors&gt;0→1（含整轮否决）</td>
+</tr>
+<tr>
+<td>L3891-3892</td>
+<td>sync execute 有 error→1</td>
+</tr>
+<tr>
+<td>L3924</td>
+<td>业务 scope 聚合返回</td>
+</tr>
+</tbody>
+</table></div>
+<p>组合运行（如 <code>--check --publish-agents</code>）输出容器 <code>{...,reports:[envelope...]}</code>（<code>_serialize_combined_container</code> L2243）：聚合规则=任一域 errors&gt;0→fail＞任一 partial→partial＞pass；summary 四字段直和（各自守恒⇒直和守恒）；容器 <code>run_id</code> 仅显式传入时出现。</p>
+<h2 id="十一接手任务清单第一周">十一、接手任务清单（第一周）</h2>
+<ol>
+<li>跑校验套件（TriCompany 根）：<code>python -m unittest runtime.cognition.source_publish_check_validation</code>——当前基线 <strong>180 项全绿（2026-09-05 实测 46.8s）</strong>。改动本 CLI 后必须复跑；改了哪个 scope 就重点看哪一族（§十二）。</li>
+<li>手验守恒：取任意一份 envelope，核对 <code>total == len(items)</code> 且 <code>total == changed + skipped + errors</code>。</li>
+<li>跑 <code>--project-docs</code>（dry-run）与 <code>--publish-agents --host claude-session</code>（dry-run），对照§五/§六读输出。<strong>不要 execute</strong>——真实写入走发布窗（联审）。</li>
+<li>读码顺序（按锚不通读）：L256-336（合同）→ L1735-2034（project-docs）→ L1351-1559（publish-agents）→ L791-885（保护链）→ L739-788（M-001+组合公式）→ L2412-2500（close）→ L3033-3286（argparse）。</li>
+<li>找到写根负路径测试三件（<code>test_target_path_live_root_prefix_resolves_to_live_root</code> L675 / <code>..._no_prefix_stays_support_root</code> L705 / <code>..._deep_nested_layout_live_root_correct</code> L720），读懂它们防的是什么——这是 3200b89 的回归护栏，动路径逻辑前先看。</li>
+</ol>
+<h2 id="十二校验套件地图18-类-180-项">十二、校验套件地图（18 类 180 项）</h2>
+<p>文件 <code>source_publish_check_validation.py</code>（4198 行）。类→域→行号（2026-09-05 实勘）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类</th>
+<th>域</th>
+<th>起 L</th>
+<th>亮点测试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ComparisonLogicTests</td>
+<td>sync 域单元</td>
+<td>256</td>
+<td>全同零漂移/binding 排除/五件套排除/gap</td>
+</tr>
+<tr>
+<td>CLIIntegrationTests</td>
+<td>CLI 集成</td>
+<td>420</td>
+<td>envelope 十键断言=合同钉子</td>
+</tr>
+<tr>
+<td>AgentPublishLogicTests</td>
+<td>发布逻辑</td>
+<td>521</td>
+<td><strong>写根负路径三件 L630-753</strong>；整轮否决</td>
+</tr>
+<tr>
+<td>AgentPublishBaseCLITests</td>
+<td>发布 CLI</td>
+<td>1079</td>
+<td>execute 参数错配拒</td>
+</tr>
+<tr>
+<td>ProjectDocumentSyncTests</td>
+<td>PD 单元</td>
+<td>1175</td>
+<td>copy dry-run→execute / 元信息门 / 逃逸拒</td>
+</tr>
+<tr>
+<td>ProjectDocumentSyncCLITests</td>
+<td>PD CLI</td>
+<td>1417</td>
+<td>execute 需显式模式</td>
+</tr>
+<tr>
+<td>EnvelopeContractTests</td>
+<td>合同</td>
+<td>1510</td>
+<td>词表契约化/守恒/盘符相对拒</td>
+</tr>
+<tr>
+<td>RunIdExplicitTests</td>
+<td>运行标识</td>
+<td>1744</td>
+<td>显式覆盖/非法拒/容器传播</td>
+</tr>
+<tr>
+<td>CombinedContainerAggregationTests</td>
+<td>容器聚合</td>
+<td>1880</td>
+<td>errors 优先聚合/直和守恒</td>
+</tr>
+<tr>
+<td>AdeEnvelopeHelperTests</td>
+<td>解析助手</td>
+<td>1976</td>
+<td>畸形容器防御</td>
+</tr>
+<tr>
+<td>CloseCliTests</td>
+<td>close</td>
+<td>2051</td>
+<td>双 close 拒/CLOSE_REJECTED 全型</td>
+</tr>
+<tr>
+<td>ScoreCliTests</td>
+<td>score</td>
+<td>2218</td>
+<td>omission 零分规则/质量分越界拒</td>
+</tr>
+<tr>
+<td>AgentPublishRenderTests</td>
+<td>渲染</td>
+<td>2558</td>
+<td>CRLF→LF 归一仅渲染面/工具剔除审计/翻转逻辑变体目录</td>
+</tr>
+<tr>
+<td>AgentPublishHostCLITests</td>
+<td>宿主 CLI</td>
+<td>3113</td>
+<td>污染变体目标零写入</td>
+</tr>
+<tr>
+<td>ClaudeSessionRenderTests</td>
+<td><strong>会话面</strong></td>
+<td>3269</td>
+<td>无 frontmatter/片段缺失显式 error/未声明零行为/落区翻转</td>
+</tr>
+<tr>
+<td>AgentPublishSessionHostCLITests</td>
+<td>会话面 CLI</td>
+<td>3659</td>
+<td>execute 写入无 frontmatter</td>
+</tr>
+<tr>
+<td>EventWatchTests</td>
+<td>触发面</td>
+<td>3795</td>
+<td>首扫基线/mtime 触碰不误报/PD 永不自动写/裸仓 refs</td>
+</tr>
+<tr>
+<td>EventWatchCLITests</td>
+<td>触发面 CLI</td>
+<td>4142</td>
+<td>互斥/auto-sync 显式</td>
+</tr>
+</tbody>
+</table></div>
+<p>历史注：CLI 文件头"13/13 green（2026-07-24）"是 B4 时点基线（ComparisonLogic+CLIIntegration 两类 13 项）；套件此后随 scope 扩容至 180 项，13 项仍是合同底线回归面。</p>
+<h2 id="十三使用依据">十三、使用依据</h2>
+<ul>
+<li>全部行号：<code>TriCompany/runtime/cognition/source_publish_check.py</code>（4688 行）与 <code>source_publish_check_validation.py</code>（4198 行），2026-09-05 实读</li>
+<li>套件读数：<code>python -m unittest runtime.cognition.source_publish_check_validation</code> → <code>Ran 180 tests in 46.783s / OK</code>（2026-09-05T03:5xZ 实跑）</li>
+<li>dry-run 样本：2026-09-05T03:56Z <code>--project-docs</code> 实跑 envelope（见<a href="01-beginner-guide.md">小白版</a>§六）</li>
+<li>协议条文：<code>fade-protocol-spec.md</code> §2.2/§2.4/§2.5/§2.6/§8.6；登记册 FADE-002 条</li>
+<li>写根修复裁示与事故弧线：TriCompany commit 3200b89（docstring/调用点注释原文 L796-800/L1503-1509）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="03-code-map.md">03-code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

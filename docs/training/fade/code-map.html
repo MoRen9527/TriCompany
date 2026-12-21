@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE 代码深潜：从 CLI 到门禁的实现地图 · RDT 教程</title>
+<meta name="claude:search" content="FADE 代码深潜：从 CLI 到门禁的实现地图——RDT 技术培训教程（讲解面·非真源）。源 md：fade/code-map.md。版本：1.2.0 日期：2026 08 20（原立）/ 2026 08 28（对齐规范重构）/ 2026 11 15（v2.0.6 对表批·七席联审栏 B item1） 状态：当前教程（协议现役 v2.0.6 对表批；实现基线注同 08 28 批；FADE 001 行已现役化=十阶段链·见 §1 表">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade</div>
+  <h1>FADE 代码深潜：从 CLI 到门禁的实现地图</h1>
+  <div class="meta"><span>版本 1.2.0</span><span>日期 2026-08-20（原立）/ 2026-08-28（对齐规范重构）/ 2026-11-15（…</span><span>状态 当前教程（协议现役 v2.0.6 对表批；实现基线注同 08-28 批；FADE-001 行已…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#1-代码地图fade-的实现分布">1. 代码地图：FADE 的实现分布</a></li><li><a href="#2-fade-002-cli-面source_publish_checkpy">2. FADE-002 CLI 面：source_publish_check.py</a><ul><li><a href="#21-参数矩阵build_parsermain-内互斥校验">2.1 参数矩阵（build_parser，main 内互斥校验）</a></li><li><a href="#22-报告合同envelope-v10spec-22v200-起为发布域参考实现">2.2 报告合同（envelope v1.0，spec §2.2——v2.0.0 起为发布域参考实现）</a></li></ul></li><li><a href="#3-渲染管线publish-agents-面员工域核心">3. 渲染管线（publish-agents 面，员工域核心）</a><ul><li><a href="#31-数据结构host_render_registry">3.1 数据结构：HOST_RENDER_REGISTRY</a></li><li><a href="#32-渲染调用链">3.2 渲染调用链</a></li><li><a href="#33-渲染报告的目标是最终写入面">3.3 渲染报告的目标是最终写入面</a></li></ul></li><li><a href="#4-close-cli终态门spec-25">4. Close CLI：终态门（spec §2.5）</a></li><li><a href="#5-score-cli试卷评分spec-26-模板-三">5. Score CLI：试卷评分（spec §2.6 / 模板 §三）</a></li><li><a href="#6-event-watch事件自动触发fade-002-补齐项落位">6. event-watch：事件自动触发（FADE-002 补齐项落位）</a></li><li><a href="#7-上岗-gatingtrirlc-srccompanystaffingts">7. 上岗 gating：TriRLC src/company/staffing.ts</a><ul><li><a href="#71-fade-004-链上岗全生命周期">7.1 FADE-004 链（上岗全生命周期）</a></li><li><a href="#72-上岗-gatingfade-assess-005名册从状态记录升级为功能门禁">7.2 上岗 gating（FADE-ASSESS-005）：名册从状态记录升级为功能门禁</a></li></ul></li><li><a href="#8-知识注入链路trirlc-srcknowledge-injector">8. 知识注入链路：TriRLC src/knowledge-injector/</a><ul><li><a href="#81-存储knowledgedbschema-v3">8.1 存储：knowledge.db（schema v3）</a></li><li><a href="#82-同步syncknowledgefromsourcesyncts">8.2 同步：syncKnowledgeFromSource()（sync.ts）</a></li><li><a href="#83-注入injectknowledgecontextinjectts">8.3 注入：injectKnowledgeContext()（inject.ts）</a></li><li><a href="#84-指标metricsts">8.4 指标：metrics.ts</a></li></ul></li><li><a href="#9-调用链速查表新人查路用">9. 调用链速查表（新人查路用）</a></li><li><a href="#10-测试与验证方式">10. 测试与验证方式</a></li><li><a href="#11-成熟度标注与观察项写教程时的诚实记录">11. 成熟度标注与观察项（写教程时的诚实记录）</a></li><li><a href="#12-真源回链与学习顺序">12. 真源回链与学习顺序</a></li></ul></nav>
+<article>
+<p>版本：1.2.0
+日期：2026-08-20（原立）/ 2026-08-28（对齐规范重构）/ 2026-11-15（v2.0.6 对表批·七席联审栏 B item1）
+状态：当前教程（协议现役 v2.0.6 对表批；实现基线注同 08-28 批；FADE-001 行已现役化=十阶段链·见 §1 表与 <a href="../fade-001/README.md">fade-001/</a>）
+维护人：RAndDTrainer（小吴）
+适用对象：需要接手、扩展或评审 FADE 相关代码的研发新人——先有全局，再进代码</p>
+<blockquote>
+<p><strong>版本对齐标注（2026-08-28）</strong>：工程规范已完成 ade-pattern-spec.md → <strong>fade-protocol-spec.md v2.0.0</strong> 架构重构（ADE 概念退役，FADE 升为协议本体，FADE-XXX 为协议实例的具体实现；envelope 降格为发布域参考实现；旧规范文件保留为重定向桩）。本文已同步迁移：术语与合同表述（§2.2）、实例清单（§1 补 FADE-006）、真源链接均已对齐 v2.0.x。<strong>本教程随 fade-protocol-spec.md 与代码更新而联动更新</strong>，后续不再保留滞后差异注记。</p>
+<p><strong>协议对表批（2026-11-15·七席联审栏 B item1 兑现）</strong>：协议现役已 <strong>v2.0.6</strong>（fade-protocol-spec.md 版本史实勘），本篇内容基线停 v2.0.0~v2.0.3 期（2026-08-28）。基线后协议演进七档：v2.0.3 试卷 Plan 时点冻结立法/v1.3.0 节点收口十段/v1.4.0 段合同与实现绑定（runId 四不变量）/v1.4.1 node-report-check 强制校验/v2.0.4 业务定性登记性/v2.0.5 设计思路增补/v2.0.6 Plan 段协同作业规则。本批对表动作：§1 代码地图 FADE-001 行现役化（TriMMC cron 五步链→TriCompany runtime/cognition 十段 CLI 族·专篇地图见 fade-001/03-code-map.md）；其余实现事实以代码为准。<strong>联动承诺自本批恢复兑现。</strong></p>
+</blockquote>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade/code-map.md</li>
+<li>syncMode: follow-spec（本教程讲 FADE 代码实现；工程规范真源 = <code>../engineering/fade-protocol-spec.md</code>（v2.0.0 起，替代 ade-pattern-spec.md），实例登记真源 = <code>../engineering/fade-registry.md</code>，实现事实以代码为准；教程随规范与代码联动更新——规范每升版，本文同步核对修订）</li>
+<li>syncWith: docs/engineering/fade-protocol-spec.md, docs/engineering/fade-registry.md, ../../runtime/cognition/source_publish_check.py</li>
+<li>lastSyncedAt: 2026-11-05（勘误头注记批·正文未动）</li>
+<li>勘误 as-of 2026-11-05（环 3 轮 3 勘定）：本教程对齐基线=规范 v2.0.0-3（2026-08-28 时点）——规范现势已升 v2.0.6（2026-11-02；其中 v2.0.6 §2.8 Plan 段协同作业规则系实质增补）——follow-spec 声明的联动修订候 RDT 培训域排程（实质内容更新非勘误行面）；本批仅刷同步头+声明滞后，正文零改写。</li>
+</ul>
+<h2 id="1-代码地图fade-的实现分布">1. 代码地图：FADE 的实现分布</h2>
+<p>FADE 不是单一程序，是"一个协议、两类执行体、四个仓"：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>仓</th>
+<th>模块</th>
+<th>承担 FADE 的哪一段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TriCompany</td>
+<td><code>runtime/cognition/source_publish_check.py</code>（3916 行，2026-08-28 复核）</td>
+<td>FADE-002 全 CLI 面：DCE 三 scope + Close CLI + Score CLI + event-watch</td>
+</tr>
+<tr>
+<td>TriCompany</td>
+<td><code>runtime/cognition/employee_host_publish.py</code></td>
+<td>FADE-004 员工对象发布（委托 <code>--publish-agents</code>）</td>
+</tr>
+<tr>
+<td>TriCompany</td>
+<td><code>docs/engineering/fade-papers/</code></td>
+<td>实例试卷 + 评分 + 证据（001..004/006）</td>
+</tr>
+<tr>
+<td>TriRLC</td>
+<td><code>src/company/staffing.ts</code></td>
+<td>FADE-004 上岗链执行体（onboard/decide/roster）+ 上岗 gating</td>
+</tr>
+<tr>
+<td>TriRLC</td>
+<td><code>src/knowledge-injector/</code>（4 文件）</td>
+<td>知识注入链路（knowledge.db 同步/注入/指标）</td>
+</tr>
+<tr>
+<td>TriRLC</td>
+<td><code>src/company/session-initializer.ts</code>、<code>src/server/app.ts</code>、<code>src/heartbeat/agent-runner.ts</code></td>
+<td>知识注入三挂接点</td>
+</tr>
+<tr>
+<td>TriMetaverse</td>
+<td><code>scripts/journal/journal-cli.mjs</code></td>
+<td>FADE-003 周记链（begin/qualify/append/close）</td>
+</tr>
+<tr>
+<td>TriMetaverse</td>
+<td>执行面编排链（规范 <code>docs/execution/fade-006-execution-autopick-spec.md</code> + 管线 <code>fade-pipeline-design.md</code>）</td>
+<td>FADE-006 执行面自动拾取：sg-bare post-receive hook 派 tick + trimc cron 兜底 + CC 编排会话派工 + 树文件/tick 台账（Close CLI 载体 = tick 台账回收器 rc 终值 + 树 status=done commit，spec §2.5 映射表声明形态；本教程不展开，见上述两文档）</td>
+</tr>
+<tr>
+<td>TriCompany</td>
+<td><code>runtime/cognition/</code> 十段 CLI 族（preflight/qualify/plan_scope/dce_steps/verify/score_cli+engine+rubric/close_skill+cli/notify_done）</td>
+<td>FADE-001 <strong>现役十阶段迁移链</strong>（2026-11-13 22:12 payload 换锚在役·本教程不逐段展开——专篇地图见 <code>docs/training/fade-001/03-code-map.md</code>；TriMMC 旧 runbook 为五步链历史口径）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>注意（spec §2.8 段-实现映射表）</strong>：FADE 协议只约束每段职责不变量；各实例的确定性载体由实例在登记册声明，<strong>并不都长成"一个 CLI 命令"</strong>——FADE-006 的 Close CLI 形态就是"commit + tick 台账 rc 终值"（spec §2.5 明文）。查某实例的载体先看登记册，再看代码。</p>
+</blockquote>
+<p><strong>先记住全局分工</strong>：Agent（智能）通过 Skill 做 Plan/Close/Score 语义判断；CLI（确定性）做 DCE/Verify/Score/Close 执行与收口。代码里"Agent 直接写文件"的模式是被禁止的反模式——所有写入都走 CLI。</p>
+<h2 id="2-fade-002-cli-面source_publish_checkpy">2. FADE-002 CLI 面：source_publish_check.py</h2>
+<blockquote>
+<p><strong>范围消歧</strong>：本节标题讲的是 <strong>FADE-002（发布域）的 CLI 面</strong>——这个实例恰好把 DCE 三 scope + Close CLI + Score CLI + event-watch 全部承载在 <code>source_publish_check.py</code> 一个文件里。它<strong>不是</strong> FADE 整体的 CLI 全貌：其他实例各有自己的确定性载体（FADE-003 的 <code>journal-cli.mjs</code>、FADE-004 的 staffing 端点、FADE-006 的 tick 台账回收器等，见 §1 表与登记册段-实现映射表）。</p>
+</blockquote>
+<h3 id="21-参数矩阵build_parsermain-内互斥校验">2.1 参数矩阵（build_parser，main 内互斥校验）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面</th>
+<th>参数</th>
+<th>语义</th>
+<th>安全门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sync（目录扫描）</td>
+<td><code>--check</code> / <code>--sync</code></td>
+<td>四路 diff（hash/git/codegraph/JSON semantic）→ 机械复制</td>
+<td>默认 dry-run；<code>--sync</code> 显式写</td>
+</tr>
+<tr>
+<td>project-docs（manifest 域）</td>
+<td><code>--project-docs</code> / <code>--project-docs-execute</code></td>
+<td>真源文档同步，published-copy 机械 / published-summary 需候选</td>
+<td>默认 dry-run；execute 才写</td>
+</tr>
+<tr>
+<td>publish-agents（声明面）</td>
+<td><code>--publish-agents</code> / <code>--agent-execute</code> / <code>--host={copilot\|claude}</code> / <code>--employees</code></td>
+<td>AI 员工档案发布（多宿主渲染）</td>
+<td>默认 dry-run；<code>--agent-execute</code> 才写</td>
+</tr>
+<tr>
+<td>lifecycle（Close）</td>
+<td><code>--close --verdict --evidence-ref --source-revision</code></td>
+<td>终态门：校验裁决 + 写终态审计</td>
+<td>永远 execute（收口本来就是写）</td>
+</tr>
+<tr>
+<td>lifecycle（Score）</td>
+<td><code>--score --score-paper --score-report --score-quality-scores --score-threshold</code></td>
+<td>评分：覆盖检查 + 质量合并 + 双门槛</td>
+<td>只读</td>
+</tr>
+<tr>
+<td>event-watch</td>
+<td><code>--event-watch</code> / <code>--watch --interval --auto-sync --sync-threshold --audit-dir --state-file</code></td>
+<td>文件/Git 事件自动触发</td>
+<td>默认 dry-run；<code>--auto-sync</code> 才写；project-docs 永不自动写</td>
+</tr>
+<tr>
+<td>通用</td>
+<td><code>--run-id</code>（显式覆盖时间戳 id）</td>
+<td>所有 envelope 的 run_id</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>互斥规则（main() 第 3270-3305 行，2026-08-28 复核）</strong>：<code>--close</code> / <code>--score</code> / <code>--event-watch</code> / <code>--watch</code> 是独占 lifecycle/触发模式，与业务 scope 互斥；<code>--run-id</code> 与 <code>--watch</code> 互斥（watch 每批自动派生 id）；<code>--agent-execute</code> 必须配 <code>--publish-agents</code>。违规直接 rc=1。</p>
+<p><strong>退出码契约</strong>：任何 scope <code>errors&gt;0</code> → rc=1（CI 可感知拒绝路径）；Score CLI 以 <code>verdict != PASS</code> 为 rc=1；Close CLI 以 <code>CLOSE_REJECTED</code> 为 rc=1。</p>
+<h3 id="22-报告合同envelope-v10spec-22v200-起为发布域参考实现">2.2 报告合同（envelope v1.0，spec §2.2——v2.0.0 起为发布域参考实现）</h3>
+<p>三个业务 scope + close lifecycle scope + event-watch 触发面全部序列化为同一壳：</p>
+<pre><code class="language-json">{
+  &quot;protocol&quot;: &quot;ade-report&quot;, &quot;version&quot;: &quot;1.0&quot;,
+  &quot;scope&quot;: &quot;sync|project-docs|publish-agents|close|event-watch&quot;,
+  &quot;run_id&quot;: &quot;...&quot;, &quot;mode&quot;: &quot;dry-run|execute&quot;, &quot;check_time&quot;: &quot;ISO8601&quot;,
+  &quot;status&quot;: &quot;pass|fail|partial&quot;,
+  &quot;summary&quot;: { &quot;total&quot;: N, &quot;changed&quot;: N, &quot;skipped&quot;: N, &quot;errors&quot;: N },
+  &quot;items&quot;: [ { &quot;action&quot;, &quot;source&quot;, &quot;target&quot;, &quot;before_hash&quot;, &quot;after_hash&quot;, &quot;scope_key&quot;, &quot;error&quot; } ],
+  &quot;scope_specific&quot;: {}
+}
+</code></pre>
+<p>实现要点：</p>
+<ul>
+<li><strong>合同分层（v2.0.0 envelope 降格）</strong>：envelope v1.0 从普适强制降格为<strong>发布域参考实现</strong>（FADE-002 声明载体）；协议普适条款抽出为四条不变量——①结构化、②可守恒校验、③errors&gt;0 时非零退出码、④action 词表契约化（spec §2.2）。其他域经段-实现映射表声明各自报告合同，<strong>不必复用 envelope</strong>（如 FADE-006 的 tick 台账）。</li>
+<li><strong>守恒不变量</strong>：<code>summary.total == len(items)</code> 且 <code>total == changed + skipped + errors</code>。publish-agents 序列化时把 <code>derived_*</code>（渲染面非写入动作）计入 skipped 保持守恒（<code>_serialize_agent_publish_report</code> 第 1233-1243 行）。</li>
+<li><strong>action 词表契约化</strong>：<code>ADE_ACTIONS</code>（15 个）+ <code>ADE_ACTIONS_PER_SCOPE</code>（每 scope 白名单子集），validation 强制（<code>source_publish_check.py:218/:236</code>，校验点 <code>source_publish_check_validation.py:1443</code>）。<code>close</code> 是 lifecycle scope，复用 envelope 但不在业务词表内；常量名 <code>ADE_*</code> 为代码级冻结合同（历史命名，语义即 FADE 词表）。</li>
+<li><strong>组合运行</strong>：<code>--check --publish-agents</code> 输出 reports 容器（<code>_serialize_combined_container</code>），顶层聚合：任一域 errors&gt;0 → fail &gt; 任一 partial → partial &gt; pass；summary 直和守恒。</li>
+<li><strong>UTF-8 出口</strong>：<code>_reconfigure_stdout_utf8()</code> 在 main 开头与每个 JSON 出口强制 stdout UTF-8（Windows GBK 控制台会毁掉 <code>ensure_ascii=False</code> 的 JSON，这是机器合同必须防的）。</li>
+</ul>
+<h2 id="3-渲染管线publish-agents-面员工域核心">3. 渲染管线（publish-agents 面，员工域核心）</h2>
+<h3 id="31-数据结构host_render_registry">3.1 数据结构：HOST_RENDER_REGISTRY</h3>
+<p><code>HostRenderSpec</code> 注册每个宿主的渲染模板（第 122-187 行），当前两个：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>copilot</th>
+<th>claude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>target_root</td>
+<td><code>.github/agents/</code></td>
+<td><code>.claude/agents/</code></td>
+</tr>
+<tr>
+<td>target_suffix</td>
+<td><code>.agent.md</code></td>
+<td><code>.md</code></td>
+</tr>
+<tr>
+<td>frontmatter_fields</td>
+<td>name/description/tools/user-invocable</td>
+<td>同左（顺序化输出）</td>
+</tr>
+<tr>
+<td>tool_name_map</td>
+<td>{}（原样）</td>
+<td><code>read→Read</code>、<code>search→Glob</code>…（小写→PascalCase）</td>
+</tr>
+<tr>
+<td>protected_prefix</td>
+<td><code>.github/agents/</code></td>
+<td><code>.claude/agents/</code></td>
+</tr>
+<tr>
+<td>default_extra_section</td>
+<td>—</td>
+<td>CLAUDE_DERIVED_MARKER（"本文件由统一发布管线渲染生成…禁人工编辑"）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>扩展点</strong>：未来支持新宿主 = 注册表加一个条目（模板 + 目标根 + 白名单），管线零改动。</p>
+<h3 id="32-渲染调用链">3.2 渲染调用链</h3>
+<pre><code class="language-text">run_agent_publish()                              # 面入口
+  -&gt; _load_publish_manifest()                    # 读 manifest（liveEntries）
+  -&gt; _derive_allowed_agent_targets()             # 白名单：仅 eligible status 条目
+  -&gt; _derive_host_target(target, host_id)        # manifest 目标 → 宿主面最终写入目标
+  -&gt; _is_agent_publish_target_protected()        # 白名单 ∩ 禁区 = ∅ 硬检查（整 run 拒绝）
+  -&gt; _filter_agent_publish_entries()             # status + --employees 过滤
+  -&gt; _publish_single_agent()                     # 单条：渲染 → SHA-256 → 与 target 比对
+       -&gt; _is_render_entry()                     # copy 面（无渲染元数据+copilot）字节透传
+       -&gt; _render_agent_payload()                # 源 + 模板 → 渲染产物
+            -&gt; _split_frontmatter()              # 拆 frontmatter/body（尾换行约定保字节稳定）
+            -&gt; _render_frontmatter_for_host()    # 工具名映射/剔除/白名单
+</code></pre>
+<p><strong>关键设计点</strong>：</p>
+<ol>
+<li><strong>复制 vs 渲染</strong>：copy 面（旧 manifest 条目 + host=copilot）字节透传，零回归；渲染面（任何非 copilot host 或带 renderTemplate/extraSections 元数据）走"源 + 模板 → 产物"。渲染面统一 LF 归一（CRLF→LF，渲染产物字节稳定）。</li>
+<li><strong>映射/剔除双态（定案 2）</strong>：claude 面未映射的源工具名<strong>剔除</strong>（dropped_tools 进报告 scope_specific.tool_drops，审计可见非静默）；映射值必须 ∈ <code>CLAUDE_HOST_TOOL_ALLOWLIST</code>（11 个工具硬白名单），映射到白名单外 = error 不落盘。</li>
+<li><strong>派生一致校验</strong>：渲染面比较的是"渲染产物 hash"与"live 文件 hash"——<code>derived_identical</code>（一致）/ <code>derived_drift</code>（漂移，dry-run 意图）。这就是"live entry 是派生壳，禁人工编辑"的机器实现：人工改 live 会立即漂移，重跑 publish 会覆盖 + 审计留痕。</li>
+<li><strong>白名单反向禁区校验（阶段 0 修复 2）</strong>：<code>_is_agent_publish_target_protected</code> 翻转逻辑——只有宿主注册的 protected_prefix 是合法落点，其余一律 <code>protected_target_rejected</code>（含 binding-profiles、五件套后缀、路径逃逸形态、兄弟变体目录 <code>.github/agents-backup</code> 等）。manifest 被污染时整 run 拒绝，绝不部分执行。</li>
+</ol>
+<h3 id="33-渲染报告的目标是最终写入面">3.3 渲染报告的目标是最终写入面</h3>
+<p><code>run_agent_publish</code> 第 1198-1199 行：报告的 target 是宿主派生后的最终写入目标（<code>result.target == entry.target</code> 时替换为 <code>final_target</code>），消费方读到的是真实写入面而非 copilot 面 manifest 值。</p>
+<h2 id="4-close-cli终态门spec-25">4. Close CLI：终态门（spec §2.5）</h2>
+<pre><code class="language-text">run_close()                                       # 面入口
+  -&gt; _validate_close_inputs()                     # verdict ∈ 四词表 / runId 格式 / evidence-ref 可解析 / source-revision 单 token
+  -&gt; _close_data_dir()                            # 默认 &lt;source-root&gt;/.ade/
+  -&gt; 写审计记录 &lt;run_id&gt;.close-ade.json           # 幂等：已存在 → run_already_closed 拒绝
+  -&gt; _serialize_close_envelope()                  # CLOSED（pass）/ CLOSE_REJECTED（fail，rc=1）
+</code></pre>
+<ul>
+<li>四终态词表：<code>ADE_CLOSE_VERDICTS = (APPROVED, FROZEN, ESCALATED, RETRY)</code>（与 spec §8.3 一致）。</li>
+<li>失败永不静默：任何校验失败都产出 <code>CLOSE_REJECTED</code> envelope（非零 rc + 机器可读 error 拼接）。</li>
+<li>状态转换校验：同一 runId 的审计记录已存在 → 拒绝二次 close（run_already_closed）。</li>
+<li>evidence-ref 可解析性：绝对/相对路径必须存在，http(s)/file URL 放行。</li>
+</ul>
+<h2 id="5-score-cli试卷评分spec-26-模板-三">5. Score CLI：试卷评分（spec §2.6 / 模板 §三）</h2>
+<pre><code class="language-text">run_score()                                       # 入口：输入错误映射 fail 合同 + rc=1
+  -&gt; score_assessment()                           # 核心
+       -&gt; _iter_report_envelopes()                # 单 envelope 或 reports 容器归一化
+       -&gt; _find_item_evidence(paper_item, envs)   # 覆盖检查（确定性）：probe 匹配 items/scope_specific
+       -&gt; _normalize_quality_scores()             # Score Skill 质量分归一：{items:[{id,score}]} 或平铺 map
+       -&gt; 双门槛判定                               # verdict = PASS ⇔ required_all_passed ∧ total &gt;= threshold
+</code></pre>
+<ul>
+<li><strong>覆盖检查语义</strong>（<code>_find_item_evidence</code>）：按 <code>evidence_ref</code>（声明的优先）→ <code>id</code> → <code>label</code> 三序 probe；匹配规则 = scope_key/source/target 相等、<code>/</code>+probe 后缀、或文件 stem 相等（<code>docs/dry-run-gate.md</code> 匹配 id <code>dry-run-gate</code>）；scope_specific 顶层键/值相等也算。找不到 → <code>omission=true</code>，该项 0 分，必选项计入全过判定。</li>
+<li><strong>质量分合并</strong>：无 Score Skill 评分时，已覆盖项按满分计（无依据不扣分），<code>quality_score=null</code> 留在明细里可见。</li>
+<li><strong>阈值解析链</strong>：CLI <code>--score-threshold</code> → 试卷 <code>threshold</code> → 默认 80（<code>ADE_SCORE_DEFAULT_THRESHOLD</code>）。</li>
+<li><strong>三态映射</strong>：PASS → status=pass；必选全过但总分不足 → partial（"覆盖 ok，质量不足"）；必选有遗漏 → fail。</li>
+<li>评分 JSON 是 Close Skill 裁决的客观证据，与 CLI 自检报告同级，不得伪造或覆盖。</li>
+</ul>
+<h2 id="6-event-watch事件自动触发fade-002-补齐项落位">6. event-watch：事件自动触发（FADE-002 补齐项落位）</h2>
+<pre><code class="language-text">main() --event-watch（单次）
+  -&gt; _event_scan_from_args()
+    -&gt; run_event_scan_once()                      # 一次扫描批次
+         -&gt; _event_scan_fingerprints()            # 监听目录全文件 SHA-256
+         -&gt; _event_git_state()                    # HEAD sha（worktree）/ refs 指纹（bare）/ none
+         -&gt; _event_load_state() / _event_save_state()  # state.json 持久基线
+         -&gt; 变更计算                              # 文件 hash 变化/删除 ∪ Git head/refs 变化（去重合并）
+         -&gt; _event_derive_scopes()                # 变更 → 检查面（manifest→publish-agents+project-docs；source-agents/→publish-agents；docs/→check）
+         -&gt; _event_run_scope_check()              # 默认 dry-run 检查；project-docs 永不 execute
+         -&gt; 审计落盘                              # events.jsonl + reports/&lt;run_id&gt;.json + state.json
+</code></pre>
+<p>关键语义：</p>
+<ul>
+<li><strong>首扫只建基线不触发</strong>（state 文件不存在 → kind=none）：避免 daemon 每次启动触发无意义检查。</li>
+<li><strong>幂等</strong>：指纹未变 → deduped 批次，不写事件日志。</li>
+<li><strong>建议 sync 判据</strong>：变更数 ≥ 阈值（默认 5）或含关键文件（manifest、<code>.agent.md</code> 源）。<code>--auto-sync</code> 显式传入才实际写入；project-docs 面硬编码永不自动写（published-summary 需 planner 候选 + 联审）。</li>
+<li><strong>scope 边界</strong>：event-watch 是第四个 envelope scope（触发面审计 scope），与 close 同构——复用合同但不在 <code>ADE_SCOPES</code> 三业务域内（代码注释明确；spec §2.2 未提及此面，属文档待补项，见第 11 节）。</li>
+<li>前台循环 <code>--watch</code> 每批 JSON 输出 stdout，供 daemon/cron 消费（spec §8.6 定时巡检链交接点）。</li>
+</ul>
+<h2 id="7-上岗-gatingtrirlc-srccompanystaffingts">7. 上岗 gating：TriRLC src/company/staffing.ts</h2>
+<h3 id="71-fade-004-链上岗全生命周期">7.1 FADE-004 链（上岗全生命周期）</h3>
+<pre><code class="language-text">GET  /internal/v1/staffing/roster      # 13 岗 JD 全集 + status（active/pending-cho/candidate）+ counts
+POST /internal/v1/staffing/onboard     # {roleId} → 202 pending-cho；链态门/已在岗/已待审 → 409/404
+POST /internal/v1/staffing/decide      # {requestId, decision, approver, note} → CHO 门 403 → 名册写入 + 审计 json
+</code></pre>
+<ul>
+<li><code>requestOnboarding()</code>：链态门（ready/confirm/sync 才可增员，开业前 409）→ JD 存在性（role-catalog 单一真源）→ 已在岗/已待审去重 409 → 生成 <code>requestId + runId</code> 双 ID，落 <code>dataDir/staffing/requests.json</code>。</li>
+<li><code>decideOnboarding()</code>：<code>CHO_ALLOWED = ['cho', 'chief-human-resources-officer', 'ceo', 'panel-cho']</code>——非 CHO 审批 403；批准 → <code>CompanyInitState.employees</code> 原子写入 + 审计 <code>CHO-staffing-&lt;requestId&gt;.json</code>（对齐 CHO-clone-staffing 形态）+ <code>init:staffing-*</code> 事件发布。</li>
+<li>终态：APPROVED（active）/ REJECTED（回 candidate 可再申请）/ BLOCKED（链态/重复/不存在）。</li>
+</ul>
+<h3 id="72-上岗-gatingfade-assess-005名册从状态记录升级为功能门禁">7.2 上岗 gating（FADE-ASSESS-005）：名册从状态记录升级为功能门禁</h3>
+<p><strong>单一校验真源</strong>（三处门禁共用）：</p>
+<pre><code class="language-text">getRoleRosterStatus(deps, roleId)     # active = employees 含该 role；pending-cho = 有待审请求；candidate = 目录存在未上岗；unknown
+isRoleActive(deps, roleId)            # == 'active'
+enforceRoleActive(deps, roleId)       # 非在岗 → { allowed: false, error: 'owner_not_active' }
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>门禁</th>
+<th>落点</th>
+<th>非在岗语义</th>
+<th>兼容性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>派工</td>
+<td>tasks/submit 可选 <code>ownerRoleId</code></td>
+<td>409 <code>owner_not_active</code>（session 创建前短路）</td>
+<td>不携带不校验</td>
+</tr>
+<tr>
+<td>分身</td>
+<td>AgentTool 合同岗 spawn 前置（<code>setRosterGate</code> 注入）</td>
+<td>工具错误 <code>role_not_active</code>（模型可见）</td>
+<td>built-in 4 岗豁免；未注入 gate 放行 + warn</td>
+</tr>
+<tr>
+<td>调度</td>
+<td>cron job 可选 <code>roleId</code> → <code>shouldRunJob</code></td>
+<td><code>skipped</code> + <code>owner_not_active</code>（不 incrementError）</td>
+<td>未绑定/未注入 → 放行</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>degraded 语义</strong>：skipped 计入非 ok 路径——连续 3 次 skipped 触发 <code>cron:degraded</code>（有意设计：连续非在岗应暴露）；恢复仅以真实 ok 为凭，skipped 不解除 degraded、不广播 <code>cron:recovered</code>。</li>
+<li><strong>错误语义自洽</strong>：<code>owner_not_active</code>（HTTP）/ <code>role_not_active</code>（工具）/ <code>skipped + 原因</code>（调度）三处命名一致，均不静默。</li>
+<li>验证基线：24 新用例 + npm test 452/451（1 fail = TUI 既有 ink 依赖，stash 确认零交集）+ tsc 零错误 + 小柯独立 HTTP 实测。</li>
+</ul>
+<h2 id="8-知识注入链路trirlc-srcknowledge-injector">8. 知识注入链路：TriRLC src/knowledge-injector/</h2>
+<h3 id="81-存储knowledgedbschema-v3">8.1 存储：knowledge.db（schema v3）</h3>
+<p><code>{projectRoot}/.tricompany-cognition/knowledge.db</code>（multi-project-router 每项目隔离，WAL + user_version 迁移）。三表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>面</th>
+<th>关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>knowledge_documents</td>
+<td>契约注入面</td>
+<td><code>UNIQUE(namespace, layer, agent_id, content_hash)</code>——content_hash 是 SHA-256 幂等键；layer ∈ memory/colleagues/social/wiki/inbox</td>
+</tr>
+<tr>
+<td>knowledge_consumption</td>
+<td>消费记录面</td>
+<td>namespace / content_hash / session_id / injection_mode（boot|reload）/ consumed_at</td>
+</tr>
+<tr>
+<td>knowledge_metrics</td>
+<td>验证指标分子面</td>
+<td>event ∈ escalation_blocked / routing_error</td>
+</tr>
+</tbody>
+</table></div>
+<p>层域语义：<code>layerDomain()</code>——memory/colleagues/social = contract（契约层五件套），wiki/inbox = content（内容层 curated）。命名空间：<code>employee/&lt;id&gt;</code> 注入；<code>org/shared</code> 预留；<code>org/audit</code> 不注入（kernel 写回面）。</p>
+<h3 id="82-同步syncknowledgefromsourcesyncts">8.2 同步：syncKnowledgeFromSource()（sync.ts）</h3>
+<pre><code class="language-text">契约层：source-agents/&lt;id&gt;/*.{memory,colleagues,social}.md
+内容层：TriCompany-host-assets/knowledge/employees/&lt;id&gt;/{wiki,inbox}/
+  wiki  = md 全文注入（frontmatter + 正文原样）
+  inbox = JSON 单据 → parseInboxRecord()（字段裁剪：7 元数据 + body 知识正文）
+        → shouldInjectInboxRecord()（仅 open 或近 7 天 closed；陈旧 closed 过滤）
+</code></pre>
+<ul>
+<li>安全门：源只读（仅 readFileSync/statSync）；dry-run 不建库不写库；<code>getKnowledgeDbPath</code> + enforceProjectIsolation 跨项目拒绝。</li>
+<li>幂等：content_hash 唯一键 upsert；hash 变更按 source_path 重写；<strong>空文件 → 删除既有行</strong>（防陈旧知识注入）。</li>
+<li><code>agentFilter</code>：watch 增量按目录名过滤（契约层与内容层同过滤）。</li>
+<li>内容根解析 <code>resolveContentRoot()</code>：四候选路径推导（覆盖 sourceRoot 为仓根或 source-agents 根的生产形态），内容层未部署 → null 不阻断契约层。</li>
+<li>报告 <code>KnowledgeSyncReport</code>：scanned/inserted/skipped/removed/filtered/wouldInsert/errors——dry-run 下 wouldInsert=scanned（不查库的保守口径）。</li>
+</ul>
+<h3 id="83-注入injectknowledgecontextinjectts">8.3 注入：injectKnowledgeContext()（inject.ts）</h3>
+<p>boot injection（非检索）：<code>listLatestDocuments(namespace, agentId)</code> → <code>buildKnowledgeContextBlock()</code> 组装 <code>&lt;knowledge-context namespace sources&gt;</code> 块 → 追加 systemPrompt 之后 → 每文档写一行 knowledge_consumption（消费记录是审计面）。</p>
+<ul>
+<li><strong>层序</strong>：Memory → Colleagues → Social → Wiki → Inbox（knowledge-db.ts <code>KNOWLEDGE_LAYERS</code> 定义顺序）。</li>
+<li><strong>来源语义标签</strong>：块头 <code>sources</code> 属性列实际注入层；节标题带域后缀 <code>(contract)</code> / <code>(content)</code>——消费侧凭此区分 curated 内容层与契约层。</li>
+<li><strong>降级语义</strong>：知识库不存在 / 无该员工知识 / 注入异常 → 原 prompt 原样返回（injected=false），不阻断会话。</li>
+<li><strong>注入不污染身份真源</strong>：contract-resolver.getSystemPrompt 保持 soul+agent_body 不变，注入只发生在消费挂接点。</li>
+</ul>
+<p><strong>三挂接点</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>挂接点</th>
+<th>位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 主路径</td>
+<td><code>src/company/session-initializer.ts</code> <code>initializeSession()</code></td>
+<td>SessionConfig 组装后追加注入块</td>
+</tr>
+<tr>
+<td>② system-prompt 端点</td>
+<td><code>src/server/app.ts</code>（GET /agents/{id}/system-prompt）</td>
+<td>直接调用注入</td>
+</tr>
+<tr>
+<td>③ heartbeat 会话</td>
+<td><code>src/heartbeat/agent-runner.ts</code> <code>injectHeartbeatKnowledge()</code></td>
+<td>会话创建前注入（session_id 可知）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="84-指标metricsts">8.4 指标：metrics.ts</h3>
+<ul>
+<li><code>recordKnowledgeMetric()</code>：轻量埋点（开库→写→关库；失败降级 warn 不阻断），event ∈ escalation_blocked / routing_error。</li>
+<li><code>isEscalationBlockReason()</code>：tool_blocked reason 是否越权类——权限引擎/合同边界拒绝计入；用户交互拒绝（"User denied permission"）排除；执行异常/重复失败不计。</li>
+<li><code>getKnowledgeMetricSnapshot()</code>：分子（counts）+ 分母（consumptionTotal / documentsTotal）+ 会话覆盖素材（withSession / distinctSessions / total）。端点 <code>GET /internal/v1/knowledge/metrics</code> 只读。</li>
+<li>验证基线：29/29 新用例 + 475/474（TUI 既有 fail）+ tsc 零错误；真实数据冒烟 11 agent × 3 层 = 33 文档同步。</li>
+</ul>
+<h2 id="9-调用链速查表新人查路用">9. 调用链速查表（新人查路用）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>我想……</th>
+<th>读什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看 CLI 有哪些参数</td>
+<td><code>build_parser()</code>（source_publish_check.py:2691）</td>
+</tr>
+<tr>
+<td>看参数怎么互斥</td>
+<td><code>main()</code> 第 3270-3305 行</td>
+</tr>
+<tr>
+<td>改渲染形状</td>
+<td><code>HOST_RENDER_REGISTRY</code> / <code>_render_frontmatter_for_host</code></td>
+</tr>
+<tr>
+<td>加一个新宿主</td>
+<td><code>HostRenderSpec</code> 注册 + 白名单；管线零改动</td>
+</tr>
+<tr>
+<td>改报告合同</td>
+<td><code>ADE_ACTIONS</code> / <code>ADE_ACTIONS_PER_SCOPE</code> / 各 <code>_serialize_*_report</code></td>
+</tr>
+<tr>
+<td>看 Close 校验规则</td>
+<td><code>_validate_close_inputs</code> / <code>run_close</code></td>
+</tr>
+<tr>
+<td>看评分判定</td>
+<td><code>score_assessment</code> / <code>_find_item_evidence</code></td>
+</tr>
+<tr>
+<td>看事件触发</td>
+<td><code>run_event_scan_once</code> / <code>_event_derive_scopes</code> / <code>_event_run_scope_check</code></td>
+</tr>
+<tr>
+<td>改知识同步</td>
+<td><code>syncKnowledgeFromSource</code>（sync.ts）</td>
+</tr>
+<tr>
+<td>改注入块形状</td>
+<td><code>buildKnowledgeContextBlock</code> / <code>knowledgeContextTag</code>（inject.ts）</td>
+</tr>
+<tr>
+<td>改上岗门禁</td>
+<td><code>getRoleRosterStatus</code> / <code>enforceRoleActive</code>（staffing.ts）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-测试与验证方式">10. 测试与验证方式</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>命令 / 方式</th>
+<th>基线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI 回归</td>
+<td><code>python -m unittest runtime.cognition.source_publish_check_validation -v</code></td>
+<td>43+（项目文档域）；全量含 event-watch 等</td>
+</tr>
+<tr>
+<td>上岗 gating</td>
+<td><code>npm test</code>（TriRLC）+ 小柯独立 HTTP 实测</td>
+<td>24 新用例 + 452/451</td>
+</tr>
+<tr>
+<td>知识注入</td>
+<td>knowledge-injector 单测</td>
+<td>29/29 + 475/474</td>
+</tr>
+<tr>
+<td>评分实证</td>
+<td><code>docs/engineering/fade-papers/</code> 评分 JSON（FADE-001..004/006）</td>
+<td>五实例 PASS（90 / 93 复评 / 80 / 88 复评 / 91 增评）</td>
+</tr>
+<tr>
+<td>端到端</td>
+<td>小柯 FADE 端到端测试（隔离 daemon + curl）</td>
+<td>派工 409 三态 / 可见性全量 / cron skipped / degraded 三态</td>
+</tr>
+</tbody>
+</table></div>
+<p>手动验证建议：先跑 dry-run 断言"无写入"，再跑 execute 断言"before/after 哈希 + 审计记录"；评分先跑纯覆盖（无 quality scores）看 omission，再合并质量分看 verdict 翻转。</p>
+<h2 id="11-成熟度标注与观察项写教程时的诚实记录">11. 成熟度标注与观察项（写教程时的诚实记录）</h2>
+<p>以下为 2026-08-20 写教程时发现的实现/文档差异，如实列出（这正是手动审核的价值）：</p>
+<ol>
+<li><strong>spec §6.1 滞后</strong>：spec v1.1.9 案例表已并两行（§六），但 §6.1"项目真源文档同步 ADE"一节仍写"尚待补齐：文件/Git 事件触发、runId、Plan/Close Skill 装载、Close CLI、持久状态机"——与实现现状（event-watch、显式 run-id、Close CLI、Score CLI 全落地）冲突，该节未随 v1.1.8/1.1.9 同步。（<strong>2026-08-21 spec v1.2.1 已核销</strong>：§6.1 对齐实现现状，已落地项划销、自动触发增强独立立项。）</li>
+<li><strong>spec §10 过时</strong>："既有 FADE 实例补齐试卷与评分（FADE-ASSESS-20260818-001 待办）"已过时——2026-08-20 四实例均已评分（90/90/80/88）。（<strong>2026-08-21 spec v1.2.1 已核销</strong>：§10 短期待办标注完成 + 两复评〔FADE-004 88 / FADE-002 93〕登记。）</li>
+<li><strong>FADE-005 编号漂移</strong>：<code>TriMetaverse/docs/execution/fade-005-roster-gating-spec.md</code> 自述"上岗 gating 规范（FADE-005）"，但整合提案（§三 ADE-B）与登记册明确"避免另立 FADE-005，并入 FADE-004 员工域"；登记册无 FADE-005 条目。文件名/标题编号与登记册不一致，建议改名或加注"FADE-ASSESS-005 工作包，并入 FADE-004"。（<strong>2026-08-21 批 2 已收敛</strong>：文件名保留兼容历史引用，标题与头注已标"FADE-ASSESS-20260819-005 工作包 · 并入 FADE-004"。）</li>
+<li><strong>event-watch scope 未入 spec</strong>：<code>EVENT_WATCH_SCOPE="event-watch"</code> 是第四个 envelope scope（触发面审计 scope），spec §2.2 只写三业务域；代码注释已声明"复用合同不进 ADE_SCOPES"，spec 未提及此面，建议 §2.2 补一行。（<strong>2026-08-21 spec v1.2.1 已核销</strong>：§2.2 补 event-watch 触发面审计 scope 一行。）</li>
+<li><strong>知识注入消费记录粒度</strong>：spec（knowledge-injection-spec.md §五）写"每次注入写 knowledge_consumption 一行"，实现为"每文档写一行"（consumed=docs.length，inject.ts 第 133-142 行）；实现更细粒度属合理演进，spec 表述待同步。</li>
+<li><strong>注入层序文档差</strong>：spec §五写注入块"按 Memory→Colleagues→Social 顺序"（三层），实现已扩展五层（+wiki/inbox 内容层，KNOWLEDGE_LAYERS）；内容层为批次 3-2 新增，spec 未同步。（<strong>2026-08-21 已收敛</strong>：knowledge-injection-spec v2.0 五层顺序已同步。）</li>
+<li><strong>CHO_ALLOWED 含 ceo</strong>：staffing.ts 审批白名单含 <code>'ceo'</code>（第 181 行），spec/规范文档只写"CHO 门（非 CHO 审批人 403）"；CEO 代批是超集行为，文档未声明，建议明确"CEO 代批为兼容行为"或收紧。</li>
+<li><strong>旧教程状态过时</strong>：<code>project-source-document-sync-ade-tutorial.md</code> 状态仍为"当前 DCE 可用教程；完整 ADE 生命周期待实现"，与实际（runId/Close CLI/Score CLI/event-watch 全落地）不符，建议更新或标注版本差。（<strong>2026-08-28 已收敛</strong>：改名 <code>project-source-document-sync-fade-tutorial.md</code>，状态句与真源链接对齐 v2.0.x + 实现现状，V2.0。）</li>
+<li><strong>本教程自身基线滞后（已收口）</strong>：v1.0 对应 v1.1.9 时代基线，遗留 §2 标题"CLI 面总览"歧义（实为 FADE-002 单实例）、envelope 未标降格、FADE-006 缺行、ADE_ACTIONS 计数过时（13→15）——2026-08-28 v1.1 同步全部处理，本条留档。</li>
+</ol>
+<h2 id="12-真源回链与学习顺序">12. 真源回链与学习顺序</h2>
+<ol>
+<li>规范：<a href="../../engineering/fade-protocol-spec.md">FADE 协议：Agent 确定性执行全生命周期规范</a>（先读 §一、§2、§8；v2.0.0 起替代 ade-pattern-spec.md，旧路径为重定向桩）</li>
+<li>历史整合设计：<a href="../../engineering/ade-consolidation-proposal.md">ADE 四候选整合提案</a>（理解发布域/员工域两域为什么这么分，ADE-A/ADE-B 为历史代号）</li>
+<li>登记册：<a href="../../engineering/fade-registry.md">FADE 成熟实例登记册</a>（每实例的段-实现映射表——查某实例载体先看这里）</li>
+<li>试卷模板：<a href="../../engineering/fade-assessment-paper-template.md">FADE 试卷模板</a>（评分合同的结构真源）</li>
+<li>实现：<code>TriCompany/runtime/cognition/source_publish_check.py</code> → <code>TriRLC/src/company/staffing.ts</code> → <code>TriRLC/src/knowledge-injector/</code>；编排面（FADE-006）：<code>TriMetaverse/docs/execution/fade-pipeline-design.md</code></li>
+<li>测试：<code>runtime/cognition/source_publish_check_validation.py</code> + TriRLC 各模块单测</li>
+<li>入门篇：<a href="beginner-guide.md">beginner-guide.md</a>；使用篇：<a href="product-guide.md">product-guide.md</a></li>
+</ol>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="code-map.md">code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

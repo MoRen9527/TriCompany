@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-008 代码地图——散件族落点（半程序现势如实注） · RDT 教程</title>
+<meta name="claude:search" content="FADE-008 代码地图——散件族落点（半程序现势如实注）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-008/code-map.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 008/code map">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-008</div>
+  <h1>FADE-008 代码地图——散件族落点（半程序现势如实注）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一pace-四段散件族现势盘点全件活体验真">一、PACE 四段散件族（现势盘点·全件活体验真）</a></li><li><a href="#二纯纸面段零程序如实注">二、纯纸面段（零程序·如实注）</a></li><li><a href="#三真源指路">三、真源指路</a></li><li><a href="#四勘补义务与勿预写边界">四、勘补义务与勿预写边界</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-008/code-map.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>读者：要读/接 fade-008 关联散件的工程师。前置：已读 <a href="beginner-guide.md">beginner-guide.md</a>。</p>
+<blockquote>
+<p><strong>如实注（先读）</strong>：fade-008 <strong>程序化执行器未实施</strong>（DEM-027 暂缓关联 DEM-030·批前零动工）——本篇=<strong>散件族地图</strong>（半程序件在役落点·2026-12-07 活体逐一验真），不是执行器代码地图。勿据本篇预判执行器形制（设计草案候审·非定形）。</p>
+</blockquote>
+<h2 id="一pace-四段散件族现势盘点全件活体验真">一、PACE 四段散件族（现势盘点·全件活体验真）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>件</th>
+<th>落点（仓·路径）</th>
+<th>现状判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P·Plan</td>
+<td><code>charter_generator.ts</code></td>
+<td>TriRMC <code>src/fade001/</code></td>
+<td>半程序——生成有码（opinions→五字段·pending_approval 零效力）；备料三路与 G0 初判未程序</td>
+</tr>
+<tr>
+<td>P·Plan</td>
+<td><code>charter_draft_gen.py</code>/<code>charter_merge.py</code>/<code>charter_sign.py</code>/<code>charter_wrap_template.py</code></td>
+<td>TriCompany <code>runtime/cognition/</code></td>
+<td>生成/合并/签/包装有码（伴生测试 <code>test_charter_sign_c4b.py</code>）</td>
+</tr>
+<tr>
+<td>A·Attach</td>
+<td><code>tryCharterMount</code>（round_runner.ts 内）</td>
+<td>TriRMC <code>src/fade001/round_runner.ts</code>（约 L1041·复制 trees/ 形）</td>
+<td><strong>缺口</strong>——mount 写出无人读（有产无消·全仓零读取）·双路分裂</td>
+</tr>
+<tr>
+<td>C·Commission</td>
+<td><code>charter_pickup.py</code></td>
+<td>TriCompany <code>runtime/cognition/</code></td>
+<td>半程序——PICKUP_RULES 三形+state 四键纯状态机在役；<strong>未接 daemon 自动拾取</strong>（伴生测试 <code>test_charter_pickup.py</code>）</td>
+</tr>
+<tr>
+<td>C·Commission</td>
+<td><code>employee-scheduler.ts</code></td>
+<td>TriMMC <code>src/orchestration/</code></td>
+<td>值班调度 5 态机（关联散件）</td>
+</tr>
+<tr>
+<td>E·Echo</td>
+<td><code>cos_closeout.py</code></td>
+<td>TriCompany <code>runtime/cognition/</code></td>
+<td>收口面半程序（伴生测试 <code>test_cos_closeout.py</code>）；收口四件仍人工约定</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="二纯纸面段零程序如实注">二、纯纸面段（零程序·如实注）</h2>
+<ul>
+<li><strong>树协议 §8 六节点</strong>（铸单/流转/拆派/执行回报/汇录/验收销账）：零机器记账——<code>node-status.jsonl</code> 全仓零命中=根本缺口（CEO 判语「协议不靠记性靠程序」正中）。</li>
+<li><strong>§8 候批-催办-审批环自动化</strong>：部分 duty 轮询/notify 散件·无统一状态机。</li>
+<li><strong>四面路由矩阵</strong>：文档有码无（未程序化）。</li>
+</ul>
+<p>判定基准=DEM-027 设计草案 §一 现状盘点（W49 树 <code>fade008-standardization-20261202/cpo-fade008-program-design-draft-20261202.md</code>·在役码面实读法），本篇 2026-12-07 活体复验各件在盘。</p>
+<h2 id="三真源指路">三、真源指路</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>真源</th>
+<th>路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>registry 首跑实例（受控压缩面）</td>
+<td><code>TriCompany/docs/engineering/fade-registry.md</code> FADE-008 条</td>
+</tr>
+<tr>
+<td>协议正身（治理闭环面）</td>
+<td><code>TriCompany/docs/execution/fade-008-governance-loop.md</code>（v3·2026-10-15 重估）</td>
+</tr>
+<tr>
+<td>执行器设计草案（候审非定形）</td>
+<td>W49 树 <code>fade008-standardization-20261202/</code>（v0.1 草案+v0.5+CTO 输入包）</td>
+</tr>
+<tr>
+<td>现势需求链</td>
+<td>W50 池 DEM-027/030+demand-review-rulings-20261207.md</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="四勘补义务与勿预写边界">四、勘补义务与勿预写边界</h2>
+<ul>
+<li><code>tryCharterMount</code> 有产无消的消费面归属、<code>employee-scheduler.ts</code> 5 态机内部——候 DEM-027 复评窗随批勘补。</li>
+<li><strong>批前零动工</strong>：执行器（node-status 记账/自动拾取接线/超时催办机器发）=DEM-027 候批面——读码可以，写码候令。</li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>散件落点活体验真：TriRMC <code>src/fade001/</code> ls·TriCompany <code>runtime/cognition/</code> ls·TriMMC <code>src/orchestration/</code> find（2026-12-07）</li>
+<li>判定基准：DEM-027 设计草案 §一（W49 树）</li>
+<li>本篇=代码地图卷 1.0.0（2026-12-07 目录标准化批·散件族地图形）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="code-map.md">code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

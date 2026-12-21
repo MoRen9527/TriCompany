@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-001 深度研究版——设计理据、拓扑演进与真实事件复盘（迁移域） · RDT 教程</title>
+<meta name="claude:search" content="FADE-001 深度研究版——设计理据、拓扑演进与真实事件复盘（迁移域）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-001/deep-research.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 001/deep r">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-001</div>
+  <h1>FADE-001 深度研究版——设计理据、拓扑演进与真实事件复盘（迁移域）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一设计理据两题迁移域">一、设计理据两题（迁移域）</a><ul><li><a href="#1-为什么迁移域坚持幂等五步链而不是一次性脚本">1. 为什么迁移域坚持"幂等五步链"而不是一次性脚本？</a></li><li><a href="#2-为什么现役把跑完就算完升级成十段分立链">2. 为什么现役把"跑完就算完"升级成十段分立链？</a></li></ul></li><li><a href="#二拓扑演进时间轴fade-001-的搬家史">二、拓扑演进时间轴（FADE-001 的搬家史）</a></li><li><a href="#三真实事件复盘2026-09-05-晨检真实教学素材历史叙事冻结">三、真实事件复盘（2026-09-05 晨检·真实教学素材·历史叙事冻结）</a><ul><li><a href="#案-b参照系误判勘正案结论先于参照系校验就会冤枉好人">案 b：参照系误判勘正案——"结论先于参照系校验，就会冤枉好人"</a></li><li><a href="#案-crelay-断裂旗标体例治理案断链不可怕断链无信号才可怕">案 c：relay 断裂旗标体例治理案——"断链不可怕，断链无信号才可怕"</a></li><li><a href="#本篇保留的共性教训案-bc-收敛">本篇保留的共性教训（案 b/c 收敛）</a></li></ul></li><li><a href="#四开放问题与演进方向">四、开放问题与演进方向</a></li><li><a href="#五使用依据">五、使用依据</a></li><ul><li><a href="#文档同步元信息_1">文档同步元信息</a></li><li><a href="#〇培训判断本篇与-01-05-的分工">〇、培训判断：本篇与 01-05 的分工</a></li><li><a href="#一协议立法对照七档演进fade-001-映射表">一、协议立法对照：七档演进×FADE-001 映射表</a></li><li><a href="#二十段的协议视角每问的段合同不变量">二、十段的协议视角：每问的段合同不变量</a></li><li><a href="#三契约形实走形六缺口对表2026-11-15-联审实勘主承载">三、契约形×实走形六缺口对表（2026-11-15 联审实勘·主承载）</a><ul><li><a href="#31-六缺口总表cao-联审面①实锚-a-f">3.1 六缺口总表（CAO 联审面①实锚 a-f）</a></li><li><a href="#32-e-锚已裁段二写安全cto-裁决-af86f74e62026-11-15-144814-源码级实勘">3.2 e 锚已裁段（二写安全·CTO 裁决 af86f74e6·2026-11-15 14:48:14 源码级实勘）</a></li><li><a href="#33-读卷指南沿-run_id-读一次实走-run新人实操">3.3 读卷指南：沿 run_id 读一次实走 run（新人实操）</a></li></ul></li><li><a href="#四域资产族点名判据深读cpo-验收补条2026-11-15">四、域资产族点名判据深读（CPO 验收补条·2026-11-15）</a></li><li><a href="#五段席位-owner上报路由稳态表候会签草稿不入正式锚">五、段×席位 owner×上报路由稳态表【候会签草稿·不入正式锚】</a></li><li><a href="#六接手清单与挂账面">六、接手清单与挂账面</a></li><li><a href="#七使用依据">七、使用依据</a></li></ul><ul><li><a href="#文档同步元信息_2">文档同步元信息</a></li><li><a href="#〇培训判断loop-与十段链是什么关系">〇、培训判断：loop 与十段链是什么关系</a></li><li><a href="#一loop-层件族与运行位">一、loop 层件族与运行位</a></li><li><a href="#二轮编排器-round_runnerts">二、轮编排器 round_runner.ts</a><ul><li><a href="#21-主形单进程-whilefor">2.1 主形：单进程 while（for(;;)）</a></li><li><a href="#22-四态与六边p4-状态机">2.2 四态与六边（P4 状态机）</a></li><li><a href="#23-fuse-与-m9只有-test-态才熔断">2.3 FUSE 与 M9（只有 test 态才熔断）</a></li><li><a href="#24-首轮知情停点first_round_pending">2.4 首轮知情停点（first_round_pending）</a></li><li><a href="#25-resume-续跑边段-7-续跑">2.5 resume 续跑边（段 7 续跑）</a></li><li><a href="#26-四护栏常位ceo-意见⑥改造后原样保留">2.6 四护栏常位（CEO 意见⑥·改造后原样保留）</a></li></ul></li><li><a href="#三十段链驱动器-chain_runnerts">三、十段链驱动器 chain_runner.ts</a><ul><li><a href="#31-段序表与硬串行">3.1 段序表与硬串行</a></li><li><a href="#32-spawn-七席接装与超时预算">3.2 spawn 七席接装与超时预算</a></li><li><a href="#33-p3-灰度段-38-spawn-默认形">3.3 P3 灰度：段 3/8 spawn 默认形</a></li><li><a href="#34-verdict-投影轮转边的数值判读">3.4 verdict 投影（轮转边的数值判读）</a></li><li><a href="#35-与周日-payload-十阶段形的关系">3.5 与周日 payload 十阶段形的关系</a></li></ul></li><li><a href="#四轮末七席联审loop-层">四、轮末七席联审（loop 层）</a><ul><li><a href="#41-召集形">4.1 召集形</a></li><li><a href="#42-31-维冻结表-v1为什么冻结">4.2 31 维冻结表 v1（为什么冻结）</a></li><li><a href="#43-comparability可比性读数">4.3 comparability（可比性读数）</a></li><li><a href="#44-ab-两对象的语义与错配风险如实注">4.4 A/B 两对象的语义与错配风险（如实注）</a></li><li><a href="#45-dp-021-两阶段达标轮不生成无用-charter">4.5 DP-021 两阶段（达标轮不生成无用 charter）</a></li></ul></li><li><a href="#五improvements-生成器-charter-呈-ceo-批-施工-再点火">五、improvements → 生成器 → charter → 呈 CEO 批 → 施工 → 再点火</a><ul><li><a href="#51-improvements-六字段意见条目形">5.1 improvements 六字段（意见条目形）</a></li><li><a href="#52-生成器charter_generatorts188-行">5.2 生成器（charter_generator.ts·188 行）</a></li><li><a href="#53-呈-ceo-批m4-v2">5.3 呈 CEO 批（M4-v2）</a></li><li><a href="#54-mount-与下一轮">5.4 mount 与下一轮</a></li><li><a href="#55-m7-v2-闭环五步">5.5 M7-v2 闭环五步</a></li></ul></li><li><a href="#六m1-m9-九条款全景">六、M1-M9 九条款全景</a></li><li><a href="#七跨点火累计m6与收敛语义m9">七、跨点火累计（M6）与收敛语义（M9）</a></li><li><a href="#八真实弧线w48-一日进化实录教学素材">八、真实弧线：W48 一日进化实录（教学素材）</a></li><li><a href="#九常见误区与自测">九、常见误区与自测</a><ul><li><a href="#91-常见误区">9.1 常见误区</a></li><li><a href="#92-自测">9.2 自测</a></li></ul></li><li><a href="#使用依据">使用依据</a></li></ul></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-001/deep-research.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>重写批注记（v2.0.0·2026-11-14·CEO 19:48:54 fade-001 重写令）</strong>：①012 内容<strong>已实际拆出</strong>（不再保留导读）——§一 理据三题（双通道/拓扑门限/推送分级）、§二 时间轴 012 行、§三 案 a 及其共性、§四 012 开放问题，全部迁至 <a href="../fade-012/product-guide.md">../fade-012/product-guide.md（原 workflow-and-rationale.md·2026-12-07 更名）</a>；②本篇现纯迁移域：理据两题（幂等链+十段分立）+001 面拓扑演进（补现役批行）+案 b/c+演进后开放问题。修正留痕：v1.x（09-05 基线·双域）→ v1.9（11-12 拆分注记·012 保留导读）→ v2.0.0（11-14 重写令·012 全部拆出）。</p>
+</blockquote>
+<p>读者：维护者/架构研究者。读法：§一 理据两题 → §二 拓扑演进（FADE-001 的"搬家史"·含现役十阶段批）→ <strong>§三 核心=真实事件全弧线</strong>（参照系误判/旗标体例）→ §四 教训收敛与开放问题。
+锚点纪律：commit 均可 <code>git log</code> 复核；台账原文=<code>TriMetaverse/.fade/hub-snapshots/ledger-mirror.md</code>。</p>
+<hr />
+<h2 id="一设计理据两题迁移域">一、设计理据两题（迁移域）</h2>
+<h3 id="1-为什么迁移域坚持幂等五步链而不是一次性脚本">1. 为什么迁移域坚持"幂等五步链"而不是一次性脚本？</h3>
+<p>迁移跑在周日深夜无人值守窗，失败重试是常态而非异常。五步每步幂等（create already_exists
+不失败/carry_over 目标存在即 skip）⇒ <strong>失败处置策略=修正后直接重跑</strong>，不需要回滚逻辑、
+不需要断点续跑器——用幂等性换掉了整套恢复机制的复杂度。审计面配套：<code>.shift-ade.json</code>
+五步清单让"重跑到第几步"永远可读。</p>
+<h3 id="2-为什么现役把跑完就算完升级成十段分立链">2. 为什么现役把"跑完就算完"升级成十段分立链？</h3>
+<p>五步链时代真值锚在"跑完+链内 validate"——深夜无人值守窗里它只回答了"跑了"，没回答
+"跑对了没有、跑得好不好、有没有收口、有没有人知道"。十阶段链把链路拆成十问：
+该不该跑/有资格吗/迁什么/跑/迁对没/有没有分/怎么评/复盘收口/有终点/到达人——
+<strong>每段一个问题、一份卷面、一个退出码</strong>（0 交棒/2 拦·&amp;&amp; 链 fail-closed），出事死在
+第一道出问题的工序，故障定位从"对着一坨大日志猜"变成"读卷面"。与理据 1 同一价值观：
+幂等让重跑便宜，分段让"哪一段要修"一眼可见——两者共同支撑"修正后直接重跑"的处置策略。
+（现役锚：payload 供形正形卷 §三 编排对表注+γ 验收卷+首拍预期态判读表 v2。）</p>
+<h2 id="二拓扑演进时间轴fade-001-的搬家史">二、拓扑演进时间轴（FADE-001 的搬家史）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时点</th>
+<th>变更</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-08-16→08-24</td>
+<td>迁移 job 23:59 手调上线（TriMC/sg）；runbook 立冻结窗口+全仓推送软习惯（W34→W35 落旧基教训）</td>
+<td>runbook §7/§时区口径</td>
+</tr>
+<tr>
+<td>2026-08-30</td>
+<td><strong>时点提前+迁移域搬家</strong>：周日 23:00（CEO 定，留补救窗）；首跑由<strong>河源 TriRMC job 9c81c7ec</strong> 完成（ok/9342ms）＝W35→W36 基准样本；heyuan 侧 job 去 runAs（服务 User=fleet）+payload 前置 ff 拉去隐雷</td>
+<td>runbook 时点修正注记（b8ed553 同批）；34753ae</td>
+</tr>
+<tr>
+<td>2026-08-31</td>
+<td>rmc-orchestrate-tick（381a1886）PATCH 去 runAs，250 连错清零（三跳观察全绿）</td>
+<td>W36 daily-progress 08-31 节</td>
+</tr>
+<tr>
+<td>2026-09-04</td>
+<td>齿条③落地：每周一晨检 GET 断言 9c81c7ec lastRunStatus=ok（34753ae）——迁移失败从此有机械暴露口</td>
+<td>TriCompany 34753ae</td>
+</tr>
+<tr>
+<td>2026-09-05</td>
+<td>晨检案 b（§三）；拓扑三线勘定：本机→sg-bare ✓/sg 工作仓→GitHub ✓（独立小线自带 watcher）/本机→GitHub ✗（hosts 断点，当日修复清账 27 笔）</td>
+<td>ledger 09-05 晨检节</td>
+</tr>
+<tr>
+<td><strong>2026-11-13→11-14（现役批）</strong></td>
+<td><strong>五步链升十阶段链</strong>：payload 十阶段形换锚在役（2026-11-13 22:12·cmd_len=2750/md5=4e1c7df5）+十件 CLI 全实装（184 passed）+score 引擎实弹装配+γ 终态定谳+首拍预期态判读表 v2；首拍=周日 23:50 硬锚（预演形验证毕·生产形真值候首拍）</td>
+<td>判据锚卷 e672f3f50 族/γ 验收卷/判读表 v2（W46 树 fade001-* 三树）</td>
+</tr>
+<tr>
+<td><strong>2026-11-15（联审批·当日）</strong></td>
+<td>七席联审（CEO 14:29:49 令·总结卷 1db8365b9）+预演 10:50 run 实勘（run=shift-WW46-20261115T025015Z·commit c98fd6598）：契约形×实走形六缺口勘定（run id 双 W/ADE_SHIFT 术语/段产物族/runId 承载/dry_run=False 写真面/§2.7 收口报告零承载）；<strong>e 锚已裁</strong>（CTO af86f74e6·14:48:14=二写安全全链幂等内建·零新增施工笔）；栏 A plan agent 化施工（FSD）+栏 C rubric（STE 卷 v2 c691cf007）+栏 B 教程完善（本批·[deep-research.md（附录 A）（见 deep-research.md 附录 A） §三对表主承载）</td>
+<td>W47 树 fade001-tenstage-deploy-20261115/cos-joint-review-synthesis-20261115.md+cao/cho/cpo/cto 四席卷（git 在链）</td>
+</tr>
+</tbody>
+</table></div>
+<p>演进主线一句话：<strong>承载从"sg 单点"走向"河源（迁移）+本地（事件）分工"，再从"跑完就算完"
+走向"十段分立全程留痕"——每一步搬家都由一次真实故障或竞态触发</strong>。23:59→23:00 是留补救窗，
+去 runAs 是 runuser 必炸教训，五步→十段是深夜无人值守的"跑了≠跑对了"教训。
+这套系统的拓扑不是设计出来的，是被问题逼着长出来的，每次都留了锚。
+（012 面演进行——patrol 扩维/watcher 槽位错峰——已随拆分迁至 <a href="../fade-012/product-guide.md">fade-012 草稿卷</a>。）</p>
+<h2 id="三真实事件复盘2026-09-05-晨检真实教学素材历史叙事冻结">三、真实事件复盘（2026-09-05 晨检·真实教学素材·历史叙事冻结）</h2>
+<h3 id="案-b参照系误判勘正案结论先于参照系校验就会冤枉好人">案 b：参照系误判勘正案——"结论先于参照系校验，就会冤枉好人"</h3>
+<p><strong>弧线</strong>（ledger 09-05 晨检节）：COS 晨检报三 ALERT。ALERT-①「镜像链红：GitHub dev 落后
+sg-bare 双仓，sg→GitHub 镜像滞后=新问题」→ 派 CTO 勘。CTO 三线拓扑反转勘定（01:5xZ）：
+<strong>sg↔GitHub 零滞后</strong>——sg 工作仓 remote=github 是独立小线自带 watcher，拓扑三线=本机→sg-bare ✓/sg 工作仓→GitHub ✓/<strong>本机→GitHub ✗（hosts 断点）</strong>；「滞后」的真相=<strong>本机 27 笔
+推平积压</strong>，sg 侧根本无可修的镜像机制。当日处置：CEO 提权修 hosts 四过期 IP→27 笔清账
+（union 归账→push 双向）→三端全平齐。</p>
+<p><strong>同族并发</strong>：ALERT-②「TriMLC-Channel 任务在册缺席」被 BOD 判定先缓——Medium 面查询
+而台账早录「SYSTEM 任务 Medium 面不可见」（已知盲区基线未查先断缺席=缺席断言纪律违例
+如实认领）；ALERT-③「jobCount=0 vs 预期 1」勘定=陈旧文档预期（0=既证正常态），晨检
+cron 连带勘正（新 job 26eacb7b：预期 0+参照系注记+盲区基线禁缺席断言）。</p>
+<p><strong>BOD 裁语</strong>：「晨检参照系教训并入『幻影真源』族=<strong>参照系未验先引用</strong>」——与 FADE-002
+幻影真源案（f9a8271）同族：那个案是"引用了不存在的承接段"，这个案是"对着错误的参照系
+读数"。<strong>教训</strong>：任何"X 滞后/X 缺席/X 异常"的断言，先验三个前提——参照系本身对不对
+（拓扑）、观测工具能不能看见（盲区基线）、预期值是不是现势（陈旧文档）。</p>
+<h3 id="案-crelay-断裂旗标体例治理案断链不可怕断链无信号才可怕">案 c：relay 断裂旗标体例治理案——"断链不可怕，断链无信号才可怕"</h3>
+<p><strong>弧线</strong>：CTO 席两次回报「BOD 未转」——跨席 relay（转呈链）断裂二度发生，关键读数滞留
+中途。治理定谳（CTO 表态+COS 采，2026-09-04）：<strong>优先「回报带旗标」体例</strong>——关键锚末尾
+统一一行 <code>[BOD 已转/未转]</code>（成本最低、零新通道），双席抄送作关键件（终验/收官级）叠加。
+CTO 席即起旗标体例，COS 同步采纳。</p>
+<p><strong>与 FADE-001 的关系</strong>：这是<strong>兜底思想在治理面的同构应用</strong>——FADE-001 十阶段链对迁移
+链路做"逐段校验+卷面落痕"，旗标体例对转呈链做"状态检测+暴露"。两者共同的设计信仰：
+<strong>任何单通道都会断，关键不是保证不断，而是断的时候系统自己会喊</strong>（十阶段链的 notify_done
+段=链路自己的"喊"）。读者在 FADE-002 深度版见过的"确定性门是新人的同事"，在这里再次
+成立：旗标就是转呈链的确定性门。</p>
+<p>（案 a 分叉 union 归账案属每日进度双写拓扑——已随拆分迁至 <a href="../fade-012/product-guide.md">fade-012 草稿卷</a>。）</p>
+<h3 id="本篇保留的共性教训案-bc-收敛">本篇保留的共性教训（案 b/c 收敛）</h3>
+<ol>
+<li><strong>参照系未验先引用=幻影真源族</strong>（BOD 并案裁定）——断言前验拓扑/盲区基线/预期值现势。</li>
+<li><strong>断链要有信号</strong>——设计暴露机制（旗标体例/notify_done 段），不设计"永不断链"。</li>
+</ol>
+<h2 id="四开放问题与演进方向">四、开放问题与演进方向</h2>
+<ul>
+<li><strong>"push 即终态"违反 §2.5——已由十阶段链立法修复（现役在役·预演形）</strong>：现役时序=段 4 DCE(push)→段 5 Verify→段 6/7 Score→段 8 Close Skill→段 9 Close CLI——终态门前置评分与收口已落进链路；生产形真值候周日 23:50 首拍。</li>
+<li><strong>齿条①迁移域服务器证据回流复评</strong>：jobs.json/per-run 日志回流后复评首评 90 分卷（09-05 基线挂账·现势进度以 registry 条目为准）。</li>
+<li><strong>托转序列锁定</strong>：事件驱动托转候 CEO 锁定（锚 a8fd88e81）；SDE 预案分支 A=payload 零 PATCH·托转二可能全程零触发（锚 7dced229f）。</li>
+<li><strong>契约形×实走形收敛施工（2026-11-15 联审勘定）</strong>：段产物独立件族落契约形/runId 四不变量承载/ADE_SHIFT→FADE 术语/run id 单 W 纠形/dry_run 语义接线/§2.7 收口报告承载——六缺口候办五组在 CTO/FSD 实现域（CAO 联审面①·对表细目见 [deep-research.md（附录 A）（见 deep-research.md 附录 A） §三）；e 锚二写风险已裁闭合（af86f74e6）。</li>
+<li><strong>runbook 跟进项</strong>：<code>cron update</code> 缺 <code>--timezone</code> 旗标、<code>--cron</code> 整体替换丢 tz——服务器 cron 运维前先读 §7 现行版。</li>
+</ul>
+<h2 id="五使用依据">五、使用依据</h2>
+<ul>
+<li>现役批（十阶段链）：判据锚卷 <code>值守预期形-十阶段形判据锚-20261113.md</code>+payload 供形正形 <code>cto-fsd-payload-supply-20261113.md</code>+γ 定谳 <code>cto-gamma-impl-acceptance-20261114.md</code>+判读表 v2 <code>cto-firstshot-expected-state-brief-20261114.md</code>（TriMetaverse W46 树 fade001-* 三树·git 在链卷）</li>
+<li>案 b/c：ledger-mirror.md 09-05 晨检节（三 ALERT 全弧线/CTO 三线反转/BOD 归档令/hosts 修复 27 笔清账）+M-004 段（relay 治理定谳）</li>
+<li>commit 锚：TriCompany 34753ae（齿条③）/381a1886（去 runAs PATCH）/26eacb7b（晨检 cron 勘正）；TriMetaverse b8ed553 同批（runbook 时点注记）</li>
+<li>历史档：012 面案 a 与理据三题现=<a href="../fade-012/product-guide.md">fade-012/product-guide.md</a>；双域时代深度教程两篇=<a href="../fade-012/deep-research.md">fade-012/deep-research.md 附录 A</a> 与 <a href="../fade-012/deep-research.md">fade-012/deep-research.md</a>（08-28 基线·git mv 保历史·2026-11-14 迁入）</li>
+</ul>
+<hr />
+<h1 id="附录-a专属-deep-dive自-deep-researchmd附录-a-全文合入2026-12-07-目录标准化批">附录 A：专属 deep-dive（自 deep-research.md（附录 A） 全文合入·2026-12-07 目录标准化批）</h1>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h1 id="fade-001-专属-deep-dive协议立法对照契约形实走形对表与稳态职责草表">FADE-001 专属 deep-dive——协议立法对照、契约形×实走形对表与稳态职责草表</h1>
+<h2 id="文档同步元信息_1">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-001/deep-research.md（附录 A）</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>栏 B 补编批（2026-11-15·CEO 批令 14:46:56 七席联审开闸·COS 派工 14:47:37·栏 B item2）</strong>：在册实例 002~007 各有专属 deep-dive，fade-001 此前零专属——<strong>唯一无教程者恰为联审主角</strong>（最高频全公司实例·CAO 联审面②b 实锚）。本篇补编：协议立法对照（§一）/十段协议视角深读（§二）/<strong>契约形×实走形六缺口对表</strong>（§三·CAO 面②c 主承载）/域资产族点名判据深读（§四·CPO 补条）/<strong>段×席位 owner×上报路由稳态表【候会签草稿】</strong>（§五·CHO ③-A·候 CHO×RDT 会签）/接手清单与挂账面（§六）。教程线零触链遵行——本文全部为文档面，不碰 payload/jobs.json/daemon/链面脚本。</p>
+</blockquote>
+<p>读者：接手/评审/值守 FADE-001 的工程师与治理面协作者。
+前置：已读 <a href="beginner-guide.md">01 小白版</a>+<a href="product-guide.md">02 产品版</a>（至少 §2.2 十段表）；要读代码的先过 <a href="code-map.md">03 代码版</a> §二。
+事实基线：2026-11-15 七席联审当日（预演 run c98fd6598 实勘态·e 锚已裁）。</p>
+<hr />
+<h2 id="〇培训判断本篇与-01-05-的分工">〇、培训判断：本篇与 01-05 的分工</h2>
+<p>01-05 讲"链怎么跑、怎么用、怎么接手"——都以<strong>现役终态</strong>为叙事基线。本篇回答 01-05 刻意不讲的三件事：</p>
+<ol>
+<li><strong>这条链和 FADE 协议正身的立法关系</strong>——十段不是拍脑袋拆的，每一问都有协议条款背书（§一/§二）；</li>
+<li><strong>教程描述与实走实现的现势差</strong>——教程按契约形讲、实走是单文件预演形，六缺口逐条对表（§三）——新人"按教程入门遇实现面对不上"的困惑在这里解；</li>
+<li><strong>谁管哪段、异常找谁</strong>——稳态职责映射此前只存在于当晚工序卷（临时件），本文起草稳态版（§五·候会签）。</li>
+</ol>
+<h2 id="一协议立法对照七档演进fade-001-映射表">一、协议立法对照：七档演进×FADE-001 映射表</h2>
+<p>协议正身 <code>TriCompany/docs/engineering/fade-protocol-spec.md</code> 现役 <strong>v2.0.6</strong>（2026-11-02；版本史=正身文首变更记录·2026-11-15 实勘）。FADE-001 教程族此前停 v2.0.0 对齐时点（2026-08-28），基线后演进逐档对照到 001 的落点：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>协议档</th>
+<th>时点</th>
+<th>立法内容</th>
+<th>FADE-001 对应落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1.3.0</td>
+<td>08-27</td>
+<td>§2.7 节点收口报告立法（六实例反向工程第一次立法）</td>
+<td>001 段产物合同的方向——实走形段级留痕全缺=<strong>缺口 c/f</strong>（§三）</td>
+</tr>
+<tr>
+<td>v1.4.0</td>
+<td>08-27</td>
+<td>§2.8 段合同与实现绑定——"协议管不变量、实例管载体"分层；runId 四不变量必须</td>
+<td>001 十段=段-实现映射落位（payload 基座段+八 CLI）；runId 字段承载缺失=<strong>缺口 d</strong></td>
+</tr>
+<tr>
+<td>v1.4.1</td>
+<td>08-27</td>
+<td>§2.7 node-report-check 强制校验（前置翻转门+编排双门+Merkle root）</td>
+<td>001 独立校验器载体缺位（现走段 5 verify 段内断言·独立双门候接线）</td>
+</tr>
+<tr>
+<td>v2.0.0</td>
+<td>08-28</td>
+<td>架构重构：ADE 概念退役，FADE 升协议本体</td>
+<td>实走卷 <code>objectType=ADE_SHIFT</code>=<strong>缺口 b</strong>（术语退役违滞）</td>
+</tr>
+<tr>
+<td>v2.0.3</td>
+<td>08-28</td>
+<td>§2.8/§2.6 试卷 Plan 时点冻结立法（第三件冻结件·双 hash·LG-008 三方联审）</td>
+<td>001 plan 段试卷冻结件缺位（CAO 面③c·"防自改考卷"机制未接线）</td>
+</tr>
+<tr>
+<td>v2.0.4</td>
+<td>10-14</td>
+<td>头部业务定性段增补（FADE=公司成熟流程的智能实例化·登记性 R4）</td>
+<td>无条文影响（登记性）——001 的业务定性即"最低恢复防线迁移腿"（registry 条目）</td>
+</tr>
+<tr>
+<td>v2.0.5</td>
+<td>11-02</td>
+<td>§2.6 设计思路段增补（考题答卷方法论锚定大模型评测打榜）</td>
+<td>001 试卷/rubric 设计参考面（段 6/7 评分域的方法论锚）</td>
+</tr>
+<tr>
+<td>v2.0.6</td>
+<td>11-02</td>
+<td>§2.8 Plan 段协同作业规则——每实例设主负责 agent·Plan 段任务书与 COS 协同铸+拆树与 COO 协同定，不单打</td>
+<td><strong>001 plan 段 agent 化（栏 A FSD 施工）=该条实例化第一站</strong>——根因即"死脚本缺判断面"（语义锚有卷无考·CPO/COS 双实锚互印证），协同作业=判断面回归</td>
+</tr>
+</tbody>
+</table></div>
+<p>读法：这一表就是"教程为什么按现在的样子讲"的立法依据——01-05 讲现状，本表讲现状背后的协议条款；<strong>协议是骨架，001 是骨架上长出的实例</strong>。</p>
+<h2 id="二十段的协议视角每问的段合同不变量">二、十段的协议视角：每问的段合同不变量</h2>
+<p>协议管不变量、实例管载体（v1.4.0 分层）。001 十段各答一问，每问背后是段合同不变量（横切八条=不变量的实现面，见 <a href="code-map.md">03 §二</a>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>问</th>
+<th>段合同不变量（协议视角）</th>
+<th>实现载体（001 声明）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>该不该跑</td>
+<td>触发面确定性：入口条件不满足=显式拒绝并留痕</td>
+<td>preflight.py（payload 基座段·D 族读数）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>有资格吗</td>
+<td>载体资格前置：环境/基线断言不过不放行</td>
+<td>qualify.py（五断言·E 族读数）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>迁什么</td>
+<td>Plan=分类判断面：清单可审计、可双向校验</td>
+<td>plan_scope.py（三分类+双向断言+幽灵检测；agent 化施工中=v2.0.6 协同落点）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>跑</td>
+<td>DCE 确定性执行：步序固定、幂等可重跑、禁粗放 pathspec</td>
+<td>dce_steps.py（四步段序·dry-run 默认/--execute 授权窗）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>迁对没</td>
+<td>独立验收：验收判据与执行方分离</td>
+<td>verify.py（四断言·γ 终态形）</td>
+</tr>
+<tr>
+<td>6/7</td>
+<td>有没有分/怎么评</td>
+<td>评分两段：确定性检查+规则摊开可复核</td>
+<td>score_cli+engine+rubric（三态分立·二值容忍 rc∈{0,2}）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>复盘收口</td>
+<td>漏报护栏：异常显式升级留痕（routing 有机械落点）</td>
+<td>close_skill.py（升级条目五字段）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>有终点吗</td>
+<td>终态门：终态章显式（ok/failed/stale·absent 优先）</td>
+<td>close_cli.py（manifest）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>到达人了吗</td>
+<td>通知尽力送达、永不拦流程（终态已落卷）</td>
+<td>notify_done.py（双向路由·best-effort）</td>
+</tr>
+</tbody>
+</table></div>
+<p>与"push 即终态"旧形的分野：终态门前置评分与收口=§2.5 终态门立法在 001 的修复落地（04 §四 第一条·现役在役预演形）。</p>
+<h2 id="三契约形实走形六缺口对表2026-11-15-联审实勘主承载">三、契约形×实走形六缺口对表（2026-11-15 联审实勘·主承载）</h2>
+<p><strong>教学立场先立</strong>：教程（01-05 与本篇）按<strong>契约形</strong>讲——协议条款指向的完整形态；实走 run 卷现=<strong>实走形</strong>（单文件预演态）。差异不是教程写错，是实现在路上：六缺口全部挂账在 CTO/FSD 实现域候办（CAO 联审候办清单·迁移器实现面+留痕面两组），教程线零触链。新人读卷时用本节对表，两边不混。</p>
+<h3 id="31-六缺口总表cao-联审面①实锚-a-f">3.1 六缺口总表（CAO 联审面①实锚 a-f）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>缺口</th>
+<th>实走形实锚（run=shift-WW46-20261115T025015Z·commit c98fd6598）</th>
+<th>契约正形</th>
+<th>判</th>
+<th>施工去向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>run id 形制失守</td>
+<td><code>shift-WW46-…</code>（<strong>双 W</strong>）</td>
+<td>十阶段方案 §二段产物命名契约 <code>shift-W{fromWeek}-…</code>（单 W·PM 供稿·CPO 授权采认"定死不再改名"——CAO 卷 b74a6b24f 面①a 引）</td>
+<td>✗ 违契约</td>
+<td>CTO/FSD 候办（run id 单 W 纠形）</td>
+</tr>
+<tr>
+<td>b</td>
+<td>run 卷术语退役违滞</td>
+<td><code>.shift-ade.json</code> <code>objectType=ADE_SHIFT</code></td>
+<td>协议 v2.0.0 起 ADE 概念退役</td>
+<td>✗ 术语漂移</td>
+<td>CTO/FSD 候办（ADE_SHIFT→FADE 术语对齐）</td>
+</tr>
+<tr>
+<td>c</td>
+<td>段产物族未落契约形</td>
+<td>run 卷=单文件五 steps·字段仅 <code>step/result</code>（无段名）</td>
+<td>段名→文件名一一映射独立件族（arrival/preflight/qualify/plan/verify/score/close+manifest·全 JSON 机械可解析）</td>
+<td>✗ 形制漂移</td>
+<td>CTO/FSD 候办（段产物族落契约独立件形）</td>
+</tr>
+<tr>
+<td>d</td>
+<td>runId 四不变量承载缺失</td>
+<td>run 卷零 runId 字段——运行标识只在 commit message 面</td>
+<td>§2.8 登记合同：运行标识=唯一性/去重性/关联性/恢复锚四不变量聚合键·登记段产物</td>
+<td>✗ 不变量悬空</td>
+<td>CTO/FSD 候办（runId 字段承载）</td>
+</tr>
+<tr>
+<td>e</td>
+<td>预演/实跑隔离失守</td>
+<td>run 卷 <code>dry_run=False</code>——10:50「预演」<strong>真写真平面</strong>（W47 OP 643 行+unresolved 71 行+W46 latestActiveWeek 翻转）</td>
+<td>预演语义=留痕可审非真面写入；真面写入=正式拍语义</td>
+<td>✗ 高风险实锚→<strong>已裁闭合</strong>（下 3.2）</td>
+<td>CTO/FSD 候办（dry_run 语义接线）</td>
+</tr>
+<tr>
+<td>f</td>
+<td>§2.7 收口报告零承载</td>
+<td>段级留痕全缺（无段产物独立件）</td>
+<td>节点收口报告（§2.7 十字段·node-report-check 双门）——断电恢复+审计双职能</td>
+<td>✗ 载体缺位</td>
+<td>CTO/FSD 候办（随十格形施工落地）</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有落点违规一笔（CAO 面③a）：<code>.shift-ade.json</code>（点前缀隐藏件）落 W47 平面根——非 trees/ 树面、非独立 run dir（<code>$RUN_DIR</code> 设计）双不符——随段产物族施工一并收敛。</p>
+<h3 id="32-e-锚已裁段二写安全cto-裁决-af86f74e62026-11-15-144814-源码级实勘">3.2 e 锚已裁段（二写安全·CTO 裁决 af86f74e6·2026-11-15 14:48:14 源码级实勘）</h3>
+<p>预演 10:50 已写真平面，23:50 正式拍将二写同面——风险问的是幂等性，<strong>CTO 裁：二写安全，全链幂等内建，零新增施工笔</strong>：</p>
+<ul>
+<li><code>create</code> already_exists 幂等通过；<code>migrate</code> 覆盖写恒同；<code>carry_over</code> dst.exists→skip；<code>.shift-ade</code> rotating 轮转——预演记录零丢失。</li>
+<li>run 身份字段区分形<strong>不采</strong>（现役四机制已覆盖二写全谱·新增=多余复杂度）。</li>
+<li>语义级残余三点处置：W47 OP json 零手动清理（migrate 二跑自动刷新）/W47 unresolved=预演快照冻结形正式拍 skip（10:50 后 W46 新增 CARRY 行不自动继承→<strong>正式拍前值席 diff 对表一行</strong>）/closed 周零新 OP 登记（值席知情）。</li>
+</ul>
+<p>教程侧如实记载裁决形与残余三点处置，不改判语（裁决权=CTO 域）。</p>
+<h3 id="33-读卷指南沿-run_id-读一次实走-run新人实操">3.3 读卷指南：沿 run_id 读一次实走 run（新人实操）</h3>
+<ol>
+<li><strong>取 run 身份</strong>：<code>git log</code> 找迁移 commit（实锚例=c98fd6598）——message 面 run id=本次运行主键（注意：契约形 runId 字段承载=缺口 d，现读 commit message 面）。</li>
+<li><strong>读卷面</strong>：新周平面根 <code>.shift-ade.json</code>——<code>steps[]</code> 五步数组逐项看 <code>step/result</code>（五步=create/migrate/carry_over/validate/agent_close·各自幂等语义见 <a href="code-map.md">03 §三</a>）。</li>
+<li><strong>对判读</strong>：对照《首拍预期态判读表 v2》分辨预期态/异常态——<code>run_state ok</code>≠评分 pass；<code>engine_absent</code>=缺件异常即报；预演形≠生产形真值（两层窗）。</li>
+<li><strong>知道缺口</strong>：卷面上看不到的七件段产物独立件族、runId 字段、试卷 hash、node-report——不是你读漏了，是缺口 c/d/f 在路上（3.1 表）。</li>
+</ol>
+<h2 id="四域资产族点名判据深读cpo-验收补条2026-11-15">四、域资产族点名判据深读（CPO 验收补条·2026-11-15）</h2>
+<p><strong>判据语义</strong>（四族+trees 总表见 <a href="product-guide.md">02 §2.4</a>·此处讲为什么）：</p>
+<ul>
+<li>双向断言管「清单外新文件」——漏枚举的<strong>单件</strong>会被抓；幽灵检测管「清单内不存在」——多枚举也会被抓。但两者都建立在<strong>枚举面本身完整</strong>的前提上。</li>
+<li><strong>族级漏=双向断言盲区</strong>：35 棵活树+需求大表整族缺席时，清单内自洽、断言全绿——枚举器压根不知道这族资产存在，断言无从报漏。2026-11-15 联审实锚=W44→W45→W46 多周补课同根（系统性缺口非偶发失误）。</li>
+<li><strong>族点名=枚举面完整性判据</strong>：每周平面固定资产族（需求池/未决项/daily-progress/OP json/trees）逐族点名过清单——plan 段 agent 化后固定核对族进 plan skill（栏 A 施工域）；教程侧 02 §2.4 表即其知识面同源。</li>
+<li><strong>语义锚与机械判据的关系</strong>：「这是一周的记录，还是这一周的活——记录随周封存·活随人带走」（语义锚 36bf14a1d L44 定谳位）——判据本身完全支持迁移，缺的是枚举面消费（死脚本面）。族点名=机械枚举面上补的完整性网；语义判断留痕率 100%=agent 化后的语义面网（CPO 附三条件之一）。两网互补，不互替。</li>
+</ul>
+<h2 id="五段席位-owner上报路由稳态表候会签草稿不入正式锚">五、段×席位 owner×上报路由稳态表【候会签草稿·不入正式锚】</h2>
+<blockquote>
+<p><strong>草稿态声明</strong>：本表=RDT（教程面）依 2026-11-15 七席联审实锚起草；<strong>会签=CHO（岗位面）×RDT</strong>——候首拍后窗（CHO 候吸收表 #4·优先=首拍后窗）。会签前为草稿，<strong>不得作正式职责引用</strong>；现役散点口径以 <a href="product-guide.md">02 旅程 C</a> 为准。正式落点候会签裁（02/governance/runbook 三候选）。每格尽量挂现役依据锚；候定项显式标「候定」。</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>执行体</th>
+<th>owner 面（候会签）</th>
+<th>异常上报路由（候会签）</th>
+<th>现役依据锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 触发/告警闸</td>
+<td>TriRMC cron payload+告警闸模块</td>
+<td>值守=运维值班位；施工=SDE（部署线）</td>
+<td>job 连续 error→报 CTO 域·勿手动改 job state（D-02）</td>
+<td>02 旅程 C；告警闸（TriRMC e408da5·候窗部署）</td>
+</tr>
+<tr>
+<td>1 preflight</td>
+<td>preflight.py</td>
+<td>施工/裁决=CTO 域；读数消费=值守</td>
+<td>拦截 rc=2=预期态（非周日/参数缺·判读表 D 族）；异常态→CTO 域</td>
+<td>判读表 v2；段 1/2 分立认证（CTO 14:01:39）</td>
+</tr>
+<tr>
+<td>2 qualify</td>
+<td>qualify.py</td>
+<td>同上</td>
+<td>同上（E 族·五断言）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>3 plan</td>
+<td>plan_scope.py</td>
+<td>语义判据=CPO 域×施工 CTO/FSD；agent 化后主负责 agent（v2.0.6 协同落点·任务书 COS 铸/拆树 COO 定）</td>
+<td>族级漏/清单失真→CPO 语义面+COS 搬移清单对表</td>
+<td>02 §2.4；总结卷 §二/§四栏 A；CPO 卷 §三</td>
+</tr>
+<tr>
+<td>4 dce</td>
+<td>dce_steps.py</td>
+<td>施工=CTO/FSD；--execute=授权窗（不可逆操作面）</td>
+<td>push 败/毒化拦→值守→CTO 域</td>
+<td>03 §二；D-23 精神</td>
+</tr>
+<tr>
+<td>5 verify</td>
+<td>verify.py</td>
+<td>裁决=CTO 域（γ/δ 技术面）</td>
+<td>四断言拦→按断言项归属（A 毒化/B 归位/C 结构/D 对表）→CTO 域</td>
+<td>03 §二；γ 定谳卷</td>
+</tr>
+<tr>
+<td>6 score</td>
+<td>score_cli+score_engine</td>
+<td>engine 装配验收=CTO；卷面判读=STE</td>
+<td>engine_absent=缺件异常即报 CTO 域；run_state ok≠评分 pass</td>
+<td>判读表 v2；score 引擎验收链</td>
+</tr>
+<tr>
+<td>7 rubric</td>
+<td>score_rubric.py</td>
+<td>出卷判卷=STE；主观题族终判=COS</td>
+<td>红灯触发→STE 判读→CTO 门禁</td>
+<td>STE 卷 v2 c691cf007；α 形态（COS 径裁）</td>
+</tr>
+<tr>
+<td>8 close_skill</td>
+<td>close_skill.py</td>
+<td>升级条目 routing 字段=人员面路由机械落点（CHO 岗位面对表锚）</td>
+<td>漏报护栏异常→升级条目落卷→COS 台账挂账</td>
+<td>CHO 卷 §一正面确认 3；close_skill 五字段</td>
+</tr>
+<tr>
+<td>9 close_cli</td>
+<td>close_cli.py</td>
+<td>终态章消费=值守读数窗（值班位）</td>
+<td>stale/failed 终态→值守→按段归属上报</td>
+<td>判读表 v2；G6 值守读数窗先例（COO 倒排卷）</td>
+</tr>
+<tr>
+<td>10 notify_done</td>
+<td>notify_done.py</td>
+<td>通知消费=各相关席（双向路由表）</td>
+<td>到达失败=不拦流程·值守知情（best-effort 语义）</td>
+<td>03 §二；双通知机理注</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>横切注</strong>（评分域源验分离·与 CHO 绩效正形同构）：机判 engine（CTO 验收）/人工 35 分值席采集/主观题族 STE 设计/终判 COS——采集、设计、终判三分不混岗。施工线六 gate 的 owner 表（CTO 设计→FSD 施工→CTO 门禁+STE 验证门→CTO/FSD R-HY 同步→值席预演→COS 值守读数窗）=<strong>当晚工序面临时件</strong>（COO 倒排卷 G 表），本表稳态化后收拢其稳态子集。</p>
+<h2 id="六接手清单与挂账面">六、接手清单与挂账面</h2>
+<p><strong>实现域候办（CTO/FSD·教程线零触链）</strong>：3.1 表六缺口+落点违规——CAO 候办清单「迁移器实现面+留痕面」两组（段产物独立件族+节点收口报告+试卷冻结三件随十格形施工落地·验收锚 P1/P5 照方案）。</p>
+<p><strong>制度域候办（候 D 系窗/定谳窗）</strong>：对表卷 489df7329 候办四项维持原候窗（实例声明勘正/§2.6 条文化/方案自勘/在线依赖评估）；「runbook §五候办清单转 CAO 归口」悬空条款实锚落位（CAO 候定谳）。</p>
+<p><strong>教程域候办（RDT）</strong>：①§五 owner 表候 CHO×RDT 会签（候首拍后窗·会签后正式落点+01 席位词面随定稿一并）；②FADE-012 正式教程候编制（草稿卷已落位）；③三通识件+六 deep-dive 联动承诺自本批恢复兑现——协议每升版随批对表。</p>
+<p><strong>W47 平面补课线（COS·首拍毕照先例）</strong>：需求大表全文承续平移等六项（清单卷 §四·「补课两线不互阻」——数据面修复不等 agent 化改链）。</p>
+<h2 id="七使用依据">七、使用依据</h2>
+<ul>
+<li>七席联审总结卷：<code>TriMetaverse/docs/workflow/operating-records/2026-W47/trees/fade001-tenstage-deploy-20261115/cos-joint-review-synthesis-20261115.md</code>（1db8365b9·栏 A/B/C 三栏+e 锚已裁段）</li>
+<li>六缺口实锚：CAO 联审卷 <code>cao-joint-review-20261115.md</code>（b74a6b24f·面①六锚 a-f+面②三锚+面③留痕五锚+候办清单）</li>
+<li>owner 表素材：CHO 联审卷 <code>cho-joint-review-20261115.md</code>（078c4097a·③-A 席位词 grep 基线+①正形三确认+§四候吸收表 #4）；COO 倒排卷 G 表（同树在链）</li>
+<li>族点名判据：CPO 联审卷 <code>cpo-joint-review-20261115.md</code>（2611f71e5·§三补条+§四.1）；语义锚 36bf14a1d L44 定谳位</li>
+<li>e 锚裁决：CTO af86f74e6（2026-11-15 14:48:14·源码级实勘·总结卷 §三随裁增补段转录）</li>
+<li>协议正身：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code>（现役 v2.0.6·版本史实勘 2026-11-15）</li>
+<li>判读表 v2/γ 定谳卷/判据锚卷/payload 供形卷：W46 树在链（见 <a href="README.md">README 真源指针</a>）</li>
+<li>STE 主观题卷 v2：c691cf007（栏 C 承载）</li>
+<li>语义锚定谳位：36bf14a1d L44（勘引注 7c41185f4）</li>
+</ul>
+<hr />
+<h1 id="附录-bloop-章自-deep-researchmd附录-b-全文合入2026-12-07-目录标准化批">附录 B：loop 章（自 deep-research.md（附录 B） 全文合入·2026-12-07 目录标准化批）</h1>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h1 id="fade-001-loop-章进化环编排轮末七席联审与任务书闭环">FADE-001 loop 章——进化环编排、轮末七席联审与任务书闭环</h1>
+<h2 id="文档同步元信息_2">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-001/deep-research.md（附录 B）</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>补编批（v2.2.0·2026-11-23·CEO 直令「把触发和 loop 也包含进教程」·BOD 转·DP-20261123-025·COS 补号 19:59）</strong>：本篇=loop 章新增（①loop 大图 ②round_runner 轮编排 ③chain_runner 段序驱动 ④轮末七席联审+31 维冻结表 ⑤improvements→生成器→charter→呈 CEO 批→施工→再点火闭环 ⑥M1-M9 全景 ⑦跨点火累计 ⑧W48 真实弧线）。教程线零触链——纯文档面。姊妹篇=[07 触发章（见 product-guide.md 附录 A）。</p>
+<p><strong>闭环更新批（v2.3.0·2026-11-23）</strong>：DP-026 三如实注闭环（DP-027 落码 commit 5ade74f·round_runner 实跑 48/48+CAO 冻结裁 7d8a37c8f+CHO 会签 75998626e）——§2.2 改「双对象门槛主形+aggregate 降展示面」/§2.3 改「FUSE 按 test 态分支已落」/§4.4 改「口径统一形+分歧登记（CHO_B80.6 vs CAO_B60 并列）」。沿革注记保留。</p>
+<p><strong>门槛勘正（v2.3.4·2026-12-06·CEO 令）</strong>：<strong>debug→test 门槛 90→95</strong>（A&gt;95 且 B&gt;95）——代码 S7-debug-to-test 已落（TriRMC <strong>0800121</strong>·测试同步 debug 91→96·round+rollback 95/95 全绿）；本篇原 90 表述=<strong>历史口径不回改</strong>，各读处已加勘注。<code>JOINT_GRADE_THRESHOLD=90</code> 为 <strong>charter-skip 判据常量</strong>（代码现役仍 90）——与状态门槛是否同步候 CTO 定（如实注，不裁决）。</p>
+</blockquote>
+<p>读者：要值守/评审/改造进化环的人——值席、COO/CTO/STE、七席联审参与者，以及要接手 loop 代码的工程师。
+前置：已读 [07 触发章（见 product-guide.md 附录 A）（runId 四形/点火四件/三件前置）。
+事实基线：2026-11-23 W48 进化环在役（round_runner/chain_runner/charter_generator 三件在盘·9 轮 resume 谱系实证·M1-M9 九条款完备）。</p>
+<hr />
+<h2 id="〇培训判断loop-与十段链是什么关系">〇、培训判断：loop 与十段链是什么关系</h2>
+<p>十段链（01-06 讲的）回答：<strong>"跑一次，跑对没有"</strong>。
+loop 回答：<strong>"跑一次不够好，怎么自己变好"</strong>。</p>
+<p>所以 loop <strong>不是第 11 段</strong>，而是<strong>包在十段链外面的轮循环</strong>：</p>
+<pre><code>点火（runId+checks）
+  └─ 轮 1：十段链全跑 → 轮末七席联审出分 → 未达标 → 生成任务书 → 候 CEO 批 → 施工改造
+  └─ 轮 2：新代码再跑十段链 → 再联审 → …
+  └─ … 直到 A&gt;95 且 B&gt;95（test→prod）或 FUSE 8 轮熔断（单次点火收敛）
+</code></pre>
+<p><code>round_runner.ts</code> 头注原文定性：<strong>"loop 本体=runner 内单程序内聚循环控制流（while＋状态机）——点火后循环体内自主迭代推进；前版「每轮一指令·队列接力」形=单轮开工指示器非 loop（勘正承录）"</strong>。这句要背：<strong>loop 是单进程 while，不是"人每轮再点一次"</strong>。</p>
+<p>本篇按"轮怎么转→每轮跑什么→轮末怎么评→评完怎么改→改完怎么再点"的顺序讲；M1-M9 九条款是这一整套的成文法，放第六节集中对表。</p>
+<h2 id="一loop-层件族与运行位">一、loop 层件族与运行位</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>位置</th>
+<th>行数</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>点火入口</td>
+<td><code>TriRMC/scripts/fade001-ignite.ts</code></td>
+<td>—</td>
+<td>参数解析（<code>--run-id</code>/<code>--checks-json</code> 必载）→ 装配 chain+io → <code>runLoop</code> → 白名单投影打印</td>
+</tr>
+<tr>
+<td>轮编排器</td>
+<td><code>TriRMC/src/fade001/round_runner.ts</code></td>
+<td>465 行</td>
+<td>loop 宿主：四态状态机/while 体/FUSE/首轮停点/charter 挂载/联审钩</td>
+</tr>
+<tr>
+<td>十段链驱动器</td>
+<td><code>TriRMC/src/fade001/chain_runner.ts</code></td>
+<td>260 行</td>
+<td>段序表硬串行·逐段调 TC <code>runtime/cognition/</code> CLI·产物前置断言·verdict 投影</td>
+</tr>
+<tr>
+<td>任务书生成器</td>
+<td><code>TriRMC/src/fade001/charter_generator.ts</code></td>
+<td>188 行</td>
+<td>opinions.json → 五字段机械映射 → 任务书 JSON（pending_approval·零批准效力）</td>
+</tr>
+<tr>
+<td>联审 spawn</td>
+<td><code>TriCompany/runtime/cognition/loop_joint_review_spawn.py</code></td>
+<td>—</td>
+<td>七席 spawn·两对象×部门维度·opinions.json + joint-review.json</td>
+</tr>
+<tr>
+<td>维度冻结表</td>
+<td><code>TriCompany/runtime/cognition/fade001-dimensions-v1.json</code></td>
+<td>v1.0.0</td>
+<td>七席 31 维固定维度表（LLM 只打分不自创）</td>
+</tr>
+<tr>
+<td>挡位门</td>
+<td><code>TriCompany/runtime/cognition/activation_gate.py</code></td>
+<td>—</td>
+<td>起跑前置 A1-A4（见 07 章 §3.1）</td>
+</tr>
+</tbody>
+</table></div>
+<p>部署位：产线=sg <code>/srv/fleet/TriRMC</code>（TC 检出 <code>/srv/fleet/TriCompany</code>·929 现位）；本机 clone 为施工线检出，运行态以产线读数为准。</p>
+<blockquote>
+<p><strong>「loop 层不是 fade 段」</strong>：round_runner 头注明写 loop 尾段联审是「loop 层非 fade 段」——即协议十段之外的一层编排；改造 loop 本体=机制本体项，回呈 CEO（M4-v2 边界）。新人别把它塞进十段编号里。</p>
+</blockquote>
+<h2 id="二轮编排器-round_runnerts">二、轮编排器 round_runner.ts</h2>
+<h3 id="21-主形单进程-whilefor">2.1 主形：单进程 while（for(;;)）</h3>
+<p><code>runLoop(io, ignite)</code> 骨架（照代码逐行对读）：</p>
+<pre><code>runLoop:
+  flag = readFlag()            // 缺省 test；prod → 直接 throw（prod 不入 loop）
+  st = readRunnerState()       // round_count/resume_stage/run_id/…
+  st.run_id = params.run_id    // DP-009：runId 轮层贯穿
+  gate = activationProbe(checks)  // gate≠ready → failed 出口（rounds_run=0）
+  resumeStage = st.resume_stage ?? null
+  for (;;):
+    run = await chainRunner.run(params, resumeStage)   // 十段链（B 路核心）
+    if !run.ok → failed 出口
+    await runJointReviewHook(...)                      // 轮末七席联审（见 §四）
+    if verdict==='loop_exit' → setFlag('prod') → prod 出口   // 唯一程序自动边
+    if round_count&gt;=FUSE_MAX_ROUNDS(8) → fuse_marker → fuse 出口
+    if 首轮 &amp;&amp; first_round_pending 未 released → first_round_pending 出口（停面候 CEO）
+    if flag==='debug': 候裁决 continue/terminate/absent；continue→tryCharterMount
+    // test 态：直进下轮（不候裁决）
+    st.resume_stage = null      // 轮毕清写（防二次点火静默跳段）
+    st.round_count += 1; writeRunnerState
+    params = nextRoundParams(st, params)   // 自主迭代推进
+</code></pre>
+<p>四条读法要点：</p>
+<ol>
+<li><strong>prod 不入 loop</strong>：<code>readFlag()==='prod'</code> 直接 throw——周日正式拍走单轮直走形，不经过进化环。</li>
+<li><strong>联审钩在 verdict 判级之前调用</strong>，但钩子内部做了 DP-021 两阶段（先联审出分→再判级→达标跳过 charter），见 §四.5。</li>
+<li><strong>每轮毕必清 <code>resume_stage</code></strong>——这是「铸件族窗 clear-write 修形」：防放行态下二次点火沿用陈旧 resume_stage 静默跳段（三形态实锤：continue 轮毕不清→同段重复→FUSE）。</li>
+<li><strong><code>round_count</code> 是 FUSE 计数域</strong>；<code>rounds</code> 是本次点火内已跑轮数——两个不是一回事（跨点火累计看 round_count，单点火出口看 rounds）。</li>
+</ol>
+<h3 id="22-四态与六边p4-状态机">2.2 四态与六边（P4 状态机）</h3>
+<p>四态（<code>FlagState</code>）：<strong>prod / test / debug / joint_review</strong>。
+- <code>joint_review</code> 是 <strong>debug 的执行子态</strong>（debug 轮产出 opinions.json 即进入联审产出面，融合后回 test）——不是第五态。
+- 缺省态：<code>flag.json</code> 不存在 → <code>test</code>（直进形）。</p>
+<p>六边（<code>nextFlagEdge</code>·纯函数）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>边</th>
+<th>转换</th>
+<th>触发条件（代码现役）</th>
+<th>自动/人环</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1_prod_low</td>
+<td>prod→test</td>
+<td><strong>A/B 双对象均 ≤95</strong>（<code>avgA</code>/<code>avgB</code> 双信号）</td>
+<td>自动回退</td>
+</tr>
+<tr>
+<td>E2_test_stuck</td>
+<td>test→debug</td>
+<td><strong>A/B 双均 ≤95</strong> 且 <code>roundsSinceFlag≥8</code></td>
+<td>自动（7 席联审）</td>
+</tr>
+<tr>
+<td>E3_debug_back</td>
+<td>debug→test</td>
+<td>opinions 已融合（人机环批准）</td>
+<td>人环</td>
+</tr>
+<tr>
+<td>E4_manual</td>
+<td>→test</td>
+<td>CEO/COS 手动 setFlag（本函数不算）</td>
+<td>人环</td>
+</tr>
+<tr>
+<td>E5_test_high</td>
+<td>test→prod</td>
+<td><strong>A/B 双均 &gt;95</strong>（既有 EXIT_GATE 边）</td>
+<td>自动</td>
+</tr>
+<tr>
+<td>E6_sunday</td>
+<td>prod 周日迁移</td>
+<td>cron 面·非本函数域</td>
+<td>cron</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>flag.json</code> 卷面（D1 §二）：</p>
+<pre><code class="language-json">{&quot;flag&quot;:&quot;debug|test|prod|joint_review&quot;,&quot;authority_ref&quot;:&quot;&lt;CEO 令 ref·必载&gt;&quot;,&quot;switched_at&quot;:&quot;&lt;ISO&gt;&quot;}
+</code></pre>
+<ul>
+<li><strong>切换权=CEO 令</strong>：<code>setFlag</code> 无 <code>authority_ref</code> 即抛错（fail-closed）；<strong>唯一程序自动写面=EXIT≥95 边</strong>（ref=<code>run:&lt;run_dir&gt;</code>）。</li>
+<li>骨架期语义：<code>nextFlagEdge</code> 只判读不执行（runLoop 接线=log 面；flag 写面仍走 <code>setFlag</code> fail-closed）。</li>
+</ul>
+<blockquote>
+<p><strong>闭环注（DP-027·2026-11-23·v2.3.0 批）</strong>：<strong>双对象门槛已落码为主形</strong>——<code>nextFlagEdge</code> 增双信号入参 <code>{avgA,avgB}</code>，E1/E2/E5 全按 A/B 双对象判（单 side <code>aggregate.average</code> 判据<strong>废止</strong>·降展示面——CAO 冻结裁 §一.3「展示值·非评分值」）；轮末判级 <code>computeJointGrade</code> 单一源不变。实锚：TriRMC commit <strong>5ade74f</strong>（DP-027 落码）+本批实跑 <code>node --import tsx --test test/fade001/round_runner.test.ts</code>=<strong>48 passed / 0 fail</strong>；CTO 对表卷 <code>cto-dp026-parity-table-20261123.md</code> §一。<strong>沿革</strong>：v2.2.0 曾如实注「条款×代码并存未对齐」，v2.3.0 随 DP-027 落码改闭环形（历史注记冻结留档）。</p>
+</blockquote>
+<h3 id="23-fuse-与-m9只有-test-态才熔断">2.3 FUSE 与 M9（只有 test 态才熔断）</h3>
+<ul>
+<li><code>FUSE_MAX_ROUNDS = 8</code>（D1 §一 L21 定谳值；7→8 边界=F-2 钉）——<code>round_count&gt;=8</code> → <code>fuse_marker=true</code> + 停候 CEO（fuse.marker+pending 冻结）。</li>
+<li><strong>M9（CEO 裁）</strong>：<strong>FUSE 仅 test 态生效</strong>。</li>
+<li><strong>test</strong>：8 轮上限照役（M8 语义）；</li>
+<li><strong>debug</strong>：<strong>不适用</strong>——debug 每轮停在「出稿→候 CEO 批」审批步（M4-v2/M7-v2），<strong>审批步=天然节流</strong>，不会无限烧；</li>
+<li><strong>prod</strong>：周日拍不受影响（E6·cron 面照役）。</li>
+<li><strong>闭环注（DP-027·2026-11-23·v2.3.0 批）：代码已按态收窄</strong>——<code>runLoop</code> 现役判据 <code>if (flagVol.flag === 'test' &amp;&amp; st.round_count &gt;= FUSE_MAX_ROUNDS)</code>：<strong>仅 test 态熔断</strong>；debug 态以审批步+M4-v2 呈批为界（不熔断·如实注）；prod 不入 loop（既有 throw 拦截）。实锚：TriRMC commit <strong>5ade74f</strong>（DP-027 ⓑ）+round_runner 测试 <strong>48 passed / 0 fail</strong>；CTO 对表卷 §二。<strong>沿革</strong>：v2.2.0 曾如实注「统一检查未按态·待对表」，v2.3.0 改闭环形。</li>
+</ul>
+<h3 id="24-首轮知情停点first_round_pending">2.4 首轮知情停点（first_round_pending）</h3>
+<ul>
+<li>语义：<strong>首轮毕（close 段毕+verdict 面）→ 停面挂起，候 CEO 知情放行</strong>——放行令=<strong>令面非时面</strong>：<code>release_ref</code>（authority_ref）在=released；无 ref=拒绝 fail-closed。</li>
+<li><strong>放行一次非逐轮放行</strong>：<code>gateVerdict</code> 只在 <code>rounds===0</code> 时查，后续轮零复查。</li>
+<li>代码落点：<code>if (rounds === 0 &amp;&amp; gateVerdict?.first_round_pending)</code> → <code>released?</code> 否 → <code>first_round_pending</code> 出口（detail 带 <code>state</code>/<code>authority_ref 在/缺</code>/大白话一行）。</li>
+<li>为什么有：首轮是"活体第一次全链"，完整性边界=close 段毕+verdict 面；知情停点=让 CEO 在第二轮烧钱之前看一眼真实读数。</li>
+</ul>
+<h3 id="25-resume-续跑边段-7-续跑">2.5 resume 续跑边（段 7 续跑）</h3>
+<ul>
+<li><code>RESUME_STAGE_RETRY = 7</code>（resume 段号=score 段，D5 拟稿 schema 承）。</li>
+<li>触发面：<code>retry_flag.json</code> pending-retry 轮 → 下一轮点火指令携带 <code>resumeStage=7</code>。</li>
+<li>语义：<strong>从段 N 起跑 + 段 1..N-1 产物真值前置断言全在</strong>——缺=fail（fail-closed 零静默跳段）。</li>
+<li>为什么是 7：段 6/7 是评分面，重试通常只重跑评分/收口，不重跑迁移本体（省钱省时）。</li>
+</ul>
+<h3 id="26-四护栏常位ceo-意见⑥改造后原样保留">2.6 四护栏常位（CEO 意见⑥·改造后原样保留）</h3>
+<ol>
+<li><strong>8 轮 FUSE</strong>（本件 round_count&gt;=8 熔断）；</li>
+<li><strong>GLM 轨单跑纪律面</strong>：同窗并发 1（D1 L91 固化）——值席/编排面守，runner 零并发点火；</li>
+<li><strong>token 值面禁进转报</strong>（D-46）：报文/载荷构造全白名单投影，零原始卷 dump；</li>
+<li><strong>D-47 时刻制</strong>：报文落款=date 现查原值粘贴，调用面传时刻串非件内推算。</li>
+</ol>
+<h2 id="三十段链驱动器-chain_runnerts">三、十段链驱动器 chain_runner.ts</h2>
+<h3 id="31-段序表与硬串行">3.1 段序表与硬串行</h3>
+<ul>
+<li><code>STAGES: StageDef[]</code>——十段段序表：每段声明 <code>name / script（TC runtime/cognition/ 相对路径）/ output（产物卷名）/ redirect（preflight/qualify 打 stdout 落卷）/ timeoutMs 覆写 / argv 白名单构造</code>。</li>
+<li><strong>硬串行禁跳段</strong>（D1 §四）：<strong>段 N+1 前置断言=段 N 落卷真值</strong>——上一段产物不在，下一段不跑。</li>
+<li><code>argv</code> 白名单构造（零瞎传）；<code>runDir</code> 内落产物（P5 二道闸载体）。</li>
+<li>三层判据族分野同 round_runner：<strong>gate/门判读零夹带</strong>（runner 不复刻各段 CLI 内部判读）。</li>
+</ul>
+<h3 id="32-spawn-七席接装与超时预算">3.2 spawn 七席接装与超时预算</h3>
+<ul>
+<li>段 7=<code>score_skill_spawn.py</code> 现役正形（dsh headless CLI·7 席 spawn）——chain_runner 子进程调它=spawn 通道接装面，<strong>零另铸替身</strong>（D-27：spawn 形定谳=dsh CLI 现役先例）。</li>
+<li><code>SPAWN_STAGE_TIMEOUT_MS = 7_200_000</code>（≈110min）：每席 subprocess timeout 缺省 900s × 7 席串行 + 开销余量。默认段超时 900s 会截杀 spawn 段——这是 2026-11-21 勘定后必修的面。</li>
+<li>后续 DP-019 把段 3 超时从 900s → 300s（seat 工具面治理后段 3 应 2.5min 级）；段 7（score）仍用 spawn 总窗。</li>
+</ul>
+<h3 id="33-p3-灰度段-38-spawn-默认形">3.3 P3 灰度：段 3/8 spawn 默认形</h3>
+<ul>
+<li>env <code>FADE_PLAN_SPAWN</code> / <code>FADE_CLOSE_SPAWN</code>：<strong>缺省=spawn 形（现役默认正形）</strong>；env 显式 <code>'0'</code> → 回 CLI 形（<strong>回滚锚</strong>）。</li>
+<li>来历：P3 灰度（CTO 定谳 7c389cac3 §一·2026-11-21）先双形并存，2026-11-22 CEO 任务书 v7 flip（段 3/8 spawn 化=默认正形）。</li>
+<li>教学要点：<strong>改行为先找回滚锚</strong>——loop 的所有新形都留了 env/开关回滚（P3 env、LOOP_JOINT_REVIEW=0、FADE_PLAN_EXAM_SPLIT=0 等），这是"敢改"的前提。</li>
+</ul>
+<h3 id="34-verdict-投影轮转边的数值判读">3.4 verdict 投影（轮转边的数值判读）</h3>
+<p><code>chain_runner</code> 头注明写：</p>
+<ul>
+<li><code>cos-score.json</code> 在（D4 §一 轮毕意见窗产物·真值源）→ <code>joint_review_avg_score</code>：</li>
+<li><strong>≥95（含边界）→ verdict='loop_exit'</strong>（EXIT2 sanctioned·<strong>唯一程序自动边</strong>）；</li>
+<li>&lt;95 → 'continue'。</li>
+<li><code>eviction_decision</code>（evolve|hold 二值）<strong>零消费</strong>=层 2 门域（<code>cos_decision_gate</code>/preflight 轮间门消费）——<strong>runner 零复刻 gate 判读</strong>。</li>
+<li><code>cos-score.json</code> 缺（首轮·意见窗未开）→ <code>manifest.json</code> run 终态投影：<code>ok→continue</code>（轮毕候意见窗）/ <code>failed|stale→ok=false+err</code>（fail-closed）。</li>
+</ul>
+<h3 id="35-与周日-payload-十阶段形的关系">3.5 与周日 payload 十阶段形的关系</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>周日正式拍（prod）</th>
+<th>进化环（loop）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发</td>
+<td>TriRMC cron 23:50 硬锚</td>
+<td>fade001-ignite.ts 手动点火</td>
+</tr>
+<tr>
+<td>编排载体</td>
+<td>十阶段形 payload（bash command 串）</td>
+<td>chain_runner.ts（TS 段序驱动）</td>
+</tr>
+<tr>
+<td>轮数</td>
+<td>1 轮</td>
+<td>while 多轮（FUSE=8 上限·仅 test）</td>
+</tr>
+<tr>
+<td>终态</td>
+<td>close_cli manifest（ok/failed/stale）</td>
+<td>loop 出口（prod/fuse/failed/first_round_pending）</td>
+</tr>
+<tr>
+<td>共用</td>
+<td><strong>同一套十件 CLI</strong>（runtime/cognition/）</td>
+<td><strong>同一套十件 CLI</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>即：<strong>payload 面零 PATCH</strong>（分支 A 纪律）——进化环是新壳，不换芯。</p>
+<h2 id="四轮末七席联审loop-层">四、轮末七席联审（loop 层）</h2>
+<h3 id="41-召集形">4.1 召集形</h3>
+<p><code>loop_joint_review_spawn.py</code>（runJointReviewHook 子进程调）：</p>
+<ul>
+<li><strong>七席</strong>：cos/coo/cao/cpo/cto/cho/cfo——每席独立 spawn（dsh headless CLI）。</li>
+<li><strong>两对象 A/B</strong>：每席对<strong>两个对象</strong>各出 ≥3 个部门维度 → 总计 <code>dimensions ≥6</code>/席。</li>
+<li><strong>职责红线（DP-019）</strong>：<strong>禁创建/修改/删除任何文件</strong>——产物=回复 JSON（席自造产物→上下文爆涨→compaction 风暴→900s 截杀，resume3/4/5 三实证的根因链）。</li>
+<li><strong>improvements</strong>：≥1 条·五字段齐（见 §五.1）；可为可执行改进或<strong>如实写「本席无改进」条</strong>（title=no-improvement·DP-017 追补）。</li>
+<li>产物：</li>
+<li><code>run_dir/opinions.json</code>（schema 2.0.0·七席 opinions·improvements 五字段）；</li>
+<li><code>run_dir/joint-review.json</code>（schema_version / run_id / objects / dims_count / faces / dimension_table_version / seat_means / comparability）。</li>
+<li>回滚锚：<code>LOOP_JOINT_REVIEW=0</code> 可关；fail-closed：联审败=state 不动+stderr 留痕；幂等：已有待批不重复（DP-014 守卫双修：approved 不挡新联审；pending 仅本 run 短路）。</li>
+</ul>
+<h3 id="42-31-维冻结表-v1为什么冻结">4.2 31 维冻结表 v1（为什么冻结）</h3>
+<ul>
+<li>问题：LLM 每轮<strong>自创维度名</strong> → 跨轮分数不可比。Jaccard 实测 a=0.0%/b=1.5%（resume4 vs resume2）——<strong>尺子每轮换，趋势无意义</strong>。</li>
+<li>根解①=<strong>维度冻结</strong>：固定维度表，LLM 只打分。</li>
+<li>表件：<code>TriCompany/runtime/cognition/fade001-dimensions-v1.json</code>（version 1.0.0·TC@6f6361f 实锚）：</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>席</th>
+<th>维数</th>
+<th>object_scope 分布</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cos</td>
+<td>4</td>
+<td>both 4</td>
+</tr>
+<tr>
+<td>coo</td>
+<td>5</td>
+<td>A 3 / B 1 / both 1</td>
+</tr>
+<tr>
+<td>cao</td>
+<td>4</td>
+<td>both 4</td>
+</tr>
+<tr>
+<td>cpo</td>
+<td>4</td>
+<td>A 1 / B 1 / both 2</td>
+</tr>
+<tr>
+<td>cto</td>
+<td>5</td>
+<td>B 1 / both 4</td>
+</tr>
+<tr>
+<td>cho</td>
+<td>5</td>
+<td>both 5</td>
+</tr>
+<tr>
+<td>cfo</td>
+<td>4</td>
+<td>A 1 / B 1 / both 2</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>31</strong></td>
+<td><strong>A 5 / B 4 / both 22</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>规则：每席 3-5 维·维度设计依据=<strong>各席部门职能</strong>（非 LLM 随机产出）；联审 prompt 给「本席维度表（id+name+definition）」→ <strong>只对给定维度打分 1-100·禁自创维度</strong>（越表=fail-closed）；输出 schema 强校验 <code>dimension_id</code> 必须在表内。</li>
+<li>版本化：<code>dimension_table_version</code> 入 joint-review.json；<strong>同版本 comparability 恒 1.0</strong>（工具自动证实）；<strong>v1→v2 变更=历史分标版本·跨版本不混比</strong>（趋势图注断点）。</li>
+<li>已知现势：resume9 <code>dims_count</code> 27/26（同表打分未全覆盖）——CHO 联审提出「每席对 31 维全部 both 维必打（缺打=显式 skip+理由）」，入 R10 items（cho-op-3），round3 起验 <code>dims_count=31/31</code>。</li>
+</ul>
+<h3 id="43-comparability可比性读数">4.3 comparability（可比性读数）</h3>
+<ul>
+<li>位置：<code>joint-review.json</code> 的 <code>comparability</code> 段。</li>
+<li>实形（resume9）：<code>{"prev_run":"shift-W48-resume4-…","jaccard_a":0.0,"jaccard_b":0.0,"note":"dimension-name Jaccard vs previous round; analysis only, not in scoring"}</code>。</li>
+<li>读法：<strong>它不进分数</strong>（analysis only）——0.0 不是"差"，是"两轮维度名完全不同"的信号（表切换期正常）。表冻结后同版本应恒 1.0；若同版本下掉 1.0=有维度名漂移异常，要查。</li>
+</ul>
+<h3 id="44-ab-两对象的语义与错配风险如实注">4.4 A/B 两对象的语义与错配风险（如实注）</h3>
+<ul>
+<li><strong>判级口径（已冻结·CAO 裁 2026-11-23 20:14·卷 7d8a37c8f）</strong>：<strong>两对象分立判决·不加总</strong>——A/B 各自过门槛各判；任一不达标=停留原态。</li>
+<li><strong>对象语义（唯一语义·即生效）</strong>：<strong>A = 周迁移完成质量 / B = fade-001 对 fade 协议的遵循和实现度</strong>（CEO 2026-11-23 18:02 联审召集口径）——全席·全轮次·全卷面统一；任何 A/B 标注一律按此语义书写与阅读。</li>
+<li><strong>计算口径（唯一评分口径）</strong>：<strong>mean-of-seat-means</strong>（每席对象内维均→跨 7 席等权均·防维度数偏权）；<code>aggregate.average</code> <strong>自评分面退役·仅展示面</strong>（展示位须注「展示值·非评分值」）。</li>
+<li><strong>历史卷翻标义务</strong>：旧标签卷（CAO 标尺卷 11-22 旧 A/B 标签、CHO 旧卷 67.95 等）按冻结裁 §四<strong>翻标阅读</strong>，历史分不回改；趋势图注<strong>口径断点</strong>，断点前的跨版本/跨标签读数不混比。</li>
+<li><strong>分歧登记（如实·不调和）</strong>：会签链一致性不掩读数分歧——CAO 18:03 评审卷 A63.00/B60.00 vs CHO 本地联审 A69.00/B80.60（<strong>B 差 +20.60=显著分歧</strong>·登记形 <strong>CHO_B80.6 vs CAO_B60 并列</strong>）；归因（CAO 自勘正后两项）=①维度集差异（主因：CAO B 七维偏协议硬缺面 40/35 vs CHO 四维未设协议硬缺面）②尺度宽严；处置建议=聚合面以 CAO 七维硬缺面为主读数、CHO 四维为交付治理面辅读数并列，不简单平均（D-89）。</li>
+<li><strong>新人记法</strong>：<strong>A/B 是两个"对象"，不是两个"分数口径"</strong>；读任何一轮 A/B 分，先看该轮 <code>objects</code> 字段与 <code>dimension_table_version</code>，别跨版本/跨口径/跨断点直接比。</li>
+</ul>
+<h3 id="45-dp-021-两阶段达标轮不生成无用-charter">4.5 DP-021 两阶段（达标轮不生成无用 charter）</h3>
+<p>修复前缺陷：<code>await runJointReviewHook</code> 在 <code>verdict==='loop_exit'</code> 判级<strong>之前</strong>跑 → 双达标轮仍生成无用 charter。</p>
+<p>修法（CTO 规格·a08c0a5 已毕）：</p>
+<pre><code>阶段1：联审先行 → joint-review.json → computeJointGrade（A/B）
+阶段2：bothPass(A/B&gt;90) ?   ← A/B&gt;90=历史口径；2026-12-06 起 debug→test 状态门槛=95（见下勘注）
+   是 → 写 charter-skip.json（reason/gate/grade 留痕）→ 不生成 charter（skipped）
+   否 → 照现生成器链 → opinions→charter→pending
+</code></pre>
+<ul>
+<li><code>JOINT_GRADE_THRESHOLD = 90</code>（<strong>charter-skip 判据</strong>·代码现役仍 90）——<strong>debug→test 状态门槛自 2026-12-06=95</strong>（CEO 勘正·S7 已落 0800121）；两门槛是否同步=候 CTO 定（如实注）。</li>
+<li><strong>charter-skip.json 不是失败</strong>——是"达标轮无需改造"的正形留痕；resume10 是首个生效轮观察点（达标轮应见 skip 留痕）。</li>
+<li>守卫不动：DP-014 幂等/跨 run 判重逻辑零改。</li>
+</ul>
+<h2 id="五improvements-生成器-charter-呈-ceo-批-施工-再点火">五、improvements → 生成器 → charter → 呈 CEO 批 → 施工 → 再点火</h2>
+<p>这是 M7-v2 的完整闭环，逐步拆：</p>
+<h3 id="51-improvements-六字段意见条目形">5.1 improvements 六字段（意见条目形）</h3>
+<p>联审席在 opinions 里提 improvement，条目落任务书前必须字段齐：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>opinion_id</code></td>
+<td>意见主键（如 R10-CTO-01·席前缀+序号）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>title</code></td>
+<td>一行标题</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>target</code></td>
+<td>改哪（run-dir 内路径或源码路径）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>change</code></td>
+<td>怎么改</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>verify</code></td>
+<td>怎么验（可执行判据）</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>rollback</code></td>
+<td>怎么回</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>联审 prompt 面叫「improvements 五字段」（title/target/change/verify/rollback）；进 charter 条目后加 <code>opinion_id</code>=<strong>六字段</strong>——两个叫法指同一件事的两面，教程并列注明防混。</li>
+<li><strong>no-improvement 显式条</strong>（DP-017 追补 1da5242）：本席无改进也必须写一条（title=no-improvement·change=无），<strong>不许静默缺席</strong>——缺席与"无改进"在聚合面不可区分，是假读数家族入口。</li>
+</ul>
+<h3 id="52-生成器charter_generatorts188-行">5.2 生成器（charter_generator.ts·188 行）</h3>
+<ul>
+<li>输入：<code>opinions.json</code>（schema_version/run_id/round/opinions[]）。</li>
+<li>强制面：<code>opinion_id</code>+<code>title</code>+<code>target/change/verify/rollback</code>——<strong>任一条缺=整卷退回人工</strong>（fail-closed，不生成、不静默降级）。</li>
+<li>输出 <code>CharterDraft</code>：<code>schema_version 1.0.0 / charter_id r&lt;round&gt;-task-&lt;date&gt; / source{run_id,round,opinion_ids} / approver_pending CEO|COS / status pending_approval / items[]</code>。</li>
+<li><strong>红线二</strong>：<code>auto_dispatch</code> 默认<strong>不置</strong>——只有 CEO 批面显式授予才写 true（脚本层兜死，防误扩大自动面）。</li>
+<li><strong>产物即 pending_approval 态：生成本身零批准效力。</strong></li>
+</ul>
+<h3 id="53-呈-ceo-批m4-v2">5.3 呈 CEO 批（M4-v2）</h3>
+<ul>
+<li><strong>M4-v2（CEO 令 2026-11-23）：「下轮任务书 cos 发我审批，不再代批」</strong>——原 M4「多轮 COS 代裁」条<strong>作废</strong>（留沿革）。</li>
+<li>现形：<strong>COS 只出稿不代批</strong>（卷面+items 清单+批时点位待填·走 notify-mailbox 或直呈 BOD 转）；<strong>批权归 CEO</strong>；原五要件+M2 自证中<strong>仅出稿义务保留</strong>。</li>
+<li>已代批历史件（c1b4f900e 等）留档不动=历史冻结。</li>
+<li>边界照 D-86 必回呈六项。</li>
+<li>实操注意：<strong>M4-v2 前代批的痕迹（approver_pending=COS / APPROVED_COS）在旧件里合法存在</strong>，新人别拿旧件当现制范例。</li>
+</ul>
+<h3 id="54-mount-与下一轮">5.4 mount 与下一轮</h3>
+<ul>
+<li>debug 态 <code>continue</code> 裁决后 → <code>tryCharterMount</code> → <code>pending_charter_ref</code> 置位、<code>charter_approval</code>=<code>APPROVED_CEO</code>（或历史 <code>APPROVED_COS</code>）→ 拾取面可见。</li>
+<li>时序（SDE 代取卷实证）：<code>runJointReviewHook → charter 生成 → mount → 下一轮起跑</code>——charter 注入在下一轮起跑<strong>之前</strong>，轮 2 消费本 charter（非轮 3）。</li>
+<li>幂等（DP-014）：同 run 内 pending 已存在=不重复生成；跨 run：approved 态不挡新联审，旧 run 残留 pending 不挡（<code>charter_run_id</code> 判重）。</li>
+</ul>
+<h3 id="55-m7-v2-闭环五步">5.5 M7-v2 闭环五步</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步</th>
+<th>动作</th>
+<th>责任/形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>本轮 A/B 出分</td>
+<td>联审聚合（COS 汇总）</td>
+</tr>
+<tr>
+<td>②</td>
+<td>若未双过 90（2026-12-06 起=95）→ COS 出稿任务书 → <strong>候 CEO 批</strong></td>
+<td>M4-v2：COS 只出稿不代批·<strong>不自动跨过审批步</strong></td>
+</tr>
+<tr>
+<td>③</td>
+<td>按任务书施工改造</td>
+<td>派工三步+D-88（DP 取号/runId 签发照役）</td>
+</tr>
+<tr>
+<td>④</td>
+<td>施工毕+自测绿+<strong>试出卷验≥70%</strong> → <strong>自动点火下一轮</strong>（不需逐次请示）</td>
+<td>CEO 常驻授权形</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>循环至<strong>双&gt;90（test）→双&gt;95（prod）→2026-11-29 正式迁移</strong></td>
+<td>M3-v2 双达标+M6 跨点火累计</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>自动流转边界</strong>：④自动点火不需请示=常驻授权；②审批步不跨（机制本体项仍回呈 CEO）；点火后读数随报 BOD（知情照役）。</p>
+<h2 id="六m1-m9-九条款全景">六、M1-M9 九条款全景</h2>
+<p>正身=<code>w48-migration-joint-review-20261123/cos-loop-spec-gate-update-20261123.md</code>（文末自载「九条款完备」）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>条</th>
+<th>名称</th>
+<th>一句话</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M1</strong></td>
+<td>迁移轮出题</td>
+<td>一轮的产出以"出题"为质量基线</td>
+<td>卷首/轮面</td>
+</tr>
+<tr>
+<td><strong>M2</strong></td>
+<td>任务书条件</td>
+<td>未达门槛 → 产生任务书（&lt;95 产生制·<strong>COS 代批已随 M4-v2 作废·出稿义务保留</strong>）</td>
+<td>r12 代批卷「M2 自证 73.49&lt;95」</td>
+</tr>
+<tr>
+<td><strong>M3-v2</strong></td>
+<td>双达标</td>
+<td>debug→test <strong>A&gt;90 且 B&gt;90</strong>（<strong>2026-12-06 勘正：改 A&gt;95 且 B&gt;95</strong>·原 90 历史口径）；test→prod <strong>A&gt;95 且 B&gt;95</strong>；两对象分立不加总</td>
+<td>卷 §一</td>
+</tr>
+<tr>
+<td><strong>M4-v2</strong></td>
+<td>出稿呈 CEO 批</td>
+<td>COS 只出稿不代批（原 M4 代批撤回·留沿革）</td>
+<td>卷 §二</td>
+</tr>
+<tr>
+<td><strong>M5</strong></td>
+<td>轮循环</td>
+<td>多轮循环直到 &gt;95；每轮必验 exam.json 在位+两对象全维齐；轮间门件轮毕即落</td>
+<td>卷 §三</td>
+</tr>
+<tr>
+<td><strong>M6</strong></td>
+<td>跨点火累计</td>
+<td>单点火 FUSE 8；8 轮未达=<strong>该次点火收敛</strong>≠进化终止；可再点火续跑（新点火=新 FUSE 窗）；判级只认 A/B</td>
+<td>卷 §三之二</td>
+</tr>
+<tr>
+<td><strong>M7-v2</strong></td>
+<td>闭环自动流转</td>
+<td>出分→未双过 90→COS 出稿→候 CEO 批→施工→<strong>自测绿+试出卷≥70% 自动点火</strong>→循环</td>
+<td>卷 §三之三</td>
+</tr>
+<tr>
+<td><strong>M8</strong></td>
+<td>test 态规则</td>
+<td>双&gt;90 进 test（2026-12-06 起=95）；连跑 8 轮；8 轮未达双&gt;95 → 退回 debug；计数窗=进 test 清零；回退留痕=趋势线+未达因</td>
+<td>卷 §三之四</td>
+</tr>
+<tr>
+<td><strong>M9</strong></td>
+<td>FUSE 仅 test 生效</td>
+<td>debug 不适用（审批步=天然节流）；prod 周日拍不受影响</td>
+<td>卷 §三之五</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>条款×代码对照</strong>（如 §2.2 所述）：M3-v2/M8 是条款面双对象门槛；flag 边代码现役按 aggregate average——差异如实并列，候 CTO 对齐卷。M4-v2 已由代码 <code>approver_pending</code> 默认 <code>'CEO'</code> 承接（<code>charter_generator.ts</code> 默认 approver=CEO）；M9 的按态分支待对表。</p>
+<h2 id="七跨点火累计m6与收敛语义m9">七、跨点火累计（M6）与收敛语义（M9）</h2>
+<p>三个词必须分清（这是新人最易混的）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>词</th>
+<th>含义</th>
+<th>谁触发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>轮（round）</strong></td>
+<td>一次十段链全跑 + 轮末联审</td>
+<td>loop 体内自动</td>
+</tr>
+<tr>
+<td><strong>点火（ignite）</strong></td>
+<td>一次 <code>runLoop</code> 调用（内含多轮，FUSE=8）</td>
+<td>人/派工面（COS 签号）</td>
+</tr>
+<tr>
+<td><strong>进化（evolution）</strong></td>
+<td>跨点火的累计进程（M6）</td>
+<td>多轮多点火的集合</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>FUSE 到 ≠ 进化终止</strong>：8 轮未达=该次点火收敛（保险丝），可再点火续跑；新点火=新一轮 FUSE 计数窗。</li>
+<li><strong>收敛≠失败</strong>：fuse 出口是设计内出口（熔断停候 CEO），不是故障。</li>
+<li><strong>判级只认 A/B</strong>：段 7 主观两席分（cos/coo）不混用判级（M6 口径）。</li>
+<li><strong>门槛维持 90/95</strong>（CEO 裁「维持 90/95」·M3-v2 照役）——<strong>2026-12-06 勘正：debug→test 90→95</strong>（test→prod 仍 95）。</li>
+</ul>
+<h2 id="八真实弧线w48-一日进化实录教学素材">八、真实弧线：W48 一日进化实录（教学素材）</h2>
+<p>这是 loop 第一次真跑的完整谱系（2026-11-23·全部实锚在 <code>cos-runid-gate-cos-half-20261123.md</code> §二签发表+<code>dispatch-ledger-20261123.md</code>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>轮</th>
+<th>现象</th>
+<th>根因/处置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>loop 首跑（shift-W48-loop-20261123T005158Z）</td>
+<td>轮 1 毕·轮 2 段 5 rc=2</td>
+<td>契约缺口（DP-013 plan prompt 契约镜像修）</td>
+</tr>
+<tr>
+<td>resume（033142Z）</td>
+<td>轮 2 钩短路由·联审缺分</td>
+<td>不沿用原 runId 防污染轮态归因</td>
+</tr>
+<tr>
+<td>resume2（035946Z）</td>
+<td>轮 1 联审 7/7 恢复·A/B 43.25/47.56；轮 2 起进程内污染再临</td>
+<td>DP-014 守卫双修</td>
+</tr>
+<tr>
+<td>resume3（050813Z）</td>
+<td><strong>轮 1 红停·段 3 900s ETIMEDOUT·rounds_run=0·FUSE 未耗</strong></td>
+<td>候选=外部并发干扰→<strong>清场确认列硬条件</strong></td>
+</tr>
+<tr>
+<td>resume4（053031Z）</td>
+<td>轮 1 毕·debug 裁决门 absent 挂起·A/B 51.88/50.39</td>
+<td>设计内停点（CTO 代码实证）</td>
+</tr>
+<tr>
+<td>resume5（073047Z）</td>
+<td>段 3 超时第三例·compaction13</td>
+<td>seat 自造产物→上下文爆涨→compaction 风暴（DP-019）</td>
+</tr>
+<tr>
+<td>resume6（080638Z）</td>
+<td>段 3 红·max-tokens 16384 截断（真因定谳）</td>
+<td>DP-020 拆分生成+精简</td>
+</tr>
+<tr>
+<td>resume7（082025Z）</td>
+<td>plan 57.5s ✓·exam 挂死&gt;240s→300s 帽杀</td>
+<td>DP-020 追补（exam 读面限定+子超时≤父超时）</td>
+</tr>
+<tr>
+<td>resume8（084227Z）</td>
+<td>候 SDE 补报（中间态）</td>
+<td>DP-020 追补 a+c 生效轮</td>
+</tr>
+<tr>
+<td><strong>resume9（085137Z）</strong></td>
+<td><strong>全绿：段 3 4.5min/compaction3·A41.04/B50.25·dims31 首验</strong></td>
+<td><strong>DP-020 终销实证轮</strong></td>
+</tr>
+<tr>
+<td>resume10（115623Z）</td>
+<td>已签发候点火</td>
+<td>DP-024 R10 施工四件码面生效轮</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>九个 resume 里 6 红</strong>（COO 路线图原话）——这段历史的教学价值：</p>
+<ol>
+<li><strong>一次修复一次验证</strong>：禁多修叠发 resume（混因=归因失效）；</li>
+<li><strong>三面齐才点火</strong>：码面/冒烟面/前置面任缺=候；</li>
+<li><strong>红停≠熔断</strong>：resume3 rounds_run=0/FUSE 未耗=红停，不是跑满 8 轮的熔断；</li>
+<li><strong>修复要治根不是绕过</strong>：DP-019 治"席自造产物→compaction 风暴"根因（产物只由 stage 写/压缩上限/超时预算），而不是把超时调大；</li>
+<li><strong>每一步留锚</strong>：DP-016/019/020/021 全部有 commit/验收卷，事后可复算。</li>
+</ol>
+<h2 id="九常见误区与自测">九、常见误区与自测</h2>
+<h3 id="91-常见误区">9.1 常见误区</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>误区</th>
+<th>正解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>把 FUSE 8 当"进化只能 8 轮"</td>
+<td>FUSE=<strong>单次点火</strong>保险丝；跨点火累计（M6）可续跑</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把 fuse 出口当故障</td>
+<td>设计内出口（熔断停候 CEO）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>把 charter-skip 当联审失败</td>
+<td>达标轮无需改造的正形留痕（DP-021）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>以为 COS 还能代批任务书</td>
+<td>M4-v2 已撤：只出稿，批权归 CEO（旧件是历史冻结）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>拿不同轮 A/B 分直接比趋势</td>
+<td>先看 <code>dimension_table_version</code>+<code>objects</code>；跨版本不混比（comparability 断点）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>把 comparability 0.0 当低分</td>
+<td>它是维度名重合度（analysis only·不进分数）；同版本应 1.0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>把 dims_count 27/26 当"表只有 27 维"</td>
+<td>表=31 维；dims_count=本轮实际打分覆盖数（缺打候 R10 cho-op-3 修）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>以为 test 态每轮也要候 CEO 批</td>
+<td>test 直进（M8 连跑 8 轮）；debug 才逐轮停审批步（M9 语义）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>把 round_count 当本次点火轮数</td>
+<td>round_count=FUSE 计数域（跨点火累计）；rounds=本次点火已跑轮数</td>
+</tr>
+<tr>
+<td>10</td>
+<td>手动 setFlag 不带 authority_ref</td>
+<td>必载（fail-closed）；唯一程序自动写面=EXIT≥95 边</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="92-自测">9.2 自测</h3>
+<p><strong>读代码面</strong>（本机 TriRMC 仓根）：</p>
+<pre><code>node --import tsx --test test/fade001/round_runner.test.ts test/fade001/chain_runner.test.ts
+</code></pre>
+<p>（套件实锚：round 47/47、chain 18/18 于 2026-11-23 各次修形验收；本批教程未重跑，接手以仓内 test 脚本为准。）</p>
+<p><strong>口测三门</strong>（各 30 秒说清即达标）：</p>
+<ol>
+<li><strong>轮 vs 点火 vs 进化</strong>三个词的区别（§七 表）；</li>
+<li><strong>debug/test/prod 三态的进入条件与停点</strong>（M3-v2/M4-v2/M8/M9）；</li>
+<li><strong>A/B 出分到再点火的五步</strong>（M7-v2 闭环表）。</li>
+</ol>
+<p><strong>读卷练习</strong>：打开 <code>joint-review-resume9-20261123T0939Z.json</code>，说出 <code>seat_means</code>/<code>comparability</code>/<code>dimension_table_version</code> 三字段各是什么、为什么 comparability 是 0.0 而本轮仍算全绿。</p>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>loop 代码面（2026-11-23 实读）：<code>TriRMC/src/fade001/round_runner.ts</code>（465 行·四态/六边/FUSE/首轮停点/resume/联审钩/DP-021 两阶段）+<code>chain_runner.ts</code>（260 行·STAGES/spawn 总窗/P3 灰度/verdict 投影）+<code>charter_generator.ts</code>（188 行·五字段+opinion_id/整卷退回/auto_dispatch 红线）+<code>scripts/fade001-ignite.ts</code>（入口·--run-id/--checks-json 必载）</li>
+<li>联审与维度：<code>TriCompany/runtime/cognition/loop_joint_review_spawn.py</code>（7 席·dimensions≥6·improvements 五字段·禁文件写 DP-019）+<code>fade001-dimensions-v1.json</code>（31 维 v1.0.0）+<code>runtime/cognition/loop_autoreview.py</code>（per-seat 评分会话族参考）</li>
+<li>M 条款正身：<code>TriMetaverse/docs/workflow/operating-records/2026-W48/trees/w48-migration-joint-review-20261123/cos-loop-spec-gate-update-20261123.md</code>（M1-M9·文末九条款完备）</li>
+<li>轮末联审召集/31 维/口径：同树 <code>cto-dimension-freeze-spec-20261123.md</code>（维度冻结四件）+<code>cto-m3-aggregation-and-round1-reading-20261123.md</code>（mean-of-seat-means）+<code>cao-review-20261123.md</code>（A/B 语义错配示警）+<code>.../trees/fade001-evolve-20261123/cos-batch-submission-R10-20261123.md</code> §一 口径统一注</li>
+<li>charter/mount 时序：<code>.../trees/fade001-evolve-20261123/sde-charter-delivery-20261123.md</code>（runJointReviewHook→charter→mount→下轮·5s 时序实证）</li>
+<li>DP 谱系：<code>.../trees/cos-dispatch-ledger/dispatch-ledger-20261123.md</code>（DP-009/010/013/014/016/017/019/020/021/024）</li>
+<li>W48 弧线：同 dispatch-ledger +<code>cos-runid-gate-cos-half-20261123.md</code> §二签发表 +<code>coo-r10-chain-stability-95-roadmap-20261123.md</code></li>
+<li>回归门件：<code>TriCompany/docs/workflow/round-gate-sop-20261123.md</code>（ceo-ruling 每轮落件·轮末 catch 断言）</li>
+<li>纪律：D-46/D-47/D-86/D-88/D-15/D-24/D-27 v4</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

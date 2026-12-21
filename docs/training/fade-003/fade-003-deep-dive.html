@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-003 共学周记深度教程：一条 runId 如何走到 98/100 升完整档 · RDT 教程</title>
+<meta name="claude:search" content="FADE-003 共学周记深度教程：一条 runId 如何走到 98/100 升完整档——RDT 技术培训教程（讲解面·非真源）。源 md：fade-003/fade-003-deep-dive.md。sourceOfTruth: 本件（FADE 003 专题历史档·封存形） syncMode: archived（历史档封存形·勘十三裁定③ a 案同形/RDT 环 3 轮 3 A 组裁定①——正文冻结零改写） lastSyncedAt: 2026 11 05（封存头注记批·正文未动） 勘误 as ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-003</div>
+  <h1>FADE-003 共学周记深度教程：一条 runId 如何走到 98/100 升完整档</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一培训判断与学习路径">一、培训判断与学习路径</a><ul><li><a href="#11-这篇教程解决什么问题">1.1 这篇教程解决什么问题</a></li><li><a href="#12-学习路径">1.2 学习路径</a></li></ul></li><li><a href="#二先讲大的结果fade-003-现在是什么">二、先讲大的结果：FADE-003 现在是什么</a></li><li><a href="#三协议十段在-fade-003-的逐段落地形态">三、协议十段在 FADE-003 的逐段落地形态</a><ul><li><a href="#31-事件触发人是触发源自动化挂账">3.1 事件触发：人是触发源，自动化挂账</a></li><li><a href="#32-登记begin-生成-runid四不变量怎么满足">3.2 登记：begin 生成 runId，四不变量怎么满足</a></li><li><a href="#33-qualify语义四问agent-机械资格cli双层">3.3 Qualify：语义四问（agent）+ 机械资格（CLI）双层</a></li><li><a href="#34-plan-skill格式三查-entryjson-七字段">3.4 Plan Skill：格式三查 + entry.json 七字段</a></li><li><a href="#35-dce格式由代码保证不靠-agent-纪律">3.5 DCE：格式由代码保证，不靠 agent 纪律</a></li><li><a href="#36-verify可选段的诚实空缺">3.6 Verify：可选段的诚实空缺</a></li><li><a href="#37-score-cliscore-run-的-s1-s7">3.7 Score CLI：score --run 的 S1-S7</a></li><li><a href="#38-score-skillw1-w4-语义四维">3.8 Score Skill：W1-W4 语义四维</a></li><li><a href="#39-close-skill校验者之前的语义终裁">3.9 Close Skill：校验者之前的语义终裁</a></li><li><a href="#310-close-cli裁决的校验者不是发起者">3.10 Close CLI：裁决的校验者，不是发起者</a></li><li><a href="#311-终态">3.11 终态</a></li></ul></li><li><a href="#四journal-climjs-五子命令全解正典链与-runid-贯穿">四、journal-cli.mjs 五子命令全解（正典链与 runId 贯穿）</a><ul><li><a href="#40-全局骨架">4.0 全局骨架</a></li><li><a href="#41-begin登记">4.1 begin：登记</a></li><li><a href="#42-init建当周草稿骨架">4.2 init：建当周草稿骨架</a></li><li><a href="#43-qualify机械资格">4.3 qualify：机械资格</a></li><li><a href="#44-append写入与-revision-授权域">4.4 append：写入与 revision 授权域</a></li><li><a href="#45-scores1-s7-确定性覆盖-w-合并">4.5 score：S1-S7 确定性覆盖 + W 合并</a></li><li><a href="#46-close三态扩值-retryapproved-前置-程序化改判-五查">4.6 close：三态扩值 + RETRY→APPROVED 前置 + 程序化改判 + 五查</a></li><li><a href="#47-六子命令退出码速查">4.7 六子命令退出码速查</a></li><li><a href="#48-append-revision-的三分支沙箱测过">4.8 append --revision 的三分支（沙箱测过）</a></li></ul></li><li><a href="#五本周真实运行证据全部仓库核验">五、本周真实运行证据（全部仓库核验）</a><ul><li><a href="#51-journal-run-logjsonl-全景15-行">5.1 journal-run-log.jsonl 全景：15 行</a></li><li><a href="#52-三条-run-的故事">5.2 三条 run 的故事</a></li><li><a href="#53-commit-链与双仓记账">5.3 commit 链与双仓记账</a></li><li><a href="#54-首评-98100-的数字拆解">5.4 首评 98/100 的数字拆解</a></li></ul></li><li><a href="#六故障弧线与教训d-06-关联">六、故障弧线与教训（D-06 关联）</a><ul><li><a href="#61-五幕弧线">6.1 五幕弧线</a></li><li><a href="#62-d-06-在这条弧线里的两重角色">6.2 D-06 在这条弧线里的两重角色</a></li><li><a href="#63-同源事件的双通道分流q4-边界活教材">6.3 同源事件的双通道分流（Q4 边界活教材）</a></li><li><a href="#64-联审修正清单九条落点锚定">6.4 联审修正清单九条（落点锚定）</a></li></ul></li><li><a href="#七评分卷宗解读升格卷-vs-原-80-卡线卷">七、评分卷宗解读：升格卷 vs 原 80 卡线卷</a><ul><li><a href="#71-原-80-卡线卷fade-003-paperjson-score-json">7.1 原 80 卡线卷（FADE-003-paper.json + score JSON）</a></li><li><a href="#72-升格卷fade-003-paper-upgradejsonv10-frozen">7.2 升格卷（FADE-003-paper-upgrade.json，v1.0-frozen）</a></li><li><a href="#73-两卷对照的五处关键演进">7.3 两卷对照的五处关键演进</a></li><li><a href="#74-评分合同对照模板-三-vs-journal-score-envelope">7.4 评分合同对照（模板 §三 vs journal-score envelope）</a></li></ul></li><li><a href="#八与-fade-协议-v2002728对照">八、与 FADE 协议 v2.0.0（§2.7/§2.8）对照</a><ul><li><a href="#81-27-节点收口报告为什么-003-豁免">8.1 §2.7 节点收口报告：为什么 003 豁免</a></li><li><a href="#82-28-十段合同逐行对照">8.2 §2.8 十段合同逐行对照</a></li><li><a href="#83-运行标识与细则-6">8.3 运行标识与细则 6</a></li><li><a href="#84-细则-10-立法完成度的自我适用">8.4 细则 10 立法完成度的自我适用</a></li></ul></li><li><a href="#九沙箱-e2e-六分支接手者第一课">九、沙箱 E2E 六分支（接手者第一课）</a></li><li><a href="#十接手任务与常见误区">十、接手任务与常见误区</a></li><li><a href="#十一使用依据">十一、使用依据</a></li></ul></nav>
+<article>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: 本件（FADE-003 专题历史档·封存形）</li>
+<li>syncMode: archived（历史档封存形·勘十三裁定③ a 案同形/RDT 环 3 轮 3 A 组裁定①——正文冻结零改写）</li>
+<li>lastSyncedAt: 2026-11-05（封存头注记批·正文未动）</li>
+<li>勘误 as-of 2026-11-05（环 3 轮 3 封存形补头）：本件系 2026-08-29 时点历史档（版本差注记 2026-09-09 在位自声明），现行版四版教程见 <a href="fade-003/README.md">fade-003/</a>；本批仅补元信息头，正文零改写。</li>
+<li>协议对表注记（2026-11-15·七席联审栏 B item1 兑现批）：fade-protocol-spec.md 现役 <strong>v2.0.6</strong>（2026-11-02）——本篇基线 2026-08-29 后协议演进=v2.0.3 试卷 Plan 时点冻结立法（§2.8/§2.6）/v1.3.0 节点收口十段/v1.4.0 段合同与实现绑定（runId 四不变量）/v1.4.1 node-report-check 强制校验（§2.7）/v2.0.4 业务定性登记性/v2.0.5 设计思路增补（§2.6）/v2.0.6 Plan 段协同作业规则（§2.8）；封存形正文零改写，涉及上述条款处以协议正身为准（版本史=正身文首变更记录）。</li>
+</ul>
+<hr />
+<blockquote>
+<ul>
+<li>教程性质：技术研发新人接手培训材料（非事实裁决，真源见文末「使用依据」）</li>
+<li>教学对象：要接手 <code>journal-cli.mjs</code>、共学周记规范与 FADE-003 registry 条目的研发新人</li>
+<li>版本基准：2026-08-29（升档完成日）；所有 hash/行号/数字均用 Read 从仓库实取，引用格式为 <code>文件:行号</code></li>
+<li>涉及仓库：<code>D:/Code/ai/TriMetaverse</code>（执行体+审计+规范）、<code>D:/Code/ai/TriCompany</code>（协议+registry+试卷卷宗）</li>
+<li><strong>版本差注记（2026-09-09）</strong>：本文版本基准=2026-08-29 升档完成日，98 分弧线仍是现行事实——主要差=08-29 后 run log 增量与 W36/W37 现势（无新册）；现行版四版教程见 <a href="fade-003/README.md">fade-003/</a>，本文保留为历史档。</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="一培训判断与学习路径">一、培训判断与学习路径</h2>
+<h3 id="11-这篇教程解决什么问题">1.1 这篇教程解决什么问题</h3>
+<p>FADE-003（共学周记记录）在 2026-08-29 完成了一次完整的「兼容档 → 完整档」升档。这个实例的特殊价值在于：它是全部 FADE 实例里<strong>唯一一个把「评分段从无到有建出来、并立刻用真实 run 跑完首评」的全过程留了完整审计链</strong>的案例。读完本篇，你应该能：</p>
+<ol>
+<li>复述 FADE 十段协议在 003 实例的逐段落地载体（到 file:line 粒度）；</li>
+<li>接手 <code>journal-cli.mjs</code> 六个子命令（begin/init/qualify/append/score/close）的代码与退出码契约；</li>
+<li>讲清 W34 违规 → D-06 立纪律 → 80 卡线 → 降档标注 → 升档 98/100 这条故障弧线；</li>
+<li>独立在沙箱里复跑六分支 E2E。</li>
+</ol>
+<h3 id="12-学习路径">1.2 学习路径</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步</th>
+<th>读什么</th>
+<th>验证方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>本篇 §二（大结果）</td>
+<td>能一句话说出 003 现在的档位和三条证据</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ade-journal-recording-spec.md</code> 全文（v1.1）</td>
+<td>能背出四问 Q1-Q4、五查 C1-C5、终态词表</td>
+</tr>
+<tr>
+<td>3</td>
+<td>本篇 §三-§四（十段落地 + CLI 走读）</td>
+<td>对照源码 <code>journal-cli.mjs</code> 逐行读完一遍</td>
+</tr>
+<tr>
+<td>4</td>
+<td>本篇 §五-§六（运行证据 + 故障弧线）</td>
+<td>打开 <code>journal-run-log.jsonl</code> 逐行核对 15 行</td>
+</tr>
+<tr>
+<td>5</td>
+<td>本篇 §七（卷宗对照）</td>
+<td>并排打开两份卷 JSON 对照读</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>fade-protocol-spec.md</code> §2.5-§2.8 + 本篇 §八</td>
+<td>能说出 §2.8 细则 10 是什么</td>
+</tr>
+<tr>
+<td>7</td>
+<td>本篇 §九，动手跑沙箱六分支</td>
+<td>六个退出码全部复现</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="二先讲大的结果fade-003-现在是什么">二、先讲大的结果：FADE-003 现在是什么</h2>
+<p>一句话：<strong>共学周记记录是 TriCompany 的 FADE-003 完整档实例</strong>——把「对话中出现值得沉淀的大模型使用经验 → 追加进当周共学周记」这个动作，做成「agent 负责判断与撰写、CLI 负责格式与落点、评分与收口由确定性代码守门」的全生命周期链。</p>
+<p>升完整档（registry <code>fade-registry.md:88</code>、<code>:110</code>）的三条支柱证据：</p>
+<ol>
+<li><strong>载体落地</strong>：<code>TriMetaverse/scripts/journal/journal-cli.mjs</code> 新增 score 子命令（S1-S7 确定性覆盖）+ close 三态扩值 + revision 授权域 + logRun 告警，单 commit <code>17649d7d</code> 落地（W35 <code>daily-progress.md:26</code>）；</li>
+<li><strong>首评实跑</strong>：首个真实 run <code>7a85e3e0</code>（W35 周记条目 2.2）全链 begin→qualify→append→score→close，score <strong>PASS 98/100</strong>（S 80/80 满分地板 + W 18/20），close APPROVED（<code>journal-run-log.jsonl:11-15</code>）；</li>
+<li><strong>卷宗与登记</strong>：升格卷 <code>FADE-003-paper-upgrade.json</code> 双 hash <code>5220091c45c16b04b0159b3cfac0598d548da494c8f013f38c24a278d4750cf9</code> 冻结（TCO <code>9b0b378</code>），registry 升完整档（TCO <code>9393893</code>）。</li>
+</ol>
+<p>在此之前它是兼容档：首评 <strong>PASS 80/100 卡线</strong>（2026-08-20，<code>FADE-003-score-2026-08-20.json:115-122</code>），2026-08-28 被 CEO 判定「非标准 FADE 流程」成立、降档标注（TCO <code>3d1c45a</code>，<code>daily-progress.md:43</code>）。升档后降档标注<strong>撤销但保留为历史档案</strong>（registry <code>:88</code>），这个「历史不抹掉、只标注」的做法本身就是要学的治理习惯。</p>
+<hr />
+<h2 id="三协议十段在-fade-003-的逐段落地形态">三、协议十段在 FADE-003 的逐段落地形态</h2>
+<p>FADE 协议十段（<code>fade-protocol-spec.md:95</code>）：事件触发 → 登记 → Qualify → Plan Skill → DCE → Verify(可选) → Score CLI → Score Skill → Close Skill → Close CLI → 终态。下表是 003 的逐段对照，随后逐段展开。规范真源 = <code>ade-journal-recording-spec.md</code>（下称「周记 spec」），执行体 = <code>journal-cli.mjs</code>（下称「CLI」），路径省略前缀 <code>D:/Code/ai/TriMetaverse/</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>003 载体</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事件触发</td>
+<td>prompt 手动入口；cron 自动待 resident</td>
+<td>周记 spec <code>:19</code>、registry <code>:92</code></td>
+</tr>
+<tr>
+<td>登记</td>
+<td>CLI <code>begin</code> 生成 runId + run-log 落行</td>
+<td>CLI <code>:132-149</code></td>
+</tr>
+<tr>
+<td>Qualify</td>
+<td>agent 语义四问 + CLI 机械资格</td>
+<td>周记 spec <code>:46-53</code>、CLI <code>:182-191</code></td>
+</tr>
+<tr>
+<td>Plan Skill</td>
+<td>格式三查 + 草拟 entry.json 七字段</td>
+<td>周记 spec <code>:57-62</code>、CLI <code>:54</code></td>
+</tr>
+<tr>
+<td>DCE</td>
+<td>CLI <code>qualify</code>→<code>append</code> 固定格式写入</td>
+<td>CLI <code>:87-107</code>、<code>:193-250</code></td>
+</tr>
+<tr>
+<td>Verify</td>
+<td>可选段，未启用（职能并入 Score/Close）</td>
+<td>registry 段表 <code>:92-100</code> 无 Verify 行</td>
+</tr>
+<tr>
+<td>Score CLI</td>
+<td>CLI <code>score --run</code>，S1-S7 确定性覆盖</td>
+<td>CLI <code>:350-466</code></td>
+</tr>
+<tr>
+<td>Score Skill</td>
+<td>W1-W4 语义四维 + 双席抽验</td>
+<td>周记 spec <code>:98</code>、registry <code>:97</code></td>
+</tr>
+<tr>
+<td>Close Skill</td>
+<td>agent 三态裁决 + note</td>
+<td>周记 spec <code>:84-92</code></td>
+</tr>
+<tr>
+<td>Close CLI</td>
+<td>CLI <code>close</code>，裁决校验 + 五查 + 终态</td>
+<td>CLI <code>:252-332</code></td>
+</tr>
+<tr>
+<td>终态</td>
+<td>APPROVED / ESCALATED / RETRY（+BLOCKED 结构态）</td>
+<td>周记 spec <code>:111-116</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="31-事件触发人是触发源自动化挂账">3.1 事件触发：人是触发源，自动化挂账</h3>
+<p>事件 =「对话中出现可沉淀内容，或 CEO 指令“记入周记”」（周记 spec <code>:36</code>）。手动入口是 <code>.github/prompts/项目级 AI 共学周记.prompt.md</code>（固定格式真源，Copilot-host 可直调）；cron 自动触发<strong>明确待 resident 能力</strong>（registry <code>:92</code>），按 FADE-002 先例「手动/指令触发列增强项、不影响档位」（方案包 <code>fade-003-upgrade-review.md:98</code>）。注意这里没有纸面法：触发自动化的缺口挂的是 automation-backlog 增强项，不是谎称已接线。</p>
+<h3 id="32-登记begin-生成-runid四不变量怎么满足">3.2 登记：begin 生成 runId，四不变量怎么满足</h3>
+<p><code>cmdBegin</code>（CLI <code>:132-149</code>）做三件事：解析当周（<code>resolveCurrentWeek</code>，<code>:33-48</code>）、同题预检（<code>:137-140</code>，命中则 <code>ESCALATED</code> 退出码 3，提示「修订走 CEO 明确指令，勿重复登记」）、生成 runId：</p>
+<pre><code class="language-js">const runId = randomUUID().slice(0, 8);   // CLI :141
+</code></pre>
+<p>然后 <code>logRun({ action: 'begin', runId, week, title, dupHint })</code>（<code>:142</code>）写入审计。对照协议 §2.8 登记段四不变量（<code>fade-protocol-spec.md:241</code>）：</p>
+<ul>
+<li><strong>唯一性</strong>：一次运行一个 8 位 runId，后续所有段按它聚合；</li>
+<li><strong>去重性</strong>：begin 同题预检 + append 二次同题去重（<code>:227-229</code>）双保险；</li>
+<li><strong>关联性</strong>：run-log（<code>journal-run-log.jsonl</code>，路径定于 CLI <code>:24</code>）按 runId 过滤即得全链（<code>:153</code>、<code>:271</code>、<code>:355</code>）；</li>
+<li><strong>恢复锚</strong>：run-log 行带 week/entryNo/title/path，断点可定位现场。</li>
+</ul>
+<p>协议正文在 §2.8 合法载体示例里<strong>点名</strong>了这一形态：「journal runId（共学周记）」（<code>fade-protocol-spec.md:253</code>）。</p>
+<h3 id="33-qualify语义四问agent-机械资格cli双层">3.3 Qualify：语义四问（agent）+ 机械资格（CLI）双层</h3>
+<p>语义层是四问（周记 spec <code>:46-53</code>）：Q1 可复述、Q2 有产出、Q3 可对外、Q4 有共学价值（纯内部工程台账不入册）；任一问不确定 → ESCALATED 请 CEO 裁决。机械层是 <code>cmdQualify</code>（CLI <code>:182-191</code>）：七字段结构检查（<code>loadEntry</code>，<code>:65-75</code>，title 超 60 字也拦）+ 脱敏扫描（<code>:77-84</code>）。三条出口：</p>
+<ul>
+<li>结构不完整 → <code>REJECTED</code> 退出码 1（<code>:187</code>）；</li>
+<li>命中脱敏 → <code>ESCALATED</code> 退出码 3，交 agent/CEO 裁决语义脱敏（<code>:188</code>）；</li>
+<li>全过 → <code>QUALIFIED</code>（<code>:189</code>）。</li>
+</ul>
+<p><strong>S5 立法的关键</strong>：QUALIFIED 判定必须落 run-log 行（裁定 5）——W35 的 append BLOCKED 样本实证了「不入链 = 链上无凭」的风险，见 §5.2。</p>
+<p>脱敏扫描表只有两条正则，值得背下来：</p>
+<pre><code class="language-js">const SENSITIVE_PATTERNS = [                                   // CLI :60-63
+  [/sk-[A-Za-z0-9]{16,}/, '疑似 API key（sk-…）'],
+  [/(api[_-]?key|secret|password|token)\s*[:=]\s*[&quot;']?[A-Za-z0-9_\-]{12,}/i, '疑似凭据赋值'],
+];
+</code></pre>
+<h3 id="34-plan-skill格式三查-entryjson-七字段">3.4 Plan Skill：格式三查 + entry.json 七字段</h3>
+<p>Plan 段做格式三查 P1（周记 spec <code>:57-61</code>）：必读 prompt 固定格式、归档 README、<strong>最近一个已存在周</strong>的周记（禁止跨多周翻旧模板——W34 违规正是栽在这一条，见 §六）。落点 P2 = 当周目录 <code>project-ai-community-weekly-YYYY-Wnn.md</code>。P3 只追加不重写，v1.1 增补豁免：「评分驱动的 RETRY 修订——限本次 run 产出条目且须 run 链 revision 行授权，他人/已签发条目绝对禁区」（<code>:62</code>）。</p>
+<p>entry.json 七字段定义在 CLI <code>:54</code>：</p>
+<pre><code class="language-js">const FIELDS = ['title', 'phenomenon', 'detail', 'solution', 'impact', 'projExp', 'modelSelfCheck'];
+</code></pre>
+<p>对应渲染标签 <code>FIELD_LABELS</code>（<code>:55-58</code>）：现象/具体表现/解决方案/问题影响/项目经验/模型自查。</p>
+<h3 id="35-dce格式由代码保证不靠-agent-纪律">3.5 DCE：格式由代码保证，不靠 agent 纪律</h3>
+<p>DCE 段是 <code>append</code>（普通路径 <code>:223-250</code>）：定位插入点（最后一个 <code>### 2.n</code> 之后、下一个 <code>##</code> 级标题之前；无条目则插到「## 2.」节标题后，<code>:233-245</code>），用 <code>renderEntry</code>（<code>:87-107</code>）把 JSON 渲染成固定五件格式，<code>bumpSyncedAt</code>（<code>:126-129</code>）同步文件头日期，写盘后输出 <code>APPENDED: &lt;路径&gt; 条目 2.n「标题」</code>（<code>:248</code>）。周记 spec <code>:145</code> 对这段的定性是 DCE 确定性成立的根：「格式由 CLI 代码保证（JSON 进、固定结构出），不依赖 agent 纪律」。</p>
+<h3 id="36-verify可选段的诚实空缺">3.6 Verify：可选段的诚实空缺</h3>
+<p>协议里 Verify 是可选段（<code>fade-protocol-spec.md:245</code>）。003 没有单列 Verify 载体——registry 段表（<code>:92-100</code>）干脆没有 Verify 行。这不是遗漏而是口径：结构/路径/脱敏的后置校验职能由 Score CLI 的 S1-S6 承担，落盘持久化由 Close 五查的 git 项承担。对照 FADE-006 映射表里「可选段未启用（诚实空缺——不凑段）」（registry <code>:164</code>）同一口径。</p>
+<h3 id="37-score-cliscore-run-的-s1-s7">3.7 Score CLI：score --run 的 S1-S7</h3>
+<p>升档新增段，CLI <code>:350-466</code>，逐项走读见 §4.5。协议定位：「Score CLI 检查测试集覆盖（确定性遗漏检测）」（<code>fade-protocol-spec.md:87</code>），产物为 §2.6 评分合同。</p>
+<h3 id="38-score-skillw1-w4-语义四维">3.8 Score Skill：W1-W4 语义四维</h3>
+<p>四个维度各 0-5 分（周记 spec <code>:98</code>）：W1 现象捕捉、W2 解决方案可操作性、W3 影响面真实度、W4 经验提炼 + <strong>对外口径双判问</strong>（通用性、无内部黑话、无内部台账形态——这条把立册反模式「commit 索引入册」变成了评分判据）。载体是撰写 agent 自评 JSON（<code>--skill-json</code> 传入，CLI <code>:438-444</code>），evidence_ref 要求用 2.n 内原句引文。<strong>判定人独立性</strong>：首 3 个功能期 run 双席抽验（registry <code>:97</code>）——组织者利益声明在册，因为 FADE-003 执行体含本席，自证风险结构性存在（方案包 <code>:53</code>）。</p>
+<h3 id="39-close-skill校验者之前的语义终裁">3.9 Close Skill：校验者之前的语义终裁</h3>
+<p>agent 读回追加结果 + 评分 JSON，做三查（准确性/对外口径/无误伤，周记 spec <code>:84-92</code>），输出三态裁决 <code>approved | escalated | retry</code> + note。首评 run 的真实 note 见 run-log <code>:15</code>：「升档首评：score 全链 PASS（素材=LG-012 crash loop 潜伏损坏诊断），W 自评 18/20 双席抽验在案」。注意升档联审校准过一点：Close Skill <strong>并非缺位</strong>（W35 双判实跑在案），升档增量是「裁决输入含 score JSON + 程序化三态」（方案包 §十一 <code>:120</code>）。</p>
+<h3 id="310-close-cli裁决的校验者不是发起者">3.10 Close CLI：裁决的校验者，不是发起者</h3>
+<p><code>cmdClose</code>（CLI <code>:252-332</code>）。核心原则一句话（周记 spec <code>:144</code>）：「Close CLI 是裁决的<strong>校验者</strong>而非发起者」——<code>--verdict</code> 只接受 Close Skill 的合法值，机械查不过时即使 agent 裁 approved 仍会改判。三态扩值、RETRY 前置、程序化改判的实现细节见 §4.6。</p>
+<h3 id="311-终态">3.11 终态</h3>
+<p>词表三态 APPROVED / ESCALATED / RETRY + 结构态 BLOCKED（周记 spec <code>:111-116</code>）。v1.1 词表统一：原 <code>APPENDED</code> 终态值并入 <code>APPROVED</code>（<code>:113</code>）；存量 run-log 里的 W34 <code>CLOSED</code> 行历史冻结不动（append-only + 不溯及既往，方案包 <code>:78</code>）。</p>
+<hr />
+<h2 id="四journal-climjs-五子命令全解正典链与-runid-贯穿">四、journal-cli.mjs 五子命令全解（正典链与 runId 贯穿）</h2>
+<p>正典链（周记 spec <code>:129-138</code>）：</p>
+<pre><code class="language-text">begin（登记，生成 runId）→ qualify（机械资格）→ append（写入 2.n）
+→ score（S1-S7 + W 合并）→ close（校验裁决 + 五查 → 终态）
+→ 审计：journal-run-log.jsonl（runId 贯穿 begin→qualify→append→score→close）
+</code></pre>
+<h3 id="40-全局骨架">4.0 全局骨架</h3>
+<ul>
+<li><strong>路径解析</strong>（CLI <code>:20-24</code>）：<code>RECORDS_ROOT</code> 默认 <code>&lt;repo&gt;/docs/workflow/operating-records</code>，可被环境变量 <code>TRIMV_JOURNAL_ROOT</code> 整体覆盖（<code>:12</code>、<code>:21-22</code>）——这是沙箱隔离的唯一开关，§九全靠它。</li>
+<li><strong>周解析</strong>（<code>:33-48</code>）：扫 <code>2026-Wnn</code> 目录，读各目录 <code>OP-*.json</code>，<code>status==='active' || latestActiveWeek===true</code> 者为 active；无 active 则回退最大周号。坏 index 跳过不炸（<code>:43</code>）。</li>
+<li><strong>logRun 审计</strong>（<code>:109-119</code>）：每次动作 append 一行 JSON 到 run-log。升档裁定⑦改了它的失败语义——写失败<strong>不再抛错</strong>，改为 stderr 告警 + 模块级 <code>AUDIT_LOG_ERROR</code> 变量，最终记进 score envelope 的 <code>audit_log_error</code> 字段（<code>:456</code>）。为什么？原实现里审计写失败会让 qualify 行缺失，进而 S5 判 FAIL——<strong>用审计故障冤枉好 run</strong>。改后审计故障与业务判定解耦，故障本身仍可见（envelope 字段 + stderr）。</li>
+<li>一个容易迷惑的细节：<code>logRun</code> 头部兜底生成随机 runId（<code>:113</code>），但 spread 的 <code>...rec</code> 在后面——所以 begin/qualify/append/close 都显式传 <code>runId</code>（没传则记 <code>null</code>），唯独 <code>init</code> 不传（<code>:178</code>），于是 run-log 里 init 行的 runId（如 <code>dde77db9</code>）是一次性随机值，<strong>不属于任何执行链</strong>。看到它别当成链断了。</li>
+</ul>
+<h3 id="41-begin登记">4.1 begin：登记</h3>
+<pre><code>node journal-cli.mjs begin --title &quot;条目标题&quot;
+</code></pre>
+<p>同题已存在 → <code>ESCALATED: 同题条目已存在（…）——修订走 CEO 明确指令，勿重复登记</code>，退出码 3（<code>:143-146</code>）。正常输出两行：<code>RUN &lt;runId&gt; week=&lt;周&gt;</code> 和周记文件绝对路径（<code>:147-148</code>）。<strong>这个 runId 要一路带到 qualify/append/score/close 的 <code>--run</code> 参数</strong>——它是正典链的缝合线。</p>
+<h3 id="42-init建当周草稿骨架">4.2 init：建当周草稿骨架</h3>
+<pre><code>node journal-cli.mjs init
+</code></pre>
+<p>当周文件已存在 → <code>BLOCKED</code> 退出码 2（<code>:159</code>）——<strong>这是正常路径不是错误</strong>（周记 spec <code>:115</code>：BLOCKED「属于正常路径，建后转 APPROVED」）。新建骨架含元信息三行（sourceOfTruth/syncMode: audit-record/lastSyncedAt）+ 记录人行 + 「## 2.」节标题（<code>:162-176</code>），骨架保持最小，内容按条目增量生长（反模式第四条，周记 spec <code>:123</code>）。</p>
+<h3 id="43-qualify机械资格">4.3 qualify：机械资格</h3>
+<pre><code>node journal-cli.mjs qualify --entry entry.json --run &lt;runId&gt;
+</code></pre>
+<p>判定顺序（<code>:182-191</code>）：先报结构问题（<code>FAIL &lt;字段&gt;</code>），再报脱敏命中（<code>SENSITIVE &lt;标签&gt;</code>）；结构问题 → <code>REJECTED</code> 退出码 1；脱敏 → <code>ESCALATED</code> 退出码 3；全过 → <code>QUALIFIED</code>。语义四问不在此判——「语义四问仍归 agent」（<code>:189</code>）。</p>
+<h3 id="44-append写入与-revision-授权域">4.4 append：写入与 revision 授权域</h3>
+<p>普通路径：文件不存在 → <code>BLOCKED</code> 退出码 2（先 init）；同题已存在 → <code>BLOCKED-dup</code> 退出码 2（去重，提示「如需修订走 CEO 明确指令」）；成功 → <code>APPENDED</code> 退出码 0。</p>
+<p>revision 路径（升档裁定 2① 落地，<code>:196-222</code>）：</p>
+<pre><code>node journal-cli.mjs append --entry entry.json --run &lt;runId&gt; --revision &lt;entryNo&gt;
+</code></pre>
+<p>机器校验逻辑（<code>:198-204</code>）：从 run-log 取出<strong>同 runId</strong> 的链，必须找到 <code>action==='append' &amp;&amp; verdict==='APPENDED' &amp;&amp; entryNo===目标</code> 的先行行，否则：</p>
+<pre><code class="language-console">REJECTED: revision 越权——runId &lt;id&gt; 链上无 entryNo=&lt;n&gt; 的 APPENDED 行（仅本 run 产出条目可 revision）
+</code></pre>
+<p>退出码 1。合法则把原 <code>### 2.n</code> 条目整段（到下一 <code>###</code> 或 <code>##</code> 边界，<code>:209-215</code>）替换为重渲染文本，输出 <code>REVISED</code>。这就是「P3 评分修订豁免」的代码化：<strong>修订权 = 本 run 产出 + 链上授权行</strong>，他人条目/已签发内容在机器层就改不了，不靠自觉。</p>
+<h3 id="45-scores1-s7-确定性覆盖-w-合并">4.5 score：S1-S7 确定性覆盖 + W 合并</h3>
+<pre><code>node journal-cli.mjs score --week 2026-W35 --run &lt;runId&gt; [--json] [--skill-json w.json]
+</code></pre>
+<p><strong>条目定位</strong>（裁定 S5 补强细则，<code>:359-363</code>）：取链上<strong>最近一行 APPENDED</strong> 的 entryNo+title，在周记里定位对应条目块（<code>entryBlocks</code>，<code>:335-348</code>）。这保证了多 run 多条目的周记里，score 永远评「本次 run 写的那条」。</p>
+<p>七项检查与权重（满分 80）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>检查内容</th>
+<th>权重</th>
+<th>实现要点</th>
+<th>行号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>本次 2.n 五件结构逐件解析</td>
+<td>20</td>
+<td>七个前缀逐个找（现象/具体表现/解决方案/问题影响/项目经验/模型自查/当前经验），标签后首个非空行即内容；遇下一标签/「当前经验」/「##」边界或 EOF 仍空 → 记缺失</td>
+<td><code>:365-385</code></td>
+</tr>
+<tr>
+<td>S2</td>
+<td>元信息头 + lastSyncedAt 为当日</td>
+<td>10</td>
+<td>三正则：<code>## 文档同步元信息</code>、<code>sourceOfTruth:</code>、<code>- lastSyncedAt: &lt;今日&gt;</code></td>
+<td><code>:387-390</code></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>落盘路径在当周目录</td>
+<td>10</td>
+<td>路径前缀校验（与 Close C-1 同源）</td>
+<td><code>:392-394</code></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>同题去重 + 2.x 序号唯一</td>
+<td>10</td>
+<td>全周标题集零重复 + entryNo 零重复；<strong>断号只发 <code>seq_gap_warning</code> 不计分</strong>（裁定 5：断号可能是历史删除，不该罚本次 run）</td>
+<td><code>:396-403</code></td>
+</tr>
+<tr>
+<td>S5</td>
+<td>run 链完整</td>
+<td>15</td>
+<td>begin 在链 + <strong>qualify 判 QUALIFIED 在链</strong> + append APPENDED 在链——「QUALIFIED 必须入链」是裁定 5，W35 append BLOCKED 样本实证必要性</td>
+<td><code>:405-409</code></td>
+</tr>
+<tr>
+<td>S6</td>
+<td>脱敏复核</td>
+<td>5</td>
+<td><strong>对落盘后的条目文本重扫</strong>（qualify 扫的是 entry.json，防止「json 干净、落盘时被改脏」的窗口）</td>
+<td><code>:411-415</code></td>
+</tr>
+<tr>
+<td>S7</td>
+<td>守恒基线（只追加不重写）</td>
+<td>10</td>
+<td>见下</td>
+<td><code>:417-434</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>S7 值得单独讲。期望集来自 <strong>run-log 全历史</strong>的 APPENDED/REVISED 行，按 entryNo 取最新 title：</p>
+<pre><code class="language-js">for (const r of allLog) {
+  if (r.action === 'append' &amp;&amp; (r.verdict === 'APPENDED' || r.verdict === 'REVISED') &amp;&amp; r.entryNo != null) {
+    expected.set(r.entryNo, { title: r.title, runId: r.runId });      // CLI :420-423
+  }
+}
+</code></pre>
+<p>然后三方对账：期望集里的条目若在文件中缺失或标题变了（且不是本 run 的 revision 授权域条目，<code>:428</code> 显式跳过）→ <code>changed_others</code>；文件里有、run-log 里从没登记过的条目 → <code>unregistered</code>。任一非空 → S7 FAIL。<strong>这一项把 P3「只追加不重写」从纪律变成了机器可判定的守恒律</strong>——绕过 CLI 手改周记、改别人条目、塞未登记条目，全会在评分层暴露。</p>
+<p><strong>W 合并与双门槛</strong>（<code>:436-446</code>）：<code>--skill-json</code> 提供 <code>{w1..w4}</code> 各 0-5（越界 clamp），<code>total = S合计 + W合计</code>；判定：</p>
+<pre><code class="language-js">const allPass = items.every((i) =&gt; i.pass);
+const verdict = allPass &amp;&amp; (total === null || total &gt;= 90) ? 'PASS' : 'FAIL';   // CLI :445-446
+</code></pre>
+<p>即双门槛：S1-S7 全过（必选）且总分 ≥90。90 这个数是联审修正——原方案包提案 80（<code>:58</code>），双席裁定改 90：「S 满分 80=地板，W≥10=最小裁判权——80 卡线史是教训不是基准」（周记 spec <code>:99</code>、升格卷 threshold note）。<strong>接手者注意一个宽容路径</strong>：不传 <code>--skill-json</code> 时 total=null，门槛退化为 S 全过即可 PASS。CLI 无法强迫 agent 提交 W——「W≥10 最小裁判权」在 W 缺席时靠流程约束（首评实跑提交了 W 18/20）。别用这个口子绕开语义评分，双席抽验会抓。</p>
+<p>输出两轨：<code>--json</code> 出 envelope（<code>:449-458</code>，<code>protocol: 'journal-score'</code>，<code>threshold: { must_pass: 'S1-S7', total_min: 90 }</code>，含 <code>audit_log_error</code>）；人读轨逐项 <code>PASS S1 20/20（证据路径）</code> + 汇总行。<strong>无论 PASS/FAIL 退出码都是 0</strong>（<code>:465</code>）——评分高低是业务结果走 RETRY 状态机，只有工具/IO 故障才非零（方案包 <code>:42</code>）。</p>
+<h3 id="46-close三态扩值-retryapproved-前置-程序化改判-五查">4.6 close：三态扩值 + RETRY→APPROVED 前置 + 程序化改判 + 五查</h3>
+<pre><code>node journal-cli.mjs close --week 2026-W35 --run &lt;runId&gt; --verdict approved --note &quot;…&quot;
+</code></pre>
+<p><strong>裁决词表三态</strong>（<code>:266-269</code>）：</p>
+<pre><code class="language-js">const verdictNorm = (verdictArg ?? '').toLowerCase();                  // 大小写归一
+const VALID = ['approved', 'escalated', 'retry']; // 三态（FROZEN 留口正名后扩值——2026-08-28 裁定）
+</code></pre>
+<p>四个要点：</p>
+<ol>
+<li><strong>三态而不是方案包提的四态</strong>：合成裁定把 <code>frozen</code> 从输入词表拿掉了——「无场景的态=纸面态」（细则 10，registry <code>:107</code>）。协议 §8.3 家族里有 FROZEN，但 003 当前没有「签发归档冻结」的真实场景，先留口正名后扩值，避免立一条永远没人走的纸面法。输入 <code>frozen</code> 现在被拒、退出码 1（E2E 第六分支就是测这个）。</li>
+<li><strong>RETRY→APPROVED 前置机器校验</strong>（裁定 2②，<code>:276-285</code>）：agent 裁 approved，但链上存在 RETRY 终态行时，必须在其后存在<strong>同 runId 的 score PASS 行</strong>（比较 ts），否则 <code>REJECTED</code> 退出码 1，note 记 <code>approve-precondition-fail</code>。「重评必经」由此从口头纪律变成可机器复放的时序断言。</li>
+<li><strong>程序化三态改判</strong>（裁定 8，<code>:286-293</code>）：agent 裁 approved 但链上最近一行 score 是 FAIL（且无后继 PASS）→ CLI 直接把有效裁决改成 retry 并打印 NOTE。「校验者非发起者」在这里反向发力：agent 也不能把不达线的 run 送进 APPROVED。</li>
+<li><strong>收口五查</strong>（<code>:309-325</code>）：C-1 路径在当周目录 / C-2 条目五件结构 / C-3 元信息+记录人行 / C-4 lastSyncedAt 为今日 / C-5 git 已提交（<code>git status --porcelain -- &lt;文件&gt;</code>，非 git 环境按 FAIL 处理 <code>:323-324</code>）。加上带 <code>--run</code> 时的 C-0（run 链完整）与 C-0b（裁决合法在案），registry 升档记录里写的「C-0..C-5 全过」就是这七个（registry <code>:110</code>）。</li>
+</ol>
+<p>退出码全景：<code>REJECTED</code> 1（词表非法/前置不满足）/ <code>BLOCKED</code> 2（文件不存在）/ <code>ESCALATED</code> 3（agent 裁 escalated，或五查未全过——<code>:328</code> <code>verdict = all ? 'APPROVED' : 'ESCALATED'</code> 退出 1）/ <code>RETRY</code> 4 / <code>APPROVED</code> 0。</p>
+<p>一个规范与代码的编号错位要心里有数：周记 spec §2.6 的五查是 C4=git、C5=回报 CEO（<code>:105-109</code>），代码把「元信息在」与「lastSyncedAt 为今日」拆成了 C-3/C-4，git 是 C-5；「回报 CEO」是会话行为不可机查，留在会话侧（原卷 notes 也如实标注过这一点）。以代码为准机查，以规范为准流程。</p>
+<h3 id="47-六子命令退出码速查">4.7 六子命令退出码速查</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>begin</td>
+<td>正常</td>
+<td>—</td>
+<td>—</td>
+<td>同题 dup ESCALATED</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>init</td>
+<td>新建</td>
+<td>—</td>
+<td>已存在 BLOCKED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>qualify</td>
+<td>QUALIFIED</td>
+<td>结构 REJECTED</td>
+<td>—</td>
+<td>脱敏 ESCALATED</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>append</td>
+<td>APPENDED/REVISED</td>
+<td>越权/结构 REJECTED</td>
+<td>无文件/同题/目标缺失 BLOCKED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>score</td>
+<td>PASS 或 FAIL（评分不动 rc）</td>
+<td>未捕获异常</td>
+<td>文件缺失 BLOCKED</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>close</td>
+<td>APPROVED</td>
+<td>REJECTED/五查不过</td>
+<td>BLOCKED</td>
+<td>ESCALATED</td>
+<td>RETRY</td>
+<td>用法错误</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="48-append-revision-的三分支沙箱测过">4.8 append --revision 的三分支（沙箱测过）</h3>
+<ol>
+<li>越权（链上无该 entryNo 的 APPENDED 行）→ REJECTED 退出码 1；</li>
+<li>链上有授权但文件里找不到 <code>### 2.n</code> 标题 → <code>BLOCKED: 找不到条目 2.n（revision 目标缺失）</code> 退出码 2（<code>:211</code>）；</li>
+<li>合法 → 整段替换 + bumpSyncedAt → REVISED 退出码 0。</li>
+</ol>
+<hr />
+<h2 id="五本周真实运行证据全部仓库核验">五、本周真实运行证据（全部仓库核验）</h2>
+<h3 id="51-journal-run-logjsonl-全景15-行">5.1 journal-run-log.jsonl 全景：15 行</h3>
+<p>实读 <code>D:/Code/ai/TriMetaverse/docs/workflow/operating-records/项目级 AI 共学周记/journal-run-log.jsonl</code>，当前 15 行，三段历史：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>行</th>
+<th>runId</th>
+<th>action/verdict</th>
+<th>时刻（UTC Z 原值）</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0f1a4035</td>
+<td>qualify <strong>ESCALATED</strong></td>
+<td>2026-08-18T03:34:41Z</td>
+<td>hits=["疑似 API key（sk-…）"]——脱敏扫描真实命中样本</td>
+</tr>
+<tr>
+<td>2</td>
+<td>fa623b3d</td>
+<td>close <strong>CLOSED</strong></td>
+<td>2026-08-18T03:35:00Z</td>
+<td>W34 终态，旧词表；无 begin/append 行（孤儿链）</td>
+</tr>
+<tr>
+<td>3-10</td>
+<td>541da30c (+dde77db9)</td>
+<td>完整链双判</td>
+<td>2026-08-25T07:59-08:00Z</td>
+<td>见 §5.2</td>
+</tr>
+<tr>
+<td>11-15</td>
+<td><strong>7a85e3e0</strong></td>
+<td>升档首评全链</td>
+<td>2026-08-28T16:26-18:38Z</td>
+<td>见 §5.2/§5.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意：方案包 §十一（2026-08-29 备料时点）如实写「run-log 实 10 行」（<code>:119</code>），修正了备料时按 registry 旧注记误写的「2 行」；首评 run 又追加了 5 行，现在是 15 行。<strong>引用审计行数必须带时点</strong>，这是本仓反复交过学费的教训（方案包 §十一整节就是干这个的）。</p>
+<h3 id="52-三条-run-的故事">5.2 三条 run 的故事</h3>
+<p><strong>W34 孤儿链（行 1-2）</strong>：只有 qualify 和 close 两行，缺 begin/append——因为当时链路还没跑完整或未入链。原卷因此把 run-chain 项按证据不足扣到 3/10（<code>FADE-003-score-2026-08-20.json:92-102</code>）。行 1 的 ESCALATED 反而是个<strong>正面样本</strong>：<code>sk-</code> 形态真实命中、机械拦下。行 2 的 <code>CLOSED</code> 是旧词表，历史冻结不改（不溯及既往）。</p>
+<p><strong>W35 双判链 541da30c（行 3-10）</strong>：完整跑出了 close 的双判机制——08:00:28Z 第一次 close 判 <strong>ESCALATED</strong>（agentVerdict 仍是 approved，note 四问全过），19 秒后 08:00:47Z 第二次 close 判 <strong>APPROVED</strong>。这正是「机械查不过时即使 agent 裁 approved 仍 ESCALATED」的实跑证据（周记 spec <code>:144</code>）；第一次败在哪个 C 查，log 行未记——按当时实现最可能是 C-5 git 未提交（推断，非行内实证），补提交后过。这条链同时贡献了 S5 的立法样本：行 5 是 append <strong>BLOCKED</strong>（当周文件还不存在），紧接着行 6 dde77db9 init 建骨架、行 7 重新 qualify QUALIFIED、行 8 才 APPENDED——如果没有行 7 的 QUALIFIED 入链，「资格检查过没过」就无从机器回放了。</p>
+<p><strong>升档首评 7a85e3e0（行 11-15）</strong>：begin（16:26:12Z，标题「内存存活掩盖重启必炸——dist 生产形态服务的潜伏损坏与诊断路径」）→ qualify QUALIFIED（16:26:13Z）→ append APPENDED entryNo=2（18:37:14Z，中间 2 小时是草拟与修订）→ <strong>score PASS subtotal_s=80, total=98</strong>（18:38:46Z）→ close APPROVED（18:38:47Z，agentVerdict approved）。首评对象就是周记里 <code>project-ai-community-weekly-2026-W35.md:34-50</code> 的条目 2.2，素材来自当日 LG-012 复盘（TriMC restart 崩循环，<code>daily-progress.md:20</code>）。</p>
+<h3 id="53-commit-链与双仓记账">5.3 commit 链与双仓记账</h3>
+<p>升档一周内的 commit 链（全部核验自 W35 <code>daily-progress.md</code>，TMV=TriMetaverse 仓、TCO=TriCompany 仓）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>commit</th>
+<th>仓</th>
+<th>内容</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>caeec035</code></td>
+<td>TMV</td>
+<td>升档方案包 <code>fade-003-upgrade-review.md</code>（LG-013 备料）</td>
+<td><code>daily-progress.md:51</code>、<code>:25</code></td>
+</tr>
+<tr>
+<td><code>3d1c45a</code></td>
+<td>TCO</td>
+<td>降档标注 FADE 兼容档 + 升完整路线五项（08-28）</td>
+<td><code>daily-progress.md:43</code></td>
+</tr>
+<tr>
+<td><code>17649d7d</code></td>
+<td>TMV</td>
+<td><strong>D0+1 实现窗</strong>：journal-cli score 子命令 + close 三态扩值（retry 退出码 4）+ RETRY→APPROVED 前置机器校验 + revision 授权域 + logRun 告警；周记 spec v1.1</td>
+<td><code>daily-progress.md:26</code></td>
+</tr>
+<tr>
+<td><code>9b0b378</code></td>
+<td>TCO</td>
+<td><strong>升格卷冻结</strong>：双 hash <code>5220091c…750cf9</code>，载体定版同盘</td>
+<td><code>daily-progress.md:26</code>、registry <code>:110</code></td>
+</tr>
+<tr>
+<td><code>9393893</code></td>
+<td>TCO</td>
+<td><strong>registry 升完整档</strong> + 兼容档标注撤销（留历史档案）</td>
+<td><code>daily-progress.md:27</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>另外原卷 notes 里记着 W34 周记的提交 <code>83f2c1a9</code>（<code>FADE-003-paper.json:8</code>）。<strong>声明</strong>：以上 hash 均转录自仓库内台账文件（本任务无 git 执行权限，未跑 <code>git log</code> 复核对象库）；台账与 registry 双处一致，可信度足够接手学习，但接手后第一次动这个仓时建议顺手 <code>git log --oneline</code> 对一遍。</p>
+<h3 id="54-首评-98100-的数字拆解">5.4 首评 98/100 的数字拆解</h3>
+<p>run-log 行 14：<code>{"action":"score","verdict":"PASS","subtotal_s":80,"total":98,"omission":false}</code>。拆开：</p>
+<ul>
+<li>S 侧：80/80 满分地板——S1(20)+S2(10)+S3(10)+S4(10)+S5(15)+S6(5)+S7(10) 全过，omission=false；</li>
+<li>W 侧：18/20（close note「W 自评 18/20 双席抽验在案」，run-log <code>:15</code>；哪一维扣了分，evidence_ref 在会话侧自评表，仓库内未落独立文件——这是当前审计的真实边界）；</li>
+<li>98 ≥ 90 双门槛过 → PASS → close APPROVED。</li>
+</ul>
+<h2 id="六故障弧线与教训d-06-关联">六、故障弧线与教训（D-06 关联）</h2>
+<h3 id="61-五幕弧线">6.1 五幕弧线</h3>
+<ol>
+<li><strong>事故（2026-08-18）</strong>：W34 周记首次写入违规——跳过规范查找、按任意旧周模板（W29，隔了 4 周）自创「理论小节」结构、塞入内部 commit 索引表（周记 spec 反模式 §三 <code>:118-123</code>，每条都是实录）。</li>
+<li><strong>立纪律 + 立规范（同日）</strong>：工程纪律 <strong>D-06</strong> 立册（<code>TriCompany/docs/workflow/engineering-disciplines.md:56-58</code>：「记入周记/共学」类动作先查规范再动笔，五件结构/当周目录/只追加不重写/台账不入册）；共学周记 ADE 规范 v1.0 立册，触发事件就写明是这次违规（周记 spec <code>:9</code>）。</li>
+<li><strong>首评 80 卡线（2026-08-20）</strong>：按当时试卷评 PASS 80/100，必选 6/6，但 run-chain 只有 3/10（孤儿链证据不足），且 registry 还做过一次描述修正——把「run log 完整审计链」的失实表述修正为「完整 run 链待补证」（registry <code>:108-109</code>）。<strong>评分诚实，档案才可信。</strong></li>
+<li><strong>降档标注（2026-08-28，<code>3d1c45a</code>）</strong>：v2.0.2 逐段对照，CEO 判定「非标准 FADE 流程」成立（registry <code>:106</code>）。降档依据五项：Score CLI/Score Skill 双段缺失（<strong>质量评价缺位=W34 首写违规 D-06 的制度根源</strong>）、Verify 缺失、触发手动化、终态两态分辨率不足、Qualify 自判无独立裁判。注意措辞——不是「agent 犯错」而是「制度根源」：只有格式纪律、没有评分门槛时，违规只能靠人肉发现。</li>
+<li><strong>修后放行 + 首评升档（2026-08-29）</strong>：方案包（<code>caeec035</code>）→ 双席修后放行 + 一处分歧裁（升格卷 freeze.authority）→ 实现窗（<code>17649d7d</code>/<code>9b0b378</code>）→ 沙箱 E2E 六分支全绿 → 首个真实 run 7a85e3e0 全链 98/100 → registry 升完整档（<code>9393893</code>）。</li>
+</ol>
+<h3 id="62-d-06-在这条弧线里的两重角色">6.2 D-06 在这条弧线里的两重角色</h3>
+<p>D-06 既是弧线的<strong>起点</strong>（事故直接产物），又升档后依然是<strong>活纪律</strong>——registry FADE-003 条目「纪律」行至今挂着它（registry <code>:104</code>）。区别在于执行层变了：D-06 立册时靠「先查规范再动笔」的自觉，升档后五件结构/当周目录/只追加/脱敏全部有 S1-S7 与五查机器兜底。教训可以浓缩成一句：<strong>纪律管第一次，评分管每一次。</strong></p>
+<h3 id="63-同源事件的双通道分流q4-边界活教材">6.3 同源事件的双通道分流（Q4 边界活教材）</h3>
+<p>首评条目 2.2 的素材（LG-012 TriMC restart 崩循环）同时进了两条通道：工程纪律 <strong>D-03 v3</strong>（dist 形态服务 restart 前置检查两项 + 重检出后必须重建 dist，<code>engineering-disciplines.md:33</code>）和共学周记 2.2（诊断路径叙事）。为什么分流？D-03 是内部行为规则（纪律通道），周记 2.2 提炼的是「运行中≠可重启」这种对一切用 AI 做项目的人可复用的经验（Q4 共学价值）。同一事件、两个出口、各自守边界——这就是 Q4「纯内部工程台账不入册」的正确打开方式。</p>
+<h3 id="64-联审修正清单九条落点锚定">6.4 联审修正清单九条（落点锚定）</h3>
+<p>双席「修后放行」共提出九条修正。联审裁定正本在会话侧台账，仓库内可复核的是每条的<strong>落点锚</strong>——接手时按这张表反查即可：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>修正</th>
+<th>方案包原稿</th>
+<th>落定形态与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>阈值 80 → <strong>90</strong>（S 满分地板 80 + W≥10 最小裁判权；「80 卡线史是教训不是基准」双席一致）</td>
+<td>§四 提案 ≥80（<code>:58</code>）</td>
+<td>升格卷 threshold（<code>FADE-003-paper-upgrade.json:76-81</code>）；周记 spec <code>:99</code>；CLI <code>:446</code>/<code>:455</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>RETRY 修一：<strong>RETRY→APPROVED 前置</strong>机器校验（retry 行后同 runId 须有 score PASS 行）</td>
+<td>§五 状态机（无此断言）</td>
+<td>CLI <code>:276-285</code>；升格卷 approve_precondition <code>:85</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>RETRY 修二：<strong>程序化三态改判</strong>（agent 裁 approved 不达线 → 校验者裁 RETRY）</td>
+<td>§五（无此分支）</td>
+<td>CLI <code>:286-293</code>；升格卷 close_skill <code>:86</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>RETRY 修三：<strong>revision 授权域</strong>（本 run 条目 + APPENDED 行授权，越权 REJECTED）</td>
+<td>§五（仅「同 runId」一句）</td>
+<td>CLI <code>:196-222</code>；周记 spec P3 豁免 <code>:62</code>；升格卷 T7 <code>:65</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>词表四态提案 → <strong>三态</strong>，FROZEN 留口正名后扩值（细则 10：无场景的态=纸面态）+ 大小写归一</td>
+<td>§六 提案四态含 frozen（<code>:76</code>）</td>
+<td>CLI <code>:266-269</code>；registry <code>:107</code>⑤；升格卷 <code>:83</code>/<code>:87</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>试卷冻结时点 = <strong>载体定版 commit 同盘</strong>（双 hash 于冻结 commit 消息与登记册留痕，不入卷内防自引用）</td>
+<td>§七 提案（<code>:95</code>）</td>
+<td>升格卷 freeze <code>:5-11</code>；<code>9b0b378</code>；hash <code>5220091c…</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>logRun 吞错改 stderr 告警 + envelope <code>audit_log_error</code>（防审计写失败让 S5 误判 FAIL 冤枉好 run）</td>
+<td>未涉及</td>
+<td>CLI <code>:109-119</code>/<code>:456</code>；升格卷 audit <code>:89-91</code>（裁定⑦）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>S5 补强：<strong>QUALIFIED 必须入链</strong>（W35 append BLOCKED 样本实证必要性）+ S1 逐件解析 + S4 断号告警不计分</td>
+<td>§二 表（S5 只有 begin+append）</td>
+<td>CLI <code>:405-409</code>/<code>:365-385</code>/<code>:396-403</code>；升格卷 T5 <code>:47-54</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>事实补录三条校准（合成裁定 9）：run-log 实 10 行非 2 行 / Close Skill 非缺位（校准为「升档增量=裁决输入含 score JSON+程序化三态」）/「close 仅扩词表」校准为「close 增分支不重构」</td>
+<td>全文多处旧表述</td>
+<td>方案包 §十一 <code>:117-121</code>；升格卷 close_skill <code>:86</code>；代码实证（close 实增 retry 分支+前置校验，<code>:276-307</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表本身就是一份「如何读联审文档」的教学材料：<strong>方案包是提案、裁定是合同、代码是落点</strong>——三者的差异处（80→90、四态→三态）正是联审真正的决策内容。</p>
+<hr />
+<h2 id="七评分卷宗解读升格卷-vs-原-80-卡线卷">七、评分卷宗解读：升格卷 vs 原 80 卡线卷</h2>
+<p>两份卷都在 <code>D:/Code/ai/TriCompany/docs/engineering/fade-papers/</code>。<strong>它们不是同一张考卷的两次考试，而是两种不同层次的考卷</strong>——这是理解升档的一把钥匙。</p>
+<h3 id="71-原-80-卡线卷fade-003-paperjson-score-json">7.1 原 80 卡线卷（FADE-003-paper.json + score JSON）</h3>
+<ul>
+<li><strong>考什么</strong>：实例工件的存在性与质量——「这个 FADE 实例建得好不好」。一次性评分，2026-08-20 定格（<code>FADE-003-score-2026-08-20.json:122</code>，<code>scored_at 2026-08-20T04:29:25Z</code>）。</li>
+<li><strong>结构</strong>：10 项 × 各 10 分 = 100，阈值 80；其中 6 项必选（trigger-config / run-id-carrier / skill-docs / cli-report / audit-record / terminal-sample，卷 <code>:12-65</code>），4 项可选（格式三查 / 脱敏扫描 / run 链 / 收口五查，卷 <code>:66-101</code>）。</li>
+<li><strong>得分明细</strong>（score JSON 逐项）：trigger-config 9、run-id-carrier 8、skill-docs 9、cli-report 8、audit-record 9、terminal-sample 10、format-three-check 7、sensitive-scan 10、<strong>run-chain 3</strong>、five-check-close 7 → 合计 80，<code>required_all_passed=true</code>，80≥80 卡线 PASS。</li>
+<li><strong>最低项 run-chain 3/10</strong> 的扣分理由写在卷 notes 与 verify_method 里：「本机仅 qualify+close 两条——证据不足如实扣分」（卷 <code>:91</code>）。这条 3 分项就是后来 S5（权重还升到 15）的直接前身——<strong>扣分项变立法</strong>是这份卷最有教学价值的读法。</li>
+<li>notes 三条全是「如实」样本：run-log 缺 begin/append 扣分、W34 终态样本带 commit <code>83f2c1a9</code> 在案、cron 自动触发如实标注待 resident（卷 <code>:6-10</code>）。</li>
+</ul>
+<h3 id="72-升格卷fade-003-paper-upgradejsonv10-frozen">7.2 升格卷（FADE-003-paper-upgrade.json，v1.0-frozen）</h3>
+<ul>
+<li><strong>考什么</strong>：<code>scoreable_run</code> =「自然周记 run：begin→qualify QUALIFIED→append APPENDED→score→close 全链同 runId；W34 后首个真实 run 起适用」（卷 <code>:12</code>）——<strong>每次 run 的覆盖与质量</strong>，不是实例的一次性体检。</li>
+<li><strong>结构</strong>：T1-T8 权重 100 = Score CLI 承载的 T1-T7（即 S1-S7：20/10/10/10/15/5/10）+ Score Skill 承载的 T8（W1-W4 各 5，卷 <code>:18-75</code>）。</li>
+<li><strong>双门槛</strong>：必选 T1-T7 全过（omission=0；S 满分 80=地板）+ 总分 ≥90（W≥10=最小裁判权；「权重与阈值同盘冻结」，卷 <code>:76-81</code>）。</li>
+<li><strong>冻结三要素</strong>（卷 <code>:5-11</code>）：Plan 时点冻结（=载体定版时点，静态固化域口径——FADE-001 扩维卷/FADE-003 升格卷「同一原则两投影」）、双 hash <code>_fadehash.dual_sha256</code> canonical（raw+LF，行尾漂移按 SOFT-DRIFT 留痕）、authority=联审合成裁定。<strong>双 hash 不入卷内</strong>——防自引用（考卷自己给自己作证的悖论），hash 留在冻结 commit 消息与 registry 升档条目里。</li>
+<li><strong>honesty 条款</strong>（卷 <code>:93</code>）：「Score 实跑=对真实 run 的评分（首跑待 W35/W36 自然 run）；journal-cli 改版沙箱 E2E……为载体质量门，两者层次不同，禁混同宣称」。</li>
+</ul>
+<h3 id="73-两卷对照的五处关键演进">7.3 两卷对照的五处关键演进</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>原 80 卷</th>
+<th>升格卷</th>
+<th>为什么改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>考试对象</td>
+<td>实例工件存在性（一次性）</td>
+<td>每个 run 的全链覆盖+质量（持续）</td>
+<td>评分要管每一次执行，不是一次验收</td>
+</tr>
+<tr>
+<td>run 链</td>
+<td>可选项 10 分，实评 3/10</td>
+<td>T5 必选 15 分，QUALIFIED 必须入链</td>
+<td>W34 孤儿链 + W35 BLOCKED 样本的制度回应</td>
+</tr>
+<tr>
+<td>阈值</td>
+<td>80（卡线 PASS）</td>
+<td>90 = S 满分地板 + W≥10</td>
+<td>80 卡线史是教训不是基准</td>
+</tr>
+<tr>
+<td>冻结</td>
+<td>无（时点未立法）</td>
+<td>载体定版同盘 + 双 hash</td>
+<td>spec v2.0.3 试卷 Plan 时点冻结立法（<code>fade-protocol-spec.md:187-193</code>）</td>
+</tr>
+<tr>
+<td>诚实边界</td>
+<td>notes 如实标注</td>
+<td>独立 honesty 字段（E2E 禁混同）</td>
+<td>细则 10 立法完成度自我适用</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="74-评分合同对照模板-三-vs-journal-score-envelope">7.4 评分合同对照（模板 §三 vs journal-score envelope）</h3>
+<p>协议规定 Score CLI 输出 §2.6 评分合同、与载体无关（<code>fade-protocol-spec.md:118</code>），模板合同见 <code>fade-assessment-paper-template.md:72-83</code>。003 的 <code>score --json</code> envelope（CLI <code>:451-458</code>）是这份合同的实例化投影，字段语义同构但形态有四处差异，接手者对表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模板合同</th>
+<th>journal-score envelope</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>verdict: "PASS\|FAIL"</code> + <code>status</code></td>
+<td><code>status</code>（承载 PASS/FAIL）+ 顶层 <code>protocol:"journal-score", version, mode:"score"</code></td>
+<td>003 合一字段、增协议头</td>
+</tr>
+<tr>
+<td><code>total: {score, max, threshold}</code></td>
+<td><code>total</code>（数）+ <code>threshold: {must_pass:"S1-S7", total_min:90}</code></td>
+<td>003 把双门槛拆成显式对象</td>
+</tr>
+<tr>
+<td><code>items[].required</code></td>
+<td>无（S1-S7 全为必选，等价 required=true）</td>
+<td>必选集在 threshold.must_pass 表达</td>
+</tr>
+<tr>
+<td><code>required_all_passed</code></td>
+<td><code>summary.omission</code>（+逐项 <code>omission</code>）</td>
+<td>语义相同：必选全过判定</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>w_scores</code>、<code>audit_log_error</code>、<code>summary.items_total</code></td>
+<td>003 增补：W 合并、审计故障透传、守恒对账（items_total=7）</td>
+</tr>
+</tbody>
+</table></div>
+<p>判定语义完全同构：模板「PASS ⇔ required_all_passed=true 且 total.score ≥ threshold」（模板 <code>:85</code>）≈ 代码 <code>allPass &amp;&amp; total&gt;=90</code>（CLI <code>:446</code>）。协议 §2.8 细则 3 给了这种差异合法性：产物合同层封闭可校验，载体层开放由映射表声明。</p>
+<hr />
+<h2 id="八与-fade-协议-v2002728对照">八、与 FADE 协议 v2.0.0（§2.7/§2.8）对照</h2>
+<h3 id="81-27-节点收口报告为什么-003-豁免">8.1 §2.7 节点收口报告：为什么 003 豁免</h3>
+<p>§2.7（<code>fade-protocol-spec.md:195-223</code>）要求多节点任务包的每个节点落 <code>reports/node-&lt;NODE-ID&gt;.md</code> 十字段收口报告。registry v1.2 注记明确豁免口径：「节点收口报告仅适用多节点树实例——001/002/003 单段脚本/CLI 实例豁免，004 HTTP 链多节点按段适用」（<code>fade-registry.md:17</code>）。003 是单段 CLI 实例：一次 run 只有一个执行单元，无节点可收。但 §2.7 的两大职能（断电恢复 + 审计）在 003 有等价物——run-log 行的 week/entryNo/path 充当恢复锚，action/verdict/ts 链充当审计。<strong>豁免的是载体形式，不是职能不变量。</strong></p>
+<h3 id="82-28-十段合同逐行对照">8.2 §2.8 十段合同逐行对照</h3>
+<p>§2.8 的分层立法是「协议管不变量，实例管载体」（<code>fade-protocol-spec.md:227-234</code>）。003 逐段对账：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>协议不变量（spec <code>:236-249</code>）</th>
+<th>003 载体与证据锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事件触发</td>
+<td>可重放、可归因</td>
+<td>prompt 手动入口+CEO 指令；归因=周记 spec <code>:36</code> 事件定义（cron 待 resident，如实标注）</td>
+</tr>
+<tr>
+<td>登记</td>
+<td>四不变量：唯一/去重/关联/恢复锚</td>
+<td>begin+runId+run-log（§3.2 已逐条对过）；协议正文点名「journal runId」（<code>:253</code>）</td>
+</tr>
+<tr>
+<td>Qualify</td>
+<td>机械可判定或语义判定留痕（细则 9 profile 限定）</td>
+<td>双层：语义四问留痕（run-log verdict 行）+ 机械 qualify 门</td>
+</tr>
+<tr>
+<td>Plan</td>
+<td>结构化计划+试卷声明（第三件 Plan 时点冻结件，v2.0.3）</td>
+<td>静态固化域映射声明：「Plan 时点=载体定版时点」（周记 spec <code>:11</code>/<code>:140</code>）；升格卷冻结即试卷冻结</td>
+</tr>
+<tr>
+<td>DCE</td>
+<td>确定性、可复现、结构化自检</td>
+<td>append 渲染（JSON 进固定格式出）+ run-log APPENDED 行</td>
+</tr>
+<tr>
+<td>Verify</td>
+<td>可选</td>
+<td>未启用，职能并入 S1-S6 与五查（诚实空缺，§3.6）</td>
+</tr>
+<tr>
+<td>Score CLI</td>
+<td>覆盖遗漏检测确定性可复算</td>
+<td>S1-S7 全部可离线复放：输入=周记 md + run-log，无随机无网络</td>
+</tr>
+<tr>
+<td>Score Skill</td>
+<td>逐项语义分 + evidence_ref</td>
+<td>W1-W4，evidence_ref=2.n 内引文；首 3 run 双席抽验</td>
+</tr>
+<tr>
+<td>Close Skill</td>
+<td>语义终裁引用评分证据</td>
+<td>三态裁决+note，输入含 score JSON（run-log <code>:15</code> 实证）</td>
+</tr>
+<tr>
+<td>Close CLI</td>
+<td>终态持久化 + 合同校验（§2.5）</td>
+<td>cmdClose 词表/前置/五查 + run-log 终态行</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="83-运行标识与细则-6">8.3 运行标识与细则 6</h3>
+<p>细则 6（<code>fade-protocol-spec.md:262</code>）：「被评分卷宗/周检报告/跨实例战役引用的 run 必须可被单一显式标识引用」。7a85e3e0 被升格卷 <code>scoreable_run</code> 与 registry 升档记录（<code>:110</code>）引用——8 位 runId 就是那个单一显式标识，且 run-log 15 行随时可机器回放验证。</p>
+<h3 id="84-细则-10-立法完成度的自我适用">8.4 细则 10 立法完成度的自我适用</h3>
+<p>细则 10（v2.0.2 正式法条，<code>:266</code>）：「接线（执行路径真实存在）+ 实测（模拟或真跑证伪过）才算立法完成」，未接线的一律是纸面法。003 升档全程是这条法条的<strong>自我示范</strong>：</p>
+<ol>
+<li>方案包开篇自我声明「本包为纸面方案件；Score 实跑未发生，禁在实施前宣称档位变化」（<code>:11</code>）；</li>
+<li>实现后先做沙箱 E2E（载体质量门），但明确「两者层次不同，禁混同宣称」（升格卷 honesty <code>:93</code>）——E2E 绿了<strong>仍不算</strong>评分实跑；</li>
+<li>直到首个真实自然 run 全链 PASS，registry 才落「升完整档」（<code>:110</code>）。纸面法清单（registry <code>:172-178</code>）至今对 003 无挂账条目。</li>
+</ol>
+<hr />
+<h2 id="九沙箱-e2e-六分支接手者第一课">九、沙箱 E2E 六分支（接手者第一课）</h2>
+<p>隔离开关只有一个：环境变量 <code>TRIMV_JOURNAL_ROOT</code>（CLI <code>:12</code>、<code>:21-22</code>）——<code>RECORDS_ROOT</code>/<code>SPEC_DIR</code>/<code>RUN_LOG</code> 全部由它派生，沙箱里怎么折腾都不碰真周记。六分支与代码锚：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>分支</th>
+<th>操作</th>
+<th>期望</th>
+<th>代码锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>score PASS</td>
+<td>合法链跑完后 <code>score --week &lt;周&gt; --run &lt;id&gt; --json</code></td>
+<td>status=PASS，rc=0</td>
+<td><code>:446</code>/<code>:465</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>retry</td>
+<td><code>close --verdict retry</code></td>
+<td>终态 RETRY，rc=4</td>
+<td><code>:301-307</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>前置 REJECTED</td>
+<td>链上有 RETRY 行后无 score PASS 行，<code>close --verdict approved</code></td>
+<td>REJECTED rc=1，note=approve-precondition-fail</td>
+<td><code>:276-285</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>revision 三分支</td>
+<td><code>append --revision</code>：越权 / 目标缺失 / 合法</td>
+<td>REJECTED rc=1 / BLOCKED rc=2 / REVISED rc=0</td>
+<td><code>:201-205</code>/<code>:211</code>/<code>:216-221</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>APPROVED</td>
+<td>approved + 五查全过</td>
+<td>终态 APPROVED，rc=0</td>
+<td><code>:328-331</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>FROZEN</td>
+<td><code>close --verdict frozen</code></td>
+<td>词表拒绝 REJECTED，rc=1（留口未扩值）</td>
+<td><code>:266-269</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>复跑要点（PowerShell）：</p>
+<pre><code class="language-powershell">$env:TRIMV_JOURNAL_ROOT = &quot;D:/tmp/journal-sandbox&quot;
+node D:/Code/ai/TriMetaverse/scripts/journal/journal-cli.mjs init
+node D:/Code/ai/TriMetaverse/scripts/journal/journal-cli.mjs begin --title &quot;沙箱条目&quot;
+# 用返回的 runId 依次 qualify / append / score / close
+</code></pre>
+<p>三个沙箱搭建注意（机制推导，接手时自行验证）：其一，省略 <code>--week</code> 时 <code>resolveCurrentWeek</code> 依赖 OP index 文件，沙箱里建议<strong>一律显式 <code>--week</code></strong>；其二，五查的 C-5 在非 git 目录按 FAIL 处理（<code>:323-324</code> 的 catch 分支），要复现「APPROVED exit0」需让沙箱周记处于已提交干净状态（如沙箱本身建为独立 git 仓）；其三，别忘 <code>Remove-Item Env:TRIMV_JOURNAL_ROOT</code> 收尾，否则后续真跑会写进沙箱。</p>
+<hr />
+<h2 id="十接手任务与常见误区">十、接手任务与常见误区</h2>
+<p><strong>常见误区</strong>：</p>
+<ol>
+<li>手改周记 md 不走 append/revision → S7 报 <code>changed_others</code>/<code>unregistered</code>，评分 FAIL；</li>
+<li>把 init 的 BLOCKED 退出码 2 当故障——它是正常路径（周记 spec <code>:115</code>）；</li>
+<li>close/score 忘带 <code>--run</code> → score 的 S5 必 FAIL（<code>:408</code> 要求 runIdArg），close 走旧五查分支绕过了 run 链校验——升档后正典必须 <code>--run</code>；</li>
+<li>score 不传 <code>--skill-json</code> 钻 total=null 的宽容路径 → 流程上 W≥10 是最小裁判权，双席抽验会抓；</li>
+<li>把沙箱 E2E 全绿说成「已评分/已升档」——违反升格卷 honesty 条款与细则 10；</li>
+<li>把 run-log 里 init 行的随机 runId（如 dde77db9）当成断链；</li>
+<li>引用 run-log 行数不带时点（备料时 10 行、首评后 15 行都是真的，时点不同）。</li>
+</ol>
+<p><strong>文档卫生观察（接手后顺手项，报秘书处而非自行改）</strong>：周记 spec 头部 lastSyncedAt 仍为 2026-08-18（<code>:7</code>）而 v1.1 内容日期是 2026-08-29（<code>:11</code>）；registry 头部版本 v2.1/08-28（<code>:7-9</code>）未随 08-29 升档记录 bump。冲突时以条目内容+commit 链为准。</p>
+<p><strong>合理的接手任务</strong>：复跑沙箱六分支作为熟悉代码的第一课；cron 触发自动化（automation-backlog，002 先例不影响档位）；FROZEN 场景真实出现（README 签发归档冻结）时做「正名后扩值」；把 W 自评表从会话侧落为仓库工件（当前 W 的 evidence_ref 链在仓库内不可独立复核，是已知审计边界）；W35/W36 后续自然 run 继续积累双席抽验样本（首 3 run 常设）。</p>
+<hr />
+<h2 id="十一使用依据">十一、使用依据</h2>
+<p>本教程全部事实取自以下文件（Read 实取，未凭记忆）：</p>
+<ul>
+<li><code>D:/Code/ai/TriMetaverse/scripts/journal/journal-cli.mjs</code>（489 行全文：子命令、S1-S7、退出码、行号引用）</li>
+<li><code>D:/Code/ai/TriMetaverse/docs/workflow/operating-records/项目级 AI 共学周记/ade-journal-recording-spec.md</code>（v1.1：§2.5/§2.6/终态/反模式/执行链路）</li>
+<li><code>D:/Code/ai/TriMetaverse/docs/workflow/operating-records/项目级 AI 共学周记/journal-run-log.jsonl</code>（15 行实态逐行）</li>
+<li><code>D:/Code/ai/TriMetaverse/docs/workflow/operating-records/2026-W35/project-ai-community-weekly-2026-W35.md</code>（条目 2.1/2.2）</li>
+<li><code>D:/Code/ai/TriMetaverse/docs/workflow/operating-records/2026-W35/daily-progress.md</code>（commit 链：caeec035/3d1c45a/17649d7d/9b0b378/9393893/83f2c1a9 线索、E2E 六分支、LG-012 素材）</li>
+<li><code>D:/Code/ai/TriMetaverse/docs/execution/fade-003-upgrade-review.md</code>（方案包+§十一事实补录+修正落点）</li>
+<li><code>D:/Code/ai/TriCompany/docs/engineering/fade-registry.md</code>（FADE-003 条目 <code>:88-110</code>：完整档标题/段表/历史档案/路线销账/升档记录）</li>
+<li><code>D:/Code/ai/TriCompany/docs/engineering/fade-papers/FADE-003-paper-upgrade.json</code>（升格冻结卷：freeze/T1-T8/threshold/state_machine/honesty）</li>
+<li><code>D:/Code/ai/TriCompany/docs/engineering/fade-papers/FADE-003-paper.json</code> 与 <code>FADE-003-score-2026-08-20.json</code>（原 80 卡线卷与评分明细）</li>
+<li><code>D:/Code/ai/TriCompany/docs/engineering/fade-protocol-spec.md</code>（§1.1/§2.5/§2.6/§2.7/§2.8、细则 1-10、生命周期图）</li>
+<li><code>D:/Code/ai/TriCompany/docs/engineering/fade-assessment-paper-template.md</code>（§三 评分输出合同）</li>
+<li><code>D:/Code/ai/TriCompany/docs/workflow/engineering-disciplines.md</code>（D-06 <code>:56-58</code>、D-03 v3 <code>:33</code>）</li>
+</ul>
+<p><strong>诚实声明</strong>：本任务无 git 执行权限，commit hash 全部转录自上述台账文件（双处交叉一致）；两处推断已显式标注（541da30c 首次 close 的败项最可能是 C-5、沙箱搭建注意为机制推导）。本教程是培训材料，不是事实裁决——冲突时回到上述真源。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="fade-003-deep-dive.md">fade-003-deep-dive.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

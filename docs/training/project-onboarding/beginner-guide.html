@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>beginner-guide · RDT 教程</title>
+<meta name="claude:search" content="beginner-guide——RDT 技术培训教程（讲解面·非真源）。源 md：project-onboarding/beginner-guide.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） ﻿ Project Onboarding For Beginners 版本：1.0.0 日期：2026 0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · project-onboarding</div>
+  <h1>beginner-guide</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-04-29</span><span>状态 首版小白导读</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-这个项目在做什么">1. 这个项目在做什么</a></li><li><a href="#2-tricompany-是什么">2. TriCompany 是什么</a></li><li><a href="#3-当前几个关键层">3. 当前几个关键层</a></li><li><a href="#4-为什么要区分源侧和宿主侧">4. 为什么要区分源侧和宿主侧</a></li><li><a href="#5-role-和-employee-knowledge-workspace">5. role 和 employee knowledge workspace</a></li><li><a href="#6-randdtrainer-是什么">6. RAndDTrainer 是什么</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>﻿# Project Onboarding For Beginners</p>
+<p>版本：1.0.0
+日期：2026-04-29
+状态：首版小白导读</p>
+<h2 id="1-这个项目在做什么">1. 这个项目在做什么</h2>
+<p>TriMetaverse 是一个由多个模块组成的三元宇宙项目。</p>
+<p>当前最重要的理解方式是：项目不是只有一个应用，而是一组模块、流程、赛博公司岗位、宿主入口和运行系统逐步组合起来。</p>
+<h2 id="2-tricompany-是什么">2. TriCompany 是什么</h2>
+<p>TriCompany 是赛博公司的研发仓。</p>
+<p>它不是中央战略仓，也不是 TriMC 服务器正式版。它负责把赛博公司的产品文档、技术设计、岗位、记忆系统、教程、registry 和当前阶段 Copilot-host 资产先研发清楚。</p>
+<h2 id="3-当前几个关键层">3. 当前几个关键层</h2>
+<ul>
+<li>TriCompany：模块源侧真源，负责定义赛博公司、岗位、流程和实现。</li>
+<li>TriCompany-host-assets：当前 Copilot-host 支撑包，负责承接当前宿主消费的发布副本、证据和对象载荷。</li>
+<li>TriMetaverse/.github：当前 live Copilot-host 入口。</li>
+<li>TriMetaverse/docs：中央架构、边界、协议和经营记录层。</li>
+</ul>
+<h2 id="4-为什么要区分源侧和宿主侧">4. 为什么要区分源侧和宿主侧</h2>
+<p>源侧回答“公司本来是什么、员工是谁、流程怎么定义、机制如何实现”。</p>
+<p>宿主侧回答“当前这个运行环境实际要读哪些对象、写哪些审计、展示哪些快照”。</p>
+<p>如果只在宿主侧创建员工和流程，换宿主时就要重新招聘员工、重建流程。正确做法是先在 TriCompany 源侧定义完整赛博公司，再发布到不同宿主。</p>
+<h2 id="5-role-和-employee-knowledge-workspace">5. role 和 employee knowledge workspace</h2>
+<p>role knowledge workspace 是岗位知识空间，保存岗位职责、流程、判断框架和可继承知识。</p>
+<p>employee knowledge workspace 是员工实例知识空间，保存具体员工的私域记忆、当前任务、协作记录和阶段性经验。</p>
+<p>一个员工执行任务时，应该同时读取自己的 employee 空间、岗位 role 空间、公司共享空间和审计空间。</p>
+<h2 id="6-randdtrainer-是什么">6. RAndDTrainer 是什么</h2>
+<p>RAndDTrainer 是赛博公司的技术研发培训师，当前使用 <code>rd-trainer</code> 作为 employeeId、源侧文件名和 support object id；<code>project-trainer</code> 只作为历史兼容 alias。</p>
+<p>它负责把项目中已经确认的模块、代码、流程、产品功能和新设计，整理成渐进式技术教程。当前先由总助同步输入；已上岗 CPO、CTO 也可以分别同步产品功能、技术架构和工程流程内容。</p>
+<p>RAndDTrainer 的输出帮助技术研发新人读懂项目并接手代码，但不替代原始真源。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

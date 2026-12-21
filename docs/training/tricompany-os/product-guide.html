@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TriCompany OS 产品面——概念定位与现势需求链 · RDT 教程</title>
+<meta name="claude:search" content="TriCompany OS 产品面——概念定位与现势需求链——RDT 技术培训教程（讲解面·非真源）。源 md：tricompany-os/product-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/tricompany o">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · tricompany-os</div>
+  <h1>TriCompany OS 产品面——概念定位与现势需求链</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一概念定位">一、概念定位</a></li><li><a href="#二现势需求链2026-12-07-时点">二、现势需求链（2026-12-07 时点）</a></li><li><a href="#二b-契约层现役2026-12-081358-批c-档批-1-产物">二·b 契约层现役（2026-12-08·13:58 批·C 档批 1 产物）</a></li><li><a href="#三对使用方的含义">三、对使用方的含义</a></li><li><a href="#四常见误区">四、常见误区</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany-os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/tricompany-os/product-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>读者：要理解 OS 演化方向、参与需求评审或规划讨论的协作者。前置：已读 <a href="beginner-guide.md">beginner-guide.md</a>。</p>
+<h2 id="一概念定位">一、概念定位</h2>
+<p>TriCompany OS=赛博公司的操作系统面——<strong>员工注册/调度/能力路由/派发/成本/审计</strong>六职能统一承载（端口 8714）。用大白话说（CEO 定位口径·五问一件不少）：OS 管「<strong>有谁</strong>（花名册·roster v1.2.2 现役+派工前只读校验·禁盲派死席）、<strong>活从哪来</strong>、<strong>派给谁</strong>、<strong>干到哪</strong>、<strong>有没有超时</strong>」——有谁=员工注册/能力面，活从哪来+派给谁=派发/路由面，干到哪=状态账，有没有超时=调度/成本面。它与 FADE（协议层）、IPD（流程层）三者同属一盘：DEM-030 要求三者<strong>统一规划</strong>——规划先行，实施在后。</p>
+<h2 id="二现势需求链2026-12-07-时点">二、现势需求链（2026-12-07 时点）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DEM-029</strong></td>
+<td>四域 daemon 全部接入 TriCompany OS（接入口径：注册/健康检查/派发面/断链兜底候技术方案定）；联通后统一规划催办/治理类机制</td>
+<td>入池待审·批前零动工</td>
+</tr>
+<tr>
+<td><strong>DEM-030</strong></td>
+<td>IPD、FADE 协议与 TriCompany OS 的统一规划（需求评审定时器机制〔8713 周日 14:00 触发+每日 17:00 监控·demand-review-trigger.mjs〕纳入规划范围）；规划实施完再评估 DEM-027</td>
+<td>入池待审·批前零动工</td>
+</tr>
+<tr>
+<td>DEM-006</td>
+<td>催办/治理机制统一规划</td>
+<td><strong>暂缓</strong>——等 DEM-029 四域联通（CEO 附因）</td>
+</tr>
+<tr>
+<td>DEM-027</td>
+<td>fade-008 标准化</td>
+<td><strong>暂缓</strong>——关联 DEM-030，规划实施完再评估</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么 DEM-006/027 被暂缓</strong>：CEO 判"统一规划先行"——催办/治理类机制若在四域未联通时先建，等于在只有一条腿接上 OS 的状态下写全局机制，四域齐后大概率返工。这是<strong>规划先行</strong>的取舍，不是搁置。</p>
+<p><strong>TriRMC 连接实况（2026-12-07 实勘一句话·12-08 晨勘正）</strong>：码面嵌入形——OS 单域版骨架（TCOS·8714）嵌 TriRMC 仓 <code>src/os/</code>（DEM-028 CTO 技术裁定窗产物）；<strong>12-08 晨活体已在役</strong>（8714 监听·healthz ok·N1 契约 v1 三件落 R-HY 快照位·N1 收口触发 007 复建）——12-07「活体未连」读数已被取代，读数表与勘正注见 <a href="code-map.md">code-map.md</a> 现势段。</p>
+<h2 id="二b-契约层现役2026-12-081358-批c-档批-1-产物">二·b 契约层现役（2026-12-08·13:58 批·C 档批 1 产物）</h2>
+<p><strong>契约层成真</strong>：TriCompany 仓 <code>src/os/contracts/</code> 已落 <strong>12 件契约</strong>（N1 三件＋CB 八件＋roster-registry·合计 38 clauses·<strong>双签全齐</strong>）。CB 八件大白话：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>管什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CB1 liveness-probes</td>
+<td>活体探测——树停滞超阈（LP-01 300s）/cron 断拍（LP-06·env 可配现值 3）就报·静默窗守卫+wake 通道</td>
+</tr>
+<tr>
+<td>CB2 three-layer-probes</td>
+<td>三层探测（进程/调度/消费）＋CON-01 宿主级立宪——<strong>拍必须独立于 daemon 存活</strong>（已实证：河源 OS 停拍仍走）</td>
+</tr>
+<tr>
+<td>CB3 mvp-lineback</td>
+<td>MVP 划线回对表——核心原始需求不许被悄悄划出首版</td>
+</tr>
+<tr>
+<td>CB4 acceptance-anchor-template</td>
+<td>验收锚模板——收口必须带可判锚</td>
+</tr>
+<tr>
+<td>CB5 treesplit-gate</td>
+<td>拆树闸——拆派按 schema 门+批次完整性</td>
+</tr>
+<tr>
+<td>CB6 closeout-check</td>
+<td>收口检查——缺件拒收口</td>
+</tr>
+<tr>
+<td>CB7 tree-registry</td>
+<td>树注册表——树开工/关闭先挂册（<strong>现物已首录</strong>：<code>src/os/state/tree-registry.json</code>·007/dem030 挂册·COS 单写者）</td>
+</tr>
+<tr>
+<td>CB8 ledger-schema</td>
+<td>账本 schema——销账缺锚机械拒账</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>配套现役</strong>：宿主级拍原语挂役（TCOS-Liveness-Probes·部署位 <code>.fade/os-probes/</code>·源 <code>scripts/ops/liveness-probes.ps1</code> v3.1）；roster <strong>v1.2.2</strong>（<code>docs/registry/employee-roster.json</code>·instances[]/mutualCover·headcount 14·instances 候活体回填）；三源对账 job 一拍双用；<strong>派工前只读校验点（禁盲派死席）</strong>。</p>
+<p><strong>C 档进度现势（如实列）</strong>：批 1（契约化）<strong>收口</strong>——CB 八件即产物；批 2（拍面统一）<strong>主体毕</strong>——LP 挂役+独立性实证；<strong>CC5（C 态影子）在跑</strong>；批 3/4 随 N4 与影子期后。N1 done·<strong>N2-N6 未动工（图景列）</strong>。</p>
+<h2 id="三对使用方的含义">三、对使用方的含义</h2>
+<ul>
+<li><strong>发起需求</strong>：涉催办/治理/联通类的需求，先对 DEM-029/030 归属——同盘需求等统一规划窗，不单独立项抢跑。</li>
+<li><strong>评审引用</strong>：引用 OS 相关裁决一律回 <code>demand-review-rulings-20261207.md</code>（裁决链真源），不转述。</li>
+<li><strong>进度预期</strong>：四域联通（DEM-029）先行、统一规划（DEM-030）随之、027/006 按序复评——链路顺序见上表关联列。</li>
+<li><strong>派工怎么交（2026-12-15 补）</strong>：给 OS 派活=交一封结构化信（三字段 <code>target_seat</code>/<code>message</code>/<code>msg_id</code>——谁收/干什么/编号；<code>msg_id</code> 可省则自动生成）——不是自由文本；字段行为与代码入口见 <a href="code-map.md">code-map.md</a> §一·c。</li>
+</ul>
+<h2 id="四常见误区">四、常见误区</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>误区</th>
+<th>正解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>把 TriCompany OS 当已上线的现役系统</td>
+<td>概念期+码面期——TriRMC 内嵌 TCOS 骨架（影子缺省未启·活体 8714 无监听未连·2026-12-07 实勘），四域联通候审（DEM-029），批前零动工</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把 8714 当"第五个 daemon"并列记忆</td>
+<td>OS 是四 daemon 的上游编排面，不是同层兄弟</td>
+</tr>
+<tr>
+<td>3</td>
+<td>在候审期预写接入代码/联通方案</td>
+<td>DEM-029/030 入池待审——批前零动工（候批面纪律）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>把 DEM-006/027 暂缓读成"废弃"</td>
+<td>暂缓=等统一规划，规划实施完按序评估</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>DEM-029/030 详情：<code>TriMetaverse/docs/workflow/operating-records/2026-W50/company-demand-pool.md</code>（L46-47+L377-392）</li>
+<li>评审裁决链：同目录 <code>demand-review-rulings-20261207.md</code></li>
+<li>派工结构化信三字段（2026-12-15 补）：W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/</code> 实勘（详 code-map §一·c）</li>
+<li>本篇=产品面卷 1.2.0（2026-12-15 补 §三「派工怎么交」一句；1.1.0=2026-12-08 13:58 批·增 §二·b 契约层现役段+C 档进度现势；1.0.0=2026-12-07 目录标准化批·自原单文件拆分）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="product-guide.md">product-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

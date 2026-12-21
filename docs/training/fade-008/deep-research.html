@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-008 深研——协议 v3 结构、首跑复盘与取舍逻辑 · RDT 教程</title>
+<meta name="claude:search" content="FADE-008 深研——协议 v3 结构、首跑复盘与取舍逻辑——RDT 技术培训教程（讲解面·非真源）。源 md：fade-008/deep-research.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 008/deep res">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-008</div>
+  <h1>FADE-008 深研——协议 v3 结构、首跑复盘与取舍逻辑</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一协议-v3-结构2026-10-15-重估改判要点">一、协议 v3 结构（2026-10-15 重估改判要点）</a></li><li><a href="#二首跑复盘fade-cos-compact-001工程坑位四条">二、首跑复盘（fade-cos-compact-001·工程坑位四条）</a></li><li><a href="#三取舍逻辑还原为什么-dem-027-暂缓关联-dem-030">三、取舍逻辑还原（为什么 DEM-027 暂缓关联 DEM-030）</a></li><li><a href="#四教学要点与开放问题">四、教学要点与开放问题</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-008/deep-research.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>读者：协议维护参与者、流程设计研究者。前置：已读 <a href="product-guide.md">product-guide.md</a> 与 <a href="code-map.md">code-map.md</a>。</p>
+<h2 id="一协议-v3-结构2026-10-15-重估改判要点">一、协议 v3 结构（2026-10-15 重估改判要点）</h2>
+<p>重估令源链：CEO 09:35 重估令→CEO 11:30 九问→CEO 17:02 五决（BOD 17:04 流转·LG-079 建账）；正卷=trees/fade008-reestimate-20261015/unified-flow-v3-20261015.md。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>节</th>
+<th>改判要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§1 Plan</td>
+<td>改判=<strong>备料面</strong>——料源三路+需求行（行态·非任务书态）；筛选三判据+D-39 纯净性（候裁件不入任务书）+资格门前置（§9 收敛闸·不合格件不铸条回需求行态）</td>
+</tr>
+<tr>
+<td>§2 Attach</td>
+<td><strong>攒批废</strong>——原「≥5 件周二/周五攒批触发」与 D-23 v3 直跑改制冲突故废；新形=挂即供料·SLA 当日·三锚齐=备料毕；跨域件出五素供料单（任务书指针/目标域/门禁毕锚/止损回滚锚/毕报链回址·≤30min 件不出单）</td>
+</tr>
+<tr>
+<td>§3 Commission</td>
+<td>拾取对象=任务书·拆树权=执行域；四面路由矩阵（M-service/M-local/R-service/R-local 标准称谓）</td>
+</tr>
+<tr>
+<td>§8</td>
+<td>干活流程全自动化方向（2026-09-22 CEO 批增补入册）→ 后由 DEM-027 承接为程序化执行器需求（现暂缓）</td>
+</tr>
+<tr>
+<td>§9</td>
+<td>资格门收敛闸——不合格件不铸条·回需求行态</td>
+</tr>
+<tr>
+<td>§10</td>
+<td>远期态注记</td>
+</tr>
+</tbody>
+</table></div>
+<p>段链正名：PACE（P=Plan 铸计划/A=Attach 挂平面/C=Commission 侦测派工/E=Echo 执行回声）与体系名 FADE 解耦——「Every task finds its PACE」。</p>
+<h2 id="二首跑复盘fade-cos-compact-001工程坑位四条">二、首跑复盘（fade-cos-compact-001·工程坑位四条）</h2>
+<p>registry 首跑四工程发现+对策：①resume 名不自动注册（重建体需显式处理命名）②tmux SendKeys 无法输入中文③IME 中文态拦截按键④文本附带 Enter 被 bracketed paste 吞。<strong>对策</strong>：长文本走剪贴板粘贴；命令输入 EN 态+补发独立双 Enter+capture-pane 验空框验收。</p>
+<p>跨席段留痕如实注：迁移窗段工件=操作留痕在 BOD 侧 transcript（本席持自证段与回声段工件·跨席段低计）。</p>
+<h2 id="三取舍逻辑还原为什么-dem-027-暂缓关联-dem-030">三、取舍逻辑还原（为什么 DEM-027 暂缓关联 DEM-030）</h2>
+<ol>
+<li><strong>需求本意</strong>（CEO 2026-12-02 23:56 定调）：「没有程序化的控制，智能执行就是随机的……fade-008 是挂任务拆树的实例，把它按 fade 协议和树协议标准化实现——fade-001 的自进化任务书直接挂到 fade-008 标准化执行」——消灭四病=席包当树/状态账不跑/开始收口缺口/干完 idle 无人续派。</li>
+<li><strong>暂缓理由</strong>（2026-12-07 需求补审会）：fade-008 执行器是<strong>跨域编排机制</strong>，其要编排的拓扑（四域联通 DEM-029/统一规划 DEM-030）尚在候审——机制设计服从拓扑现状，抢跑的机制债比晚建的空窗更贵（与 TriCompany OS 深研卷〔../tricompany-os/deep-research.md〕同一条取舍链：先定拓扑再铸机制）。</li>
+<li><strong>同向并路</strong>：DEM-020（MC 面任务书拾取机制升级·deferred 随 fade-008 拾取面一并落）与 DEM-022（施工件拾取承接面·in-progress 并入一期范围）——复评时三件同窗清，防碎片化立项。</li>
+</ol>
+<h2 id="四教学要点与开放问题">四、教学要点与开放问题</h2>
+<ul>
+<li><strong>心智模型</strong>：fade-008 双形态=「一次已跑通的实例（受控压缩）+一套纸面完整的循环协议（治理闭环）+一族在役散件（半程序）」——三者是同一编号下的三个层，别压成一层讲。</li>
+<li><strong>开放问题（候审面）</strong>：执行器落点仓/面（TC cognition vs TriRMC vs TriMMC daemon）；node-status.jsonl 记账形制；自动拾取接线位；四面路由矩阵程序化形——均候 DEM-027 复评，勿预写。</li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>协议正身与改判：<code>TriCompany/docs/execution/fade-008-governance-loop.md</code>（v3 头注/§〇/§1-§3 实读）</li>
+<li>registry 首跑全档与坑位：<code>TriCompany/docs/engineering/fade-registry.md</code> FADE-008 条</li>
+<li>需求链与裁语：W50 池 DEM-027/029/030 详情节+demand-review-rulings-20261207.md</li>
+<li>设计草案现状盘点：W49 树 <code>fade008-standardization-20261202/cpo-fade008-program-design-draft-20261202.md</code> §一</li>
+<li>本篇=深研卷 1.0.0（2026-12-07 目录标准化批·自 fade-008-guide.md 拆分+DEM-027 现势深化）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

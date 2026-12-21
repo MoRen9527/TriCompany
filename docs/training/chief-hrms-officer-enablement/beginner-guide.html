@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>beginner-guide · RDT 教程</title>
+<meta name="claude:search" content="beginner-guide——RDT 技术培训教程（讲解面·非真源）。源 md：chief-hrms-officer-enablement/beginner-guide.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） ﻿ 赛博公司模块的新员工入职与启用流程 版本：1.0.0 日期：2026 05 21 状态：内部技术培训草">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · chief-hrms-officer-enablement</div>
+  <h1>beginner-guide</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-05-21</span><span>状态 内部技术培训草案；面向需要接手赛博公司模块员工启用链路的产品和研发新员工，以 ChiefHum…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-这堂课应该怎么读">1. 这堂课应该怎么读</a></li><li><a href="#2-赛博公司里的入职与启用到底是什么意思">2. 赛博公司里的“入职与启用”到底是什么意思</a></li><li><a href="#3-新员工启用旅程总览">3. 新员工启用旅程总览</a></li><li><a href="#4-新员工会遇到的三类资料">4. 新员工会遇到的三类资料</a><ul><li><a href="#41-源侧定义资料">4.1 源侧定义资料</a></li><li><a href="#42-当前宿主支撑资料">4.2 当前宿主支撑资料</a></li><li><a href="#43-live-与运行资料">4.3 live 与运行资料</a></li></ul></li><li><a href="#5-新员工会经过的几道门禁">5. 新员工会经过的几道门禁</a><ul><li><a href="#51-岗位必要性门禁">5.1 岗位必要性门禁</a></li><li><a href="#52-源侧完整性门禁">5.2 源侧完整性门禁</a></li><li><a href="#53-认知层边界门禁">5.3 认知层边界门禁</a></li><li><a href="#54-support-发布门禁">5.4 support 发布门禁</a></li><li><a href="#55-live-前验证门禁">5.5 live 前验证门禁</a></li><li><a href="#56-治理回填门禁">5.6 治理回填门禁</a></li></ul></li><li><a href="#6-跟着一名新员工走完整流程">6. 跟着一名新员工走完整流程</a><ul><li><a href="#61-第一站公司提出岗位需求">6.1 第一站：公司提出岗位需求</a></li><li><a href="#62-第二站写岗位说明书">6.2 第二站：写岗位说明书</a></li><li><a href="#63-第三站建立源侧五件套">6.3 第三站：建立源侧五件套</a></li><li><a href="#64-第四站划清-role-workspace-和-employee-workspace">6.4 第四站：划清 role workspace 和 employee workspace</a></li><li><a href="#65-第五站登记-binding-profile">6.5 第五站：登记 binding profile</a></li><li><a href="#66-第六站登记-host-object-generation-declaration">6.6 第六站：登记 host object generation declaration</a></li><li><a href="#67-第七站发布-support-object">6.7 第七站：发布 support object</a></li><li><a href="#68-第八站通过-live-前验证">6.8 第八站：通过 live 前验证</a></li><li><a href="#69-第九站做-live-binding-判断">6.9 第九站：做 live binding 判断</a></li><li><a href="#610-第十站运行后沉淀与治理回填">6.10 第十站：运行后沉淀与治理回填</a></li></ul></li><li><a href="#7-cho-作为案例现在走到哪里">7. CHO 作为案例现在走到哪里</a><ul><li><a href="#71-cho-为什么被提出">7.1 CHO 为什么被提出</a></li><li><a href="#72-cho-已经具备哪些资料">7.2 CHO 已经具备哪些资料</a></li><li><a href="#73-cho-已通过哪些门禁">7.3 CHO 已通过哪些门禁</a></li></ul></li><li><a href="#8-用几个现有员工帮助定位状态">8. 用几个现有员工帮助定位状态</a></li><li><a href="#9-新员工看状态时的用语规范">9. 新员工看状态时的用语规范</a></li><li><a href="#10-新员工启用检查清单">10. 新员工启用检查清单</a></li><li><a href="#11-最后记住这条主线">11. 最后记住这条主线</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>﻿# 赛博公司模块的新员工入职与启用流程</p>
+<p>版本：1.0.0
+日期：2026-05-21
+状态：内部技术培训草案；面向需要接手赛博公司模块员工启用链路的产品和研发新员工，以 ChiefHumanResourcesOfficer 作为贯穿案例；不构成 CHO live 发布声明</p>
+<h2 id="1-这堂课应该怎么读">1. 这堂课应该怎么读</h2>
+<p>请先把自己代入一名刚加入产品或研发条线、需要接手 TriCompany 赛博公司模块的新员工。</p>
+<p>这不是面向所有公司员工的通识课，也不是完整的产品和研发新员工全局 onboarding / enablement 技术培训。它是其中一个模块级专题：赛博公司模块里的员工对象，如何从源侧定义走到当前宿主启用判断。你不需要一开始就懂 agent、binding profile、support object 或 live binding。你只需要先理解一件事：在 TriCompany 里，启用一个产品或研发相关的新员工，不是一句“这个岗位上岗了”，也不是只创建一个文件，而是一条从公司需求到宿主运行的入职流水线。</p>
+<p>这条流水线要回答几个朴素问题：</p>
+<ul>
+<li>公司为什么需要这个新员工。</li>
+<li>这个员工的职责、边界和协作关系写在哪里。</li>
+<li>这个员工需要哪些源侧资料。</li>
+<li>当前宿主要怎样读取这个员工。</li>
+<li>哪些检查通过以后，才能说它已经准备好进入当前宿主。</li>
+<li>什么情况下只能说“已定义”或“已发布 support object”，不能说“已 live”。</li>
+</ul>
+<p>本文不会按某几个疑问逐条答复，而是带你沿着一名赛博公司新员工的启用旅程，从“提出岗位需求”一路看到“真正 live 上岗”。<code>ChiefHumanResourcesOfficer</code> 是本文的案例，因为 CHO 正好处在一个适合讲清 source、support、live 边界的阶段。</p>
+<h2 id="2-赛博公司里的入职与启用到底是什么意思">2. 赛博公司里的“入职与启用”到底是什么意思</h2>
+<p>这里说的入职与启用，不是现实世界里签劳动合同、发工资、办社保。</p>
+<p>赛博公司里的入职与启用，是把一个稳定职责变成可运行、可迁移、可审计的员工资产。它包含三层意思：</p>
+<ol>
+<li>组织层确认：公司确实需要这个岗位或员工。</li>
+<li>资料层成型：这个员工的职责、人格、记忆边界、协作边界和宿主绑定资料都被写清楚。</li>
+<li>运行层接入：当前宿主真正可以读取、验证并在需要时启用这个员工。</li>
+</ol>
+<p>所以，一个赛博公司员工不是单个 agent 文件。它更像一套入职档案、岗位手册、知识工作台、门禁记录和运行入口的组合。</p>
+<h2 id="3-新员工启用旅程总览">3. 新员工启用旅程总览</h2>
+<p>一名新员工通常会经历下面这些阶段。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>员工要理解什么</th>
+<th>关键资料</th>
+<th>门禁或完成标志</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 提出岗位需求</td>
+<td>公司为什么需要这个人</td>
+<td>会议结论、operating record、岗位需求描述</td>
+<td>职责足够稳定，不适合继续临时代管</td>
+</tr>
+<tr>
+<td>2. 定义岗位职责</td>
+<td>这个岗位做什么、不做什么</td>
+<td><code>docs/workflow/&lt;role&gt;-role.md</code></td>
+<td>职责、边界、协作对象和状态写清楚</td>
+</tr>
+<tr>
+<td>3. 建源侧五件套</td>
+<td>这个员工如何说话、思考、记忆和协作</td>
+<td><code>source-agents/&lt;employee-id&gt;/&lt;employee-id&gt;.*.md</code></td>
+<td>agent、soul、memory、colleagues、social 齐备，且源码侧不会被误识别为 live agent</td>
+</tr>
+<tr>
+<td>4. 检查认知边界</td>
+<td>哪些内容能写进源侧，哪些只能运行时产生</td>
+<td>五件套、认知层验证规则</td>
+<td>没有把运行记忆、人物流水或 live 路径写进源侧</td>
+</tr>
+<tr>
+<td>5. 准备知识工作区</td>
+<td>岗位知识和员工实例记忆如何分开</td>
+<td>role / employee / org / audit workspace 规则</td>
+<td>role 知识、employee 私域、org shared 和 audit 边界清楚</td>
+</tr>
+<tr>
+<td>6. 建绑定档案</td>
+<td>当前宿主准备如何识别这个员工</td>
+<td><code>.github/binding-profiles/&lt;employee-id&gt;.json</code></td>
+<td>hostStage、liveEntry、supportObjects、runtimeNamespaces 写清楚</td>
+</tr>
+<tr>
+<td>7. 写对象生成声明</td>
+<td>当前宿主对象要从哪些源侧资料生成</td>
+<td><code>.github/manifests/tricompany-host-object-generation-manifest.json</code></td>
+<td>source refs、generator、validation command、support target 齐备</td>
+</tr>
+<tr>
+<td>8. 发布 support object</td>
+<td>当前宿主是否已有可消费对象</td>
+<td><code>TriCompany-host-assets/knowledge/**</code> 与 <code>host-object-manifest.json</code></td>
+<td>support root 里真实出现对象并登记 manifest</td>
+</tr>
+<tr>
+<td>9. 过验证门禁</td>
+<td>support、binding、source 和 owner 切换是否一致</td>
+<td>validation 输出、handoff record、operating record</td>
+<td>不再有 source/support/live 口径冲突</td>
+</tr>
+<tr>
+<td>10. 判断 live binding</td>
+<td>是否真的把员工接入当前宿主运行</td>
+<td>live agent 入口、binding profile、治理回填</td>
+<td>明确当前宿主已绑定该员工，且 owner 切换完成</td>
+</tr>
+<tr>
+<td>11. 运行后沉淀</td>
+<td>上岗后的工作连续性写到哪里</td>
+<td><code>.tricompany-cognition/**</code> runtime state</td>
+<td>运行态记录开始出现，但不反写源侧人格文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>你可以把这张表当作“新员工入职路线图”。每次看到一个新岗位、新 agent 或新员工名，都先问它走到了哪一站，不要直接判断它已经上岗。</p>
+<h2 id="4-新员工会遇到的三类资料">4. 新员工会遇到的三类资料</h2>
+<p>新员工资料很多，但初学者先分成三类就够了。</p>
+<h3 id="41-源侧定义资料">4.1 源侧定义资料</h3>
+<p>源侧定义资料回答：这个员工在公司制度里是谁。</p>
+<p>常见资料包括：</p>
+<ul>
+<li>岗位说明书：<code>TriCompany/docs/workflow/&lt;role&gt;-role.md</code></li>
+<li>源侧五件套：<code>TriCompany/source-agents/&lt;employee-id&gt;/&lt;employee-id&gt;.(agent|soul|memory|colleagues|social).md</code></li>
+<li>认知层规则：memory、colleagues、social 的写入边界</li>
+<li>绑定档案：<code>TriCompany/.github/binding-profiles/&lt;employee-id&gt;.json</code></li>
+<li>对象生成声明：<code>TriCompany/.github/manifests/tricompany-host-object-generation-manifest.json</code></li>
+</ul>
+<p>源侧定义资料像员工档案和岗位手册。它可以证明“这个员工已经被定义”，但不能单独证明“当前宿主已经启用”。</p>
+<h3 id="42-当前宿主支撑资料">4.2 当前宿主支撑资料</h3>
+<p>当前宿主支撑资料回答：当前 Copilot-host 是否已经有东西可以读。</p>
+<p>常见资料包括：</p>
+<ul>
+<li><code>TriMetaverse/TriCompany-host-assets/knowledge/roles/**</code></li>
+<li><code>TriMetaverse/TriCompany-host-assets/knowledge/employees/**</code></li>
+<li><code>TriMetaverse/TriCompany-host-assets/knowledge/org/shared/**</code></li>
+<li><code>TriMetaverse/TriCompany-host-assets/knowledge/audit/**</code></li>
+<li><code>TriMetaverse/TriCompany-host-assets/host-object-manifest.json</code></li>
+</ul>
+<p>support object 像给员工准备好的当前宿主工作台。工作台存在，说明宿主有可消费对象；但它仍然不等于员工已经 live 上岗。</p>
+<h3 id="43-live-与运行资料">4.3 live 与运行资料</h3>
+<p>live 与运行资料回答：当前宿主是否真的让这个员工工作，以及工作后的连续性写到哪里。</p>
+<p>常见资料包括：</p>
+<ul>
+<li><code>TriMetaverse/.github/agents/**</code> 当前 live 入口</li>
+<li>binding profile 中的 <code>liveEntry</code></li>
+<li>operating record 或 handoff record</li>
+<li><code>.tricompany-cognition/**</code> runtime state</li>
+</ul>
+<p>live 入口是上岗入口。runtime state 是上岗后的工作记忆。源侧人格文件不应该被运行时记忆污染。</p>
+<h2 id="5-新员工会经过的几道门禁">5. 新员工会经过的几道门禁</h2>
+<p>门禁不是为了让流程变复杂，而是为了防止赛博公司把“想法”“草案”“已发布对象”和“已上岗”混成一件事。</p>
+<h3 id="51-岗位必要性门禁">5.1 岗位必要性门禁</h3>
+<p>这道门禁确认：公司是否真的需要这个固定员工。</p>
+<p>要看：</p>
+<ul>
+<li>是否出现稳定、重复、可归属的职责。</li>
+<li>是否已有岗位长期临时代管这项职责。</li>
+<li>是否需要独立 owner 做制度、执行或审计。</li>
+</ul>
+<p>没过这道门禁时，应该继续作为临时任务处理，不要创建固定员工。</p>
+<h3 id="52-源侧完整性门禁">5.2 源侧完整性门禁</h3>
+<p>这道门禁确认：员工的源侧定义是否足够完整。</p>
+<p>要看：</p>
+<ul>
+<li>岗位说明书是否存在。</li>
+<li>五件套是否存在。</li>
+<li>职责和不负责事项是否写清楚。</li>
+<li>当前状态是否写成真实阶段。</li>
+<li>是否避免把未完成事项写成已完成。</li>
+</ul>
+<p>没过这道门禁时，只能说“岗位意向存在”或“草案中”。</p>
+<h3 id="53-认知层边界门禁">5.3 认知层边界门禁</h3>
+<p>这道门禁确认：源侧人格和认知层契约没有被运行数据污染。</p>
+<p>要看：</p>
+<ul>
+<li><code>.memory.md</code> 是否只定义记忆契约，而不是写具体任务流水。</li>
+<li><code>.colleagues.md</code> 是否只定义协作档案边界，而不是写实际人物流水。</li>
+<li><code>.social.md</code> 是否只定义社交层边界，而不是写正式工作事实。</li>
+<li>五件套是否没有硬编码当前 live 路径或 support employee 私域路径。</li>
+</ul>
+<p>没过这道门禁时，员工定义就不适合迁移到未来宿主。</p>
+<h3 id="54-support-发布门禁">5.4 support 发布门禁</h3>
+<p>这道门禁确认：当前宿主是否已经真的拿到可消费对象。</p>
+<p>要看：</p>
+<ul>
+<li>support root 里是否出现 role workspace。</li>
+<li>support root 里是否出现 employee workspace。</li>
+<li><code>host-object-manifest.json</code> 是否登记该员工 object set。</li>
+<li>source manifest declaration 和实际 support manifest 是否一致。</li>
+</ul>
+<p>没过这道门禁时，只能说“源侧已定义”或“生成声明已登记”，不能说 support object 已发布。</p>
+<h3 id="55-live-前验证门禁">5.5 live 前验证门禁</h3>
+<p>这道门禁确认：如果要把员工接进当前宿主，source、support、owner 和记录是否一致。</p>
+<p>要看：</p>
+<ul>
+<li>binding profile 的 <code>hostStage</code> 是否准确。</li>
+<li><code>liveEntry</code> 是否仍是 <code>not-published</code>，还是已经进入可绑定状态。</li>
+<li>owner 切换是否有 handoff 记录。</li>
+<li>是否需要替代式 shadow test。</li>
+<li>不需要替代式 shadow 时，是否仍有 live readiness validation。</li>
+</ul>
+<p>没过这道门禁时，不应宣布 live binding。</p>
+<h3 id="56-治理回填门禁">5.6 治理回填门禁</h3>
+<p>这道门禁确认：真正上岗后，公司的经营记录和资料层没有口径冲突。</p>
+<p>要看：</p>
+<ul>
+<li>operating record 是否更新。</li>
+<li>registry 是否需要更新。</li>
+<li>training 或 workflow 文档是否需要说明状态变化。</li>
+<li>active owner 是否已经从代管者切给新员工。</li>
+</ul>
+<p>没过这道门禁时，即使代码层看起来可用，组织层也还没有闭环。</p>
+<h2 id="6-跟着一名新员工走完整流程">6. 跟着一名新员工走完整流程</h2>
+<p>下面用一名新员工的视角走一遍。你可以把每一步理解成入职流程里的一个站点。</p>
+<h3 id="61-第一站公司提出岗位需求">6.1 第一站：公司提出岗位需求</h3>
+<p>流程从“公司需要一个稳定职责 owner”开始。</p>
+<p>例如 CHO 的需求来自交接治理：赛博公司开始需要岗位启用流程、职责交接流程、handoff checklist、completion tracking 和组织边界治理。这些工作不能长期由 CEOChiefOfStaff 临时代管，所以公司需要 CHO。</p>
+<p>这一站的关键不是写文件，而是确认岗位必要性。</p>
+<h3 id="62-第二站写岗位说明书">6.2 第二站：写岗位说明书</h3>
+<p>岗位说明书告诉相关协作者和读者：这个岗位为什么存在，负责什么，不负责什么，当前处于什么阶段。</p>
+<p>通常位置是：</p>
+<ul>
+<li><code>TriCompany/docs/workflow/&lt;role&gt;-role.md</code></li>
+</ul>
+<p>CHO 的岗位说明书是：</p>
+<ul>
+<li><code>TriCompany/docs/workflow/chief-human-resources-officer-role.md</code></li>
+</ul>
+<p>对新员工来说，这是认识一个岗位的第一份正式资料。</p>
+<h3 id="63-第三站建立源侧五件套">6.3 第三站：建立源侧五件套</h3>
+<p>五件套告诉宿主和协作者：这个员工如何作为 agent 工作。</p>
+<p>五件套放在：</p>
+<ul>
+<li><code>TriCompany/source-agents/</code></li>
+</ul>
+<p>包括：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>像真实公司里的什么</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;employee-id&gt;.agent.md</code></td>
+<td>岗位执行说明</td>
+<td>定义适用场景、职责、护栏和输出结构</td>
+</tr>
+<tr>
+<td><code>&lt;employee-id&gt;.soul.md</code></td>
+<td>员工气质档案</td>
+<td>定义说话方式、工作气质和禁止退化</td>
+</tr>
+<tr>
+<td><code>&lt;employee-id&gt;.memory.md</code></td>
+<td>记忆制度</td>
+<td>定义记忆层怎么用，不写具体运行记忆</td>
+</tr>
+<tr>
+<td><code>&lt;employee-id&gt;.colleagues.md</code></td>
+<td>协作制度</td>
+<td>定义协作档案怎么用，不写具体人物流水</td>
+</tr>
+<tr>
+<td><code>&lt;employee-id&gt;.social.md</code></td>
+<td>轻社交制度</td>
+<td>定义社交层边界，不写正式工作事实</td>
+</tr>
+</tbody>
+</table></div>
+<p>CHO 的五件套是：</p>
+<ul>
+<li><code>TriCompany/source-agents/chief-human-resources-officer/chief-human-resources-officer.agent.md</code></li>
+<li><code>TriCompany/source-agents/chief-human-resources-officer/chief-human-resources-officer.soul.md</code></li>
+<li><code>TriCompany/source-agents/chief-human-resources-officer/chief-human-resources-officer.memory.md</code></li>
+<li><code>TriCompany/source-agents/chief-human-resources-officer/chief-human-resources-officer.colleagues.md</code></li>
+<li><code>TriCompany/source-agents/chief-human-resources-officer/chief-human-resources-officer.social.md</code></li>
+</ul>
+<p>五件套齐备，只能说明源侧员工定义具备基础形态，不能说明它已经 live。</p>
+<h3 id="64-第四站划清-role-workspace-和-employee-workspace">6.4 第四站：划清 role workspace 和 employee workspace</h3>
+<p>赛博公司要把岗位知识和员工实例记忆分开。</p>
+<p>role workspace 是岗位知识。它像岗位手册，下一任也能继承。</p>
+<p>employee workspace 是员工实例记忆。它像当前员工自己的工作笔记，属于当前实例。</p>
+<p>公司共享知识放在 org shared，来源和边界审计放在 audit。</p>
+<p>相关规则来自：</p>
+<ul>
+<li><code>TriCompany/docs/engineering/role-employee-knowledge-workspace.md</code></li>
+</ul>
+<p>当前宿主生成对象后，会形成类似结构：</p>
+<pre><code class="language-text">TriCompany-host-assets/knowledge/roles/&lt;employee-id&gt;/
+TriCompany-host-assets/knowledge/employees/&lt;employee-id&gt;/
+TriCompany-host-assets/knowledge/org/shared/
+TriCompany-host-assets/knowledge/audit/
+</code></pre>
+<p>新员工要记住：role 是岗位知识，employee 是当前实例，不要混写。</p>
+<h3 id="65-第五站登记-binding-profile">6.5 第五站：登记 binding profile</h3>
+<p>binding profile 是员工级宿主绑定档案。</p>
+<p>它告诉大家：当前宿主准备怎样识别这个员工，它当前是否 live，support object 应该在哪里，运行态 namespace 应该是什么。</p>
+<p>通常位置是：</p>
+<ul>
+<li><code>TriCompany/.github/binding-profiles/&lt;employee-id&gt;.json</code></li>
+</ul>
+<p>CHO 的 binding profile 是：</p>
+<ul>
+<li><code>TriCompany/.github/binding-profiles/chief-human-resources-officer.json</code></li>
+</ul>
+<p>当前 CHO 的关键状态是：</p>
+<ul>
+<li><code>hostStage</code>: <code>current-copilot-host-live</code></li>
+<li><code>liveEntry.status</code>: <code>current-copilot-host-live</code></li>
+</ul>
+<p>这说明 CHO 已经完成当前 Copilot-host live binding，并接管 handoff checklist、staffing governance 与 completion tracking。这个结论不等于 TriMC 服务器正式版上线。</p>
+<h3 id="66-第六站登记-host-object-generation-declaration">6.6 第六站：登记 host object generation declaration</h3>
+<p>host object generation declaration 是对象生成声明。</p>
+<p>它告诉生成链：如果要为这个员工生成当前宿主可消费对象，要从哪些源侧资料读，执行哪个 generator，跑哪些 validation，生成到 support root 的哪些位置。</p>
+<p>通常登记在：</p>
+<ul>
+<li><code>TriCompany/.github/manifests/tricompany-host-object-generation-manifest.json</code></li>
+</ul>
+<p>这份声明像“工位和系统账号的开通工单”。有工单，不代表工位已经开好；有生成声明，也不代表 support object 已经发布。</p>
+<h3 id="67-第七站发布-support-object">6.7 第七站：发布 support object</h3>
+<p>support object 发布，是把当前 Copilot-host 可以读取的对象真正生成出来。</p>
+<p>对 CHO 这种单个员工，可以使用类似命令：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_host_publish --source-root . --support-root ..\TriMetaverse\TriCompany-host-assets --employee chief-human-resources-officer
+</code></pre>
+<p>发布完成后，应该能在 support root 看到：</p>
+<ul>
+<li><code>TriCompany-host-assets/knowledge/roles/chief-human-resources-officer/**</code></li>
+<li><code>TriCompany-host-assets/knowledge/employees/chief-human-resources-officer/**</code></li>
+<li><code>TriCompany-host-assets/host-object-manifest.json</code> 里登记 CHO object set</li>
+</ul>
+<p>如果这些没有出现，就不能说 support object 已经发布。</p>
+<h3 id="68-第八站通过-live-前验证">6.8 第八站：通过 live 前验证</h3>
+<p>新员工进入 live 前要验证。</p>
+<p>如果这个员工是在替换旧入口，通常需要 shadow test。shadow test 像试运行，确认新旧切换不会出问题。</p>
+<p>如果这个员工是全新岗位，不一定需要替代式 shadow test。但只要要进入 live，就仍然需要 live 前 validation gate。</p>
+<p>这一步重点确认：</p>
+<ul>
+<li>source 资料真实。</li>
+<li>support object 真实发布。</li>
+<li>binding profile 和 support manifest 对得上。</li>
+<li>owner 切换有 handoff 记录。</li>
+<li>文档没有把未 live 状态写成 live。</li>
+</ul>
+<h3 id="69-第九站做-live-binding-判断">6.9 第九站：做 live binding 判断</h3>
+<p>live binding 是最后的上岗判断。</p>
+<p>它要确认：当前阶段是否真的需要把这个员工接入 live 宿主，如果要接入，用哪个 live 入口，active owner 是否切换，运行态记录写到哪里。</p>
+<p>live binding 完成之前，只能说该员工处在某个准备阶段。</p>
+<p>live binding 完成之后，才可以说该员工在当前宿主独立上岗。</p>
+<h3 id="610-第十站运行后沉淀与治理回填">6.10 第十站：运行后沉淀与治理回填</h3>
+<p>员工 live 后，运行中的工作连续性会沉淀到 runtime state，而不是写回源侧人格文件。</p>
+<p>治理层还要视情况回填：</p>
+<ul>
+<li>operating record</li>
+<li>registry</li>
+<li>workflow 文档</li>
+<li>binding profile</li>
+<li>support manifest</li>
+<li>training 文档</li>
+</ul>
+<p>这一步让公司知道：这个员工不只是技术上可用，也已经在组织记录里闭环。</p>
+<h2 id="7-cho-作为案例现在走到哪里">7. CHO 作为案例现在走到哪里</h2>
+<p>CHO 是理解这条链路的好案例，因为它已经完成了源侧准备中的关键几步，但还没有真正上岗。</p>
+<h3 id="71-cho-为什么被提出">7.1 CHO 为什么被提出</h3>
+<p>赛博公司开始出现越来越多岗位启用和职责交接问题：</p>
+<ul>
+<li>CPO 接手 PRD 归属路由。</li>
+<li>CTO 接手技术方案和交付门禁。</li>
+<li>CEOChiefOfStaff 回到公司级任务分派、催办、升级和收口。</li>
+<li>新岗位需要 handoff checklist。</li>
+<li>交接完成度需要 tracking。</li>
+</ul>
+<p>这些都是人力行政和交接治理问题，所以 CHO 被提出为治理设计 owner。</p>
+<h3 id="72-cho-已经具备哪些资料">7.2 CHO 已经具备哪些资料</h3>
+<p>当前已经具备：</p>
+<ul>
+<li>CHO 岗位说明书。</li>
+<li>CHO 源侧五件套。</li>
+<li>CHO binding profile。</li>
+<li>CHO host object generation declaration。</li>
+<li>CHO handoff governance 文档。</li>
+<li>首条正式 <code>RESPONSIBILITY_HANDOFF</code> operating record。</li>
+</ul>
+<p>这说明 CHO 不是随口提出的岗位，而是已经有源侧定义和启用准备。</p>
+<h3 id="73-cho-已通过哪些门禁">7.3 CHO 已通过哪些门禁</h3>
+<p>当前已完成：</p>
+<ul>
+<li>support root 真实发布 CHO role / employee object。</li>
+<li>support root 的 <code>host-object-manifest.json</code> 登记 CHO object set。</li>
+<li>live 前 validation gate。</li>
+<li>live binding 判断。</li>
+<li>active owner 从 CEOChiefOfStaff 切换到 CHO。</li>
+</ul>
+<p>所以 CHO 当前可以写成 current Copilot-host live。准确说法是：CHO 处于 <code>current-copilot-host-live</code>，交接治理由 CHO 主责执行，CEOChiefOfStaff 保留公司级协调、催办、升级与收口职责。</p>
+<h2 id="8-用几个现有员工帮助定位状态">8. 用几个现有员工帮助定位状态</h2>
+<p>不同员工可能处在不同阶段，不能用一个状态套所有人。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>员工</th>
+<th>当前更接近哪种状态</th>
+<th>该怎么理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEOChiefOfStaff</td>
+<td>当前 live 总助入口</td>
+<td>有 legacy support path，也有新 role / employee support payload，重点是兼容迁移</td>
+</tr>
+<tr>
+<td>ChiefProductOfficer</td>
+<td>已有当前 Copilot-host live entry，并补齐 TriCompany 源侧资产</td>
+<td>是已有 live 入口加 source-side handoff 的模式</td>
+</tr>
+<tr>
+<td>ChiefTechnologyOfficer</td>
+<td>已有当前 Copilot-host live entry，并补齐 TriCompany 源侧资产</td>
+<td>是已有 live 入口加 source-side handoff 的模式</td>
+</tr>
+<tr>
+<td>RAndDTrainer</td>
+<td>源侧岗位定义、role / employee support payload 与当前 Copilot-host live 入口已完成</td>
+<td>说明 module-local live entry 可以与源侧五件套分层存在</td>
+</tr>
+<tr>
+<td>ChiefHumanResourcesOfficer</td>
+<td>源侧定义、binding profile、generation declaration、support object 与 live binding 已齐</td>
+<td>说明 CHO 已从源侧准备进入当前 Copilot-host live</td>
+</tr>
+<tr>
+<td>ChiefAdministrativeOfficer</td>
+<td>源侧定义、binding profile、generation declaration、support object 与 live binding 已齐</td>
+<td>说明 CAO 已从源侧准备进入当前 Copilot-host live</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表的目的不是给每个人贴标签，而是训练你判断“它到底走到了哪一站”。</p>
+<h2 id="9-新员工看状态时的用语规范">9. 新员工看状态时的用语规范</h2>
+<p>赛博公司里，状态用语要非常精确。</p>
+<p>可以这样写：</p>
+<ul>
+<li>“源侧岗位定义已建立。”</li>
+<li>“源侧五件套已补齐。”</li>
+<li>“binding profile 已登记。”</li>
+<li>“host object generation declaration 已登记。”</li>
+<li>“support object 已实际发布。”</li>
+<li>“live 前 validation gate 已通过。”</li>
+<li>“live binding 已完成。”</li>
+</ul>
+<p>不要这样写：</p>
+<ul>
+<li>“有 agent 文件，所以已经上岗。”</li>
+<li>“有 binding profile，所以已经发布 support object。”</li>
+<li>“有 generation declaration，所以当前宿主已经消费。”</li>
+<li>“有 support object，所以已经 live。”</li>
+<li>“CHO 是治理 owner，所以 CHO 已经执行治理。”</li>
+</ul>
+<p>对 CHO 当前最准确的一句话是：CHO 已完成源侧定义、binding profile、host object generation declaration、support root 实际发布、live 前 validation 和 live binding，当前处于 <code>current-copilot-host-live</code>；但这不等于 TriMC 服务器正式版上线。</p>
+<h2 id="10-新员工启用检查清单">10. 新员工启用检查清单</h2>
+<p>当公司下次要启用任何新员工时，可以按这份清单检查。</p>
+<ol>
+<li>这个岗位为什么现在需要？</li>
+<li>它接手的是哪个稳定职责？</li>
+<li>当前是否只是临时任务，还是已经需要固定员工？</li>
+<li>岗位说明书是否写清职责、边界、协作对象和当前状态？</li>
+<li>源侧五件套是否齐备？</li>
+<li>memory、colleagues、social 是否只写契约，不写运行流水？</li>
+<li>role workspace 和 employee workspace 的边界是否清楚？</li>
+<li>binding profile 是否登记 hostStage、liveEntry、supportObjects 和 runtimeNamespaces？</li>
+<li>host object generation declaration 是否写清 source refs、generator、validation command 和 support targets？</li>
+<li>support root 是否真实出现 role / employee object？</li>
+<li>support manifest 是否登记该员工 object set？</li>
+<li>是否需要替代式 shadow test？</li>
+<li>如果不需要替代式 shadow test，live 前 validation gate 是否仍然完成？</li>
+<li>是否真的决定 live binding？</li>
+<li>active owner 是否完成切换？</li>
+<li>operating record、registry 和培训文档是否需要回填？</li>
+</ol>
+<p>如果这份清单没有走完，就要保守表达状态。赛博公司最怕的不是慢一点，而是把准备中、已发布、已上岗混成同一个词。</p>
+<h2 id="11-最后记住这条主线">11. 最后记住这条主线</h2>
+<p>赛博公司入职启用新员工，本质是一条从组织需要到宿主运行的链路。</p>
+<p>它的主线是：</p>
+<ol>
+<li>先确认公司真的需要这个岗位。</li>
+<li>再把岗位和员工源侧定义写清楚。</li>
+<li>再准备当前宿主可消费的 support object。</li>
+<li>再通过必要门禁。</li>
+<li>最后才做 live binding 和治理回填。</li>
+</ol>
+<p>CHO 只是这条链路里的当前案例。它让我们看见：一个员工可以已经有完整源侧准备，但仍然没有进入当前宿主 live。只要记住这点，你就不会把“定义了一个员工”和“员工已经上岗”混在一起。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

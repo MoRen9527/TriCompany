@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>研发技术课程统一讲法 · RDT 教程</title>
+<meta name="claude:search" content="研发技术课程统一讲法——RDT 技术培训教程（讲解面·非真源）。源 md：engineering-course-teaching-pattern/deep-research.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） 版本：1.0.0 日期：2026 06 10 状态：RAndDTrainer 当前统一授课协议初版 本讲法">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · engineering-course-teaching-pattern</div>
+  <h1>研发技术课程统一讲法</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-06-10</span><span>状态 RAndDTrainer 当前统一授课协议初版</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-适用范围">1. 适用范围</a></li><li><a href="#2-先讲大的结果">2. 先讲大的结果</a></li><li><a href="#3-再讲理论方法和协议">3. 再讲理论方法和协议</a></li><li><a href="#4-先用最小-mvp-跑通一次全流程">4. 先用最小 MVP 跑通一次全流程</a></li><li><a href="#5-再由浅入深拆原理">5. 再由浅入深拆原理</a></li><li><a href="#6-从-mvp-逐步丰富到当前实现">6. 从 MVP 逐步丰富到当前实现</a></li><li><a href="#7-最后讲完整实现和生产级考虑">7. 最后讲完整实现和生产级考虑</a></li><li><a href="#8-标准课程骨架">8. 标准课程骨架</a></li><li><a href="#9-cli-课程套用示例">9. CLI 课程套用示例</a></li><li><a href="#10-讲课纪律">10. 讲课纪律</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>版本：1.0.0
+日期：2026-06-10
+状态：RAndDTrainer 当前统一授课协议初版</p>
+<h2 id="1-适用范围">1. 适用范围</h2>
+<p>本讲法适用于 RAndDTrainer 当前负责的研发 onboarding、技术 enablement、模块导读、代码导读、工程流程培训、CLI 教学和架构理解课程。</p>
+<p>它不替代产品真源、代码真源、registry 或正式设计文档；它只定义技术培训的组织方式。</p>
+<h2 id="2-先讲大的结果">2. 先讲大的结果</h2>
+<p>每一门研发技术课程，开头先回答四件事：</p>
+<ol>
+<li>我们最终实现了什么效果。</li>
+<li>这套能力解决了什么问题。</li>
+<li>它在项目全局里的位置是什么。</li>
+<li>当前成熟度是 MVP、当前可用实现，还是更接近生产级能力。</li>
+</ol>
+<p>这一步先让学习者知道“学完之后能得到什么”，而不是一开始就陷进代码细节。</p>
+<h2 id="3-再讲理论方法和协议">3. 再讲理论方法和协议</h2>
+<p>在说明实现细节前，先把背后的稳定抽象讲清楚。通常至少说明：</p>
+<ul>
+<li>使用了哪些核心理论方法，例如分层、单一职责、命令分发、状态机、契约校验、source 与 runtime 分离。</li>
+<li>使用了哪些工程协议，例如参数协议、目录协议、命名协议、manifest 协议、binding 协议、验证协议。</li>
+<li>哪些是当前项目特定约束，哪些是可迁移到其他项目的通用方法。</li>
+</ul>
+<p>课程的目标不是背概念，而是让学习者先知道“为什么要这样做”。</p>
+<h2 id="4-先用最小-mvp-跑通一次全流程">4. 先用最小 MVP 跑通一次全流程</h2>
+<p>讲解顺序优先采用“最小闭环优先”：</p>
+<ol>
+<li>只选一个最小可运行场景。</li>
+<li>用最少命令、最少输入、最少文件变化跑通一次完整路径。</li>
+<li>在每一步说明输入、处理、输出和验证。</li>
+<li>让学习者先拿到完整流程感，而不是先背完整实现。</li>
+</ol>
+<p>对 CLI 课程来说，MVP 通常是：</p>
+<ul>
+<li>一条最小命令如何进入 <code>main</code></li>
+<li>参数如何被解析</li>
+<li>最小业务函数如何被调用</li>
+<li>最终产出什么文件、对象或状态</li>
+<li>如何验证结果正确</li>
+</ul>
+<h2 id="5-再由浅入深拆原理">5. 再由浅入深拆原理</h2>
+<p>MVP 跑通后，再分层解释：</p>
+<ol>
+<li>入口层：程序如何启动，主入口为什么这样写。</li>
+<li>参数层：用户输入如何变成结构化参数。</li>
+<li>分发层：不同子命令如何路由到不同业务逻辑。</li>
+<li>业务层：真正的核心函数、对象和状态变化在哪里发生。</li>
+<li>渲染或落盘层：输出文件、对象、目录或外部副作用如何形成。</li>
+<li>校验层：系统如何证明自己没有越界、没有写错、没有混层。</li>
+</ol>
+<p>这一段的目标是把“能跑”提升为“能解释为什么这样跑”。</p>
+<h2 id="6-从-mvp-逐步丰富到当前实现">6. 从 MVP 逐步丰富到当前实现</h2>
+<p>当学习者理解最小闭环后，再逐步补充真实实现中的复杂度：</p>
+<ul>
+<li>从单命令到多子命令。</li>
+<li>从单对象到多类 dataclass 分工。</li>
+<li>从单文件输出到多文件/多目录输出。</li>
+<li>从单次成功路径到失败路径、回滚路径和边界校验。</li>
+<li>从局部脚本到和 agent、support payload、binding profile、manifest、runtime namespace 的协作。</li>
+</ul>
+<p>补复杂度时不要一次铺满，而是始终回答：</p>
+<p>“这一层复杂度是为了解决哪一个上一版解决不了的问题？”</p>
+<h2 id="7-最后讲完整实现和生产级考虑">7. 最后讲完整实现和生产级考虑</h2>
+<p>课程最后再进入完整实现和生产级考虑，通常至少包括：</p>
+<ul>
+<li>完整函数调用链与类结构。</li>
+<li>错误处理与退出码设计。</li>
+<li>幂等、覆盖写保护、输入校验和边界防串层。</li>
+<li>source truth、support payload、runtime state 的职责分离。</li>
+<li>单元测试、集成验证、帮助命令和回归入口。</li>
+<li>未来扩展点、当前未做项和明确不承诺项。</li>
+</ul>
+<p>这一步的目标不是让学习者死记实现，而是让他知道如何从“会用”走到“会改”和“会扩展”。</p>
+<h2 id="8-标准课程骨架">8. 标准课程骨架</h2>
+<p>RAndDTrainer 后续默认可按以下骨架组织研发技术课程：</p>
+<ol>
+<li>结果：我们实现了什么。</li>
+<li>价值：这解决了什么问题，放在全局哪里。</li>
+<li>理论：背后的方法、分层和协议是什么。</li>
+<li>MVP：先跑通一个最小完整流程。</li>
+<li>原理：解释 MVP 每一步为什么成立。</li>
+<li>增量实现：从最小版逐步长到当前实现。</li>
+<li>全实现：完整类结构、函数层级和调用链。</li>
+<li>生产级考虑：错误处理、验证、边界、可维护性、扩展点。</li>
+<li>总结：学习者最终应记住的几个稳定心智模型。</li>
+</ol>
+<h2 id="9-cli-课程套用示例">9. CLI 课程套用示例</h2>
+<p>如果主题是“一个 CLI 如何与 agent 配合完成工作流”，可按下面的讲法展开：</p>
+<ol>
+<li>先讲结果：CLI 不是只跑命令，而是把 source 定义、binding、support payload 和 runtime 协作串成闭环。</li>
+<li>再讲理论：命令分发、数据建模、契约校验、source/runtime 分层。</li>
+<li>然后给一个 MVP：从 <code>if __name__ == "__main__"</code> 进入 <code>main()</code>，解析一条最小命令并调用一个业务函数。</li>
+<li>再拆原理：<code>argparse</code>、subparser、dataclass、业务函数、落盘、验证、退出码。</li>
+<li>再补完整实现：source kit、publish wrapper、host object generation、binding profile、live entry。</li>
+<li>最后讲生产级考虑：幂等、覆盖保护、边界检查、帮助命令、单测、manifest、一致性治理。</li>
+</ol>
+<h2 id="10-讲课纪律">10. 讲课纪律</h2>
+<ul>
+<li>先讲结果，再讲细节，不倒过来。</li>
+<li>先给最小闭环，再补复杂度，不一上来压满全部实现。</li>
+<li>复杂度必须和它解决的问题一起出现，不做无缘由堆料。</li>
+<li>明确区分“当前已实现”“待验证”“未来扩展”“明确未做”。</li>
+<li>培训材料必须能带学习者回到真源，而不是替代真源。</li>
+<li>课程结束时必须沉淀成可复用骨架，供下一门研发技术课程直接复用。</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

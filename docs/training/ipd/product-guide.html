@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPD 使用教程（面向 RAndDTrainer 与技术研发新人） · RDT 教程</title>
+<meta name="claude:search" content="IPD 使用教程（面向 RAndDTrainer 与技术研发新人）——RDT 技术培训教程（讲解面·非真源）。源 md：ipd/product-guide.md。版本：1.1.0 日期：2026 07 09（原立）/ 2026 12 07（现势段增补·IPD 入口 TriMMC 形+DEM 007 先例） 状态：当前可用最小教程（诚实化：标注 planned 功能，删除不存在的 rollback/discovery/intelligence/autopilo">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · ipd</div>
+  <h1>IPD 使用教程（面向 RAndDTrainer 与技术研发新人）</h1>
+  <div class="meta"><span>版本 1.1.0</span><span>日期 2026-07-09（原立）/ 2026-12-07（现势段增补·IPD 入口 TriMMC …</span><span>状态 当前可用最小教程（诚实化：标注 [planned] 功能，删除不存在的 rollback/di…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#1-教程范围">1. 教程范围</a></li><li><a href="#2-先分清两类-case">2. 先分清两类 case</a><ul><li><a href="#21-process-improvement">2.1 process-improvement</a></li><li><a href="#22-project-delivery">2.2 project-delivery</a></li><li><a href="#23-当前教程默认走哪条线">2.3 当前教程默认走哪条线</a></li></ul></li><li><a href="#3-当前-runtime-怎样对齐两条执行线">3. 当前 runtime 怎样对齐两条执行线</a></li><li><a href="#4-命名与显式字段">4. 命名与显式字段</a><ul><li><a href="#41-case-id">4.1 case id</a></li><li><a href="#42-显式分类字段">4.2 显式分类字段</a></li></ul></li><li><a href="#5-启动一条最小流程完善-case">5. 启动一条最小流程完善 case</a><ul><li><a href="#51-第一步先用-task-intake-接住-ceo-总助的粗任务">5.1 第一步：先用 task-intake 接住 CEO / 总助的粗任务</a></li><li><a href="#52-第二步再用-init-把-intake-briefing-精调成可签版">5.2 第二步：再用 init 把 intake briefing 精调成可签版</a></li><li><a href="#53-第三步做-intake-核签">5.3 第三步：做 intake 核签</a></li><li><a href="#54-第四步随时用-status-看当前位置">5.4 第四步：随时用 status 看当前位置</a></li></ul></li><li><a href="#6-用独立-project-delivery-case-做分段能力验证">6. 用独立 project-delivery case 做分段能力验证</a><ul><li><a href="#61-discoveryplanned当前-cli-无-discovery-子命令">6.1 Discovery（[planned]：当前 CLI 无 discovery 子命令）</a></li><li><a href="#62-intelligenceplanned当前-cli-无-intelligence-子命令">6.2 Intelligence（[planned]：当前 CLI 无 intelligence 子命令）</a></li><li><a href="#63-当前这两步为什么重要">6.3 当前这两步为什么重要</a></li><li><a href="#64-这不是终点而是全阶段优化的分段-gate-口径">6.4 这不是终点，而是全阶段优化的分段 gate 口径</a></li></ul></li><li><a href="#7-后续阶段怎样讲给新人">7. 后续阶段怎样讲给新人</a></li><li><a href="#8-step-应该怎么讲">8. step 应该怎么讲</a><ul><li><a href="#81-step">8.1 step</a></li><li><a href="#82-rollbackplanned当前引擎和-cli-无此功能">8.2 rollback（[planned]：当前引擎和 CLI 无此功能）</a></li></ul></li><li><a href="#9-运行态对象会写到哪里">9. 运行态对象会写到哪里</a></li><li><a href="#10-randdtrainer-培训时最需要强调什么">10. RAndDTrainer 培训时最需要强调什么</a></li><li><a href="#11-现势段ipd-入口-trimmc-形与-dem-007-先例2026-12-07-增补">11. 现势段：IPD 入口 TriMMC 形与 DEM-007 先例（2026-12-07 增补）</a></li><li><a href="#12-discovery-全链产品面速查2026-12-19-增施工令">12. Discovery 全链产品面速查（2026-12-19 增·施工令）</a><ul><li><a href="#121-三流程选择器24进门第一判102425-形">12.1 三流程选择器（§2.4·进门第一判·1.0.24/25 形）</a></li><li><a href="#122-七问-七槽位门口磨锐4">12.2 七问 ↔ 七槽位（门口磨锐·§4）</a></li><li><a href="#123-discovery-段内角色分工531-时序人位面">12.3 Discovery 段内角色分工（§5.3.1 时序·人位面）</a></li><li><a href="#124-产物清单段门与交接面">12.4 产物清单（段门与交接面）</a></li><li><a href="#125-冻结权限速查55">12.5 冻结权限速查（§5.5）</a></li></ul></li><li><a href="#13-真源回链">13. 真源回链</a></li></ul></nav>
+<article>
+<p>版本：1.1.0</p>
+<p>日期：2026-07-09（原立）/ 2026-12-07（现势段增补·IPD 入口 TriMMC 形+DEM-007 先例）</p>
+<p>状态：当前可用最小教程（诚实化：标注 [planned] 功能，删除不存在的 rollback/discovery/intelligence/autopilot 命令；§12 现势段为 2026-12-07 增补）</p>
+<blockquote>
+<p>勘误 as-of 2026-11-05（环 3 轮 3 勘定）：原文「当前 Copilot-host live 阶段」系 2026-07-09 时点宿主面叙述——现势宿主面=claude 主力运行位+<code>.github/</code> Copilot 入口位+claude-session 会话面（2026-09-04 立）三宿主位；本教程命令面未随宿主面演进复勘，实质滞后面候 RDT 培训域排程。</p>
+<p><strong>现势段增补（2026-12-07·§12）</strong>：IPD 入口已落 <strong>TriMMC 侧 <code>ipd_stage_machine</code></strong> 形（需求说明书→IPD 入口·资产 TriMMC 侧）+DEM-007 先例（批→需求说明书→IPD·18:00 闸）——见文末 §12；IPD/FADE/OS 统一规划=DEM-030 入池待审（批前零动工），规划落定后本教程再随批大版更新。</p>
+</blockquote>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/ipd/product-guide.md</li>
+<li>publishedFrom: 当前文件（source）</li>
+<li>syncMode: source-only</li>
+<li>publishTier: source-only</li>
+<li>supportPublishedCopy: TriCompany-host-assets/docs/training/ipd-usage-guide.md</li>
+<li>supportSyncRule: source 稳定语义变更后，active published-copy 需在同轮或下一轮追平；纯措辞修正不强制触发</li>
+<li>lastSyncedAt: 2026-11-05（勘误头注记批·正文未动）</li>
+<li>lastSyncedCommit: 9793ee8e</li>
+</ul>
+<h2 id="1-教程范围">1. 教程范围</h2>
+<p>这份教程只讲当前 TriCompany 边界里已经可运行的最小 IPD 闭环：如何把一条来自 CEO / CEOChiefOfStaff 的事项，推进成可由各岗位继续细化、提交、签核和放行的工作链。</p>
+<p>它不讲 TriMC 服务器正式版，也不讲完整自动化公司，更不把某个具体项目的 Discovery / Intelligence 资料当成流程教程本身。</p>
+<p>当前教程覆盖的最小闭环是：</p>
+<ul>
+<li><code>task-intake -&gt; init -&gt; intake-approve</code></li>
+<li>流程优化线：<code>backlog -&gt; sprint-planning -&gt; sprint-execution -&gt; sprint-review -&gt; retrospective -&gt; validation-handoff</code></li>
+<li>项目验证线：<code>discovery -&gt; intelligence -&gt; designing -&gt; coding -&gt; verify-integration -&gt; redteam -&gt; qa -&gt; deployment -&gt; assurance -&gt; delivery</code></li>
+<li>intake <code>CEO signoff -&gt; CEOChiefOfStaff verify -&gt; release</code></li>
+<li>每阶段 <code>submit(owner 自动签 package hash) -&gt; signoff(CEO) -&gt; signoff(CEOChiefOfStaff) -&gt; release</code></li>
+<li><code>status</code>、<code>step</code></li>
+</ul>
+<p><strong>[planned] 以下功能在教程中描述但当前引擎尚未实现</strong>：<code>rollback</code>（回退阶段）、<code>reopen-intake</code>（重开 intake）、<code>discovery</code>/<code>intelligence</code> 独立子命令（当前走手动 <code>reconcile</code>）、<code>autopilot</code> 自动推进、<code>freeze</code>/<code>unfreeze</code> 冻结控制</p>
+<p>当流程已经进入“长期 contract 联审与第一次真实审批回填”阶段时，培训应追加阅读 <a href="../../workflow/ipd-first-real-approval-backfill-runbook.md">../workflow/ipd-first-real-approval-backfill-runbook.md</a>，不要把审批演练、真实审批回填、主流程 merge hook 回写和 runtime 双写继续留在口头说明层。</p>
+<p>如果培训对象需要先理解 <code>.\tmv.cmd dev-task</code> 如何启动、PowerShell 如何切到 TriCompany、Python runtime 如何分发命令、Discovery / Intelligence 是否真的调用搜索工具、TriDev bridge 如何写 run / gate / evidence，请先读独立教程：<a href="beginner-guide.md">IPD CLI 与代码工作流程教程（小白版）</a>。</p>
+<h2 id="2-先分清两类-case">2. 先分清两类 case</h2>
+<blockquote>
+<p><strong>退役档案框（CEO 2026-12-19 01:13 勘正令·全文清扫留痕形）</strong>：本节起 §2–§6 为<strong>旧双线（<code>process-improvement</code>+WORKFLOW / <code>project-delivery</code>+PLATFORM case 族）历史教学档案</strong>——两命名已由主文档 1.0.5 退役（retired_notes 留痕），三示例 case（<code>IPD-20260612-WORKFLOW-002</code>/<code>IPD-20260610-PLATFORM-001</code>/<code>IPD-20260611-PLATFORM-001</code>）叙事=历史案例，不作现行流程讲。<strong>现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例）</strong>；现行产品面速查=本卷 §12（Discovery 全链）·现行全链叙事=beginner-guide §7.4。以下原文留档。</p>
+</blockquote>
+<h3 id="21-process-improvement">2.1 <code>process-improvement</code></h3>
+<p>这类 case 用来完善 IPD 流程自身，例如：</p>
+<ul>
+<li>intake 补槽</li>
+<li>总助 dispatch</li>
+<li>rollback 到 <code>ceo-demand</code> / <code>task-dispatch</code></li>
+<li>Discovery / Intelligence 自动化（[planned]：当前引擎和 CLI 尚无 <code>discovery</code>/<code>intelligence</code> 子命令与自动化函数）</li>
+<li>autopilot pause summary（[planned]）</li>
+<li>训练教程、演示 case、host 接口适配</li>
+</ul>
+<p>这类 case 默认应该使用：</p>
+<ul>
+<li><code>caseCategory=process-improvement</code></li>
+<li><code>referenceTheme=WORKFLOW</code></li>
+</ul>
+<h3 id="22-project-delivery">2.2 <code>project-delivery</code></h3>
+<p>这类 case 用来使用已经固化的 IPD 流程去开发具体项目，例如模型 API 中转平台。</p>
+<p>这类 case 的：</p>
+<ul>
+<li>CEO 需求</li>
+<li>竞品名单</li>
+<li>Discovery reference</li>
+<li>Intelligence 开源代码</li>
+<li>PRD / 设计 / 交付资料</li>
+</ul>
+<p>都只服务该项目本身，不再反向充当 IPD 流程教程。</p>
+<p>这类 case 通常使用：</p>
+<ul>
+<li><code>caseCategory=project-delivery</code></li>
+<li><code>referenceTheme=PLATFORM</code> 或其他项目主题</li>
+</ul>
+<h3 id="23-当前教程默认走哪条线">2.3 当前教程默认走哪条线</h3>
+<p>本教程默认先讲第一类，也就是先把 IPD 流程本身跑顺、跑稳、讲清楚；这条线现在走的是 <code>agile-improvement</code>，不是再拿 IPD 十阶段自己套自己。</p>
+<p>等流程阶段性优化完，再另开独立 <code>project-delivery</code> case，从 <code>ceo-demand</code> 重新开始，实际验证 Discovery / Intelligence / PRD / 交付链。</p>
+<h2 id="3-当前-runtime-怎样对齐两条执行线">3. 当前 runtime 怎样对齐两条执行线</h2>
+<p>当前 runtime 里有两条 canonical execution line：</p>
+<ul>
+<li>流程优化 case：<code>BACKLOG -&gt; SPRINT-PLANNING -&gt; SPRINT-EXECUTION -&gt; SPRINT-REVIEW -&gt; RETROSPECTIVE -&gt; VALIDATION-HANDOFF</code></li>
+<li>项目交付 case：<code>DISCOVERY -&gt; INTELLIGENCE -&gt; DESIGNING -&gt; CODING -&gt; VERIFY-INTEGRATION -&gt; REDTEAM -&gt; QA -&gt; DEPLOYMENT -&gt; ASSURANCE -&gt; DELIVERY</code></li>
+</ul>
+<p>TriCompany 的 IPD runtime 不是把所有事项都硬塞进同一条阶段线，而是把：</p>
+<ul>
+<li>哪个岗位接单</li>
+<li>哪个岗位提交资料</li>
+<li>哪个岗位有冻结权</li>
+<li>总助 / CEO 如何签核放行</li>
+</ul>
+<p>挂到和 case 类型匹配的执行线上。</p>
+<p>当前 live 阶段的最小入口节点有三类：</p>
+<ul>
+<li><code>ceo-demand</code>：还在 CEO 提需求 / intake 澄清层</li>
+<li><code>task-dispatch</code>：总助已完成分派，但当前 flow 的首阶段 owner 还没开始正式提交</li>
+<li>正式 stage key：流程优化线例如 <code>backlog</code>、<code>sprint-planning</code>；项目交付线例如 <code>discovery</code>、<code>intelligence</code>、<code>designing</code></li>
+</ul>
+<p>因此培训时要优先看 <code>entryCheckpoint</code>，不要再只靠 <code>status + currentStageKey</code> 自己猜入口位置。</p>
+<h2 id="4-命名与显式字段">4. 命名与显式字段</h2>
+<h3 id="41-case-id">4.1 case id</h3>
+<p>当前建议统一使用日期前置的命名：</p>
+<ul>
+<li><code>IPD-YYYYMMDD-文字简称-序号</code></li>
+<li>例如：<code>IPD-20260612-WORKFLOW-002</code>、<code>IPD-20260610-PLATFORM-001</code></li>
+</ul>
+<p>本教程使用 <code>IPD-20260612-WORKFLOW-002</code> 作为当前流程优化示例 id，使用 <code>IPD-20260610-PLATFORM-001</code> 作为当前项目验证 / 产品主线示例 id；<code>IPD-20260611-PLATFORM-001</code> 仅作为已完成全链路 proving-ground replay 的证据基线说明。</p>
+<h3 id="42-显式分类字段">4.2 显式分类字段</h3>
+<p>从当前版本开始，初始化 case 时可以显式写出：</p>
+<ul>
+<li><code>--case-category</code></li>
+<li><code>--reference-theme</code></li>
+</ul>
+<p>推荐搭配：</p>
+<ul>
+<li>流程完善：<code>process-improvement + WORKFLOW</code></li>
+<li>项目交付：<code>project-delivery + PLATFORM</code></li>
+</ul>
+<p>这样 Discovery / Intelligence 的 source 选择不再依赖 case id 的短名去“猜”你想做的是流程研发还是项目研发。</p>
+<h2 id="5-启动一条最小流程完善-case">5. 启动一条最小流程完善 case</h2>
+<h3 id="51-第一步先用-task-intake-接住-ceo-总助的粗任务">5.1 第一步：先用 <code>task-intake</code> 接住 CEO / 总助的粗任务</h3>
+<p>当上游只有一句总要求时，先不要要求 CEO 一次性把所有字段写完，先把事项落成 case：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case task-intake `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --case-category process-improvement `
+  --reference-theme WORKFLOW `
+  &quot;完善公司级 IPD 流程，使 CEO 提需求、总助补槽分派、Discovery 和 Intelligence 自动化能够稳定复用&quot;
+</code></pre>
+<p>这一步会先生成：</p>
+<ul>
+<li><code>case.json</code></li>
+<li><code>intake-brief.json</code></li>
+<li>初始 <code>clarificationSheet</code></li>
+</ul>
+<h3 id="52-第二步再用-init-把-intake-briefing-精调成可签版">5.2 第二步：再用 <code>init</code> 把 intake briefing 精调成可签版</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case init `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --title &quot;IPD 流程完善最小闭环&quot; `
+  --objective &quot;先把 IPD intake、dispatch、签核链、rollback 和敏捷流程优化固化为稳定流程。&quot; `
+  --task-description &quot;本轮先完善 IPD 流程自身，不在这条 case 里直接开发具体业务项目。&quot; `
+  --case-category process-improvement `
+  --reference-theme WORKFLOW `
+  --slot-answer &quot;competitorReference=Cursor、Devin、Linear&quot; `
+  --slot-answer &quot;targetUserScenario=先服务 CEOChiefOfStaff 与产品/技术负责人，验证公司级研发任务分派场景&quot; `
+  --slot-answer &quot;deliveryWindow=先在 1 周内完成 backlog、sprint-planning、sprint-execution 的流程回填验证&quot; `
+  --slot-answer &quot;budgetGuardrail=首轮仅使用现有人力和少量工具试验成本&quot; `
+  --slot-answer &quot;successMetric=证明流程优化 case 能按 agile 阶段稳定承接 CEO demand、补槽、分派和签核&quot; `
+  --slot-answer &quot;mustHaveScope=首轮必须交付 intake briefing、agile backlog/sprint package、入口节点与回滚语义&quot; `
+  --slot-answer &quot;explicitOutOfScope=不在本 case 内直接开发模型 API 中转平台、不涉及 TriMC 服务器正式版上线&quot; `
+  --related-module TriCompany `
+  --related-module TriDev
+</code></pre>
+<h3 id="53-第三步做-intake-核签">5.3 第三步：做 intake 核签</h3>
+<p>当前 intake 的 canonical 顺序已经改为：<code>CEO</code> 先对 intake package hash 签名，<code>CEOChiefOfStaff</code> 最后验证 CEO 签名并签发正式 intake 版本。</p>
+<p><strong>[planned] autopilot 说明</strong>：当前引擎和 CLI 无 <code>autopilot</code> 功能；以下为设计目标——默认自动签核，runtime 为自动批准岗位生成 deterministic simulated wallet 完成签名；若希望保留 CEO 人工签核点，可通过 <code>--manual-ceo-signoff</code> 或限制 <code>auto_approve_roles</code> 让 autopilot 暂停。</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case intake-approve `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --role CEO `
+  --decision approved `
+  --mnemonic &quot;&lt;twelve-or-twenty-four-words&gt;&quot;
+
+python -m runtime.cognition.chief_of_staff_ipd_case intake-approve `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --role CEOChiefOfStaff `
+  --decision approved `
+  --signing-key &lt;web3-private-key&gt;
+</code></pre>
+<p>通过后，<code>process-improvement + WORKFLOW</code> case 会进入 <code>backlog</code>，<code>entryCheckpoint</code> 会显示为 <code>task-dispatch</code>，表示总助已经完成分派、backlog owner 待开始接单。</p>
+<h3 id="54-第四步随时用-status-看当前位置">5.4 第四步：随时用 <code>status</code> 看当前位置</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case status `
+  --case-id IPD-20260611-WORKFLOW-001
+</code></pre>
+<p>培训时至少要让新人看懂这几个字段：</p>
+<ul>
+<li><code>status</code></li>
+<li><code>entryCheckpoint</code></li>
+<li><code>caseCategory</code></li>
+<li><code>referenceTheme</code></li>
+<li><code>currentStageKey</code></li>
+<li><code>currentOwnerRole</code></li>
+<li><code>completedStageCount</code></li>
+<li><code>stageCount</code></li>
+</ul>
+<h2 id="6-用独立-project-delivery-case-做分段能力验证">6. 用独立 project-delivery case 做分段能力验证</h2>
+<p>流程优化 case 走 agile-improvement；只有当流程已经阶段性固化后，才另开独立 <code>project-delivery</code> case 去验证真实项目能力。</p>
+<p>当前建议固定一个 project-delivery case 做受控 replay / 产品主线消费，不再每轮新造一个临时项目 case。现阶段 Gate A / Gate B / Gate C 的继续验证目标对齐 <code>IPD-20260610-PLATFORM-001</code>；<code>IPD-20260611-PLATFORM-001</code> 已完成 <code>ceo-demand -&gt; delivery</code> 全链路 replay，不再作为待补跑的默认 proving-ground。</p>
+<h3 id="61-discoveryplanned当前-cli-无-discovery-子命令">6.1 Discovery（[planned]：当前 CLI 无 <code>discovery</code> 子命令）</h3>
+<blockquote>
+<p>以下描述为设计目标，当前引擎的 <code>reconcile_ipd_case</code> 不执行 Discovery 自动化。实际 Discovery 产出由人工（CPO/CTO）手动完成。</p>
+</blockquote>
+<pre><code class="language-powershell"># [planned] 未来命令格式：
+python -m runtime.cognition.chief_of_staff_ipd_case discovery \
+  --case-id IPD-20260610-PLATFORM-001 \
+  --submit
+</code></pre>
+<p>设计目标产物：</p>
+<ul>
+<li><code>DiscoveryReferenceFunctionalBrief</code></li>
+<li><code>DiscoveryCompetitorLandscape</code></li>
+<li><code>DiscoveryCommonCapabilityMatrix</code></li>
+<li><code>DiscoveryHighlightOpportunityMemo</code></li>
+</ul>
+<p>输出目录：<code>TriMetaverse/reference/discovery/&lt;case-id&gt;/</code></p>
+<h3 id="62-intelligenceplanned当前-cli-无-intelligence-子命令">6.2 Intelligence（[planned]：当前 CLI 无 <code>intelligence</code> 子命令）</h3>
+<blockquote>
+<p>以下描述为设计目标。</p>
+</blockquote>
+<pre><code class="language-powershell"># [planned] 未来命令格式：
+python -m runtime.cognition.chief_of_staff_ipd_case intelligence \
+  --case-id IPD-20260610-PLATFORM-001 \
+  --submit
+</code></pre>
+<p>设计目标产物：</p>
+<ul>
+<li><code>IntelligenceCapabilityExtractionMatrix</code></li>
+<li><code>IntelligenceOpenSourceLandscape</code></li>
+<li><code>IntelligenceCodegraphAnalysis</code></li>
+<li><code>IntelligenceArchitectureOptionMemo</code></li>
+</ul>
+<p>输出目录：<code>TriMetaverse/reference/intelligence/&lt;case-id&gt;/</code></p>
+<h3 id="63-当前这两步为什么重要">6.3 当前这两步为什么重要</h3>
+<p>对独立项目验证 case 来说，这两步验证的是：</p>
+<ul>
+<li>Discovery 输入能不能从补槽稳定落到研究包</li>
+<li>Intelligence 输入能不能从 Discovery 稳定进入代码研究包</li>
+<li>source 选择是否受 <code>caseCategory</code> / <code>referenceTheme</code> 控制</li>
+<li>已固化的流程能不能被真实项目 case 复用</li>
+</ul>
+<h3 id="64-这不是终点而是全阶段优化的分段-gate-口径">6.4 这不是终点，而是全阶段优化的分段 gate 口径</h3>
+<p>当前需要区分两个 <code>PLATFORM</code> case：</p>
+<ul>
+<li><code>IPD-20260611-PLATFORM-001</code> 已完成 <code>ceo-demand -&gt; delivery</code> 的全链路 proving-ground replay；它证明 IPD 已能跑出全阶段 output、signoff、release version 和 evidence，可作为长期 contract 候选的证据基线。</li>
+<li><code>IPD-20260610-PLATFORM-001</code> 是当前 full-scope 产品主线和后续 Gate A / Gate B / Gate C 的继续验证目标；它应消费 <code>20260611</code> 已验证并回写到基线的能力，而不是重新把 <code>20260611</code> 当成未完成的 gate 目标。</li>
+</ul>
+<p>整个目标应明确写成：<strong>逐步优化并验证全部 IPD 阶段</strong>。推荐分三段推进：</p>
+<ol>
+<li>Gate A：<code>ceo-demand -&gt; task-dispatch -&gt; discovery -&gt; intelligence -&gt; package/signoff</code></li>
+<li>Gate B：<code>designing -&gt; coding -&gt; verify-integration</code></li>
+<li>Gate C：<code>redteam -&gt; qa -&gt; deployment -&gt; assurance -&gt; delivery</code></li>
+</ol>
+<p>其中：</p>
+<ul>
+<li>Designing 不只产出技术路线，还要同步产出架构、产品技术选型、MVP 与 full-PRD phased plan、测试基线和 security-by-design 输入。</li>
+<li>Verify-Integration 不是临时想测什么就测什么，而是尽量按 Designing 阶段已经定义好的测试基线执行。</li>
+<li>Redteam 不是最后才想起安全，而是验证 Designing 阶段预置的安全假设和防护方案。</li>
+</ul>
+<p>每一轮都走同一套闭环：</p>
+<ol>
+<li>先在独立 <code>process-improvement + WORKFLOW</code> case 里修流程，当前对应 <code>IPD-20260612-WORKFLOW-002</code></li>
+<li>再做 source-side 自测与切片验证</li>
+<li>再回到 <code>IPD-20260610-PLATFORM-001</code> 做 live replay / 产品主线消费</li>
+<li>合格就继续向后放行</li>
+<li>不合格就按缺陷来源回退到 <code>ceo-demand</code>、<code>task-dispatch</code>、<code>discovery</code> 或必要的后续阶段</li>
+<li>把失败点重新回灌到下一条 workflow sprint case</li>
+</ol>
+<p>因此培训和执行时都不要把“当前先验 Gate A”误讲成“IPD 只优化到 D/I 为止”。</p>
+<h2 id="7-后续阶段怎样讲给新人">7. 后续阶段怎样讲给新人</h2>
+<p>对流程优化 case，培训不需要每一步都背命令细节，但必须让新人理解统一模式：</p>
+<ol>
+<li>owner 接到当前阶段 work item</li>
+<li>owner 用 <code>submit</code> 提交阶段产物</li>
+<li>owner 在 <code>submit</code> 时对阶段 package hash 自动签名</li>
+<li><code>CEO</code> 签</li>
+<li><code>CEOChiefOfStaff</code> 验证前序签名并最终签发版本号</li>
+<li>系统自动进入下一阶段</li>
+</ol>
+<p>提交示例：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case submit `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --stage-key sprint-execution `
+  --submitted-by ChiefTechnologyOfficer `
+  --summary &quot;提交流程优化的 sprint execution 实施结果&quot; `
+  --detail &quot;明确 intake、dispatch、签核链、rollback 和阶段边界的实现收口&quot; `
+  --evidence &quot;docs/workflow/agile-improvement/ipd-20260611-workflow-001-sprint-execution.md&quot; `
+  --mnemonic &quot;&lt;twelve-or-twenty-four-words&gt;&quot;
+</code></pre>
+<p>签核示例：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case signoff `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --stage-key sprint-execution `
+  --role CEO `
+  --decision approved `
+  --signing-key &lt;web3-private-key&gt;
+
+python -m runtime.cognition.chief_of_staff_ipd_case signoff `
+  --case-id IPD-20260611-WORKFLOW-001 `
+  --stage-key sprint-execution `
+  --role CEOChiefOfStaff `
+  --decision approved `
+  --mnemonic &quot;&lt;twelve-or-twenty-four-words&gt;&quot;
+</code></pre>
+<h2 id="8-step-应该怎么讲">8. <code>step</code> 应该怎么讲</h2>
+<h3 id="81-step">8.1 <code>step</code></h3>
+<p><code>step</code> 用来重算 case，让系统按当前状态判断是否需要推进：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case step --case-id IPD-20260611-WORKFLOW-001
+</code></pre>
+<h3 id="82-rollbackplanned当前引擎和-cli-无此功能">8.2 <code>rollback</code>（[planned]：当前引擎和 CLI 无此功能）</h3>
+<p>以下为设计目标，当前不可用：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>回退目标</th>
+<th>用途</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ceo-demand</code></td>
+<td>回到 CEO demand / intake 节点</td>
+<td>[planned]</td>
+</tr>
+<tr>
+<td><code>task-dispatch</code></td>
+<td>回到总助已分派节点</td>
+<td>[planned]</td>
+</tr>
+<tr>
+<td>任意 stage key</td>
+<td>回到 <code>backlog</code>、<code>discovery</code> 等具体阶段</td>
+<td>[planned]</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>当前替代方案</strong>：如需回退，需人工手动修改 <code>case.json</code> 或将问题写入 <code>process-improvement</code> case 的 backlog，通过下轮 sprint 修复后回灌。</p>
+</blockquote>
+<h2 id="9-运行态对象会写到哪里">9. 运行态对象会写到哪里</h2>
+<p>当前默认写到总助 workbench：</p>
+<ul>
+<li><code>knowledge/employees/ceo-chief-of-staff/workbench/ipd/cases/&lt;case-id&gt;/case.json</code></li>
+<li><code>knowledge/employees/ceo-chief-of-staff/workbench/ipd/cases/&lt;case-id&gt;/intake-brief.json</code></li>
+<li><code>knowledge/employees/ceo-chief-of-staff/workbench/ipd/cases/&lt;case-id&gt;/events.jsonl</code></li>
+<li><code>knowledge/employees/ceo-chief-of-staff/workbench/ipd/cases/&lt;case-id&gt;/work-items/*.json</code></li>
+<li><code>knowledge/employees/ceo-chief-of-staff/workbench/ipd/cases/&lt;case-id&gt;/outputs/*.json</code></li>
+</ul>
+<p>其中：</p>
+<ul>
+<li><code>case.json</code>：当前 case 主状态</li>
+<li><code>intake-brief.json</code>：当前供总助 / CEO 签核的入口 briefing</li>
+<li><code>events.jsonl</code>：事件流水</li>
+<li><code>work-items/*.json</code>：当前节点工作单</li>
+<li><code>outputs/*.json</code>：owner 提交的节点产物</li>
+</ul>
+<p>这些都是运行态对象，不是中央真源文档本身。</p>
+<h2 id="10-randdtrainer-培训时最需要强调什么">10. RAndDTrainer 培训时最需要强调什么</h2>
+<ol>
+<li>入口顺序是 <code>task-intake -&gt; init -&gt; intake-approve</code>，不要把 <code>task-intake</code> 讲成可跳过命令。</li>
+<li><code>entryCheckpoint</code> 是入口节点真源，前端、会议流和培训说明都应优先用它解释当前位置。</li>
+<li><code>process-improvement</code> 和 <code>project-delivery</code> 不能混在同一条 case 里。</li>
+<li>TriCompany 负责公司员工参与、资料组织、书面门禁和核签；TriDev 负责开发执行段 phase engine。</li>
+<li><code>completed</code> 只表示当前 case 在当前 scope 下完成了一轮公司级交付闭环，不表示“自动化公司已全部完成”。</li>
+<li>CLI / 代码流程教学应回到 <a href="beginner-guide.md">IPD CLI 与代码工作流程教程（小白版）</a>，避免把概览教程写成源码逐行讲解。</li>
+</ol>
+<h2 id="11-现势段ipd-入口-trimmc-形与-dem-007-先例2026-12-07-增补">11. 现势段：IPD 入口 TriMMC 形与 DEM-007 先例（2026-12-07 增补）</h2>
+<p>本节补 2026-12-07 时点 IPD 执行线现势——正文 §1-§10 的命令面/流程面仍以真源为准，本节讲"入口现在长在哪、最近一次真跑怎么走的"。</p>
+<p><strong>入口形态</strong>：IPD 资产与入口现在 <strong>TriMMC 侧</strong>（sg 面）——<code>ipd_stage_machine</code> 入口件（BOD 2026-12-07 验资产齐全·台账 2475）；需求从"批"到"进 IPD"的接驳形=<strong>批 → 需求说明书（PM 形·IPD 十段字段）→ IPD 入口（stage_machine 接纳/信号落卷）</strong>。</p>
+<p><strong>DEM-007 先例（最近一次真跑·2026-12-07）</strong>：</p>
+<ol>
+<li>周日需求评审裁 DEM-007=<strong>批</strong>（demand-review-rulings-20261207）；</li>
+<li>CEO 安排「18:00 后交 TriMMC 上各席处理」→ COS 18:00 闸派工（W50 树 <code>20261207-dem007-ipd-gate/dispatch-order-20261207.md</code>）；</li>
+<li>D1=需求说明书生产（m-duty-pm·IPD 十段形·形参照 fe-1 先例）→ D2=IPD 入口接入（m-duty-cto/fsd·入口接纳读数+回执）；</li>
+<li>护栏四族照载（命名规则本体定稿权=CAO 治理面·零 daemon 重启·纯文档无不可逆·跨域动资产经 COS 链）。</li>
+</ol>
+<p><strong>对培训的含义</strong>：新人接手 IPD 相关活时，先辨"流程面（本文 §1-§10）"与"入口执行面（本节·TriMMC stage_machine）"——流程语义不变，承载位与接驳形以现势卷为准。</p>
+<p><strong>候审面（如实注）</strong>：IPD、FADE 协议与 TriCompany OS 的统一规划=DEM-030（入池待审·批前零动工）——规划落定后入口形可能再变，本教程随批更新。</p>
+<h2 id="12-discovery-全链产品面速查2026-12-19-增施工令">12. Discovery 全链产品面速查（2026-12-19 增·施工令）</h2>
+<blockquote>
+<p><strong>令源</strong>：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20 + 盘点卷模板 v0.1（CPO 验收 PASS）。<strong>卷面历史注</strong>：本卷 §2/§6 等旧章含 <code>project-delivery</code>/<code>process-improvement</code> 旧双线叙事=主文档 1.0.5 已退役面（历史教学卷·现行以主文档 1.0.25 为准；本节为现势速查）。</p>
+</blockquote>
+<h3 id="121-三流程选择器24进门第一判102425-形">12.1 三流程选择器（§2.4·进门第一判·1.0.24/25 形）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>支路</th>
+<th>什么时候用</th>
+<th>谁判</th>
+<th>判完去哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>minimal 即时支路</strong></td>
+<td>小任务即时修</td>
+<td>总助 intake 一眼看小</td>
+<td>池挂账+<strong>即时审批</strong>（不等周日评审）·单层 fade-008 壳直走</td>
+</tr>
+<tr>
+<td><strong>agile</strong>（与 full-ipd 决策前同形）</td>
+<td>细节迭代·主体已存</td>
+<td><strong>磨锐后判</strong>（决策点在磨锐段之后）</td>
+<td>fade-008 四步外壳（多层完整壳）</td>
+</tr>
+<tr>
+<td><strong>full-ipd</strong>（1.0.25 定名·maximal 落选）</td>
+<td>新产品/新模块主体</td>
+<td><strong>磨锐后判</strong>（同上）</td>
+<td>DEM 呈批→十段全流程</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="122-七问-七槽位门口磨锐4">12.2 七问 ↔ 七槽位（门口磨锐·§4）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>大白话七问</th>
+<th>机读槽位（clarification sheet）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对标谁</td>
+<td><code>competitorReference</code></td>
+</tr>
+<tr>
+<td>给谁用</td>
+<td><code>targetUserScenario</code></td>
+</tr>
+<tr>
+<td>做多久</td>
+<td><code>deliveryWindow</code></td>
+</tr>
+<tr>
+<td>花多少钱</td>
+<td><code>budgetGuardrail</code></td>
+</tr>
+<tr>
+<td>怎么算成功</td>
+<td><code>successMetric</code></td>
+</tr>
+<tr>
+<td>最小先做什么</td>
+<td><code>mustHaveScope</code></td>
+</tr>
+<tr>
+<td>明确不做什么</td>
+<td><code>explicitOutOfScope</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>段位（1.0.21 磨锐挪批前·1.0.24 语义扩）</strong>：七问磨锐在 <strong>PRE-PIPELINE 磨锐段</strong>（agile/full-ipd <strong>共同前置段</strong>·想法入册后、分叉决策点前）——COS 单轮征询 48h（CEO+各席：CPO/CMO 商业可行性+CTO 技术面）·skill 时序=<code>tri-grill-me</code> 批前前置（磨 CEO 想法一次）·CMO <code>tri-cmo-judgment</code> 并行·<code>tri-grill-docs</code> INTELLIGENCE 段正位；七问答案卷并入草案、批签草案卷=说明书定稿+full-ipd 线进 Discovery 放行凭证（D-107 同构留痕）。未答齐=<code>paused-intake-clarification</code>；批签后总助可行性判断不过=<code>paused-frozen</code>（unfreeze 恢复·非拒签）。<strong>full-ipd 线 Discovery 段内无磨锐（进段即纯自动化·D-108）</strong>。</p>
+<h3 id="123-discovery-段内角色分工531-时序人位面">12.3 Discovery 段内角色分工（§5.3.1 时序·人位面）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>干什么</th>
+<th>交什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEO+各席（批前）</td>
+<td>PRE-PIPELINE 磨锐段：COS 单轮征询 48h（CPO/CMO 商业可行性+CTO 技术面·tri-grill-me 磨想法一次·tri-cmo-judgment 并行）</td>
+<td>七问答案卷并入草案→批签草案卷（DEM 呈批=定稿+放行凭证）</td>
+</tr>
+<tr>
+<td>CEO</td>
+<td>DEM 呈批批签</td>
+<td>说明书定稿</td>
+</tr>
+<tr>
+<td>CPO（段主）</td>
+<td>两问复核+功能矩阵成表</td>
+<td>段门三件</td>
+</tr>
+<tr>
+<td>CTO（工具面）</td>
+<td>受请办盘点</td>
+<td>盘点卷双产出（矩阵表+趋势图）</td>
+</tr>
+<tr>
+<td>COO（流程面）</td>
+<td>流程协调</td>
+<td>—</td>
+</tr>
+<tr>
+<td>FSD/PM</td>
+<td>接力</td>
+<td>门禁 PASS 后四步 handoff 进 Intelligence</td>
+</tr>
+<tr>
+<td>段门（D-107）</td>
+<td>存在性校验</td>
+<td>PASS/不批（盘点卷缺失不批）·段毕报 COS 台账</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="124-产物清单段门与交接面">12.4 产物清单（段门与交接面）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>产物</th>
+<th>形</th>
+<th>消费位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>批签草案卷（PRE-PIPELINE 产出）</td>
+<td>七问答案卷并入草案=说明书草案演进前身·批签=定稿形态</td>
+<td>DEM 呈批→进 Discovery 放行凭证</td>
+</tr>
+<tr>
+<td>盘点卷</td>
+<td>三节骨架（产品面/功能面/差异面）+卷头必填+验收锚 A1-A4（模板 v0.1·PM 件）</td>
+<td>段门 G0+Intelligence 选对象+Designing 边界输入</td>
+</tr>
+<tr>
+<td>reference 发现包五件套</td>
+<td>§5.3 五件+原始材料</td>
+<td>Intelligence 直接输入（无 Brief 不得进）</td>
+</tr>
+<tr>
+<td><code>ModuleTargetingReport</code>+<code>ModuleReadinessInit</code></td>
+<td>既有模块支线</td>
+<td>后续业务开发准入</td>
+</tr>
+<tr>
+<td><code>NewModuleBaselineRelease</code></td>
+<td>新模块支线（candidate→approved→init）</td>
+<td>IPD runtime init</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="125-冻结权限速查55">12.5 冻结权限速查（§5.5）</h3>
+<p>总助（可行性）/CMO（非真需求·Discovery 期间）/CPO·CTO·COO·CFO（各自窗口）均可冻 case→<code>paused-frozen</code>；恢复=原岗位或总助 <code>unfreeze</code>；<strong>拒签驳回才是 <code>blocked</code></strong>。</p>
+<h2 id="13-真源回链">13. 真源回链</h2>
+<ul>
+<li><code>TriCompany-host-assets/docs/workflow/integrated-product-development-flow.md</code></li>
+<li><code>TriCompany-host-assets/docs/workflow/chief-of-staff-rd-orchestration.md</code></li>
+<li><code>TriCompany-host-assets/docs/workflow/rd-trainer-role.md</code></li>
+<li><code>TriCompany-host-assets/docs/training/ipd-cli-and-code-workflow-beginner-course.md</code></li>
+<li><code>TriCompany-host-assets/runtime/cognition/ipd_case_engine.py</code></li>
+<li><code>TriCompany-host-assets/runtime/cognition/chief_of_staff_ipd_case.py</code></li>
+<li><code>TriMetaverse/docs/三元宇宙架构与模块说明.md</code></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="product-guide.md">product-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

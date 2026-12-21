@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-011 event-watch 自动触发实例——四版教程（由浅入深） · RDT 教程</title>
+<meta name="claude:search" content="FADE-011 event-watch 自动触发实例——四版教程（由浅入深）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-011/README.md。&lt;! GOVERNANCE: 本目录教程真源在 TriCompany/docs/training/fade 011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 011/READ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-011</div>
+  <h1>FADE-011 event-watch 自动触发实例——四版教程（由浅入深）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#这套教程讲什么">这套教程讲什么</a></li><li><a href="#与姊妹实例的关系">与姊妹实例的关系</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本目录教程真源在 TriCompany/docs/training/fade-011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-011/README.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-11-10（写前 date 现查 2026-11-10T21:1x+08）</li>
+<li>形制：对齐 <a href="../fade-001/README.md">fade-001/</a> / <a href="../fade-002/README.md">fade-002/</a> 目录四版制</li>
+</ul>
+<h2 id="这套教程讲什么">这套教程讲什么</h2>
+<p>FADE-011（event-watch 自动触发实例）是 TriCompany 十一个 FADE 实例里最「自动化」的一个：
+<strong>它不需要人喊开工——文件一动它就动</strong>。</p>
+<p>一句话：公司在 <code>source-agents/</code>、<code>docs/engineering/</code>、<code>.github/manifests/</code> 这些关键目录装了
+「动静传感器」（event-watch 触发探测，spec §8.6）。文件一变、git 一提交，指纹就变；
+指纹一变，FADE-011 自动开一个 run，在 operating-records 树上跑完五节点链
+（qualify→plan→DCE→score→close），把「这次谁动了什么、检查结果如何」自动记录成档。
+现役形态=<strong>每日自动轮</strong>（TriMLC 8713 daily-sweep 通道·CEO 2026-11-05 裁保自动；
+手动运行=CEO/人工通道，席位勿代办——<code>TriMetaverse/docs/memory/fade011-manual-run-ceo-channel-only.md</code>）。</p>
+<p>三个数字建立第一印象（2026-11-10 实勘）：</p>
+<ul>
+<li><strong>64 个 run 树</strong>已落 <code>operating-records/2026-W45/trees/fade011-ew-runs/</code>（fade-w-fade011-ew-<hash12> 命名）</li>
+<li><strong>5 个节点报告</strong>每 run 必留（node-qualify/plan/dce/score/close + close-output.json + dce-output.md）</li>
+<li><strong>30 秒</strong>默认轮询间隔、<strong>5 文件</strong>变更阈值、首扫只建基线不触发（幂等三件套，见 04 深度篇）</li>
+</ul>
+<p>四版由浅入深，按起点选入口：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>版</th>
+<th>文件</th>
+<th>读者与目标</th>
+<th>预计耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 小白版</td>
+<td><a href="beginner-guide.md">beginner-guide.md</a></td>
+<td>零基础：说清 EW 是什么、每天自动做什么、去哪看证据</td>
+<td>20 分钟</td>
+</tr>
+<tr>
+<td>② 产品版</td>
+<td><a href="product-guide.md">product-guide.md</a></td>
+<td>产品/管理视角：能力边界、现役形态、运维面与裁决口径</td>
+<td>15 分钟</td>
+</tr>
+<tr>
+<td>③ 代码地图</td>
+<td><a href="code-map.md">code-map.md</a></td>
+<td>要接手代码：文件地图+触发链七步+每步代码锚+亲手查证</td>
+<td>30 分钟</td>
+</tr>
+<tr>
+<td>④ 深度研究</td>
+<td><a href="deep-research.md">deep-research.md</a></td>
+<td>深读实现：幂等/去重/安全门设计+工程史+风险与改造面</td>
+<td>45 分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有第五件（2026-12-07 目录标准化批已合入 <a href="deep-research.md">deep-research.md</a> <strong>附录 A</strong>）：FADE 规范十阶段骨架
+（临时依据+记录形制·对位 fade-001 的 05 稿）——候 CEO×BOD 拆解推进至 fade-011 时逐段丰富，
+<strong>当前只有骨架占位不预写</strong>。</p>
+<h2 id="与姊妹实例的关系">与姊妹实例的关系</h2>
+<ul>
+<li><strong>FADE-001</strong>（<a href="../fade-001/">../fade-001/</a>）= 平面维护实例：定时触发（每周日 cron 拍），
+  人不碰它也会准时动。</li>
+<li><strong>FADE-002</strong>（<a href="../fade-002/">../fade-002/</a>）= 发布域管线：源侧→发布面同步，EW 机制正是
+  FADE-002 补齐项落地后长出的触发面（source_publish_check.py 的 <code>--event-watch</code> 系）。</li>
+<li><strong>FADE-011</strong> = 触发面实例本体：把「检测即触发」做成全自动 run 工厂，其他实例向它看齐
+  （fade_instance_audit.py 每日审计读数：「其他实例向 fade011 看齐+fade011 自身完善」）。</li>
+</ul>
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>协议正身：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code>（§8.6 触发探测/§2.4 安全门/§8.1 durable profile）</li>
+<li>EW 实现正身：<code>TriCompany/runtime/cognition/source_publish_check.py</code>（L3546 参数系/L3956 独立触发面/L4286 触发链注释与常量）</li>
+<li>每日审计：<code>TriCompany/runtime/cognition/fade_instance_audit.py</code></li>
+<li>Phase 2 排期单：<code>TriMetaverse/docs/execution/fade-011-automation-phase2-plan-20261103.md</code>（S1-S5 工序/验收门/回滚姿态）</li>
+<li>run 树现役卷面：<code>TriMetaverse/docs/workflow/operating-records/2026-W45/trees/fade011-ew-runs/</code></li>
+<li>排障插曲指针：同目录 <code>README-POINTER.md</code>（{week} 字面目录·CTO 裁候裁保留）</li>
+<li>事故卷：<code>operating-records/2026-W45/trees/fade011-ew-runs/事故卷-值席违规单侧删除两run树-20261023.md</code></li>
+<li>CEO 裁令：<code>TriMetaverse/docs/memory/fade011-manual-run-ceo-channel-only.md</code>（保自动+手动=CEO 通道）</li>
+</ul>
+<p>遇到冲突回真源，不回教程。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="README.md">README.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

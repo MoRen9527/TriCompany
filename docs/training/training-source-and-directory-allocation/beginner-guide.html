@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training 真源与目录分工 · RDT 教程</title>
+<meta name="claude:search" content="Training 真源与目录分工——RDT 技术培训教程（讲解面·非真源）。源 md：training-source-and-directory-allocation/beginner-guide.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） 演进注记 as of 2026 11 05（环 3 轮 3·勘十六裁定①演进头注记形 a 案强化版·正文零">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · training-source-and-directory-allocation</div>
+  <h1>Training 真源与目录分工</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-06-14</span><span>状态 按 CEOChiefOfStaff、CPO、CTO、RAndDTrainer 当前共识整理</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-文档定位">1. 文档定位</a></li><li><a href="#2-当前共识">2. 当前共识</a></li><li><a href="#3-各层职责">3. 各层职责</a><ul><li><a href="#31-模块自己的-docstraining">3.1 模块自己的 docs/training/</a></li><li><a href="#32-tricompanydocstraining">3.2 TriCompany/docs/training/</a></li><li><a href="#33-trimetaversedocstraining">3.3 TriMetaverse/docs/training/</a></li><li><a href="#34-trimetaversedocstrainingtricompany">3.4 TriMetaverse/docs/training/tricompany/</a></li><li><a href="#35-tritrainingdocstraining">3.5 TriTraining/docs/training/</a></li><li><a href="#36-trimetaversedocstrainingtritraining">3.6 TriMetaverse/docs/training/tritraining/</a></li><li><a href="#37-module-copilot-host-assetsdocstraining">3.7 &lt;Module&gt;-copilot-host-assets/docs/training/</a></li></ul></li><li><a href="#4-owner-分工">4. Owner 分工</a></li><li><a href="#5-当前执行规则">5. 当前执行规则</a></li><li><a href="#6-不这样做会出现什么问题">6. 不这样做会出现什么问题</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+<li>演进注记 as-of 2026-11-05（环 3 轮 3·勘十六裁定①演进头注记形 a 案强化版·正文零改写）：①本文 §3.6 等处所述 <code>TriMetaverse/docs/training/tritraining/</code> 子目录形态已消亡——中央聚合面现势=顶层平铺（勘十四 A6③ 同款实锚）；②文中 <code>TriTraining-copilot-host-assets</code> 系 LG-046 正名前旧宿主资产根名——正名后=<code>TriMetaverse/TriCompany-host-assets</code>（出册≠不存在，K5-K12 口径）；③文中「候 CPO/CTO 评估」事项已决：真源产生面已成+CPO 定位完成（2026-07-17）+宿主侧 copy 未生成；④现行分工指针确认=本文其余培训域路由叙述仍为正身现役（经本注记对表现势）；⑤正文逐节现势化候实质修订专窗（列排程面）；⑥<strong>序号面对表注（2026-11-12 FADE-001 拆审随批·RDT 面）</strong>：TriCompany/docs/training/ 实例序号面与 fade-registry 登记序号面<strong>不严格同构</strong>（如实现势）——fade-005/fade-010 无培训目录；fade-011 有培训目录（2026-11-10 立四版+improvement-draft）而 registry 条目候登记（007 探索期不占号先例·登记滞后非编号空闲）；FADE-001 拆审（四席一致 4/4·候 CEO 追认）后维护域拆出=<strong>FADE-012</strong>——培训面过渡态=fade-001/ 六篇单域化改写毕+fade-001-maintenance-deep-dive.md 改挂 FADE-012（文件更名候 training 目录规范裁）+考卷已随迁毕=FADE-012-paper-maintenance.json（CTO 出卷冻结链执行·git mv 保历史+冻结仪式重走 3f92dfc4·registry 拆条 v2.2.0 同批 0c54864 在链·⑥出卷规范化候批先行由 CTO 裁量先行兑现）；registry 条目拆立后本注记对表更新（2026-11-12 已对表；序号面结论不变——培训目录面与登记序号面仍非严格同构，fade-011 培训目录在册而 registry 条目仍候登记）；<strong>目录化落位补记（2026-11-14 CEO fade-001 重写令随批）</strong>：fade-012/ 目录已立——fade-001-maintenance-deep-dive.md→fade-012/maintenance-deep-dive.md、fade-001-deep-dive.md→fade-012/deep-dive.md 迁毕（git mv 保历史），fade-012 草稿卷=README+mechanics-patrol+workflow-and-rationale 聚合稿+两历史档，fade-001/ 六篇重写批 v2.0.0 纯迁移域零混装（正式教程候编制）。</li>
+</ul>
+<p>版本：1.0.0
+日期：2026-06-14
+状态：按 CEOChiefOfStaff、CPO、CTO、RAndDTrainer 当前共识整理</p>
+<h2 id="1-文档定位">1. 文档定位</h2>
+<p>本文用于明确当前 training 内容应分别落在哪一层，避免把模块 training 面、中央 training 聚合面、模块 training 包和宿主侧发布副本混成一层。</p>
+<p>本文不替代模块产品真源、技术真源或中央策略裁决；它只定义 training 文档的承接位置与 owner 分工。</p>
+<h2 id="2-当前共识">2. 当前共识</h2>
+<p>当前按六个落点理解：</p>
+<ol>
+<li>各模块自己的 <code>docs/training/</code></li>
+<li><code>TriCompany/docs/training/</code></li>
+<li><code>TriTraining/docs/training/</code></li>
+<li><code>TriMetaverse/docs/training/</code></li>
+<li><code>TriMetaverse/docs/training/&lt;module-pack&gt;/</code></li>
+<li><code>&lt;Module&gt;-copilot-host-assets/docs/training/</code>（仅在宿主侧需要 published copy 时）</li>
+</ol>
+<p>其中 <code>TriCompany/docs/training/</code> 和 <code>TriTraining/docs/training/</code> 仍然属于模块自己的 training 面，只是因为当前讨论重点单独列出；第 6 层只在宿主侧确实需要 published copy 时启用，不自动成为模块真源。</p>
+<h2 id="3-各层职责">3. 各层职责</h2>
+<h3 id="31-模块自己的-docstraining">3.1 模块自己的 <code>docs/training/</code></h3>
+<p>每个模块都可以有自己的 <code>docs/training/</code> 六件套 training 面。</p>
+<p>它负责：</p>
+<ul>
+<li>该模块自己的研发培训</li>
+<li>模块导读</li>
+<li>模块内部流程讲解</li>
+<li>代码接手路径</li>
+<li>面向该模块维护者的 onboarding</li>
+</ul>
+<p>它不负责：</p>
+<ul>
+<li>代替中央 training 聚合</li>
+<li>代替培训学院模块课程包</li>
+<li>代替产品 / registry / engineering 真源</li>
+</ul>
+<h3 id="32-tricompanydocstraining">3.2 <code>TriCompany/docs/training/</code></h3>
+<p>这是 <code>TriCompany</code> 模块自己的 training 面，当前由 <code>RAndDTrainer</code> 负责产出。</p>
+<p>它负责：</p>
+<ul>
+<li><code>TriCompany</code> 模块研发培训</li>
+<li><code>TriCompany</code> 模块的 IPD 使用教程</li>
+<li><code>TriCompany</code> 模块里的 source -&gt; publish -&gt; live -&gt; runtime 一类链路教程</li>
+<li>当前 <code>RAndDTrainer</code> 负责的讲义骨架、渐进式课程组织和模块导读</li>
+<li>面向 <code>TriCompany</code> 维护者和协作者的 onboarding</li>
+</ul>
+<p>它不负责：</p>
+<ul>
+<li>充当中央 training 根目录</li>
+<li>代替其他模块自己的 training 真源</li>
+<li>直接承担培训学院平台的软件功能、前后端承接或宿主发布副本</li>
+</ul>
+<h3 id="33-trimetaversedocstraining">3.3 <code>TriMetaverse/docs/training/</code></h3>
+<p>这是中央 training 聚合面。</p>
+<p>它负责：</p>
+<ul>
+<li>中央索引</li>
+<li>training 目录治理</li>
+<li>已成型 training 包的聚合入口</li>
+<li>跨模块课程包的中央承接</li>
+</ul>
+<p>它不负责：</p>
+<ul>
+<li>代替 <code>TriCompany/docs/training/</code> 写 trainer 原稿</li>
+<li>代替模块自己的 <code>docs/training/</code> 做模块内部 training 真源</li>
+</ul>
+<h3 id="34-trimetaversedocstrainingtricompany">3.4 <code>TriMetaverse/docs/training/tricompany/</code></h3>
+<p>这是 <code>TriCompany</code> 模块 training 包。</p>
+<p>它负责讲：</p>
+<ul>
+<li>为什么需要 TriCompany</li>
+<li>员工 source -&gt; publish -&gt; live -&gt; runtime -&gt; governance 链路</li>
+<li>赛博公司模块的研发与治理训练内容</li>
+</ul>
+<h3 id="35-tritrainingdocstraining">3.5 <code>TriTraining/docs/training/</code></h3>
+<p>这是 <code>TriTraining</code> 模块自己的 training 面。</p>
+<p>它负责讲：</p>
+<ul>
+<li><code>TriTraining</code> 模块自己的培训内容</li>
+<li>lesson / lab contract</li>
+<li>课程图谱与课程体系</li>
+<li>培训学院模块内部流程、实现边界和与 <code>TriAvatar</code> / <code>TriStaciss</code> 的协作方式</li>
+</ul>
+<p>当前如果仍出现“Phase A / Web 优先切片 / 分阶段落地”这类表述，只描述培训学院当前的落地节奏，不代表 <code>TriTraining</code> 只是临时目录或未来要改名的候选模块。</p>
+<p><code>TriTraining</code> 应作为与 <code>TriCompany</code>、<code>TriAvatar</code>、<code>TriStaciss</code> 同级的软件模块承接培训学院主实现；其 training 真源应进入 <code>TriTraining/docs/training/</code>。培训学院完成落地后，主要实现应归 <code>TriTraining</code> 主承载；<code>TriAvatar</code> 与 <code>TriStaciss</code> 分别配合前端入口、后端 / API / 沙箱等协作面，以降低模块耦合，而不是反向替代 <code>TriTraining</code> 成为主实现归属。</p>
+<p><code>TriTraining</code> 是否在当前阶段直接成为培训学院 training 真源产生面，以及其产品 / 技术边界如何收口，应由 <code>CPO</code> 和 <code>CTO</code> 联合决定。宿主侧是否需要生成 <code>TriTraining-copilot-host-assets/docs/training/</code> 这类 published copy，也应由 <code>CPO</code> 和 <code>CTO</code> 评估后决定；如决定需要，再按真源发布链发布，而不是让 <code>TriCompany</code> 或 <code>TriMetaverse/docs/training/</code> 兼任宿主支撑包。</p>
+<h3 id="36-trimetaversedocstrainingtritraining">3.6 <code>TriMetaverse/docs/training/tritraining/</code></h3>
+<p>这是中央 training 聚合面下的 <code>TriTraining</code> 模块 training 包。</p>
+<p>它与同级的 <code>TriMetaverse/docs/training/tricompany/</code> 作用相同：</p>
+<ul>
+<li>作为中央索引下的模块 training 包入口</li>
+<li>承接已经成型、可集中阅读的模块 training 内容</li>
+<li>帮助中央 training 面按模块分发导读入口</li>
+</ul>
+<p>它不负责：</p>
+<ul>
+<li>代替 <code>TriTraining/docs/training/</code> 成为模块 training 真源</li>
+<li>代替宿主侧发布副本</li>
+<li>获得比 <code>tricompany/</code> 更多的额外平台职责</li>
+</ul>
+<p><code>TriMetaverse/docs/training/tritraining/</code> 是否继续保留详细正文，还是裁成只保留模块入口与索引，也应由 <code>CPO</code> 和 <code>CTO</code> 评估后决定。</p>
+<h3 id="37-module-copilot-host-assetsdocstraining">3.7 <code>&lt;Module&gt;-copilot-host-assets/docs/training/</code></h3>
+<p>这是宿主侧按真源发布链生成的 training published copy。</p>
+<p>它负责：</p>
+<ul>
+<li>承接宿主运行面确实需要的 training 发布副本</li>
+<li>保留与模块 training 真源对应的 published copy</li>
+<li>服务当前宿主入口、runbook 或 support object 消费场景</li>
+</ul>
+<p>它不负责：</p>
+<ul>
+<li>反向代替模块自己的 <code>docs/training/</code> 成为真源</li>
+<li>代替中央 <code>TriMetaverse/docs/training/</code> 聚合面</li>
+<li>在没有宿主需求时强行生成一套重复目录</li>
+</ul>
+<h2 id="4-owner-分工">4. Owner 分工</h2>
+<ul>
+<li>CPO：定义培训学院模块产品边界、课程承接边界和 training 与产品真源的关系。</li>
+<li>CTO：定义 training 与技术架构、模块承载和工程实现之间的边界。</li>
+<li>RAndDTrainer：把已确认真源转译成课程、讲义、导读和学习路径。</li>
+<li>CEOChiefOfStaff：负责收口、分诊、协调与催办，不长期代写 training 文档。</li>
+</ul>
+<h2 id="5-当前执行规则">5. 当前执行规则</h2>
+<ol>
+<li>新 training 内容先判断属于哪个模块。</li>
+<li>属于模块内部研发培训，先落该模块自己的 <code>docs/training/</code>。</li>
+<li>属于 <code>TriCompany</code> 模块 training 内容，先落 <code>TriCompany/docs/training/</code>；当前该模块的 Trainer 只有 <code>RAndDTrainer</code>。</li>
+<li>属于 <code>TriTraining</code> 模块 training 内容，先落 <code>TriTraining/docs/training/</code>；其是否作为当前 training 真源产生面，由 <code>CPO</code> / <code>CTO</code> 决定。</li>
+<li>宿主侧是否需要 published copy，由 <code>CPO</code> / <code>CTO</code> 评估后决定；如决定需要，再按真源发布链进入对应 host assets，例如 <code>TriTraining-copilot-host-assets</code>。</li>
+<li>需要中央聚合展示时，再进入 <code>TriMetaverse/docs/training/</code>。</li>
+<li>进入中央聚合后，<code>TriMetaverse/docs/training/tricompany/</code> 与 <code>TriMetaverse/docs/training/tritraining/</code> 只承担同级模块 training 包职责，不额外承担真源或宿主功能；其中 <code>tritraining/</code> 是否继续保留详细正文，还是只保留模块入口与索引，由 <code>CPO</code> / <code>CTO</code> 评估后决定。</li>
+</ol>
+<h2 id="6-不这样做会出现什么问题">6. 不这样做会出现什么问题</h2>
+<p>如果不分层，至少会出现三类混乱：</p>
+<ol>
+<li>把 trainer 原稿误写成中央课程真源。</li>
+<li>把模块 training 包误写成培训学院产品真源。</li>
+<li>把中央 training 聚合面误写成模块 source truth。</li>
+<li>把宿主侧 published copy 和模块 training 真源混成同一个目录。</li>
+</ol>
+<p>当前目录分工的目标，就是避免这三类混写。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

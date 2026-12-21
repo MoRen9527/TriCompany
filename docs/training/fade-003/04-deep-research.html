@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-003 深度研究版——立册史、卡线教训与 98 分升档复盘 · RDT 教程</title>
+<meta name="claude:search" content="FADE-003 深度研究版——立册史、卡线教训与 98 分升档复盘——RDT 技术培训教程（讲解面·非真源）。源 md：fade-003/04-deep-research.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 003/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 003/04 dee">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-003</div>
+  <h1>FADE-003 深度研究版——立册史、卡线教训与 98 分升档复盘</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一设计理据五题">一、设计理据五题</a><ul><li><a href="#1-为什么记周记这种小事需要一条流水线">1. 为什么"记周记"这种小事需要一条流水线？</a></li><li><a href="#2-为什么-close-cli-是校验者而非发起者">2. 为什么 Close CLI 是校验者而非发起者？</a></li><li><a href="#3-为什么-s-满分-80-是地板w10-是最小裁判权">3. 为什么 S 满分 80 是地板、W≥10 是最小裁判权？</a></li><li><a href="#4-为什么只追加不重写还要配-s7-守恒基线">4. 为什么只追加不重写，还要配 S7 守恒基线？</a></li><li><a href="#5-为什么升档走补段不重构">5. 为什么升档走"补段不重构"？</a></li></ul></li><li><a href="#二升档时间轴">二、升档时间轴</a></li><li><a href="#三98-分弧线复盘runid-7a85e3e0">三、98 分弧线复盘（runId 7a85e3e0）</a></li><li><a href="#四教训收敛四条并入公司检查单">四、教训收敛四条（并入公司检查单）</a></li><li><a href="#五开放问题与演进">五、开放问题与演进</a></li><li><a href="#六使用依据">六、使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-003/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-003/04-deep-research.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-09</li>
+</ul>
+<p>读者：维护者/架构研究者。读法：①节理据→②节升档时间轴→③节 98 分弧线复盘→④节教训收敛→⑤节开放问题。
+锚点纪律：spec/registry/审计日志/卷宗全部可复核；代码锚同<a href="03-code-map.md">代码版</a>（2026-09-09 实读）。</p>
+<hr />
+<h2 id="一设计理据五题">一、设计理据五题</h2>
+<h3 id="1-为什么记周记这种小事需要一条流水线">1. 为什么"记周记"这种小事需要一条流水线？</h3>
+<p>因为立册前的翻车<strong>不是文笔问题，是制度问题</strong>：跳过规范查找/跨周找旧模板/内部台账入册
+（spec §三 反模式三条，全是实录）。共同根因=<strong>"记什么"有人判，"怎么记、记到哪"没人管</strong>。
+FADE-003 的回答：把后半句全部机械化（格式=CLI 渲染/落点=当周路径校验/去重=begin+append
+双拦/脱敏=双扫）——写什么继续靠人（四问+语义裁决），怎么写交给确定性。这与全协议的
+分权哲学同源，但它的特殊价值在于：<strong>发生在最小、最日常的动作上</strong>——小事立规矩，是制度
+成熟度的试金石。</p>
+<h3 id="2-为什么-close-cli-是校验者而非发起者">2. 为什么 Close CLI 是校验者而非发起者？</h3>
+<p>两处机器否决的实案给出了回答：</p>
+<ul>
+<li><strong>否决一</strong>（runId 541da30c，2026-08-25）：agent 裁 approved，机器查 run 链不过→先
+  ESCALATED，补齐后第二次 close 才 APPROVED。日志两行俱在。</li>
+<li><strong>否决二</strong>（代码 L290-293）：<code>--verdict approved</code> 而链上最近 score=FAIL → 自动降级 retry，
+  终端原话"agent 裁 approved 但评分未达线（最近 score FAIL）——校验者裁 RETRY"。</li>
+</ul>
+<p>设计语义：<strong>语义裁决（好不好）是 agent 的领地，CLI 永不代做；但裁决的</strong>前提条件<strong>（链齐不齐/
+达没达线）必须机器复算</strong>。agent 的 approved 是"主张"，CLI 的 APPROVED 是"经校验的主张"——
+两者之间的差距，就是这套系统能被审计的原因。</p>
+<h3 id="3-为什么-s-满分-80-是地板w10-是最小裁判权">3. 为什么 S 满分 80 是地板、W≥10 是最小裁判权？</h3>
+<p>登记册历史档案行写得毫不留情：升档前"<strong>Score CLI/Score Skill 双段缺失（质量评价缺位）=
+W34 首写违规 D-06 的制度根源</strong>"——没有评分段的流水线，写坏也只能事后人眼看。所以升档时
+机检部分做成<strong>必选地板</strong>（S1-S7 全过，omission≠0 直接 FAIL），语义部分做成<strong>最小裁判权</strong>
+（W≥10，即 100 分制里语义至少占一成话语权）。升档联审明文"<strong>80 卡线史是教训不是基准</strong>"——
+首评 80/100 卡线通过的教训直接写进了及格线设计。</p>
+<p><strong>代码层的精确语义</strong>（接手者必辨）：CLI verdict 条件=<code>allPass &amp;&amp; (total===null || total≥90)</code>
+——W 未合并时机检 PASS 即 PASS（total===null 通道），W 地板靠<strong>流程约束</strong>（Close Skill 语义
+裁决+首 3 功能期 run 双席抽验）而非代码强制。这不是缺陷，是"代码强制/流程约束"分层的自觉
+选择——但要改这行，先读升档联审裁定原文。</p>
+<h3 id="4-为什么只追加不重写还要配-s7-守恒基线">4. 为什么只追加不重写，还要配 S7 守恒基线？</h3>
+<p>周记的法律地位=<strong>已签发的对外口径</strong>（P3：豁免仅限 CEO 明确指令与 run 链 revision 授权的
+本次条目）。实现上三层防线：append 的 revision 链检查（无授权行→REJECTED）→ score 的
+S7 守恒基线（非本 run 条目 diff 零变化，期望集=run-log 全历史 APPENDED/REVISED 最新 title，
+changed_others/unregistered 逐个点名）→ close 五查。<strong>授权链全程机器可校验</strong>——"别人签发
+的东西绝对禁区"从纪律变成了代码。</p>
+<h3 id="5-为什么升档走补段不重构">5. 为什么升档走"补段不重构"？</h3>
+<p>升档五销账（LG-013）全部是<strong>追加段</strong>：Score CLI=正典链追加段（"begin/qualify/append/close
+既有逻辑零改动，close 增分支不重构"——spec §2.5 载体裁定原话）；Score Skill=CLI 之外的自评
+json 合并；RETRY=close 增一个分支。配套映射声明：<strong>静态固化域的 Plan 时点=载体定版时点</strong>——
+与 FADE-001 扩维卷两先例同一原则两投影（无逐次 Plan 的实例，冻结点取载体定版 commit 同盘）。
+设计哲学：<strong>已验证的链路是资产，升格=长出新器官，不是换心脏</strong>。</p>
+<h2 id="二升档时间轴">二、升档时间轴</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时点</th>
+<th>事件</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-08-18</td>
+<td><strong>立册</strong>（W34 首写违规触发：自创结构+内部台账入册）；同日首条审计（0f1a4035 脱敏拦截+fa623b3d close CLOSED——两行时代的起点）</td>
+<td>spec v1.0 变更记录；run log 首两行</td>
+</tr>
+<tr>
+<td>2026-08-20</td>
+<td>首评 <strong>80/100 卡线 PASS</strong>（必选 6/6）；遗留"run 链完整审计补证"（当时 run log 仅 2 行，缺 begin/append）</td>
+<td>FADE-003-paper.json；registry 评分记录</td>
+</tr>
+<tr>
+<td>2026-08-20</td>
+<td><strong>描述修正注记入册</strong>：registry 自勘"'run log 完整审计链'表述与实际不符（现 2 行）——修正为'close 全 PASS 实测，完整 run 链待补证'"</td>
+<td>registry 描述修正行（自我勘误范本）</td>
+</tr>
+<tr>
+<td>2026-08-25</td>
+<td><strong>541da30c 完整双判弧</strong>：BLOCKED→init（dde77db9）→APPENDED 2.1→close ESCALATED（机器否决 agent 的 approved）→close APPROVED</td>
+<td>run log 原行</td>
+</tr>
+<tr>
+<td>2026-08-28</td>
+<td><strong>7a85e3e0 全链 98 分</strong>：begin→QUALIFIED→APPENDED 2.2→score PASS（S 80/80+W 18/20）→close APPROVED</td>
+<td>run log 原行</td>
+</tr>
+<tr>
+<td>2026-08-29</td>
+<td><strong>LG-013 升档落地</strong>：五销账全清+spec v1.1（Score 段/RETRY 状态机/三态词表/W4 双判问）+升格卷双 hash 冻结（raw=lf=5220091c…，卷纯 LF 无漂移）→<strong>升完整档</strong></td>
+<td>registry 升档记录；fade-papers/FADE-003-paper-upgrade.json</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="三98-分弧线复盘runid-7a85e3e0">三、98 分弧线复盘（runId 7a85e3e0）</h2>
+<ul>
+<li><strong>素材本身是个教训</strong>："内存存活掩盖重启必炸——dist 生产形态服务的潜伏损坏与诊断路径"
+  （W35 周记 2.2）——素材出自 LG-012 crash loop 实战（TriModel dist 丢失潜伏损坏，进程内存
+  存活掩盖了磁盘损坏直到重启）。<strong>好周记的素材往往是刚付过学费的地方</strong>，这条是范例。</li>
+<li><strong>分数构成</strong>：S1-S7 机检 80/80 满分（omission: false）+W 自评 18/20（各 0-5 四维，双席抽验
+  在案）=98。丢的 2 分在语义维度——机检满分+语义留缺口的分布，恰证"地板+裁判权"设计的
+  意义：机检保证下限，语义区分上限。</li>
+<li><strong>卷面纪律</strong>：升格卷双 hash raw=lf 相等=纯 LF 无漂移——SOFT-DRIFT 教养在评分卷上的体现；
+  冻结三要素（载体定版同盘+canonical 算法+卷值不入卷防自引用）与 FADE-001 扩维卷同构。</li>
+</ul>
+<h2 id="四教训收敛四条并入公司检查单">四、教训收敛四条（并入公司检查单）</h2>
+<ol>
+<li><strong>缺的段是制度根源，不是疏忽</strong>——W34 违规的根因登记为"Score 双段缺失"，修复=补段而非
+   写检讨；制度缺陷要用制度补。</li>
+<li><strong>卡线不是基准</strong>——80 卡线 PASS 的教训直接升格为及格线设计（90 含 W≥10）：从失败里读出
+   的参数，比拍脑袋的阈值可靠。</li>
+<li><strong>机器否决要留痕</strong>——两处否决 agent 的实案全在 run log（ESCALATED 行+降级 retry 的终端
+   提示+logRun 记录 agentVerdict 原值）：否决可追溯，被否决方才有改进依据。</li>
+<li><strong>引用表述要与实盘对表</strong>——registry 对自家"run log 完整审计链"表述的自我勘误注记
+   （08-20）：发现表述超前于实盘，改表述不改史实，勘误注记留痕。与"数字断言对实盘"检查单
+   同族（本系列小白版 CHO 抓的槽位/树计数两犯同源）。</li>
+</ol>
+<h2 id="五开放问题与演进">五、开放问题与演进</h2>
+<ul>
+<li><strong>触发自动化四项</strong>（backlog）：自动建草稿/对话后自动判断追加/周六午前更新/签发提醒——
+  实现后走同一套 CLI 与规则，人工与自动化不双轨（spec §四 明文）。</li>
+<li><strong>FROZEN 留口</strong>：词表三态（APPROVED/ESCALATED/RETRY）中 FROZEN 被裁"留口正名后扩值"
+  （细则 10：无场景的态=纸面态）——等真实冻结场景出现再立法。</li>
+<li><strong>W36/W37 无新册</strong>：手动触发下的自然节奏；"有值得记的才记"vs 周期性沉淀的张力候验。</li>
+<li><strong>自评到双席抽验的过渡</strong>：--skill-json 的 W 分目前是 agent 自评+首 3 功能期 run 双席抽验
+  常设——抽验常态化与否、自评防伪机制候评。</li>
+</ul>
+<h2 id="六使用依据">六、使用依据</h2>
+<ul>
+<li>spec v1.1 全文（2026-09-08 实读）；registry FADE-003 条全文（升档记录/历史档案行/描述修正注记）</li>
+<li>run log 原行：0f1a4035/fa623b3d/541da30c/dde77db9/7a85e3e0（2026-09-08 实读引用）</li>
+<li>卷宗：fade-papers/FADE-003-{paper,paper-upgrade,quality,report,score,score.coverage}.json 六卷清单实勘</li>
+<li>代码现行锚：journal-cli.mjs 489 行（2026-09-09 实读，同代码版）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="04-deep-research.md">04-deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

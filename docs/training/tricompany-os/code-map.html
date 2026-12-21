@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TriCompany OS 代码地图——TriRMC 接入现状实勘+真源指路 · RDT 教程</title>
+<meta name="claude:search" content="TriCompany OS 代码地图——TriRMC 接入现状实勘+真源指路——RDT 技术培训教程（讲解面·非真源）。源 md：tricompany-os/code-map.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/tricompany o">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · tricompany-os</div>
+  <h1>TriCompany OS 代码地图——TriRMC 接入现状实勘+真源指路</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一trirmc-接入现状唯一连接案例实勘2026-12-07">一、TriRMC 接入现状（唯一连接案例实勘·2026-12-07）</a></li><li><a href="#一b-契约层与运行件现势2026-12-08-午后1358-批实勘">§一·b 契约层与运行件现势（2026-12-08 午后·13:58 批实勘）</a></li><li><a href="#一c-tos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</a></li><li><a href="#一d-域键标准口径与旧键别名对照td-024-裁定批2026-12-15">§一·d 域键标准口径与旧键别名对照（TD-024 裁定批·2026-12-15）</a></li><li><a href="#二真源文件位">二、真源文件位</a></li><li><a href="#三候批面勿预写">三、候批面（勿预写）</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany-os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/tricompany-os/code-map.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>读者：要找 OS 相关真源/代码落点的工程师。前置：已读 <a href="beginner-guide.md">beginner-guide.md</a>。</p>
+<blockquote>
+<p><strong>如实注（先读·2026-12-07 勘定）</strong>：OS 的<strong>单域版实现已存在</strong>——嵌于 TriRMC 仓 <code>src/os/</code>（DEM-028 CTO 技术裁定窗产物·正名 TCOS=tri-company-os·影子纪律缺省 off）；<strong>活体连接现不存在</strong>（河源实勘 8714 无监听·详下表）。四域联通（DEM-029）与统一规划（DEM-030）仍入池待审——本篇=现势实勘+真源指路；方案面（四域接入口径/部署形）候批勿预写。</p>
+</blockquote>
+<h2 id="一trirmc-接入现状唯一连接案例实勘2026-12-07">一、TriRMC 接入现状（唯一连接案例实勘·2026-12-07）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面</th>
+<th>读数</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>码面</td>
+<td>OS 侧服务骨架在役仓内——<code>src/os/</code> 十一件：server/capability-router/employee-registry/employee-scheduler/dispatch-proxy/cost-controller/config-snapshot/audit-journal/trilc-executor/index/types（+README）</td>
+<td>TriRMC <code>src/os/</code>（本地仓与河源部署同构）</td>
+</tr>
+<tr>
+<td>端口</td>
+<td><strong>8714</strong>（<code>OS_DEFAULT_PORT=8714</code>·env 可覆·双读 TCOS_PORT ?? TRIRMC_OS_PORT）</td>
+<td><code>src/os/server.ts</code> L24+commit 196da47</td>
+</tr>
+<tr>
+<td>裁定承录</td>
+<td>DEM-028 CTO 技术裁定窗 <strong>ac7a51890</strong>（cto-dem028-technical-rulings-20261204）·正名 TCOS（6052814·CEO 三裁·healthz <code>service:'tri-company-os'</code>+<code>legacy_service:'trirmc-os'</code> 兼容）</td>
+<td><code>server.ts</code> 头注+git log src/os</td>
+</tr>
+<tr>
+<td>端点形 v1</td>
+<td><code>GET /healthz</code>·<code>POST /v1/executors/register</code>（注册面 daemon→OS·含能力声明）·<code>GET /v1/executors</code>·<code>GET /v1/config/snapshot</code>（三值 manifest+配置体·下拉快照）·<code>POST /v1/config/publish</code>（OS 改配置面）·<code>POST /v1/notify</code>（零配置体·「立即拉」通知面）——任务派发面（OS→daemon）走 <code>DaemonDispatchExecutor</code>（trilc-executor.ts·OS 作调用方出去·internal/v1 族形·不入 server 端点）</td>
+<td><code>server.ts</code> L4-19</td>
+</tr>
+<tr>
+<td>鉴权形</td>
+<td>publish 面=<code>x-os-admin-token</code> header 门（env：<code>TCOS_ADMIN_TOKEN ?? TRIRMC_OS_ADMIN_TOKEN</code>·<strong>缺省=开放形零变——生产候配</strong>）；executor token 头面已补装（commit 379fe75·联测窗形·daemon 门设时须携带）</td>
+<td><code>server.ts</code> L40/L71/L183+379fe75</td>
+</tr>
+<tr>
+<td>daemon 侧消费</td>
+<td>SinkConsumer——<strong>拉为主</strong>（boot 拉一次+15min 周期拉·key-cache 同族形）；<strong>对表拒载</strong>（版本+双哈希全匹配=apply 原子落盘 tmp+rename；任一不齐=拒用+告警+<strong>保留现值</strong> fail-closed）；降级梯：拉失败不阻塞本域运行</td>
+<td><code>src/config/sink-consumer.ts</code> 头注</td>
+</tr>
+<tr>
+<td>挂接线</td>
+<td><code>src/server/os-sink-wiring.ts</code>——fail-open（挂接失败不阻塞 boot·告警替代炸段）；<strong>影子纪律缺省不启用</strong>（<code>TRIRMC_OS_SINK_ENABLED='1'</code> 显式开·部署窗才开）；落盘点 <code>data/os-sink/sink-config.json</code></td>
+<td><code>os-sink-wiring.ts</code> 头注+L28-38</td>
+</tr>
+<tr>
+<td>env 键族</td>
+<td><code>TRIRMC_OS_URL</code>（缺省 <code>http://127.0.0.1:8714</code>）/<code>TRIRMC_OS_SINK_ENABLED</code>/<code>TCOS_AUDIT_PATH ?? TRIRMC_OS_AUDIT_PATH</code>（审计 journal 缺省 <code>data/os/audit.jsonl</code>·append-only）/<code>TCOS_ADMIN_TOKEN ?? TRIRMC_OS_ADMIN_TOKEN</code>——键名以代码面为准（河源 api-token.env 类文件现役部署面未见·<code>ls *.env</code> 空）</td>
+<td><code>src/config/env.ts</code> L41-43+<code>server.ts</code> L28-35</td>
+</tr>
+<tr>
+<td><strong>活体（河源 R-HY 实探·2026-12-07）</strong></td>
+<td><strong>8714 无监听</strong>（<code>ss -tlnp</code> 仅 8710 node pid 476593）·<code>/healthz</code> 空响应·8710 进程 env <strong>零 OS 族键</strong>（/proc environ 无 TRIRMC_OS_<em>/TCOS_</em>）·<strong>SINK=OFF</strong>·<code>data/</code> 无 <code>os-sink/</code> 与 <code>os/</code> 目录（audit journal 未曾产出）→<strong>活体连接现不存在</strong></td>
+<td>ssh 河源活体探（本批执行）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一句话结论</strong>（12-07 时点读数·<strong>12-08 晨勘正见下注</strong>）：「TriRMC 已连上 OS」现势=<strong>码面嵌入形（骨架+消费面在仓在役·影子缺省）而非活体连接</strong>——运行面未启未连；连接形的<strong>设计态</strong>=拉为主（boot+15min）+注册/派发/通知三面。初版教程「现役唯一已连上=TriRMC」表述据此勘正。</p>
+<blockquote>
+<p><strong>勘正注（2026-12-08 晨实勘·读数反转）</strong>：上表活体行系 12-07 读数——<strong>12-08 晨活体已在役</strong>：8714 监听中（<code>127.0.0.1:8714</code>·healthz <code>ok:true</code>·<code>uptime_s≈45599</code>〔≈12.7h·昨 ~21:07 起〕·进程 <code>node dist/src/os/server.js</code> pid 526274）＋<strong>N1 契约 v1 三件落 R-HY 快照位</strong>（<code>/srv/fleet/tcos-contract-snapshots/</code>·stage-order/gate-criteria/state-ledger·sha256_16 双侧同值 3/3）＋<strong>N1 收口成立</strong>（00:42·<code>node-status-dem030-n1.jsonl</code> 四子节点全 accepted）并触发 DEM-007 复建、030 任务书 00:17 批生效（N1-N6 施工中）——「码面嵌入·活体未连」读数就此更新为「<strong>活体在役·N1 契约落地·编排运行中</strong>」。src/os 码面零变更（sg-server/dev 对比 160dcda 零 OS 族新 commit）——变的是运行态与契约件，非码。</p>
+</blockquote>
+<h2 id="一b-契约层与运行件现势2026-12-08-午后1358-批实勘">§一·b 契约层与运行件现势（2026-12-08 午后·13:58 批实勘）</h2>
+<p><strong>契约层成真</strong>——TriCompany 仓 <code>src/os/contracts/</code> <strong>12 件契约在盘</strong>（<code>ls</code> 实勘）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>干什么（大白话）</th>
+<th>系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage-order.contract.json</code></td>
+<td>段序契约——活分几步·先哪后哪</td>
+<td>N1 三件</td>
+</tr>
+<tr>
+<td><code>gate-criteria.contract.json</code></td>
+<td>门判据——每步过没过怎么机械判</td>
+<td>N1 三件</td>
+</tr>
+<tr>
+<td><code>state-ledger.contract.json</code></td>
+<td>状态账——干到哪了记在哪</td>
+<td>N1 三件</td>
+</tr>
+<tr>
+<td><code>liveness-probes.contract.json</code>（CB1）</td>
+<td>活体探测契约——LP 规则（LP-01 树停滞阈 300s/LP-06 cron 阈 env 可配现值 3/静默窗守卫/wake 通道）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>three-layer-probes.contract.json</code>（CB2）</td>
+<td>三层探测（进程/调度/消费）+<strong>CON-01 宿主级立宪</strong>（拍必须独立于 daemon 存活）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>mvp-lineback.contract.json</code>（CB3）</td>
+<td>MVP 划线回对表契约（CPO R4）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>acceptance-anchor-template.contract.json</code>（CB4）</td>
+<td>验收锚模板（CPO R2）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>treesplit-gate.contract.json</code>（CB5）</td>
+<td>拆树闸（COO #3·schema 门+批次完整性）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>closeout-check.contract.json</code>（CB6）</td>
+<td>收口检查（COO #5）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>tree-registry.contract.json</code>（CB7）</td>
+<td>树注册表契约（COS·树开闭门禁底座）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>ledger-schema.contract.json</code>（CB8）</td>
+<td>账本 schema（COS·销账锚核底座）</td>
+<td>C 档批 1</td>
+</tr>
+<tr>
+<td><code>roster-registry.contract.json</code></td>
+<td>花名册契约（roster v1.2.2 契约面）</td>
+<td>④ 系</td>
+</tr>
+</tbody>
+</table></div>
+<p>CB 八件合计 38 clauses（含 CON-01 立宪·每条 id+判据+machine_check+sha 溯源·<strong>双签全齐</strong>·machine_check 形 36 实测+非机械条 2）。</p>
+<p><strong>运行件三现势</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>位</th>
+<th>读数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tree-registry.json</code> 首录</td>
+<td>TriCompany <code>src/os/state/tree-registry.json</code>（28 行）</td>
+<td>TR-01 形·007/dem030 两树挂册·<code>cos_open_anchor=5ae931592</code>·<strong>COS 单写者</strong>（commit 7e21e0a·CEO 11:37 令 d）</td>
+</tr>
+<tr>
+<td>roster v1.2.2</td>
+<td>TriCompany <code>docs/registry/employee-roster.json</code></td>
+<td><code>crewTopology.dutyInstance</code> 扩 <code>instances[]</code>+<code>mutualCover</code> 两键·<strong>headcount 14 恒定</strong>·instances 候活体回填（commit a0ae4d1 CHO 铸入+902d9a8 CAO 登记同窗双落）；配套=三源对账 job 一拍双用+<strong>派工前只读校验点（禁盲派死席）</strong></td>
+</tr>
+<tr>
+<td>TCOS-Liveness-Probes</td>
+<td>源=TriCompany <code>scripts/ops/liveness-probes.ps1</code>（commit 613f363·tick v3.1 修三 init-order bugs）；<strong>部署位=TriMetaverse <code>.fade/os-probes/</code></strong>（ps1+vbs+lp01-mini.ps1+report/state/reconciliation+watch.log 七件）</td>
+<td>LP-01 007 树停滞阈 300s/LP-06 cron 阈 env 可配现值 3/静默窗守卫/wake 通道；<strong>独立性断言实证：河源 OS 停拍仍走</strong>（宿主级拍独立于 daemon 存活·CON-01 兑现）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="一c-tos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</h2>
+<blockquote>
+<p><strong>时点锚 2026-12-15</strong>（本节读数=W51 梳理卷 <code>docs/workflow/operating-records/2026-W51/bod-tos-r-chain-survey-20261214.md</code> L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/</code> 实勘；与前文 12-08 读数（8714·河源·TriRMC <code>src/os/</code>）不同时点，不互套）。</p>
+</blockquote>
+<p><strong>这句话在说什么</strong>：W51 梳理卷「跳 1：BOD」写「派工令=结构化信（target_seat/message/msg_id）」——BOD 往链路上派一个活儿时，交出去的不是一段聊天文字，而是带固定字段的 JSON 报文（请求体）。「结构化信」是卷面描述措辞，不是代码类型名；代码里对应的正式结构名=<code>DispatchRequest</code>（请求）与 <code>DispatchTask</code>（记账）。</p>
+<p><strong>三字段逐个看</strong>（TriCompany <code>src/os/</code>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>在代码里干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_seat</code></td>
+<td>收令席位正名（如 <code>r-duty-cos</code>、<code>m-duty-cto</code>）</td>
+<td>必填（缺=<code>target_seat_required</code>·native-first-router.ts L66）；<code>inferTargetDomain()</code> 按前缀决定四域路由（<strong>标准域键〔CEO 2026-12-15 裁定〕</strong>：<code>r-duty-*</code>→rmc / <code>r-*</code>→rlc / <code>m-duty-*</code>→mmc / <code>m-*</code>→mlc；<strong>码面现值〔11434a8·P2 归一施工前〕仍返回旧键</strong> r-hy/r-local/m-sg/m-local——读代码以现值为准·别名对照见 §一·d），命中不了报 <code>UNKNOWN_TARGET</code>；<code>SeatDirectory</code> 校验在册（refresh-then-recheck 仍无=<code>SEAT_NOT_FOUND</code>·L75-82）</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>令文正文（任务内容）</td>
+<td>必填（缺=<code>message_required</code>·L67）；TOS 包进 <code>[TCOS_ROUTE &lt;msg_id&gt;]</code> 信封发域 COS 转席位（<code>cosEnvelope</code> L47-60）</td>
+</tr>
+<tr>
+<td><code>msg_id</code></td>
+<td>消息编号（主键）</td>
+<td>可省，省则 <code>randomUUID()</code> 自动生成（dispatch-journal.ts L85）；journal 用它去重（同 <code>msg_id</code> 再来=<code>duplicate</code> 不重投·L86-87）；贯穿信封头、回执 <code>TCOS_RESULT {"msg_id":...}</code>（错配不采信·native-first-router.ts L125-129）、<code>GET /v1/dispatch/:msg_id</code>、<code>/v1/tasks/:msgId/(heartbeat\|submit\|close)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>可选伴生字段</strong>：<code>source_seat</code>（不写默认 <code>bod</code>·dispatch-journal.ts L88/L94）、<code>target_domain</code>（写了须与推断一致，否则 <code>DOMAIN_SEAT_MISMATCH</code>·native-first-router.ts L69-71）。</p>
+<p><strong>为什么叫「结构化信」</strong>：①能机读路由（<code>target_seat</code> 前缀→域）；②能记账（journal 一条 <code>DispatchTask</code>·state 沿 <code>dispatched_cos</code>→<code>accepted_by_cos</code>→<code>delivered_native</code>/<code>delivered_bridge</code>/<code>escalated</code>）；③能对账（<code>msg_id</code> 从请求→信封→回执 marker→journal→查询接口一路贯穿）。</p>
+<p><strong>最小例子</strong>：</p>
+<pre><code class="language-json">POST &lt;TOS 8708&gt;/v1/dispatch
+{ &quot;target_seat&quot;: &quot;r-duty-cos&quot;, &quot;message&quot;: &quot;把 X 树 t2 节点收口&quot;, &quot;msg_id&quot;: &quot;自定编号；缺省自动生成&quot; }
+</code></pre>
+<p>流转：<code>POST /v1/dispatch</code>（server.ts L371-387·<code>x-tos-caller</code> 鉴权）→ <code>routeDispatch()</code> 校验三字段 → <code>inferTargetDomain</code> → <code>journal.create()</code> → 投域 COS（native-first，失败一次 bridge fallback）→ 席回 <code>TCOS_RESULT</code> → <code>GET /v1/dispatch/&lt;msg_id&gt;</code> 查状态。</p>
+<p><strong>代码接手路径</strong>：① <code>native-first-router.ts</code>（<code>DispatchRequest</code> L14-20 / <code>inferTargetDomain</code> L29-37 / <code>cosEnvelope</code> L47-60 / <code>routeDispatch</code> L62 起）→ ② <code>dispatch-journal.ts</code>（<code>DispatchTask</code> L15-43 / <code>create</code> L78-113 / <code>record</code> L115-122）→ ③ <code>server.ts</code>（<code>POST /v1/dispatch</code> L371-387 / journal 查询 L390-401 / 任务生命周期 L334-365）。</p>
+<p><strong>常见误区与勘注</strong>：</p>
+<ul>
+<li><strong>同名避坑</strong>：<code>src/os/types.ts</code> L85 还有一个也叫 <code>DispatchRequest</code> 的类型=老六步 dispatch 管线（<code>dispatch-proxy.ts</code>·<code>task</code> 嵌套形），不是 TOS 派工入口吃的扁平三字段结构，新人容易读串。</li>
+<li><strong>msg_id 必填面不同</strong>：主入口 <code>/v1/dispatch</code> 可省；relay 中继面 <code>/dispatch</code> 定为必填（<code>msg_id_required</code>·M-7 中继不重造·relay-server.ts L602-607）。</li>
+<li><strong>路径字串待核</strong>：卷面写 <code>/internal/v1/dispatch</code>，本地 TriCompany dev 源码路由字串 <code>/v1/dispatch</code>（server.ts L371）——部署镜像/前置是否另有前缀改写=<strong>待核</strong>（不裁决），当实际命令用前先对部署版。</li>
+</ul>
+<h2 id="一d-域键标准口径与旧键别名对照td-024-裁定批2026-12-15">§一·d 域键标准口径与旧键别名对照（TD-024 裁定批·2026-12-15）</h2>
+<p>CEO 2026-12-15 21:24 统一批（TD-024 全批·P1-P4 照缺陷卷方案）：两面=<strong>M 面 Tri-Meta（元虚拟）{mmc, mlc}</strong>／<strong>R 面 Tri-Reality（元现实）{rmc, rlc}</strong>；四域标准代指键=<code>mmc</code>/<code>mlc</code>/<code>rmc</code>/<code>rlc</code>；机器名（M-SG/R-HY 等）只准机位语境（「M-SG 机」「R-HY 机」），<strong>不得代域名</strong>。培训面自本节起按标准键叙述；<strong>码面归一前（P2·CTO 域施工中）读代码以现值为准</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>旧键（码面现值·P2 归一前）</th>
+<th>标准键（裁定）</th>
+<th>域语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r-hy</code></td>
+<td><code>rmc</code></td>
+<td>R 面服务域 Tri-Reality（河源 TriRMC·8710）</td>
+</tr>
+<tr>
+<td><code>r-local</code></td>
+<td><code>rlc</code></td>
+<td>R 面本地域 Tri-Reality（dev TriRLC·8711）</td>
+</tr>
+<tr>
+<td><code>m-sg</code></td>
+<td><code>mmc</code></td>
+<td>M 面服务域 Tri-Meta（sg TriMMC·8712）</td>
+</tr>
+<tr>
+<td><code>m-local</code></td>
+<td><code>mlc</code></td>
+<td>M 面本地域 Tri-Meta（dev TriMLC·8713）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>本表=培训叙述口径；journal append-only <strong>历史旧行不改写</strong>，读面别名归一属 P2 范围（缺陷卷 §三 2）。</li>
+<li>前缀（<code>r-duty-</code>/<code>r-</code>/<code>m-duty-</code>/<code>m-</code>）是<strong>路由键</strong>不是域名，不在本表范围（裁定同款）。</li>
+</ul>
+<h2 id="二真源文件位">二、真源文件位</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>真源</th>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OS 骨架与端点</td>
+<td>TriRMC <code>src/os/</code>（server.ts 头注=端点形+硬约束正形）</td>
+<td>连接端点/鉴权/审计/派发面</td>
+</tr>
+<tr>
+<td>daemon 侧消费面</td>
+<td>TriRMC <code>src/config/sink-consumer.ts</code>+<code>src/server/os-sink-wiring.ts</code></td>
+<td>拉形/对表拒载/挂接护栏</td>
+</tr>
+<tr>
+<td>需求详情</td>
+<td><code>TriMetaverse/docs/workflow/operating-records/2026-W50/company-demand-pool.md</code>（L46-47+L377-392）</td>
+<td>DEM-029 四域联通/DEM-030 统一规划（OS 面=注册/调度/路由/派发/成本/审计·8714 定义出处）</td>
+</tr>
+<tr>
+<td>契约族</td>
+<td>TriCompany <code>src/os/contracts/</code>（12 件·§一·b 表）</td>
+<td>编排契约单一真源位</td>
+</tr>
+<tr>
+<td>树注册表现物</td>
+<td>TriCompany <code>src/os/state/tree-registry.json</code></td>
+<td>TR-01 首录·007/dem030 挂册</td>
+</tr>
+<tr>
+<td>拍原语部署位</td>
+<td><code>TriMetaverse/.fade/os-probes/</code>（源=TC <code>scripts/ops/liveness-probes.ps1</code>）</td>
+<td>宿主级拍现役部署</td>
+</tr>
+<tr>
+<td>花名册</td>
+<td>TriCompany <code>docs/registry/employee-roster.json</code>（v1.2.2）</td>
+<td>instances[]/mutualCover·headcount 14</td>
+</tr>
+<tr>
+<td>评审裁决链</td>
+<td>同目录 <code>demand-review-rulings-20261207.md</code></td>
+<td>DEM-006/027 暂缓裁+新需求入池令</td>
+</tr>
+<tr>
+<td>DEM-028 技术裁定</td>
+<td>W50 池 DEM-028 详情节+CTO 裁定卷（承录 ac7a51890）</td>
+<td>单域版 OS 影子纪律/端点核准</td>
+</tr>
+<tr>
+<td>四 daemon 矩阵正形</td>
+<td><code>TriCompany/docs/engineering/fade-registry.md</code>〈四控制器统称术语〉节</td>
+<td>8710-8714 机位（8714=OS 面）</td>
+</tr>
+<tr>
+<td>架构导读</td>
+<td><code>TriMetaverse/docs/training/four-daemon-matrix-guide.md</code></td>
+<td>四 daemon 静态架构第一站（OS 章候批）</td>
+</tr>
+<tr>
+<td>TOS 派工入口（§一·c·2026-12-15 锚）</td>
+<td>TriCompany <code>src/os/native-first-router.ts</code>＋<code>dispatch-journal.ts</code>＋<code>server.ts</code>（HEAD 11434a8）</td>
+<td>派工令=结构化信三字段/四域路由/journal 记账/回执对账</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="三候批面勿预写">三、候批面（勿预写）</h2>
+<ul>
+<li>四域接入口径三件（注册/健康检查/派发面/断链兜底）=DEM-029 候技术方案——TriRMC 现役骨架只是单域版雏形，四域形制批后定。</li>
+<li>OS daemon 独立部署形/跨机拓扑/TCOS 独立仓与否=DEM-030 统一规划域。</li>
+<li>四域接入改造施工序（R 面先行已具码面基座/M 面两域候）=批后施工域（CTO/FSD）。</li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>码面实勘：TriRMC 本地仓 src/os 全家+src/config/env.ts+src/server/os-sink-wiring.ts（2026-12-07 实读）</li>
+<li>活体实勘：ssh 河源 R-HY（ss 端口/curl healthz//proc env 键名零值/data 目录·2026-12-07/08）</li>
+<li>git 沿革：TriRMC src/os 六笔（379fe75→e0885cb·2026-12-04/05 窗）+TriCompany 顶三笔（7e21e0a tree-registry/613f363 probes v3.1/a0ae4d1+902d9a8 roster v1.2.2·2026-12-08）</li>
+<li>派工信实勘（§一·c·2026-12-15）：卷面 W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/native-first-router.ts</code>/<code>dispatch-journal.ts</code>/<code>server.ts</code>/<code>types.ts</code>/<code>relay/relay-server.ts</code></li>
+<li>本篇=代码地图卷 1.4.0（2026-12-15 TD-024 裁定批 P4·§一·c 路由叙述改标准域键+增 §一·d 域键别名对照；1.3.0=2026-12-15 补 §一·c TOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="code-map.md">code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>product-guide · RDT 教程</title>
+<meta name="claude:search" content="product-guide——RDT 技术培训教程（讲解面·非真源）。源 md：employee-source-kit-cli/product-guide.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） ﻿ Employee Source Kit CLI 实验手册 版本：1.0.0 日期：2026 06 10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · employee-source-kit-cli</div>
+  <h1>product-guide</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-06-10</span><span>状态 配套正式课程稿的动手实验版</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-实验定位">1. 实验定位</a></li><li><a href="#2-实验目标">2. 实验目标</a></li><li><a href="#3-实验前准备">3. 实验前准备</a><ul><li><a href="#31-环境准备">3.1 环境准备</a></li><li><a href="#32-本次会用到的源码入口">3.2 本次会用到的源码入口</a></li><li><a href="#33-实验纪律">3.3 实验纪律</a></li></ul></li><li><a href="#4-实验总览">4. 实验总览</a></li><li><a href="#5-实验-1先认识命令面">5. 实验 1：先认识命令面</a><ul><li><a href="#51-目标">5.1 目标</a></li><li><a href="#52-执行命令">5.2 执行命令</a></li><li><a href="#53-你要观察什么">5.3 你要观察什么</a></li><li><a href="#54-练习题">5.4 练习题</a></li></ul></li><li><a href="#6-实验-2跑最小-mvp-路径">6. 实验 2：跑最小 MVP 路径</a><ul><li><a href="#61-目标">6.1 目标</a></li><li><a href="#62-执行命令">6.2 执行命令</a></li><li><a href="#63-预期输出">6.3 预期输出</a></li><li><a href="#64-这一步实际完成了什么">6.4 这一步实际完成了什么</a></li><li><a href="#65-实验记录模板">6.5 实验记录模板</a></li><li><a href="#66-练习题">6.6 练习题</a></li></ul></li><li><a href="#7-实验-3沿着-main-追调用链">7. 实验 3：沿着 main 追调用链</a><ul><li><a href="#71-目标">7.1 目标</a></li><li><a href="#72-推荐打开的函数">7.2 推荐打开的函数</a></li><li><a href="#73-你要写下来的调用链">7.3 你要写下来的调用链</a></li><li><a href="#74-你要回答的问题">7.4 你要回答的问题</a></li><li><a href="#75-小练习">7.5 小练习</a></li></ul></li><li><a href="#8-实验-4在临时目录执行-generate">8. 实验 4：在临时目录执行 generate</a><ul><li><a href="#81-目标">8.1 目标</a></li><li><a href="#82-准备临时目录">8.2 准备临时目录</a></li><li><a href="#83-执行生成命令">8.3 执行生成命令</a></li><li><a href="#84-预期输出">8.4 预期输出</a></li><li><a href="#85-检查生成结果">8.5 检查生成结果</a></li><li><a href="#86-你要观察什么">8.6 你要观察什么</a></li><li><a href="#87-练习题">8.7 练习题</a></li></ul></li><li><a href="#9-实验-5故障注入让-validator-抓出边界错误">9. 实验 5：故障注入，让 validator 抓出边界错误</a><ul><li><a href="#91-目标">9.1 目标</a></li><li><a href="#92-在临时目录里注入错误">9.2 在临时目录里注入错误</a></li><li><a href="#93-再次执行校验">9.3 再次执行校验</a></li><li><a href="#94-预期现象">9.4 预期现象</a></li><li><a href="#95-这一步在教学上的意义">9.5 这一步在教学上的意义</a></li><li><a href="#96-练习题">9.6 练习题</a></li></ul></li><li><a href="#10-实验-6把-source-kit-放回完整工作流">10. 实验 6：把 source kit 放回完整工作流</a><ul><li><a href="#101-目标">10.1 目标</a></li><li><a href="#102-观察下游-cli">10.2 观察下游 CLI</a></li><li><a href="#103-你要画出的工作流">10.3 你要画出的工作流</a></li><li><a href="#104-你要解释的问题">10.4 你要解释的问题</a></li></ul></li><li><a href="#11-生产级复盘清单">11. 生产级复盘清单</a><ul><li><a href="#111-入口质量">11.1 入口质量</a></li><li><a href="#112-输入质量">11.2 输入质量</a></li><li><a href="#113-副作用治理">11.3 副作用治理</a></li><li><a href="#114-边界治理">11.4 边界治理</a></li><li><a href="#115-验证与回归">11.5 验证与回归</a></li></ul></li><li><a href="#12-最终提交物">12. 最终提交物</a></li><li><a href="#13-助教判定标准">13. 助教判定标准</a></li><li><a href="#14-randdtrainer-复用说明">14. RAndDTrainer 复用说明</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>﻿# Employee Source Kit CLI 实验手册</p>
+<p>版本：1.0.0
+日期：2026-06-10
+状态：配套正式课程稿的动手实验版</p>
+<h2 id="1-实验定位">1. 实验定位</h2>
+<p>本手册配套：</p>
+<ul>
+<li><code>docs/training/employee-source-kit-cli/beginner-guide.md（2026-12-07 目录标准化批迁移）</code></li>
+</ul>
+<p>正式课程稿负责讲清楚结果、原理、分层和完整工作流。</p>
+<p>本手册负责把这些内容转成一条可重复执行的动手路径，让研发新人不仅“看懂”，还能亲手跑通、亲手制造问题、亲手解释问题。</p>
+<h2 id="2-实验目标">2. 实验目标</h2>
+<p>完成本手册后，你应该能独立说清并演示：</p>
+<ol>
+<li><code>employee_source_kit</code> 的 CLI 入口是怎么工作的。</li>
+<li><code>argparse</code> 如何把命令行输入变成结构化参数。</li>
+<li><code>validate</code> 和 <code>generate</code> 分别负责什么。</li>
+<li>为什么 source kit 必须和 support payload、runtime state 分层。</li>
+<li>一个 CLI 是怎么和 agent/source kit/binding/workspace 一起构成工作流的。</li>
+</ol>
+<h2 id="3-实验前准备">3. 实验前准备</h2>
+<h3 id="31-环境准备">3.1 环境准备</h3>
+<p>在 <code>TriCompany</code> 仓库根目录执行以下命令确认环境：</p>
+<pre><code class="language-powershell">Get-Location
+python --version
+</code></pre>
+<p>建议当前目录为：</p>
+<pre><code class="language-text">D:\OneDrive\Code\ai\TriCompany
+</code></pre>
+<h3 id="32-本次会用到的源码入口">3.2 本次会用到的源码入口</h3>
+<p>本实验主要围绕以下文件展开：</p>
+<ol>
+<li><code>runtime/cognition/employee_source_kit.py</code></li>
+<li><code>runtime/cognition/knowledge_workspace.py</code></li>
+<li><code>runtime/cognition/employee_host_publish.py</code></li>
+<li><code>runtime/cognition/host_object_generation.py</code></li>
+<li><code>runtime/cognition/employee_source_kit_validation.py</code></li>
+</ol>
+<h3 id="33-实验纪律">3.3 实验纪律</h3>
+<ol>
+<li>先跑最小无副作用路径。</li>
+<li>再在临时目录里做生成实验，不直接污染主仓库。</li>
+<li>故障注入只在临时目录里做。</li>
+<li>每一步都记录“输入 -&gt; 处理 -&gt; 输出 -&gt; 验证”。</li>
+</ol>
+<h2 id="4-实验总览">4. 实验总览</h2>
+<p>本手册按“由浅入深”的顺序分成 6 个实验：</p>
+<ol>
+<li>认识命令面</li>
+<li>跑最小 MVP：<code>validate</code></li>
+<li>沿 <code>main</code> 追调用链</li>
+<li>在临时目录执行 <code>generate</code></li>
+<li>人为制造边界错误并用 <code>validate</code> 抓出来</li>
+<li>把 source kit 放回完整工作流链路</li>
+</ol>
+<h2 id="5-实验-1先认识命令面">5. 实验 1：先认识命令面</h2>
+<h3 id="51-目标">5.1 目标</h3>
+<p>先不看细节实现，只观察这个 CLI 对外暴露了什么命令协议。</p>
+<h3 id="52-执行命令">5.2 执行命令</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_source_kit --help
+python -m runtime.cognition.employee_source_kit generate --help
+python -m runtime.cognition.employee_source_kit validate --help
+</code></pre>
+<h3 id="53-你要观察什么">5.3 你要观察什么</h3>
+<ol>
+<li>顶层只有哪两个子命令。</li>
+<li>哪些参数是 <code>generate</code> 独有的。</li>
+<li>哪些参数是 <code>validate</code> 独有的。</li>
+<li>哪些参数是必填，哪些是可选。</li>
+</ol>
+<h3 id="54-练习题">5.4 练习题</h3>
+<ol>
+<li>为什么 <code>validate</code> 的参数面比 <code>generate</code> 更小？</li>
+<li>如果你是新同学，只看 <code>--help</code>，你能推断出这个 CLI 大致解决什么问题吗？</li>
+<li>为什么 <code>--responsibility</code>、<code>--input-source</code>、<code>--voice-trait</code> 适合设计成可重复传入的参数？</li>
+</ol>
+<h2 id="6-实验-2跑最小-mvp-路径">6. 实验 2：跑最小 MVP 路径</h2>
+<h3 id="61-目标">6.1 目标</h3>
+<p>先跑一条没有写入副作用、但完整闭环的路径：<code>validate rd-trainer</code>。</p>
+<h3 id="62-执行命令">6.2 执行命令</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_source_kit validate --source-root . --employee-id rd-trainer
+</code></pre>
+<h3 id="63-预期输出">6.3 预期输出</h3>
+<pre><code class="language-text">validated_employee_source_kit=rd-trainer
+</code></pre>
+<h3 id="64-这一步实际完成了什么">6.4 这一步实际完成了什么</h3>
+<ol>
+<li>Python 进入模块入口。</li>
+<li><code>argparse</code> 解析 <code>validate</code> 子命令。</li>
+<li>程序根据 <code>employee_id</code> 计算五件套路径。</li>
+<li>程序逐个读取文件并做边界校验。</li>
+<li>校验通过后输出结果并返回退出码 <code>0</code>。</li>
+</ol>
+<h3 id="65-实验记录模板">6.5 实验记录模板</h3>
+<p>请用 4 行总结这条最小闭环：</p>
+<ol>
+<li>输入：</li>
+<li>处理：</li>
+<li>输出：</li>
+<li>验证：</li>
+</ol>
+<h3 id="66-练习题">6.6 练习题</h3>
+<ol>
+<li>为什么这里把 <code>validate</code> 作为 MVP，而不是 <code>generate</code>？</li>
+<li>这一步为什么能体现完整 CLI 闭环，而不只是一次文件读取？</li>
+<li>退出码对 shell、task runner 和 CI 有什么价值？</li>
+</ol>
+<h2 id="7-实验-3沿着-main-追调用链">7. 实验 3：沿着 <code>main</code> 追调用链</h2>
+<h3 id="71-目标">7.1 目标</h3>
+<p>把“能跑”升级成“知道为什么这样跑”。</p>
+<h3 id="72-推荐打开的函数">7.2 推荐打开的函数</h3>
+<p>请依次打开并阅读：</p>
+<ol>
+<li><code>if __name__ == "__main__":</code></li>
+<li><code>main()</code></li>
+<li><code>validate_employee_source_kit(...)</code></li>
+<li><code>source_kit_paths(...)</code></li>
+<li><code>normalize_workspace_id(...)</code></li>
+</ol>
+<h3 id="73-你要写下来的调用链">7.3 你要写下来的调用链</h3>
+<p>请手写或口述一条最小调用链：</p>
+<pre><code class="language-text">__main__ -&gt; main -&gt; parse_args -&gt; validate_employee_source_kit -&gt; source_kit_paths -&gt; normalize_workspace_id
+</code></pre>
+<h3 id="74-你要回答的问题">7.4 你要回答的问题</h3>
+<ol>
+<li><code>main()</code> 为什么只做参数层和分发层，不直接实现全部业务？</li>
+<li><code>validate_employee_source_kit(...)</code> 为什么返回结果对象，而不是只打印文本？</li>
+<li><code>normalize_workspace_id(...)</code> 在安全性和一致性上分别解决了什么问题？</li>
+</ol>
+<h3 id="75-小练习">7.5 小练习</h3>
+<p>请把这几个函数按职责归类：</p>
+<ol>
+<li>入口层</li>
+<li>参数层</li>
+<li>业务层</li>
+<li>路径层</li>
+<li>校验层</li>
+</ol>
+<h2 id="8-实验-4在临时目录执行-generate">8. 实验 4：在临时目录执行 <code>generate</code></h2>
+<h3 id="81-目标">8.1 目标</h3>
+<p>亲手生成一套新的 source kit，但不污染当前仓库。</p>
+<h3 id="82-准备临时目录">8.2 准备临时目录</h3>
+<pre><code class="language-powershell">$LabRoot = Join-Path $env:TEMP &quot;employee-source-kit-lab&quot;
+Remove-Item $LabRoot -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path (Join-Path $LabRoot &quot;TriCompany&quot;) -Force | Out-Null
+</code></pre>
+<h3 id="83-执行生成命令">8.3 执行生成命令</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_source_kit generate `
+  --source-root (Join-Path $LabRoot &quot;TriCompany&quot;) `
+  --employee-id customer-success-officer `
+  --agent-name CustomerSuccessOfficer `
+  --role-title &quot;客户成功负责人&quot; `
+  --description &quot;适用场景：客户成功、试点跟进、用户反馈收集、续费风险识别。&quot; `
+  --role-scope &quot;你负责把试点客户反馈整理成可复核的产品、交付和运营输入。&quot; `
+  --display-name &quot;小成&quot; `
+  --responsibility &quot;跟进试点客户反馈并区分产品问题、交付问题和使用教育问题。&quot; `
+  --responsibility &quot;把稳定客户事实回写到对应产品、运营或 registry 真源。&quot; `
+  --input-source &quot;CEO / 当前操作者的客户反馈。&quot; `
+  --input-source &quot;CPO、CTO 和 CEOChiefOfStaff 的交接说明。&quot; `
+  --voice-trait &quot;耐心、具体、尊重客户原话。&quot; `
+  --voice-trait &quot;先区分事实、判断和待确认问题。&quot;
+</code></pre>
+<h3 id="84-预期输出">8.4 预期输出</h3>
+<p>你会看到类似：</p>
+<pre><code class="language-text">agent=...
+soul=...
+memory=...
+colleagues=...
+social=...
+validated_employee_source_kit=customer-success-officer
+</code></pre>
+<h3 id="85-检查生成结果">8.5 检查生成结果</h3>
+<pre><code class="language-powershell">Get-ChildItem -Recurse (Join-Path $LabRoot &quot;TriCompany&quot;)
+</code></pre>
+<h3 id="86-你要观察什么">8.6 你要观察什么</h3>
+<ol>
+<li>五件套具体落到了哪里。</li>
+<li>文件名为什么统一使用规范化后的 <code>employee_id</code>。</li>
+<li>哪些内容属于稳定源定义。</li>
+<li>哪些当前宿主绑定事实没有被写进源文件。</li>
+</ol>
+<h3 id="87-练习题">8.7 练习题</h3>
+<ol>
+<li>为什么 <code>generate</code> 完成后还要再自动执行一次 <code>validate</code>？</li>
+<li>为什么 <code>display_name</code> 可以是中文，但 <code>employee_id</code> 要规范成统一的英文/短横线格式？</li>
+<li>如果这里直接把 support payload 路径写进源文件，会破坏什么边界？</li>
+</ol>
+<h2 id="9-实验-5故障注入让-validator-抓出边界错误">9. 实验 5：故障注入，让 validator 抓出边界错误</h2>
+<h3 id="91-目标">9.1 目标</h3>
+<p>不要只看成功路径，还要亲手制造一个越界错误，理解 validator 的价值。</p>
+<h3 id="92-在临时目录里注入错误">9.2 在临时目录里注入错误</h3>
+<pre><code class="language-powershell">$MemoryFile = Join-Path $LabRoot &quot;TriCompany/source-agents/customer-success-officer/customer-success-officer.memory.md&quot;
+Add-Content -Path $MemoryFile -Value &quot;`n## 阶段记忆记录`n&quot;
+</code></pre>
+<h3 id="93-再次执行校验">9.3 再次执行校验</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_source_kit validate `
+  --source-root (Join-Path $LabRoot &quot;TriCompany&quot;) `
+  --employee-id customer-success-officer
+</code></pre>
+<h3 id="94-预期现象">9.4 预期现象</h3>
+<p>你应该看到 <code>validation_error=... contains consumption marker ...</code> 之类的错误输出，并得到非 <code>0</code> 退出码。</p>
+<h3 id="95-这一步在教学上的意义">9.5 这一步在教学上的意义</h3>
+<p>它能让新人明白：</p>
+<ol>
+<li>validator 不是装饰层。</li>
+<li>source kit 的目标是守住 source/runtime 边界。</li>
+<li>合格 CLI 必须同时证明成功路径和失败路径都可解释。</li>
+</ol>
+<h3 id="96-练习题">9.6 练习题</h3>
+<ol>
+<li>为什么 <code>## 阶段记忆记录</code> 会被认定为越界？</li>
+<li>如果把 <code>TriCompany-host-assets/knowledge/employees/...</code> 写进源侧文件，为什么也算错误？</li>
+<li>从工程治理上看，“禁止标记”与“必须标记”分别解决了什么问题？</li>
+</ol>
+<h2 id="10-实验-6把-source-kit-放回完整工作流">10. 实验 6：把 source kit 放回完整工作流</h2>
+<h3 id="101-目标">10.1 目标</h3>
+<p>理解 source kit 只是上游输入，而不是完整发布终点。</p>
+<h3 id="102-观察下游-cli">10.2 观察下游 CLI</h3>
+<p>请执行：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_host_publish --help
+python -m runtime.cognition.employee_host_binding_profile_generation --help
+python -m runtime.cognition.employee_host_object_generation --help
+</code></pre>
+<h3 id="103-你要画出的工作流">10.3 你要画出的工作流</h3>
+<p>请自己写出下面这条链：</p>
+<pre><code class="language-text">employee_source_kit
+  -&gt; source-agents/&lt;employee-id&gt;/*.md
+  -&gt; host_object_generation
+  -&gt; binding-profiles/&lt;employee-id&gt;.json
+  -&gt; support payload under TriCompany-host-assets
+  -&gt; live agent discovery under TriMetaverse/.github/agents
+</code></pre>
+<h3 id="104-你要解释的问题">10.4 你要解释的问题</h3>
+<ol>
+<li>为什么 source kit 不是最终发布器？</li>
+<li>binding profile 在这条链里承担什么角色？</li>
+<li>support payload 为什么不能直接等同于 source truth？</li>
+<li>live agent 为什么只是一层 discovery 入口，而不是全部真源？</li>
+</ol>
+<h2 id="11-生产级复盘清单">11. 生产级复盘清单</h2>
+<p>完成上面实验后，请用下面的清单复盘这套 CLI 是否具备工程质量。</p>
+<h3 id="111-入口质量">11.1 入口质量</h3>
+<ul>
+<li>是否有清晰的 <code>main()</code> 入口？</li>
+<li>是否有明确退出码？</li>
+<li>是否支持 <code>--help</code> 自解释？</li>
+</ul>
+<h3 id="112-输入质量">11.2 输入质量</h3>
+<ul>
+<li>是否做了 <code>employee_id</code> 规范化？</li>
+<li>是否明确哪些参数必填、哪些参数可选？</li>
+<li>是否能拒绝非法标识符？</li>
+</ul>
+<h3 id="113-副作用治理">11.3 副作用治理</h3>
+<ul>
+<li>默认是否防止覆盖已有文件？</li>
+<li>是否能显式允许覆盖？</li>
+<li>是否把实验副作用限制在临时目录内？</li>
+</ul>
+<h3 id="114-边界治理">11.4 边界治理</h3>
+<ul>
+<li>source 与 runtime 是否分层？</li>
+<li>是否禁止把运行态消费数据写回源侧？</li>
+<li>是否通过 required marker 保证最小契约完整？</li>
+</ul>
+<h3 id="115-验证与回归">11.5 验证与回归</h3>
+<ul>
+<li>是否有单元测试？</li>
+<li>是否有成功路径和失败路径验证？</li>
+<li>是否有工作流层面的 publish 验证？</li>
+</ul>
+<h2 id="12-最终提交物">12. 最终提交物</h2>
+<p>完成实验后，建议新人至少提交以下 5 项内容：</p>
+<ol>
+<li>一段 150-300 字的总结：<code>employee_source_kit</code> 到底解决了什么问题。</li>
+<li>一条最小调用链：从 <code>__main__</code> 到 <code>validate_employee_source_kit(...)</code>。</li>
+<li>一条完整工作流链：从 source kit 到 live agent discovery。</li>
+<li>一条故障注入记录：你制造了什么错误，validator 怎么识别它。</li>
+<li>一份生产级复盘：列出 3 个你认为最关键的工程设计点。</li>
+</ol>
+<h2 id="13-助教判定标准">13. 助教判定标准</h2>
+<p>如果学习者能做到以下几点，就说明这次实验基本过关：</p>
+<ol>
+<li>不只会抄命令，还能解释每一步在系统里做了什么。</li>
+<li>不只会说“这是个 CLI”，还能说清它和 agent/workflow 的关系。</li>
+<li>不只会说“有校验”，还能解释为什么要校验 source/runtime 边界。</li>
+<li>不只会看成功路径，还能主动构造失败路径并解释错误原因。</li>
+<li>能把这次拆解方法迁移到别的 CLI、别的模块或别的工作流。</li>
+</ol>
+<h2 id="14-randdtrainer-复用说明">14. RAndDTrainer 复用说明</h2>
+<p>今后再讲任何研发技术课程，只要主题里有：</p>
+<ol>
+<li>命令入口</li>
+<li>多层调用链</li>
+<li>副作用落盘</li>
+<li>工作流协作</li>
+<li>生产级边界</li>
+</ol>
+<p>都可以直接复用本手册的实验组织方式：</p>
+<ol>
+<li>先看命令面。</li>
+<li>再跑最小 MVP。</li>
+<li>再追调用链。</li>
+<li>再做临时生成。</li>
+<li>再做故障注入。</li>
+<li>最后放回完整工作流和生产级复盘。</li>
+</ol>
+<p>这样一来，研发新人面对新的 CLI 或新的 workflow，不会再次从零摸索。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="product-guide.md">product-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

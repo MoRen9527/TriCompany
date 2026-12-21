@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-002 发布域四版教程（由浅入深） · RDT 教程</title>
+<meta name="claude:search" content="FADE-002 发布域四版教程（由浅入深）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-002/README.md。sourceOfTruth: TriCompany/docs/training/fade 002/README.md syncMode: source only lastSyncedAt: 2026 09 05 版本：1.0.0（2026 09 05，RDT 小吴执笔；CEO 目标：新人半天能上手、">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-002</div>
+  <h1>FADE-002 发布域四版教程（由浅入深）</h1>
+  <div class="meta"><span>版本 1.0.0（2026-09-05，RDT 小吴执笔；CEO 目标：新人半天能上手、工程师一天能…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#这套教程讲什么">这套教程讲什么</a></li><li><a href="#学习路径与每步验证">学习路径与每步验证</a></li><li><a href="#与既有培训件的关系">与既有培训件的关系</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li></ul></nav>
+<article>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-002/README.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-05</li>
+</ul>
+<p>版本：1.0.0（2026-09-05，RDT 小吴执笔；CEO 目标：新人半天能上手、工程师一天能接手）</p>
+<h2 id="这套教程讲什么">这套教程讲什么</h2>
+<p>FADE-002（公司文档管理 / 真源-发布同步管线，登记册历史代号"发布域"）是 TriCompany
+最成熟的一条确定性发布管线：源侧（TriCompany）真源改了之后，发布侧（TriMetaverse
+的 CLAUDE.md、AGENTS.md、<code>.claude/agents/</code>、<code>.claude/hub/</code> 等消费面）怎么可靠地跟平。</p>
+<p>四版由浅入深，读者按自己的起点选入口：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>版</th>
+<th>文件</th>
+<th>读者与目标</th>
+<th>预计耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 小白版</td>
+<td><a href="01-beginner-guide.md">01-beginner-guide.md</a></td>
+<td>零基础新人：搞懂"是什么/为什么"，跑通一条命令</td>
+<td>~30 分钟</td>
+</tr>
+<tr>
+<td>② 产品版</td>
+<td><a href="02-product-guide.md">02-product-guide.md</a></td>
+<td>使用者/协作者：功能面、工作流、使用旅程、价值主张</td>
+<td>~45 分钟</td>
+</tr>
+<tr>
+<td>③ 代码版</td>
+<td><a href="03-code-map.md">03-code-map.md</a></td>
+<td>接手工程师：命令族、manifest schema、保护链、发布流程代码路径</td>
+<td>~半天</td>
+</tr>
+<tr>
+<td>④ 深度研究版</td>
+<td><a href="04-deep-research.md">04-deep-research.md</a></td>
+<td>维护者/架构研究者：设计理据、决策演进、真实失败案例复盘</td>
+<td>~半天</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议路径：新人 ①→②（半天上手）；接手工程师 ①→②→③（一天接手）；维护者全程 ①→④。</p>
+<h2 id="学习路径与每步验证">学习路径与每步验证</h2>
+<ol>
+<li>读①，验证 = 在 TriCompany 根跑通 <code>python -m runtime.cognition.source_publish_check --project-docs</code> 并读懂输出的 status 与 items。</li>
+<li>读②，验证 = 能向别人复述"三类资产、三道安全门、一次发布走哪些角色和命令"。</li>
+<li>读③，验证 = 跑通校验套件全绿，能指出任一 scope 的保护链代码位置。</li>
+<li>读④，验证 = 能复述今夜三案（字节漂移/幻影真源/写根 bug）各自的根因与防再犯机制。</li>
+</ol>
+<h2 id="与既有培训件的关系">与既有培训件的关系</h2>
+<ul>
+<li><a href="../fade/beginner-guide.md">FADE 小白教程</a> / <a href="../fade/product-guide.md">FADE 产品版</a> / <a href="../fade/code-map.md">FADE 代码深潜</a>：讲 <strong>FADE 协议本体</strong>（十段生命周期、试卷评分），协议通识课——本目录讲 <strong>FADE-002 实例</strong>（发布域管线本身），实例专讲课。先通识后实例，交叉不重复。</li>
+<li><a href="fade-002-deep-dive.md">fade-002-deep-dive.md（现本目录内归档）</a>（2026-08-29 版）：本实例上一代深度教程，保留为历史档；其代码行号锚基于当时 4344 行版 CLI（现行 4688 行），且不含 claude-session 渲染面、M-001 公共段注入通道与 2026-09-04/05 三案——以本目录 ③④ 为现行版。</li>
+<li><a href="../source-doc-sync-fade/product-guide.md">项目真源文档同步 FADE 教程（现 source-doc-sync-fade/product-guide.md）</a>：早期同步域专讲课，读其流程思想，现行命令与合同以本目录 ③ 为准。</li>
+</ul>
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>协议正身：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code>（v2.0.3，envelope v1.0 的声明载体就是 FADE-002）</li>
+<li>登记册：<code>TriCompany/docs/engineering/fade-registry.md</code>（FADE-002 条目，评分 90→93 记录）</li>
+<li>发布域规范：<code>TriCompany/docs/workflow/project-source-document-sync-ade.md</code></li>
+<li>执行体：<code>TriCompany/runtime/cognition/source_publish_check.py</code>（DCE CLI）+ <code>source_publish_check_validation.py</code>（校验套件）</li>
+<li>manifest：<code>TriCompany/.github/manifests/project-source-doc-sync-manifest.json</code></li>
+<li>纪律册：<code>TriCompany/docs/workflow/engineering-disciplines.md</code>（D-01 先写后报 / D-04 双轨时刻 / D-07 派生壳）</li>
+</ul>
+<p>遇到冲突回真源，不回教程。培训内容不替代 registry、协议裁决或代码事实。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="README.md">README.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

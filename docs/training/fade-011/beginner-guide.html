@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-011 小白版——公司里那位「文件一动就上班」的自动员工 · RDT 教程</title>
+<meta name="claude:search" content="FADE-011 小白版——公司里那位「文件一动就上班」的自动员工——RDT 技术培训教程（讲解面·非真源）。源 md：fade-011/beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 011/beginn">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-011</div>
+  <h1>FADE-011 小白版——公司里那位「文件一动就上班」的自动员工</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话说清这是什么">一、一句话说清这是什么</a></li><li><a href="#二它每天自动做什么现役形态每日自动轮">二、它每天自动做什么（现役形态：每日自动轮）</a></li><li><a href="#三亲眼看一遍它的劳动成果三分钟">三、亲眼看一遍它的劳动成果（三分钟）</a></li><li><a href="#四它和-fade-001002-是什么关系家族合影">四、它和 FADE-001/002 是什么关系？（家族合影）</a></li><li><a href="#五新人自测三问能答出来就毕业">五、新人自测三问（能答出来就毕业）</a></li><li><a href="#六真源指针教程不替代真源">六、真源指针（教程不替代真源）</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-011/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-011/beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-11-10</li>
+</ul>
+<p>读者：完全零基础的新人。不需要懂 FADE 协议，不需要读过源码。
+目标：20 分钟后，你能说出 FADE-011 每天自动做什么、它的「传感器」装在哪、去哪里看它干活的证据。</p>
+<hr />
+<h2 id="一一句话说清这是什么">一、一句话说清这是什么</h2>
+<blockquote>
+<p>公司有一群「关键文件」（员工的岗位定义、技术规范、发布清单）。
+<strong>FADE-011 雇了一位不用睡觉的守夜人：它盯着这些关键文件，谁动了一下，
+它就自动开一张「检查工单」，把「谁动了什么、检查过没有、结果如何」记录在案。</strong></p>
+</blockquote>
+<p>这位守夜人的「眼睛」叫 <strong>event-watch（EW，事件守望）</strong>——这个机制规定在协议书里
+（<code>TriCompany/docs/engineering/fade-protocol-spec.md</code> §8.6），一句话原则：</p>
+<blockquote>
+<p><strong>检测即触发，触发与执行解耦。</strong></p>
+</blockquote>
+<p>翻译成大白话：发现动静（检测）和干活检查（执行）是两步——先发现、记下来，再决定查多深。
+就像门铃响（有人来了）和开门检查（看清楚是谁）分开做，门铃只管响。</p>
+<hr />
+<h2 id="二它每天自动做什么现役形态每日自动轮">二、它每天自动做什么（现役形态：每日自动轮）</h2>
+<p>FADE-011 现在是<strong>全自动</strong>的（CEO 2026-11-05 亲裁：保自动）。每天：</p>
+<ol>
+<li><strong>守夜人巡逻</strong>：每隔一小段时间（默认 30 秒）看一眼三个关键目录有没有新动静——
+   - <code>source-agents/</code>（13 位员工的岗位定义文件）
+   - <code>docs/engineering/</code>（技术规范真源）
+   - <code>.github/manifests/</code>（发布清单）</li>
+<li><strong>指纹对比</strong>：它记着一本「上次的相册」（state.json 指纹状态文件）。这次看到的和相册一样
+   → 什么都没发生（这不叫白跑，叫<strong>幂等</strong>，04 深度篇细讲）；不一样 → 有动静，开工。</li>
+<li><strong>自动开工单</strong>：在公司的档案室开一个新 run 树（<code>operating-records/&lt;周&gt;/trees/fade011-ew-runs/</code>
+   下一个新文件夹），FADE 五节点链自动跑一遍：资格审查（qualify）→定计划（plan）→干活（DCE）→
+   打分（score）→收尾归档（close）。</li>
+<li><strong>留档</strong>：每个节点留一份报告（node-qualify.md、node-plan.md……node-close.md），
+   最后留一份总结（close-output.json）。谁都可以翻。</li>
+</ol>
+<p>截至 2026-11-10，档案室里已经有 <strong>64 张这样的工单</strong>。</p>
+<p><strong>一个重要纪律</strong>：这套系统「保自动」，但<strong>人不能随手手动去跑它</strong>——手动运行是 CEO
+专属通道（CEO 2026-11-05 裁令，在案 <code>TriMetaverse/docs/memory/fade011-manual-run-ceo-channel-only.md</code>）。
+席位员工想触发它？不行，报告 CEO。就像锅炉的自动巡检机器人，值班员不能为了「试试」随手按手动按钮。</p>
+<hr />
+<h2 id="三亲眼看一遍它的劳动成果三分钟">三、亲眼看一遍它的劳动成果（三分钟）</h2>
+<p>证据都在档案室（本机仓库就能看）：</p>
+<pre><code class="language-powershell"># 1. 看看 64 张工单长什么样（每张一个文件夹）
+Get-ChildItem D:\Code\ai\TriMetaverse\docs\workflow\operating-records\2026-W45\trees\fade011-ew-runs\ | Select-Object -First 8
+
+# 2. 打开最近一张工单，看五节点报告齐不齐
+Get-ChildItem D:\Code\ai\TriMetaverse\docs\workflow\operating-records\2026-W45\trees\fade011-ew-runs\fade-w-fade011-ew-0090af2c1df3\ -Recurse -File | Select-Object FullName
+
+# 3. 读一张工单的「计划书」开头
+Get-Content D:\Code\ai\TriMetaverse\docs\workflow\operating-records\2026-W45\trees\fade011-ew-runs\fade-w-fade011-ew-0090af2c1df3\plan.md | Select-Object -First 8
+</code></pre>
+<p>你会看到：每张工单里有 <code>plan.md</code>（计划书）+ <code>reports/</code>（五节点报告）+ <code>artifacts/</code>（干活产物）。
+计划书开头写着「程序化计划产物（FADE-011 S5.1 driver·plan skill 正身接线）」——
+意思是这份计划不是人写的，是程序自动生成的。</p>
+<hr />
+<h2 id="四它和-fade-001002-是什么关系家族合影">四、它和 FADE-001/002 是什么关系？（家族合影）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实例</th>
+<th>触发方式</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FADE-001</td>
+<td>定时（每周日 23:00 cron 拍）</td>
+<td>每周自动翻工作台——闹钟叫醒型</td>
+</tr>
+<tr>
+<td>FADE-002</td>
+<td>发布管线（源侧→发布面）</td>
+<td>源文件改了同步发布面——流水线型</td>
+</tr>
+<tr>
+<td>FADE-011</td>
+<td><strong>事件（文件一动就触发）</strong></td>
+<td>守夜人巡逻型——本案</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者共用同一本「员工手册」（FADE 协议 <code>fade-protocol-spec.md</code>）和同一套五节点作业流程。
+EW 机制最早是为 FADE-002 补齐的触发探测能力，后来长成 FADE-011 这个独立实例——
+<strong>「检测」这门手艺是 002 带大的，「全自动开工」这门手艺是 011 练成的</strong>。
+每日审计（fade_instance_audit.py）里明确写着：其他实例向 fade011 看齐。</p>
+<hr />
+<h2 id="五新人自测三问能答出来就毕业">五、新人自测三问（能答出来就毕业）</h2>
+<ol>
+<li>FADE-011 的触发方式跟 FADE-001 有什么不同？
+   （答：001=定时闹钟型每周日拍一次；011=事件型，文件一动/指纹一变就触发。）</li>
+<li>为什么它翻相册（state.json）发现没变化就不开工？
+   （答：指纹未变=幂等去重，不重复触发；而且第一次巡逻只拍照建相册、不开工单，防止机器一开机就乱开单。）</li>
+<li>想手动跑一次 fade011 看看效果，应该找谁？
+   （答：不找谁——手动运行是 CEO/人工通道，席位勿代办；正常让它自动跑就行。）</li>
+</ol>
+<hr />
+<h2 id="六真源指针教程不替代真源">六、真源指针（教程不替代真源）</h2>
+<ul>
+<li>协议 §8.6：<code>TriCompany/docs/engineering/fade-protocol-spec.md</code>（检测即触发原则正身）</li>
+<li>run 树卷面：<code>TriMetaverse/docs/workflow/operating-records/2026-W45/trees/fade011-ew-runs/</code></li>
+<li>CEO 保自动裁令：<code>TriMetaverse/docs/memory/fade011-manual-run-ceo-channel-only.md</code></li>
+<li>深入一步：读本目录 <a href="product-guide.md">02 产品版</a> → <a href="code-map.md">03 代码地图</a> → <a href="deep-research.md">04 深度研究</a></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

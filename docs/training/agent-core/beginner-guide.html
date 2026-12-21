@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>agent-core onboarding（小白入门卷） · RDT 教程</title>
+<meta name="claude:search" content="agent-core onboarding（小白入门卷）——RDT 技术培训教程（讲解面·非真源）。源 md：agent-core/beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/agent core/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/agent core/begi">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · agent-core</div>
+  <h1>agent-core onboarding（小白入门卷）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一大结果一个包两个域不复刻两套内核">一、大结果：一个包，两个域，不复刻两套内核</a></li><li><a href="#二八件谱模块图谱讲解真源parity-卷-11">二、八件谱（模块图谱·讲解真源=parity 卷 §11）</a></li><li><a href="#三复刻参考链cc-对照面">三、复刻参考链（CC 对照面）</a></li><li><a href="#四消费-junction-拓扑2026-12-16-实勘">四、消费 junction 拓扑（2026-12-16 实勘）</a></li><li><a href="#五最小闭环先跑起来候扩">五、最小闭环（先跑起来·候扩）</a></li><li><a href="#六接手任务与学习路径">六、接手任务与学习路径</a></li><li><a href="#七使用依据">七、使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/agent-core/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/agent-core/beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>浅卷如实注（先读）</strong>：本卷=v1.0 单卷入门（CEO 2026-12-16 22:08 批「可以落一个」）。四标准文档形（product-guide/code-map/deep-research）候批后铺；各节深潜素材标注「候扩」，勿当完整教程消费。</p>
+</blockquote>
+<p>读者：要接手 R 面 agent runtime（TriRLC/TriRMC 消费面）或参与「复刻差距对照」的工程师。前置：已读四 daemon 矩阵导读（TriMetaverse <code>docs/training/four-daemon-matrix-guide.md</code>）。</p>
+<h2 id="一大结果一个包两个域不复刻两套内核">一、大结果：一个包，两个域，不复刻两套内核</h2>
+<p><code>@tricompany/agent-core</code>（v0.1.0，<code>TriCompany/packages/agent-core/</code>，自述 <em>Shared agent-loop core for TriMC and TriLC</em>）是<strong>公司维度的共享 agent 循环内核包</strong>。它解决的问题是 parity 卷 §1 那句话：本地域 Host 与服务域 Host 除域特有能力外，应运行同一套 Agent runtime——</p>
+<pre><code class="language-text">已验证的宿主无关能力 → 抽取/泛化到 agent-core → 各域同消费共享实现
+                     → 各自只保留 local / service adapter → 同一 conformance suite 验 parity
+</code></pre>
+<p>「M 面指导 R 面自研进化」的两面设计就落在这里：M 面形态（Claude Code）是被对照物，R 面自研实现按件对齐——差距怎么查，见 §三。</p>
+<h2 id="二八件谱模块图谱讲解真源parity-卷-11">二、八件谱（模块图谱·讲解真源=parity 卷 §11）</h2>
+<p>CEO 2026-12-16 口谕件名谱，八件于 <code>src/</code> 逐一实勘在盘（职能=各件头注原义转述）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>码面</th>
+<th>职能（头注原义）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>loop</td>
+<td><code>loop.ts</code></td>
+<td>Agent Loop 共享核——TriMC <code>agent-loop/loop.ts</code> 镜像抽出；依赖注入（context-builder/prompt-cache/tool-gater），缺依赖优雅降级</td>
+</tr>
+<tr>
+<td>permissions-engine</td>
+<td><code>permissions-engine/</code>（5 件）</td>
+<td><strong>10 步决策管线</strong>（C8 扩展）——头注明写 <em>Absorbed from Claude Code 2.1.88 vendor</em>：deny→ask→safety→mode（bypass/auto/dontAsk/plan/acceptEdits）→allow→default-deny 链</td>
+</tr>
+<tr>
+<td>tools</td>
+<td><code>tools.ts</code></td>
+<td>工具注册表框架——纯 registry 零内置工具，消费方 <code>register()</code> 后才启动 loop</td>
+</tr>
+<tr>
+<td>sub-agent</td>
+<td><code>sub-agent/</code>（5 件）</td>
+<td>内置子代理定义（built-in）+spawn+工具解析</td>
+</tr>
+<tr>
+<td>message-guard</td>
+<td><code>message-guard/</code></td>
+<td>信面校验：<code>validateMessage</code> / 批量校验 / <code>isStreamComplete</code></td>
+</tr>
+<tr>
+<td>process-supervisor</td>
+<td><code>process-supervisor/</code></td>
+<td>进程监督+逻辑运行注册（<code>createProcessSupervisor</code> / <code>createRunRegistry</code>）</td>
+</tr>
+<tr>
+<td>scheduler</td>
+<td><code>scheduler/</code></td>
+<td>backoff（fixed/exponential/jittered，吸收自 openclaw）+cron-engine+heartbeat-policy</td>
+</tr>
+<tr>
+<td>session-history</td>
+<td><code>session-history/</code></td>
+<td><strong>会话历史 JSONL 盘档——2026-12-12 CEO 令补缺</strong>（此前 loop 内存态随 generator 死亡、resume 无门）；载荷字段参考 CC 2.1.87 / agent-sdk 0.3.341 源码抽取</td>
+</tr>
+</tbody>
+</table></div>
+<p>谱外补注：<code>contracts/</code>（AgentContract Schema v3.0 收敛权威 schema——唯一合同真源=<code>TriCompany/source-agents/*.contract.yaml</code>）+ <code>index.ts</code>（导出门面；<strong>头注仍是旧 scope 名 <code>@trimetaverse/agent-core</code> 沿革未刷</strong>，读时勿困惑，包名以 package.json=<code>@tricompany/agent-core</code> 为准）。</p>
+<p><strong>沿革注（为什么旧读数只有七件）</strong>：parity 卷 §2 的 2026-08-13 读数缺 <code>message-guard</code> 与 <code>session-history</code>——session-history 系 12-12 令后新增（晚于该读数）；现以 parity 卷 §11 八件谱为准。</p>
+<h2 id="三复刻参考链cc-对照面">三、复刻参考链（CC 对照面）</h2>
+<p><strong>对照面</strong>：<code>D:/Code/ai/claude-code-2.1.88/</code>——2026-08-10 从 CC 2.1.88 sourcemap 还原的官方源码（<code>extract-sources.js</code> → <code>restored-src/</code>〔src+vendor〕，<code>source-repo/</code> 同在）。<strong>还原目录仍在=复刻差距对照的原始参考面</strong>。</p>
+<p><strong>码内已内嵌的对照实锚</strong>（不用翻还原目录就能看到的引用）：permissions-engine 头注「Absorbed from Claude Code 2.1.88 vendor (permissions.ts)」；session-history 头注「参考 claude code 2.1.87 / agent-sdk 0.3.341 源码抽取」。</p>
+<p><strong>查复刻差距的用法</strong>（CEO 令义·parity §11.3）：用 M 面 claude code 检查 R 面自研实现时，按八件谱逐件对 <code>restored-src/src/</code> 对应件查差距；结论回填 parity 卷 §4 差异面表或新立评估卷——不混入对照节。</p>
+<h2 id="四消费-junction-拓扑2026-12-16-实勘">四、消费 junction 拓扑（2026-12-16 实勘）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>消费方</th>
+<th>接线（package.json 实勘）</th>
+<th>形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TriRLC（R 本地）</td>
+<td><code>"@tricompany/agent-core": "file:../TriCompany/packages/agent-core"</code>（L25）</td>
+<td><code>file:</code> junction·构建时 bundle，运行时不依赖他仓在线</td>
+</tr>
+<tr>
+<td>TriRMC（R 服务·河源）</td>
+<td>同上形（L30）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>TriCompany 仓内</td>
+<td>根 package.json + <code>packages/orchestration-kit/</code>（<code>file:../agent-core</code>）</td>
+<td>仓内消费</td>
+</tr>
+<tr>
+<td><strong>TriMC（M 面）</strong></td>
+<td><strong>现值零依赖行</strong></td>
+<td>⚠ <strong>设计面目标消费（parity §1「TriLC 与 TriMC 同时消费」）·现值未接线——差距如实注，候接线施工</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>机位注：<code>file:</code> 路径是<strong>兄弟目录相对路径</strong>——TriRLC/TriRMC 仓须与 TriCompany 同级检出（dev 机=<code>D:/Code/ai/</code> 同级布局；河源=<code>/srv/fleet/</code> 同构），布局变动即断链。</p>
+</blockquote>
+<h2 id="五最小闭环先跑起来候扩">五、最小闭环（先跑起来·候扩）</h2>
+<pre><code class="language-bash"># 1) 构建 agent-core（tsc 出 dist）
+npm run build --prefix TriCompany/packages/agent-core
+# 2) 消费侧（以 TriRLC 为例）：npm install 拉 file: 依赖 → 构建 bundle → 跑其自测
+cd TriRLC &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; npm test
+</code></pre>
+<p>验证判据：agent-core 自身 <code>tsc</code> 绿；消费仓构建绿+既有测试谱零新增失败。深潜（各件接口逐个讲）候扩。</p>
+<h2 id="六接手任务与学习路径">六、接手任务与学习路径</h2>
+<ol>
+<li>先读 parity 卷 §1/§2（两面设计+当前事实）→ 2. parity §11 八件谱对照（真源）→ 3. 本卷 §四拓扑（谁在消费）→ 4. 按 §二表逐件进源码（loop.ts→permissions-engine→其余）→ 5. 差距对照任务走 §三用法。</li>
+</ol>
+<p><strong>常见误区</strong>：
+- 以为 agent-core 属于 TriMC 或 TriRLC——<strong>它是公司维度包</strong>（R7 迁移·CPO/CTO 审核+CEO 批），不表示任何项目域天然拥有写权威；
+- 把 §2 旧读数七件当完整谱——以 §11 八件为准；
+- 以为 TriMC 已在消费——现值零接线（§四差距注），别在 TriMC 侧找 agent-core 运行态；
+- 见 index.ts 头注旧包名当错版——沿革未刷，以 package.json 为准。</p>
+<p><strong>改共享包的纪律</strong>：agent-core 是共享面——改动走独立变更通道（parity 卷与 r1-2 纪律：不就地改共享包·conformance suite 过门），先对 CTO 域。</p>
+<h2 id="七使用依据">七、使用依据</h2>
+<ul>
+<li>码面实勘（2026-12-16）：<code>TriCompany/packages/agent-core/src/</code> 八件+谱外件头注逐件；消费侧 <code>TriRLC/package.json</code> L25 / <code>TriRMC/package.json</code> L30 / <code>TriCompany/package.json</code> / <code>packages/orchestration-kit/package.json</code> / <code>TriMC/package.json</code>（零命中）</li>
+<li>真源：<code>TriCompany/docs/engineering/trilc-trimc-runtime-parity.md</code> V1.2（§1 设计/§2 事实/§4 差异面/§11 八件谱）；对照面 <code>D:/Code/ai/claude-code-2.1.88/</code>（restored-src 实勘在盘）</li>
+<li>令源：CEO 2026-12-16 21:15 口谕（八件谱）+22:08 口谕（「可以落一个」·BOD 转令）</li>
+<li>版本：v1.0.0（2026-12-16·浅卷候扩注在卷首）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

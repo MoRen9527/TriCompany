@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>beginner-guide · RDT 教程</title>
+<meta name="claude:search" content="beginner-guide——RDT 技术培训教程（讲解面·非真源）。源 md：employee-source-kit-cli/beginner-guide.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） ﻿ Employee Source Kit CLI 从入口到工作流正式课程 版本：1.0.0 日期：202">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · employee-source-kit-cli</div>
+  <h1>beginner-guide</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-06-10</span><span>状态 按 RAndDTrainer 统一讲法整理的正式课程稿</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#1-这门课先讲大的结果">1. 这门课先讲大的结果</a></li><li><a href="#2-这门课对应的真实效果">2. 这门课对应的真实效果</a></li><li><a href="#3-这套实现背后的理论方法和协议">3. 这套实现背后的理论方法和协议</a><ul><li><a href="#31-命令分发">3.1 命令分发</a></li><li><a href="#32-数据建模">3.2 数据建模</a></li><li><a href="#33-source-与-runtime-分层">3.3 Source 与 Runtime 分层</a></li><li><a href="#34-契约校验">3.4 契约校验</a></li><li><a href="#35-发布链协议">3.5 发布链协议</a></li></ul></li><li><a href="#4-先跑一个最小-mvp-全流程">4. 先跑一个最小 MVP 全流程</a></li><li><a href="#5-mvp-背后的原理">5. MVP 背后的原理</a><ul><li><a href="#51-入口为什么这样写">5.1 入口为什么这样写</a></li><li><a href="#52-main-在-mvp-里做了什么">5.2 main() 在 MVP 里做了什么</a></li><li><a href="#53-validate-为什么适合当-mvp">5.3 validate 为什么适合当 MVP</a></li><li><a href="#54-最小业务函数做了什么">5.4 最小业务函数做了什么</a></li></ul></li><li><a href="#6-从-mvp-增长到中等实现">6. 从 MVP 增长到中等实现</a><ul><li><a href="#61-第一层增量从校验走到生成">6.1 第一层增量：从校验走到生成</a></li><li><a href="#62-第二层增量从字符串到结构化对象">6.2 第二层增量：从字符串到结构化对象</a></li><li><a href="#63-第三层增量从单文件逻辑到模板渲染">6.3 第三层增量：从单文件逻辑到模板渲染</a></li><li><a href="#64-第四层增量从路径拼接到统一规范化">6.4 第四层增量：从路径拼接到统一规范化</a></li><li><a href="#65-第五层增量从本地生成到边界治理">6.5 第五层增量：从本地生成到边界治理</a></li></ul></li><li><a href="#7-再从中等实现走到完整工作流">7. 再从中等实现走到完整工作流</a><ul><li><a href="#71-source-kit-只是上游输入">7.1 Source kit 只是上游输入</a></li><li><a href="#72-下一站是-binding-profile">7.2 下一站是 binding profile</a></li><li><a href="#73-再下一站是-support-payload">7.3 再下一站是 support payload</a></li><li><a href="#74-最终才是-live-agent-协作">7.4 最终才是 live agent 协作</a></li></ul></li><li><a href="#8-这套-cli-的完整实现地图">8. 这套 CLI 的完整实现地图</a><ul><li><a href="#81-第一层cli-入口">8.1 第一层：CLI 入口</a></li><li><a href="#82-第二层路径与工作空间抽象">8.2 第二层：路径与工作空间抽象</a></li><li><a href="#83-第三层发布-wrapper">8.3 第三层：发布 wrapper</a></li><li><a href="#84-第四层对象集声明与落盘">8.4 第四层：对象集声明与落盘</a></li><li><a href="#85-第五层验证与回归">8.5 第五层：验证与回归</a></li></ul></li><li><a href="#9-生产级考虑应该怎么看">9. 生产级考虑应该怎么看</a><ul><li><a href="#91-入口兼容">9.1 入口兼容</a></li><li><a href="#92-退出码">9.2 退出码</a></li><li><a href="#93-幂等与覆盖保护">9.3 幂等与覆盖保护</a></li><li><a href="#94-输入规范化">9.4 输入规范化</a></li><li><a href="#95-source-与-runtime-严格分层">9.5 Source 与 Runtime 严格分层</a></li><li><a href="#96-帮助命令和自解释能力">9.6 帮助命令和自解释能力</a></li><li><a href="#97-测试不是附加项">9.7 测试不是附加项</a></li><li><a href="#98-明确未做项">9.8 明确未做项</a></li></ul></li><li><a href="#10-研发新人学完后要记住的心智模型">10. 研发新人学完后要记住的心智模型</a><ul><li><a href="#101-第一个模型cli-是控制面不是全部业务">10.1 第一个模型：CLI 是控制面，不是全部业务</a></li><li><a href="#102-第二个模型先有-source-truth再有宿主绑定">10.2 第二个模型：先有 source truth，再有宿主绑定</a></li><li><a href="#103-第三个模型mvp-不是简陋版而是最小完整闭环">10.3 第三个模型：MVP 不是简陋版，而是最小完整闭环</a></li><li><a href="#104-第四个模型复杂度必须解释它解决了什么问题">10.4 第四个模型：复杂度必须解释它解决了什么问题</a></li><li><a href="#105-第五个模型工作流不是单文件而是多层协议协作">10.5 第五个模型：工作流不是单文件，而是多层协议协作</a></li></ul></li><li><a href="#11-randdtrainer-后续讲同类课程的标准套法">11. RAndDTrainer 后续讲同类课程的标准套法</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>﻿# Employee Source Kit CLI 从入口到工作流正式课程</p>
+<p>版本：1.0.0
+日期：2026-06-10
+状态：按 RAndDTrainer 统一讲法整理的正式课程稿
+lastSyncedCommit: 0329974e7e3593548294ee3021d06ab887d9ee1a</p>
+<h2 id="1-这门课先讲大的结果">1. 这门课先讲大的结果</h2>
+<p>这门课不是单独讲一个 Python 文件怎么跑起来，而是讲清楚：</p>
+<ol>
+<li>一个 CLI 如何把用户输入转成结构化动作。</li>
+<li>一个 CLI 如何调用本地业务函数，而不是把全部逻辑塞进入口里。</li>
+<li>一个 CLI 如何和 source kit、binding profile、support payload、live agent 一起组成工作流闭环。</li>
+<li>一个可维护的 CLI 为什么必须有命令协议、边界协议、验证协议和测试入口。</li>
+</ol>
+<p>学完这门课后，研发新人应该能看懂三件事：</p>
+<ol>
+<li><code>employee_source_kit</code> 自己是怎么工作的。</li>
+<li>它为什么不是孤立脚本，而是 TriCompany 岗位发布链的一环。</li>
+<li>今后再看别的 CLI，也能用同一套方法拆解。</li>
+</ol>
+<p>如果要配合动手练习，请同时使用：</p>
+<ul>
+<li><code>docs/training/employee-source-kit-cli/product-guide.md</code></li>
+</ul>
+<h2 id="2-这门课对应的真实效果">2. 这门课对应的真实效果</h2>
+<p>当前这套 CLI 已经实现了一个最小但完整的研发工作流切片：</p>
+<ol>
+<li>允许用命令生成员工源侧五件套。</li>
+<li>允许对现有五件套做边界校验。</li>
+<li>让源侧岗位定义和运行态消费数据保持分层。</li>
+<li>为后续 <code>binding profile</code>、<code>support payload</code> 和 <code>live agent</code> 发布提供稳定输入。</li>
+</ol>
+<p>换句话说，它实现的不是“帮你写几个 markdown 文件”，而是“把岗位源定义变成可验证、可发布、可接入宿主资产链的标准对象”。</p>
+<h2 id="3-这套实现背后的理论方法和协议">3. 这套实现背后的理论方法和协议</h2>
+<p>在进入代码之前，先记住它依赖的几条稳定方法。</p>
+<h3 id="31-命令分发">3.1 命令分发</h3>
+<p>一个 CLI 不应该把所有逻辑都写在入口里。入口只负责：</p>
+<ol>
+<li>定义命令协议。</li>
+<li>解析参数。</li>
+<li>路由到正确业务函数。</li>
+<li>返回退出码。</li>
+</ol>
+<h3 id="32-数据建模">3.2 数据建模</h3>
+<p>用户输入、生成结果、校验问题、校验汇总都要有清晰的数据结构，而不是全靠字典和临时变量到处传。</p>
+<p>这份实现用 <code>dataclass</code> 把输入和输出模型稳定下来。</p>
+<h3 id="33-source-与-runtime-分层">3.3 Source 与 Runtime 分层</h3>
+<p>源侧文件负责声明稳定规则、岗位定义和边界。</p>
+<p>运行态空间负责承载实际消费数据、当前宿主路径和运行时私域状态。</p>
+<p>这也是为什么 source kit validator 会严格禁止把 support 路径和运行态消费记录写回源侧五件套。</p>
+<h3 id="34-契约校验">3.4 契约校验</h3>
+<p>这类 CLI 不是只要生成成功就算成功。它还要证明：</p>
+<ol>
+<li>文件是否齐全。</li>
+<li>内容是否含有必须标记。</li>
+<li>内容是否误混入被禁止的运行态信息。</li>
+</ol>
+<h3 id="35-发布链协议">3.5 发布链协议</h3>
+<p><code>employee_source_kit</code> 不是最终发布器，它是发布链的上游输入。</p>
+<p>它后面还接着：</p>
+<ol>
+<li><code>employee_host_publish</code></li>
+<li><code>host_object_generation</code></li>
+<li><code>binding profile</code></li>
+<li><code>TriMetaverse/.github</code> live agent 入口</li>
+</ol>
+<p>所以理解它时，必须始终把它放在完整链路里看。</p>
+<h2 id="4-先跑一个最小-mvp-全流程">4. 先跑一个最小 MVP 全流程</h2>
+<p>研发新人第一次学，不先跑 <code>generate</code>，而先跑一个无副作用、最容易看懂的最小闭环：校验现有的 <code>rd-trainer</code> source kit。</p>
+<p>在 <code>TriCompany</code> 根目录执行：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.employee_source_kit validate --source-root . --employee-id rd-trainer
+</code></pre>
+<p>如果通过，你会看到：</p>
+<pre><code class="language-text">validated_employee_source_kit=rd-trainer
+</code></pre>
+<p>这条最小路径已经包含一条完整的 CLI 闭环：</p>
+<ol>
+<li>操作者输入命令。</li>
+<li>Python 进入模块主入口。</li>
+<li><code>argparse</code> 解析 <code>validate</code> 子命令和参数。</li>
+<li>代码调用 <code>validate_employee_source_kit(...)</code>。</li>
+<li>程序根据 <code>employee_id</code> 计算五件套路径。</li>
+<li>程序逐个读取文件并检查边界标记。</li>
+<li>如果通过，输出成功标记并返回退出码 <code>0</code>。</li>
+</ol>
+<p>这就是本课的 MVP。</p>
+<blockquote>
+<p><strong>三序流注记（LG-025 M0e，D-15 裁示 2026-09-03）</strong>：<code>generate</code> 产物是模板桩，
+对它直跑 <code>validate</code> <strong>必被认知层门拒收（template-stub/empty-section）——这是设计行为，
+不是链路断裂</strong>。V2 门存在的意义就是防止模板桩上岗。正确流程是三序流：
+<code>generate</code>（产桩）→ <code>graft</code>（把实质内容嫁接进各节）→ <code>validate</code>（此时才应通过）。
+验证或排障时见到 generate 产物被拒，先核对是否跳过了 graft 序，不要当缺陷报。</p>
+</blockquote>
+<h2 id="5-mvp-背后的原理">5. MVP 背后的原理</h2>
+<h3 id="51-入口为什么这样写">5.1 入口为什么这样写</h3>
+<p>主入口采用：</p>
+<pre><code class="language-python">if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre>
+<p>它表达三件事：</p>
+<ol>
+<li>只有当文件被直接执行时，才进入 CLI 模式。</li>
+<li>真正的入口逻辑统一收敛到 <code>main()</code>。</li>
+<li><code>main()</code> 返回的整数会变成进程退出码，<code>0</code> 表示成功，非 <code>0</code> 表示失败。</li>
+</ol>
+<h3 id="52-main-在-mvp-里做了什么">5.2 <code>main()</code> 在 MVP 里做了什么</h3>
+<p><code>main()</code> 在 MVP 里只做参数层工作：</p>
+<ol>
+<li>创建 <code>ArgumentParser</code>。</li>
+<li>注册 <code>generate</code> 和 <code>validate</code> 两个子命令。</li>
+<li>解析参数到 <code>args</code>。</li>
+<li>根据 <code>args.command</code> 分发业务逻辑。</li>
+</ol>
+<p>这说明它不是业务核心，而是命令网关。</p>
+<h3 id="53-validate-为什么适合当-mvp">5.3 <code>validate</code> 为什么适合当 MVP</h3>
+<p><code>validate</code> 适合教学起点，因为它具备四个优点：</p>
+<ol>
+<li>命令最短。</li>
+<li>无写入副作用。</li>
+<li>全流程完整。</li>
+<li>能直接看到边界校验的价值。</li>
+</ol>
+<p>新人可以先理解“程序如何检查既有对象”，再理解“程序如何生成新对象”。</p>
+<h3 id="54-最小业务函数做了什么">5.4 最小业务函数做了什么</h3>
+<p><code>validate_employee_source_kit(...)</code> 的核心动作可以压缩成四步：</p>
+<ol>
+<li>规范化 <code>employee_id</code>。</li>
+<li>计算五件套路径。</li>
+<li>逐个文件检查存在性、禁止标记和必须标记。</li>
+<li>返回 <code>SourceKitValidationResult</code>。</li>
+</ol>
+<p>这一步体现了 CLI 设计的一个关键原则：</p>
+<p>入口负责分发，业务函数负责真实判断。</p>
+<h2 id="6-从-mvp-增长到中等实现">6. 从 MVP 增长到中等实现</h2>
+<p>当新人理解了 <code>validate</code>，就可以逐层补复杂度。</p>
+<h3 id="61-第一层增量从校验走到生成">6.1 第一层增量：从校验走到生成</h3>
+<p>接下来再看 <code>generate</code> 子命令。它比 <code>validate</code> 多做了两件事：</p>
+<ol>
+<li>把命令行输入封装成 <code>EmployeeSourceKitDefinition</code>。</li>
+<li>调用 <code>generate_employee_source_kit(...)</code> 先生成，再自动回调一次 <code>validate_employee_source_kit(...)</code>。</li>
+</ol>
+<p>这说明生成不是裸写文件，而是“生成后立刻自校验”。</p>
+<h3 id="62-第二层增量从字符串到结构化对象">6.2 第二层增量：从字符串到结构化对象</h3>
+<p>真实实现没有把参数直接散着传，而是引入了几类稳定对象：</p>
+<ol>
+<li><code>EmployeeSourceKitDefinition</code>：输入模型。</li>
+<li><code>GeneratedEmployeeSourceKit</code>：生成结果模型。</li>
+<li><code>SourceKitValidationIssue</code>：单条校验问题。</li>
+<li><code>SourceKitValidationResult</code>：校验汇总结果。</li>
+</ol>
+<p>这一步的价值是让程序更可测试、更可扩展、更容易读。</p>
+<h3 id="63-第三层增量从单文件逻辑到模板渲染">6.3 第三层增量：从单文件逻辑到模板渲染</h3>
+<p>生成不是硬编码写五次，而是先由 <code>_render_source_kit(...)</code> 组装一个字典，再调用：</p>
+<ol>
+<li><code>_render_agent(...)</code></li>
+<li><code>_render_soul(...)</code></li>
+<li><code>_render_memory(...)</code></li>
+<li><code>_render_colleagues(...)</code></li>
+<li><code>_render_social(...)</code></li>
+</ol>
+<p>这代表生成逻辑已经分层：</p>
+<ol>
+<li>上层决定“需要哪几份文件”。</li>
+<li>下层负责“每份文件如何渲染”。</li>
+</ol>
+<h3 id="64-第四层增量从路径拼接到统一规范化">6.4 第四层增量：从路径拼接到统一规范化</h3>
+<p><code>employee_id</code> 并不是直接拿来拼路径，而是先通过 <code>normalize_workspace_id(...)</code> 规范化。</p>
+<p>这一步解决的是：</p>
+<ol>
+<li>大小写不统一。</li>
+<li>空格和下划线不统一。</li>
+<li>路径注入和非法字符问题。</li>
+</ol>
+<p>也就是说，这不是文案整理，而是正式的输入规范协议。</p>
+<h3 id="65-第五层增量从本地生成到边界治理">6.5 第五层增量：从本地生成到边界治理</h3>
+<p>validator 不只检查文件存在，还检查内容里有没有被禁止的运行态信息，比如：</p>
+<ol>
+<li>当前 live 入口位于哪里。</li>
+<li>support payload 的员工路径。</li>
+<li><code>.tricompany-cognition</code> 这类 runtime 路径。</li>
+<li>阶段记忆记录、工作事项记录、社交事项记录等消费数据标记。</li>
+</ol>
+<p>这一步告诉新人：</p>
+<p>成熟 CLI 的重点不是“把东西写出来”，而是“确保不会写错层”。</p>
+<h2 id="7-再从中等实现走到完整工作流">7. 再从中等实现走到完整工作流</h2>
+<p>当你理解 source kit 本体后，就要把它放回完整工作流里。</p>
+<h3 id="71-source-kit-只是上游输入">7.1 Source kit 只是上游输入</h3>
+<p>它的产物位于：</p>
+<ul>
+<li><code>TriCompany/source-agents/&lt;employee-id&gt;/</code></li>
+</ul>
+<p>这些文件的职责是定义源侧岗位契约，不是 live discovery 入口。</p>
+<h3 id="72-下一站是-binding-profile">7.2 下一站是 binding profile</h3>
+<p>当源侧五件套稳定后，发布链会把宿主绑定事实写入：</p>
+<ul>
+<li><code>TriCompany/.github/binding-profiles/&lt;employee-id&gt;.json</code></li>
+</ul>
+<p>这里记录的是：</p>
+<ol>
+<li>当前宿主阶段。</li>
+<li>live entry 路径。</li>
+<li>support object 路径。</li>
+<li>runtime namespace 规则。</li>
+</ol>
+<h3 id="73-再下一站是-support-payload">7.3 再下一站是 support payload</h3>
+<p>随后 <code>host_object_generation</code> 会把 role、employee、org、audit workspace 写到：</p>
+<ul>
+<li><code>TriCompany-host-assets/knowledge/roles/...</code></li>
+<li><code>TriCompany-host-assets/knowledge/employees/...</code></li>
+<li><code>TriCompany-host-assets/knowledge/org/shared</code></li>
+<li><code>TriCompany-host-assets/knowledge/audit</code></li>
+</ul>
+<h3 id="74-最终才是-live-agent-协作">7.4 最终才是 live agent 协作</h3>
+<p>当前 live 入口位于：</p>
+<ul>
+<li><code>TriMetaverse/.github/agents/...</code></li>
+</ul>
+<p>也就是说，一个 agent 在宿主里能稳定工作，不是因为有一份 <code>.agent.md</code> 就够了，而是因为：</p>
+<ol>
+<li>source 定义稳定。</li>
+<li>binding 关系清楚。</li>
+<li>support payload 可消费。</li>
+<li>runtime namespace 有边界。</li>
+<li>live discovery 入口唯一。</li>
+</ol>
+<h2 id="8-这套-cli-的完整实现地图">8. 这套 CLI 的完整实现地图</h2>
+<p>对研发新人来说，完整实现至少要分五个文件层面来看。</p>
+<h3 id="81-第一层cli-入口">8.1 第一层：CLI 入口</h3>
+<ul>
+<li><code>runtime/cognition/employee_source_kit.py</code></li>
+</ul>
+<p>负责：</p>
+<ol>
+<li>主入口。</li>
+<li><code>argparse</code>。</li>
+<li>子命令分发。</li>
+<li>生成和校验。</li>
+</ol>
+<h3 id="82-第二层路径与工作空间抽象">8.2 第二层：路径与工作空间抽象</h3>
+<ul>
+<li><code>runtime/cognition/knowledge_workspace.py</code></li>
+</ul>
+<p>负责：</p>
+<ol>
+<li>规范化 id。</li>
+<li>计算 knowledge workspace 路径。</li>
+<li>定义 role、employee、org、audit 四类工作空间。</li>
+</ol>
+<h3 id="83-第三层发布-wrapper">8.3 第三层：发布 wrapper</h3>
+<ul>
+<li><code>runtime/cognition/employee_host_publish.py</code></li>
+</ul>
+<p>负责把：</p>
+<ol>
+<li>support payload 生成。</li>
+<li>binding profile 写入。</li>
+</ol>
+<p>放到同一条命令里统一完成。</p>
+<h3 id="84-第四层对象集声明与落盘">8.4 第四层：对象集声明与落盘</h3>
+<ul>
+<li><code>runtime/cognition/host_object_generation.py</code></li>
+</ul>
+<p>这里定义了：</p>
+<ol>
+<li><code>HostObjectSetDefinition</code></li>
+<li><code>GeneratedHostObjectSet</code></li>
+<li><code>generate_host_object_set(...)</code></li>
+<li><code>write_host_binding_profiles(...)</code></li>
+</ol>
+<p>这是连接 source 定义、support payload、binding profile 的核心中台。</p>
+<h3 id="85-第五层验证与回归">8.5 第五层：验证与回归</h3>
+<p>对应的验证文件包括：</p>
+<ol>
+<li><code>runtime/cognition/employee_source_kit_validation.py</code></li>
+<li><code>runtime/cognition/role_employee_workspace_validation.py</code></li>
+<li><code>runtime/cognition/employee_host_publish_validation.py</code></li>
+<li><code>runtime/cognition/rd_trainer_host_object_generation_validation.py</code></li>
+</ol>
+<p>这说明当前实现不是手工自信，而是有回归入口的。</p>
+<h2 id="9-生产级考虑应该怎么看">9. 生产级考虑应该怎么看</h2>
+<p>到这里，才进入“生产级考虑”。</p>
+<h3 id="91-入口兼容">9.1 入口兼容</h3>
+<p>文件顶部有 <code>__package__</code> 和 <code>sys.path</code> 兼容逻辑，这是为了兼容不同启动方式，而不是让导入偶然成功。</p>
+<h3 id="92-退出码">9.2 退出码</h3>
+<p>CLI 不是只给人看输出，还要给 shell、task runner、CI 和其他命令调用者看退出码。</p>
+<h3 id="93-幂等与覆盖保护">9.3 幂等与覆盖保护</h3>
+<p>默认不覆盖现有 source kit，除非显式传 <code>--overwrite</code>。</p>
+<p>这能防止误写和误覆盖。</p>
+<h3 id="94-输入规范化">9.4 输入规范化</h3>
+<p>所有 <code>employee_id</code> 都要先规范化，防止命名漂移和路径越界。</p>
+<h3 id="95-source-与-runtime-严格分层">9.5 Source 与 Runtime 严格分层</h3>
+<p>这是最重要的生产级考虑之一。源侧文档、宿主绑定事实、support payload、runtime state 不应该混写。</p>
+<h3 id="96-帮助命令和自解释能力">9.6 帮助命令和自解释能力</h3>
+<p><code>--help</code> 是正式能力的一部分，不是可有可无的附属品。</p>
+<p>一个合格 CLI 应该让新同学不用读全部源码，也能先知道命令协议长什么样。</p>
+<h3 id="97-测试不是附加项">9.7 测试不是附加项</h3>
+<p>当前 CLI 的单测证明了：</p>
+<ol>
+<li>生成路径正确。</li>
+<li>边界标记正确。</li>
+<li>被禁止标记能被识别。</li>
+<li>support payload 和 binding profile 链路可以回归验证。</li>
+</ol>
+<h3 id="98-明确未做项">9.8 明确未做项</h3>
+<p>成熟设计不只写“做了什么”，也要说清“还没做什么”。</p>
+<p>例如这套链路当前并不等于：</p>
+<ol>
+<li>TriMC 服务器正式版上线。</li>
+<li>完整生产级自动化公司。</li>
+<li>所有 agent 都已完成正式 live 启用。</li>
+</ol>
+<h2 id="10-研发新人学完后要记住的心智模型">10. 研发新人学完后要记住的心智模型</h2>
+<h3 id="101-第一个模型cli-是控制面不是全部业务">10.1 第一个模型：CLI 是控制面，不是全部业务</h3>
+<p>真正的业务逻辑应该落在可复用、可测试的普通函数里。</p>
+<h3 id="102-第二个模型先有-source-truth再有宿主绑定">10.2 第二个模型：先有 source truth，再有宿主绑定</h3>
+<p>不要把 live 宿主现状直接写回源定义。</p>
+<h3 id="103-第三个模型mvp-不是简陋版而是最小完整闭环">10.3 第三个模型：MVP 不是简陋版，而是最小完整闭环</h3>
+<p>只要一条命令已经包含“输入 -&gt; 处理 -&gt; 输出 -&gt; 验证”，它就是一个合格 MVP。</p>
+<h3 id="104-第四个模型复杂度必须解释它解决了什么问题">10.4 第四个模型：复杂度必须解释它解决了什么问题</h3>
+<p>每增加一个 dataclass、一个 validator、一个 manifest、一个 wrapper，都应该能说明它补上了哪一块缺口。</p>
+<h3 id="105-第五个模型工作流不是单文件而是多层协议协作">10.5 第五个模型：工作流不是单文件，而是多层协议协作</h3>
+<p>source kit、binding profile、support payload、runtime namespace、live agent 共同组成工作流，而不是某一个脚本单独完成一切。</p>
+<h2 id="11-randdtrainer-后续讲同类课程的标准套法">11. RAndDTrainer 后续讲同类课程的标准套法</h2>
+<p>后面再讲任何研发技术主题，都可以复用本课的顺序：</p>
+<ol>
+<li>先讲最终效果。</li>
+<li>再讲理论方法和协议。</li>
+<li>先跑最小 MVP 闭环。</li>
+<li>再拆 MVP 原理。</li>
+<li>再补中等实现和真实复杂度。</li>
+<li>再放回完整工作流。</li>
+<li>最后讲完整实现和生产级考虑。</li>
+</ol>
+<p>如果一门课没有按这个顺序讲，学习者通常会出现两种问题：</p>
+<ol>
+<li>一开始就淹没在细节里，不知道自己为什么学。</li>
+<li>虽然看过代码，但没有形成稳定心智模型，下一次换主题还得从零开始。</li>
+</ol>
+<p>这门 <code>employee_source_kit</code> 课程，就是后续所有研发技术课程的一个标准示范。</p>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

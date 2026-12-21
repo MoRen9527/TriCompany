@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TriCompany OS 入门——最快看懂产品设计、代码地图、深度研究怎么做 · RDT 教程</title>
+<meta name="claude:search" content="TriCompany OS 入门——最快看懂产品设计、代码地图、深度研究怎么做——RDT 技术培训教程（讲解面·非真源）。源 md：tricompany-os/beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/tricompany o">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · tricompany-os</div>
+  <h1>TriCompany OS 入门——最快看懂产品设计、代码地图、深度研究怎么做</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#三件事速览先看这张表">三件事速览（先看这张表）</a></li><li><a href="#一-一句话与大白话定位">§一 一句话与大白话定位</a></li><li><a href="#二-①产品设计怎么做现役架构030-蓝图c-档图景">§二 ①产品设计怎么做（现役架构＋030 蓝图＋C 档图景）</a><ul><li><a href="#协作流程一图流2026-12-08-as-built嵌套包含形编排流水线挂接工序实线现役虚线手工图景拍独立哨兵">协作流程一图流（2026-12-08 as-built·嵌套包含形：编排⊃流水线⊃挂接工序·实线=现役·虚线=手工/图景·拍=独立哨兵）</a></li></ul></li><li><a href="#三-②代码地图怎么做trirmc-srcos-各件干什么">§三 ②代码地图怎么做（TriRMC src/os/ 各件干什么）</a></li><li><a href="#四-③深度研究怎么做按序读卷按序读码">§四 ③深度研究怎么做（按序读卷·按序读码）</a></li><li><a href="#新人三问">新人三问</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany-os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/tricompany-os/beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>成熟度现势（2026-12-08 午后·13:58 批对表）</strong>：TCOS <strong>活体在役</strong>（8714 监听·healthz ok）；030 任务书生效·<strong>N1 已收口·N2-N6 未动工（图景列）</strong>；<strong>契约层成真</strong>——CB 八件契约已落 TriCompany <code>src/os/contracts/</code>（38 clauses·双签全齐·含 CON-01 宿主级立宪）+N1 三件+roster-registry 共 12 件在盘；<strong>宿主级拍原语挂役</strong>（TCOS-Liveness-Probes·部署位 <code>.fade/os-probes/</code>·独立性断言实证：河源 OS 停拍仍走）；<strong>tree-registry 首录</strong>（007/dem030 树挂册·TR-01 形·COS 单写者）；<strong>roster v1.2.2 现役</strong>（instances[]/mutualCover·headcount 14）；<strong>stage machine 契约 v1 驱动 DEM-007 至 stage5</strong>（五段过门·判据真跑 26/26）；C 档 批 1 收口/批 2 主体毕/CC5 影子期在跑。</p>
+<p><strong>本篇定位（CEO 2026-12-08 新标准）</strong>：beginner-guide=<strong>大白话讲解——让你最快速度了解该模块的①产品设计②代码地图③深度研究怎么做</strong>。本卷=全教程 22 主题的模板卷（批量改造候 CEO 认可后启动）。</p>
+</blockquote>
+<h2 id="三件事速览先看这张表">三件事速览（先看这张表）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>你想知道</th>
+<th>去哪</th>
+<th>读完你能做到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①产品设计（OS 管什么·架构长啥样·往哪走）</td>
+<td>本篇 §一＋§二</td>
+<td>用大白话复述 OS 现役架构与 030 蓝图</td>
+</tr>
+<tr>
+<td>②代码地图（码在哪·每件干什么）</td>
+<td>本篇 §三</td>
+<td>指着 TriRMC <code>src/os/</code> 每件说出用途</td>
+</tr>
+<tr>
+<td>③深度研究（按序读哪些卷·哪些码）</td>
+<td>本篇 §四</td>
+<td>拿到一张按序阅读清单并开始读</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="一-一句话与大白话定位">§一 一句话与大白话定位</h2>
+<p><strong>TriCompany OS（短名 TCOS）=赛博公司的编排层</strong>：管「<strong>有谁（花名册）、活从哪来、派给谁、干到哪、有没有超时</strong>」——<strong>五件事一件不少</strong>；四域 daemon 是<strong>干活的引擎</strong>。分工口诀（CEO 令）：<strong>编排归 OS 层、执行归面域</strong>——OS 持契约、路由、状态账，<strong>不持裁决权</strong>（D-39 红线：OS 层是工具非权柄，代裁=违 D-39）。</p>
+<p>它不是「第五个兄弟端口」——OS 是 8710-8713 四 daemon <strong>共同的上游面</strong>；8714 是它的端口（矩阵顺延）。</p>
+<h2 id="二-①产品设计怎么做现役架构030-蓝图c-档图景">§二 ①产品设计怎么做（现役架构＋030 蓝图＋C 档图景）</h2>
+<h3 id="协作流程一图流2026-12-08-as-built嵌套包含形编排流水线挂接工序实线现役虚线手工图景拍独立哨兵">协作流程一图流（2026-12-08 as-built·嵌套包含形：编排⊃流水线⊃挂接工序·实线=现役·虚线=手工/图景·拍=独立哨兵）</h3>
+<div class="diagram-panel"><div class="mermaid">
+flowchart TB
+  A["需求说明书（需求评审批产件）"] -->|"从外框进入·编排层接单"| TCOS
+
+  subgraph TCOS["TCOS 编排层（8714）·五问：有谁/活从哪来/派给谁/干到哪/有没有超时·持 contracts/ 12 件契约+roster+tree-registry"]
+    subgraph IPD["IPD 十段流水线（stage machine 契约驱动）"]
+      S1["stage1 DISCOVERY"] --> SM["stage2…stage9（DESIGNING/实现/门签…）"]
+      SM --> S10["stage10 DELIVERY"]
+      SM -.->|"stage2/3 产出 PRD+实施方案后（现役手工形）"| F8
+      subgraph F8["fade-008 承接段（流水线中段的一道挂接工序）"]
+        F8N["生成任务书挂周平面<br/>tree-registry 注册·COS 开锚 5ae931592<br/>自动拾取=N2 候施工"]
+      end
+    end
+    GATE["OS 验门（gate-criteria）"]
+  end
+
+  TCOS ==>|"执行手脚在外（执行器经桥 dispatch-proxy/trilc-executor）·编排归 OS·执行归面域"| C["TriRMC（河源 8710）<br/>agents 端点"]
+  C --> D["dsh headless 会话执行<br/>030 契约 v1 驱动<br/>（今日 007 stage1→5 实录）"]
+  D -->|"段读数/journal 回流"| GATE
+  GATE -->|"IPD 下一段"| IPD
+
+  subgraph PROBE[宿主级拍（独立哨兵·不属任何 daemon）]
+    P["TCOS-Liveness-Probes<br/>LP-01 树停滞阈 5min / LP-06 cron 阈 3<br/>部署位 .fade/os-probes/"]
+    P -.->|"越线 wake"| S["席（BOD/相关席）"]
+  end
+
+  subgraph PLAN[图景虚线（N2-N6 候施工·扇出批）]
+    C -.->|"N2-N6 扇出批"| M["TriMMC（sg 8712）"]
+    M -.-> L1["TriRLC（本地 8711）"]
+    M -.-> L2["TriMLC（本地 8713）"]
+  end
+</div></div>
+<p><strong>四域机位小表</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>域</th>
+<th>机位</th>
+<th>端口</th>
+<th>现势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TriRMC</td>
+<td>河源</td>
+<td>8710</td>
+<td><strong>实线在跑</strong>（今日唯一实战域）</td>
+</tr>
+<tr>
+<td>TriRLC</td>
+<td>本地</td>
+<td>8711</td>
+<td>图景·候扇出批</td>
+</tr>
+<tr>
+<td>TriMMC</td>
+<td>sg</td>
+<td>8712</td>
+<td>图景·候扇出批</td>
+</tr>
+<tr>
+<td>TriMLC</td>
+<td>本地</td>
+<td>8713</td>
+<td>图景·候扇出批</td>
+</tr>
+<tr>
+<td>TCOS</td>
+<td>河源（与 TriRMC 同机·过渡态）</td>
+<td>8714</td>
+<td><strong>实线在跑</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>图例（大白话·嵌套包含形）</strong>：<strong>外框（TCOS）=编排层管全局</strong>；<strong>中框（IPD）=编排层里的一条流水线</strong>；<strong>小框（fade-008）=流水线中段的一道挂接工序</strong>；<strong>框外的（TriRMC/dsh）=干活的引擎</strong>——编排归 OS·执行归面域；<strong>拍=独立哨兵</strong>——不属于任何 daemon，daemon 全停它照样拍（CON-01 立宪·已实证：河源 OS 停拍仍走）；<strong>实线=今天真在跑的</strong>；<strong>虚线=现役手工形挂接或 030 计划里要接的</strong>（未连接·候施工）。</p>
+<p><strong>as-built 注（CEO 19:27 入口链勘正随录）</strong>：主入口=需求评审批产件（需求说明书）→ IPD stage machine stage1 DISCOVERY 起——这是 OS 编排的典型入口；「任务书挂周平面→自动拾取」=IPD 中段产物经 fade-008 的挂接件（现役手工形·自动拾取=N2 候施工），不是流程入口。<strong>历史形保留注</strong>：007 复建（今晨）确系任务书驱动触发（N1 收口→复建令）——历史形如实存照，与上图主入口并存不混。</p>
+<p><strong>现役架构三层（大白话）</strong>：</p>
+<ul>
+<li><strong>契约层</strong>：OS 持契约——<strong>成真现势（2026-12-08）</strong>：TriCompany 仓 <code>src/os/contracts/</code> 已落 <strong>12 件契约</strong>（N1 三件 stage-order/gate-criteria/state-ledger＋CB 八件：活体探测/三层探测〔含 CON-01 宿主级立宪〕/MVP 划线/验收锚模板/拆树闸/收口检查/树注册表/账本 schema＋roster-registry；38 clauses·双签全齐）；R-HY 快照位 <code>/srv/fleet/tcos-contract-snapshots/</code> 存证（sha 双侧同值）。契约=机器可查的合同——「活怎么干、过没过、记在哪」全部写成条目（id+判据+machine_check+sha 溯源）。</li>
+<li><strong>执行器</strong>：daemon 侧引擎照契约干活（如 IPD stage machine）——引擎留在面域，OS <strong>不收编</strong>。</li>
+<li><strong>调度位</strong>：注册面（谁在线·会什么能力）＋派发面（OS→daemon 调用出去）＋通知面（「立即拉」零配置体）。</li>
+</ul>
+<p><strong>派工令长啥样（2026-12-15 补·大白话·与上文 12-08 读数不同时点）</strong>：BOD 往 OS 派活不是发一句聊天文字，而是交一封「<strong>结构化信</strong>」——一条带固定字段的 JSON 报文，核心三件：<code>target_seat</code>（派给哪个席位·正名）、<code>message</code>（干什么）、<code>msg_id</code>（这封信的编号·可省则自动生成）。OS 只认字段不读散文：按 <code>target_seat</code> 前缀路由到域、按 <code>msg_id</code> 记账去重、按回执对号。三字段细节+代码入口+踩坑见 <a href="code-map.md">code-map.md</a> §一·c。</p>
+<p><strong>030 六节点蓝图</strong>（任务书 <code>cos-dem030-os-orchestration-charter-20261208.md</code>·00:17 批生效）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>一句话</th>
+<th>现势（2026-12-08 午后·如实列）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1 契约先行</td>
+<td>从 TC cognition 抽契约落 OS 侧+TriRMC 只读快照对表</td>
+<td><strong>done</strong>（00:42 收口·契约已扩至 12 件）</td>
+</tr>
+<tr>
+<td>N2 拾取/收口上收</td>
+<td>fade-008 拾取/收口语义迁 OS 契约层</td>
+<td><strong>未动工</strong>（图景）</td>
+</tr>
+<tr>
+<td>N3 链驱动上移</td>
+<td>fade-001 链段驱动从 RMC 上移 OS·rc.2 双跑期一字不动</td>
+<td><strong>未动工</strong>（图景）</td>
+</tr>
+<tr>
+<td>N4 cron B 档</td>
+<td>四域 cron 统一契约</td>
+<td><strong>未动工</strong>（图景·契约法复用位）</td>
+</tr>
+<tr>
+<td>N5 BOD 上 OS</td>
+<td>BOD executor 注册+spawn/message 走 OS router</td>
+<td><strong>未动工</strong>（图景）</td>
+</tr>
+<tr>
+<td>N6 C 态 SDK 常驻</td>
+<td>executor 从「每次拉起 dsh」改「常驻进程嵌 SDK」·可回退</td>
+<td><strong>未动工</strong>（图景·CC5 影子期先行在跑）</td>
+</tr>
+</tbody>
+</table></div>
+<p>施工序（face 路由总则）：<strong>R 域试点（TriRMC+OS 同机）→MMC（sg）→本地双子（MLC/RLC）</strong>——每迁一域契约对表·一域一验。</p>
+<p><strong>与四域 daemon 关系</strong>：8710 TriRMC（R 服务域·<strong>TCOS 同机伴生·现役活体所在</strong>）/8711 TriRLC/8712 TriMMC（sg）/8713 TriMLC——后三域候联通（DEM-029·按同序排期在手）。</p>
+<p><strong>C 档图景与现势</strong>（评估卷 <code>cos-dem030-c-tier-orchestration-plan-20261208.md</code>·§十二）：把「盯活儿」从人脑搬进 OS 机械层——四席 19 条治理规则筛成 OS 契约、五套监视收敛成「一套机械拍原语」；<strong>OS 只管查和报（机械拍管事实+锚·禁出建议结论），裁决与令全留席位</strong>。<strong>进度现势（2026-12-08）</strong>：批 1（契约化·零码迁）已收口——CB 八件即其产物；批 2（拍面统一）主体毕——TCOS-Liveness-Probes 挂役+独立性断言实证；CC5（C 态影子）在跑；批 3/4 随 N4 与影子期后。</p>
+<h2 id="三-②代码地图怎么做trirmc-srcos-各件干什么">§三 ②代码地图怎么做（TriRMC <code>src/os/</code> 各件干什么）</h2>
+<p>全部在 <strong>TriRMC 仓</strong>（OS 与 TriRMC 同机伴生·单机双进程）。每件一句大白话：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>件</th>
+<th>干什么（大白话）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server.ts</code></td>
+<td>OS 服务本体——8714 端口+六端点（healthz/注册/查注册/配置快照/改配置/通知）·头注一页读懂端点形与硬约束</td>
+</tr>
+<tr>
+<td><code>employee-registry.ts</code></td>
+<td>花名册——谁注册进来了、带什么能力声明</td>
+</tr>
+<tr>
+<td><code>capability-router.ts</code></td>
+<td>分活儿——按能力把任务路由给对的执行端</td>
+</tr>
+<tr>
+<td><code>employee-scheduler.ts</code></td>
+<td>排班调度位</td>
+</tr>
+<tr>
+<td><code>dispatch-proxy.ts</code> ＋ <code>trilc-executor.ts</code></td>
+<td>派活儿出门——OS 作调用方把任务打到 daemon（internal/v1 族形）</td>
+</tr>
+<tr>
+<td><code>config-snapshot.ts</code></td>
+<td>配置快照——三值（版本+双哈希）+配置体=单一真源·对表拒载的依据</td>
+</tr>
+<tr>
+<td><code>cost-controller.ts</code></td>
+<td>成本闸（费用/额度）</td>
+</tr>
+<tr>
+<td><code>audit-journal.ts</code></td>
+<td>审计流水账——append-only JSONL·出事可对账</td>
+</tr>
+<tr>
+<td><code>types.ts</code> / <code>index.ts</code> / <code>README.md</code></td>
+<td>类型定义 / 出口 / 身份说明</td>
+</tr>
+<tr>
+<td><code>src/config/sink-consumer.ts</code>（daemon 侧）</td>
+<td>拉配置的客户端——boot 拉一次+每 15 分钟周期拉；版本或哈希对不上就<strong>拒载保现值</strong>（fail-closed·零清空）</td>
+</tr>
+<tr>
+<td><code>src/server/os-sink-wiring.ts</code>（daemon 侧）</td>
+<td>拉配置的挂接开关与护栏——挂接失败不阻塞 boot（fail-open）·影子纪律</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>活体验证</strong>（河源机）：<code>curl http://127.0.0.1:8714/healthz</code> → <code>{"ok":true,"service":"tri-company-os",...}</code>。</p>
+<h2 id="四-③深度研究怎么做按序读卷按序读码">§四 ③深度研究怎么做（按序读卷·按序读码）</h2>
+<p><strong>先读卷（按序·全在 <code>TriMetaverse/docs/workflow/operating-records/2026-W50/trees/20261207-dem007-ipd-gate/</code>）</strong>：</p>
+<ol>
+<li><strong>030 施工任务书</strong> <code>cos-dem030-os-orchestration-charter-20261208.md</code>——六节点全蓝图+硬约束七条+纪律六条（最短路径读懂全局）</li>
+<li><strong>C 档评估卷</strong> <code>cos-dem030-c-tier-orchestration-plan-20261208.md</code>——治理规则上 OS 的完整规划+四席合流定稿（§C-八 汇总表+§C-九 大白话摘要）</li>
+<li><strong>CTO 常驻会话实勘卷</strong>（<code>trees/os-resident-session-assessment-20261207/cto-os-resident-session-assessment-20261207.md</code>·锚 24bc53767）——三形态对比（dsh 拉起/SDK 常驻/codex·copilot）与 C 态采纳理据</li>
+<li><strong>§十一 三形态收口卷</strong>（<code>trees/unified-cron-api-assessment-20261207/cpo-cto-os-orchestration-principle-assessment-20261207.md</code>·锚 500d71957）——C 态候裁→CEO 已批采纳的对表收口</li>
+<li><strong>W50 池</strong> DEM-029/030 详情节＋四域差异稿＋cron 联席卷（任务书真源锚行所列）</li>
+</ol>
+<p><strong>再读码（按序）</strong>：<code>server.ts</code> 头注（端点形+硬约束）→<code>sink-consumer.ts</code> 头注（拉形纪律+fail-closed）→<code>os-sink-wiring.ts</code>（护栏形）→<code>employee-registry.ts</code>+<code>capability-router.ts</code>（编排面本体）。</p>
+<p><strong>活样板：stage machine 契约 v1 驱动 DEM-007（现役至 stage5·第一活例）</strong>——树内 <code>ipd-state.json</code>：<code>current_stage: 5</code>，<strong>今日 stage1→5 五段过门全链</strong>（PRD/DESIGNING/实现/门签/判据真跑 <strong>26/26</strong>）——history 每 step 带 signer+assertions（如 stage1→2 m-cpo 签·断言 prd_version_signed 等）；它头上的 stage-order/gate-criteria/state-ledger 三件契约就是 N1 产物（现扩至 12 件契约族）。007 树已挂 <code>tree-registry.json</code>（TR-01 形·cos_open_anchor=5ae931592·COS 单写者）——「<strong>OS 持契约、daemon 执行、树挂册可查</strong>」的活例就在这条树上跑着。</p>
+<h2 id="新人三问">新人三问</h2>
+<p><strong>Q1：我现在能动手写 OS 代码吗？</strong>——读卷读码随时可以；写码=各节点任务书域（N1-N6 已分工到面·FSD/SDE）——候派工不走私活。批前零动工线仍适用四域接入改造（029 候批项）。</p>
+<p><strong>Q2：OS 会不会变成夺权的「太上皇」？</strong>——不会，制度上写死了：OS 层是工具非权柄——D-27（COO 拆树）/D-39（裁决分级）/COS 三权全部照旧；每条 C 档规则文本自带「裁留席」条款；OS 规则变更走任务书生效链不静默改。</p>
+<p><strong>Q3：最快入手路径？</strong>——§四 阅读序第 1 卷（任务书 74 行）→本篇 §三 码表→河源活体 curl 一发→挑一件 src/os 码读头注。半天可入门。</p>
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>030 任务书/C 档卷/两评估卷：<code>TriMetaverse/docs/workflow/operating-records/2026-W50/trees/</code>（上文路径）</li>
+<li>N1 状态账：同树 <code>node-status-dem030-n1.jsonl</code>＋<code>ipd-state.json</code>（DEM-007）</li>
+<li>码面：TriRMC <code>src/os/</code> 全家+<code>src/config/sink-consumer.ts</code>+<code>src/server/os-sink-wiring.ts</code></li>
+<li>需求池：W50 <code>company-demand-pool.md</code> DEM-029/030；评审裁决链 <code>demand-review-rulings-20261207.md</code></li>
+<li>姊妹卷：<a href="product-guide.md">product-guide.md</a>（需求链）/<a href="code-map.md">code-map.md</a>（实勘读数表 1.1.0）/<a href="deep-research.md">deep-research.md</a>（取舍逻辑）</li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>活体实勘：ssh 河源 R-HY（ss/curl healthz/契约快照位 ls/ps·2026-12-08 晨）</li>
+<li>卷面：030 任务书（00:17 生效）·C 档评估卷 v1.0·500d71957/24bc53767 两评估卷·node-status-dem030-n1.jsonl（N1 收口 00:42）·ipd-state.json</li>
+<li>派工信三字段（2026-12-15 补）：W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/</code> 实勘（详 code-map §一·c）</li>
+<li>本篇=入门卷 2.1.1（2026-12-15 补 §二「派工令长啥样」大白话一段；2.1.0=2026-12-08 13:58 批对表·新定位标准模板卷——①产品设计②代码地图③深度研究三件事导航形；N2-N6 图景列如实注·只写真落地件）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{
+  primaryColor:'#e9eff7',primaryTextColor:'#1a2330',primaryBorderColor:'#7d94b5',
+  lineColor:'#7d94b5',actorBkg:'#1a2330',actorTextColor:'#ffffff',actorBorder:'#1a2330',
+  signalTextColor:'#3d4c60',noteBkgColor:'#f5f0e4',noteTextColor:'#4a3d20',noteBorderColor:'#d9cf9e',
+  sequenceNumberColor:'#ffffff',fontSize:'13px'},flowchart:{useMaxWidth:true},sequence:{useMaxWidth:true,mirrorActors:false}});
+</script>
+
+</body>
+</html>

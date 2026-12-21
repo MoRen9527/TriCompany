@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-001 小白版——谁在替你翻工作台（十阶段链全景入门） · RDT 教程</title>
+<meta name="claude:search" content="FADE-001 小白版——谁在替你翻工作台（十阶段链全景入门）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-001/beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 001/beginn">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-001</div>
+  <h1>FADE-001 小白版——谁在替你翻工作台（十阶段链全景入门）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话说清这是什么">一、一句话说清这是什么</a></li><li><a href="#二为什么需要它两个坏结局">二、为什么需要它（两个坏结局）</a></li><li><a href="#三十阶段全景本篇主体">三、十阶段全景（本篇主体）</a></li><li><a href="#四只需要先懂四个词">四、只需要先懂四个词</a></li><li><a href="#五一个比喻贯穿全程">五、一个比喻贯穿全程</a></li><li><a href="#六最小体验亲手跑通全链自测沙箱安全">六、最小体验：亲手跑通全链自测（沙箱安全）</a></li><li><a href="#七三个最常见的新人疑问">七、三个最常见的新人疑问</a></li><li><a href="#八带走的三句话心智模型">八、带走的三句话心智模型</a></li><li><a href="#九往下读哪">九、往下读哪</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-001/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-001/beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>重写批注记（v2.0.0·2026-11-14·CEO 19:48:54 fade-001 重写令）</strong>：①本篇全部重写——入门第一篇直接呈现<strong>十阶段链全景</strong>（不合格点①修正：此前仅加头注未见正文）；②原叙述中"每 10 分钟抄表员"等每日进度内容（FADE-012）<strong>已全部拆出</strong>至 <a href="../fade-012/README.md">../fade-012/</a> 草稿卷——本篇纯 FADE-001 迁移域，零混装（不合格点②修正）。修正留痕：v1.x（09-05 基线·双域叙事）→ v1.9（11-12 拆分注记·012 内容保留导读）→ v2.0.0（11-14 重写令·012 全部拆出+十阶段全景为正文主体）。</p>
+</blockquote>
+<p>读者：完全零基础的新人。不需要懂 FADE 协议，不需要读过源码。
+目标：30 分钟后，你能说出这个系统每周日晚上自动做什么（十道工序）、为什么需要它，并亲手跑通一次全链自测。</p>
+<hr />
+<h2 id="一一句话说清这是什么">一、一句话说清这是什么</h2>
+<blockquote>
+<p>公司有一块"工作台"——每周的工作平面（<code>docs/workflow/operating-records/&lt;周&gt;/</code> 目录）。
+<strong>FADE-001 雇了一位不用睡觉的员工：每周日晚上，河源服务器上的定时任务自动把工作台翻到新的一周</strong>——旧周归档、新周建好、没干完的活搬过去。
+现役的翻页动作是一条<strong>十阶段链</strong>：从"今晚该不该跑"一直问到"结果送到人手里没有"，每道工序落一份卷面，前一道不过后一道不跑。</p>
+</blockquote>
+<p>（原"每 10 分钟抄日志的抄表员"是另一位独立员工 <strong>FADE-012</strong>，已拆出本教程——见文末"往下读哪"。）</p>
+<h2 id="二为什么需要它两个坏结局">二、为什么需要它（两个坏结局）</h2>
+<p><strong>坏结局一：周日晚上没人翻页。</strong>
+每周的工作计划、待办、任务树都写在"本周目录"里。新的一周开始时，如果没人把上周的未结事项搬到新目录、建好新周骨架，周一大家就对着旧日历开工——漏事、重事、乱。以前这事靠人手动搬，现在由河源服务器上的定时任务（cron，"闹钟式程序"）每周日自动完成，搬完还留一串"工序卷面"（审计产物）。</p>
+<p><strong>坏结局二：翻了页，但翻错了没人知道。</strong>
+迁移跑在深夜无人值守窗——搬漏一个文件、搬到错误的基线、半路失败，如果没有独立校验，周一大家就对着一个"看起来正常其实是坏的"工作台开工。所以现役十阶段链把"翻页"拆成十道独立工序：<strong>动手跑只是一道（段 4），它前后各有一道道校验、评分、收口、通知的关卡</strong>（fail-closed），错了永远死在第一道出问题的工序上，绝不带病往下跑。</p>
+<h2 id="三十阶段全景本篇主体">三、十阶段全景（本篇主体）</h2>
+<p>十阶段链回答十个问题，一段一道，按顺序排队——背下这张表，你就拿到了 FADE-001 的全景：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>问题</th>
+<th>干什么（大白话）</th>
+<th>执行体（runtime/cognition/）</th>
+<th>段产物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>该不该跑？</td>
+<td>今天是周日吗？参数齐吗？——不满足就收工</td>
+<td>preflight.py</td>
+<td>preflight.json</td>
+</tr>
+<tr>
+<td>2</td>
+<td>有资格跑吗？</td>
+<td>五条资格断言（载体/环境/基线等）全过才放行</td>
+<td>qualify.py</td>
+<td>qualify.json</td>
+</tr>
+<tr>
+<td>3</td>
+<td>迁什么？</td>
+<td>给上周素材分三类：搬走/留下/带过去，双向断言防漏防重、幽灵检测</td>
+<td>plan_scope.py</td>
+<td>plan.json</td>
+</tr>
+<tr>
+<td>4</td>
+<td>动手跑</td>
+<td>四步段序 pull→migrate→commit→push；平时默认只演练（dry-run），真跑要授权窗</td>
+<td>dce_steps.py</td>
+<td>dce.json</td>
+</tr>
+<tr>
+<td>5</td>
+<td>迁对没？</td>
+<td>四断言验收（A 毒化拦截/B 归位/C 新周结构/D 对表）</td>
+<td>verify.py</td>
+<td>verify.json</td>
+</tr>
+<tr>
+<td>6</td>
+<td>有没有分？</td>
+<td>调评分引擎给这次运行打分（实弹态·三态分立）</td>
+<td>score_cli.py + score_engine.py</td>
+<td>score.json</td>
+</tr>
+<tr>
+<td>7</td>
+<td>怎么评的？</td>
+<td>八列结构门+红灯封顶规则——评分规则摊开可对卷复核</td>
+<td>score_rubric.py</td>
+<td>report</td>
+</tr>
+<tr>
+<td>8</td>
+<td>复盘收口</td>
+<td>漏报护栏：异常升级条目五字段记录在案</td>
+<td>close_skill.py</td>
+<td>close.json</td>
+</tr>
+<tr>
+<td>9</td>
+<td>有终点吗？</td>
+<td>给这次运行盖终态章：ok/failed/stale</td>
+<td>close_cli.py</td>
+<td>manifest.json</td>
+</tr>
+<tr>
+<td>10</td>
+<td>到达人了吗？</td>
+<td>完工通知双向路由（尽力送达·永不拦流程）</td>
+<td>notify_done.py</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>前面还有一道隐形的第 0 道：触发。</strong> 十道工序装在河源 TriRMC cron job 的 payload（"工单脚本"）里，周日 23:50 硬锚到点起跑。现役 payload=十阶段形（2026-11-13 22:12 换锚在役），另存一份 vB 形备档专用于复原判定——两种形态不能互相冒充判读。</p>
+<p><strong>三条横切保障（十段共用，先记住）：</strong></p>
+<ol>
+<li><strong>退出码同族</strong>：0=本段过、交棒下一段；2=拦、后面全不跑（&amp;&amp; 链 fail-closed）。</li>
+<li><strong>run_id 全链主键</strong>：七件段产物卷面用同一个运行号贯穿，出事能沿号追完整链路。</li>
+<li><strong>如实落卷</strong>：缺件、降级、未知态都显式写进卷面，绝不静默假装正常（例：评分引擎缺件=engine_absent，是<strong>异常态要上报</strong>，不是"没分"的正常休息）。</li>
+</ol>
+<h2 id="四只需要先懂四个词">四、只需要先懂四个词</h2>
+<p><strong>1. 周平面（weekly plane）</strong>
+"这一周的工作台"：<code>docs/workflow/operating-records/2026-W47/</code> 这样的目录，里面放着本周索引、未结项、任务树。每周一个目录，像日历翻页。</p>
+<p><strong>2. payload（工单脚本）</strong>
+服务器定时任务到点后执行的整串脚本——十阶段链就编排在这串工单里。现役在役工单=十阶段形（cmd_len=2750），它是"段 1/2 基座 + 段 3-10 八件 CLI 用 &amp;&amp; 串起来的 fail-closed 链"。</p>
+<p><strong>3. 幂等（重跑不重搬）</strong>
+迁移的每一步重跑一遍不会搬出重复东西（目标已存在=跳过不算失败）。所以失败处置策略简单粗暴：<strong>修正后直接重跑</strong>，不需要回滚逻辑。</p>
+<p><strong>4. 首拍（第一次真跑）</strong>
+十阶段链在生产窗的第一次实弹运行=周日 23:50 首拍（现役硬锚）。预演窗里跑过的都是"预演形"——链路形态全真、但零生产触碰；<strong>预演绿≠首拍绿</strong>，两层窗分开判读。</p>
+<h2 id="五一个比喻贯穿全程">五、一个比喻贯穿全程</h2>
+<p>把公司想成一间每周换白板的会议室。周日 23:50，来了一支十人的"搬家验收队"：</p>
+<ul>
+<li><strong>门卫</strong>先判断"今天轮不轮到我们干活"（段 1 preflight）；</li>
+<li><strong>领班</strong>查全员工牌与装备，不齐就全队收工（段 2 qualify）；</li>
+<li><strong>造册员</strong>把白板上的字分三类造册：要搬走的/留下的/随身带的，册子做双向核对防漏防重（段 3 plan_scope）；</li>
+<li><strong>搬运队</strong>按册动手，搬完拍照留档，平时只走位不真搬（段 4 dce_steps）；</li>
+<li><strong>验收员</strong>对着册子逐项核对，一个不对就全队停下（段 5 verify）；</li>
+<li><strong>质检</strong>给这次搬家打分（段 6 score），并把打分规则摊开在桌上供人查（段 7 rubric）；</li>
+<li><strong>复盘员</strong>写总结，发现漏报的事项补进升级清单（段 8 close_skill）；</li>
+<li><strong>队长</strong>在工单上盖"已完工/已失败/已过期"章（段 9 close_cli）；</li>
+<li><strong>信使</strong>把结果送去该知道的人手里（段 10 notify_done）。</li>
+</ul>
+<p>任何一环不过，全队收工——白板保持原样等修正，绝不出现"搬了一半的房间"。</p>
+<h2 id="六最小体验亲手跑通全链自测沙箱安全">六、最小体验：亲手跑通全链自测（沙箱安全）</h2>
+<p>前置：能访问 <code>D:/Code/ai/TriCompany/</code>（<strong>仓向=TriCompany 仓根</strong>——在 TriMetaverse 仓跑会找不到文件）。在 TriCompany 根目录执行：</p>
+<pre><code>python -m pytest runtime/cognition/ -q
+</code></pre>
+<p>这是十阶段链全体执行体的测试套件（2026-11-14 实勘读数：<strong>184 passed</strong>，smoke 口径），在沙箱/临时件上验证十件 CLI 的逻辑正确性——不碰任何真周平面、不写任何真文件。</p>
+<p>想再单看迁移器本体一次只读演练（不 --sync 不落盘）：</p>
+<pre><code>python -m runtime.cognition.weekly_plane_shift --from &lt;旧周号&gt; --to &lt;新周号&gt; --start-date &lt;日期&gt; --operating-root &lt;某个测试目录&gt;
+</code></pre>
+<p><strong>验证</strong>：pytest 退出码 0 + 能不看表背出十段问题链（该不该跑→有资格吗→迁什么→跑→迁对没→有没有分→怎么评→复盘收口→有终点→到达人）——小白版毕业。</p>
+<h2 id="七三个最常见的新人疑问">七、三个最常见的新人疑问</h2>
+<p><strong>Q1：为什么拆成十段，不写一条大脚本一口气跑完？</strong>
+因为"跑"只是十件事里的一件。深夜无人值守窗里，真值不在"跑完了"，而在"跑对了、评过分、收了口、通知到了人"。十段分立=每段只答一个问题、每段留自己的卷面、前段不过后段不跑——出事时你能精确知道死在哪一段、卷面在哪，而不是对着一坨大日志从头猜。</p>
+<p><strong>Q2：预演跑绿了，周日首拍就一定绿吗？</strong>
+不划等号。预演形（链路形态全真·零生产触碰）与生产形真值（周日 23:50 首拍）是<strong>两层窗</strong>——预演验证的是"链路长得对"，首拍才验证"生产环境真的通"。另外两个易混读数：<code>run_state ok</code> 只说明"这一步执行完成"，不等于"评分 pass"；<code>engine_absent</code> 在引擎装配完成后不应出现，出现=缺件异常要上报。值守判读以《首拍预期态判读表 v2》为准（真源指针见 README）。</p>
+<p><strong>Q3：周日晚上我正在写文档，会被翻页打扰吗？</strong>
+可能会撞上——所以有<strong>迁移冻结窗口</strong>纪律：周日首拍前把 operating-records 的改动全部 commit 并推送，首拍到周一回流完成期间冻结对 operating-records 的本地写入。反面教材真实发生过（W34→W35：本地超前 101 个 commit 没推，翻页落在旧底座上，周一回流被迫人工合并）——纪律是用那次的痛换来的。</p>
+<p><strong>Q4：教程表里的 preflight.json 这七件段产物卷面，我在真 run 目录里怎么没看到？</strong>
+问得好——这正是「契约形×实走形」的现势差。教程讲的七件段产物独立件族=<strong>契约形</strong>（协议 §2.7 段产物合同的方向）；目前实走 run 卷=<strong>单文件 <code>.shift-ade.json</code></strong>（五 steps 字段面——段产物族落契约独立件形、runId 字段承载、dry_run 语义等六缺口候链面施工收敛，挂账在 CTO/FSD 实现域）。所以：读教程按契约形学，读真 run 卷按单文件读，两边别混——差异不是教程写错，是实现在路上。六缺口对表细目见 [deep-dive 06 §三（见 deep-research.md 附录 A）（2026-11-15 七席联审实锚）。</p>
+<h2 id="八带走的三句话心智模型">八、带走的三句话心智模型</h2>
+<ol>
+<li><strong>周日 23:50 十段链自动翻页：一段一问一卷面，前段不过后段不跑</strong>。</li>
+<li><strong>卷面即证据：run_id 贯穿七件段产物，缺件/降级/未知态如实落卷，绝不静默</strong>。</li>
+<li><strong>你只需要遵守冻结窗口；预演绿≠首拍绿，两层窗分开判读</strong>。</li>
+</ol>
+<h2 id="九往下读哪">九、往下读哪</h2>
+<ul>
+<li>想知道十段各自的流程细节、使用旅程与值守判读 → <a href="product-guide.md">产品版 product-guide.md</a></li>
+<li>想接手十阶段链代码 → 先产品版，再 <a href="code-map.md">代码版 code-map.md</a></li>
+<li>想知道这条链怎么从五步链长成十阶段、设计理据与真实事件复盘 → <a href="deep-research.md">深度研究版 deep-research.md</a></li>
+<li>想看十段逐段的现役终态完整叙事（正文最细的一篇）→ [05 稿（见 code-map.md 附录 A）</li>
+<li>想深读协议立法对照、契约形×实走形对表、run 卷读卷指南与段×席位 owner 草表 → [专属 deep-dive deep-research.md（附录 A）（见 deep-research.md 附录 A）</li>
+<li>想知道<strong>什么时候能点火、以什么号跑、点火前要齐什么</strong>（runId 四形/COS 签发/点火前四件/双门/三件前置）→ [07 触发章（见 product-guide.md 附录 A）</li>
+<li>想知道<strong>跑完一轮之后怎么自己变好</strong>（round_runner/FUSE/七席联审/31 维冻结表/charter 闭环/M1-M9）→ [08 loop 章（见 deep-research.md 附录 B）</li>
+<li><strong>每日工作进度兜底（抄表员/patrol/评分 shadow）已拆出为 FADE-012</strong>——草稿卷见 <a href="../fade-012/README.md">../fade-012/</a>，本教程族不再混讲。</li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>十阶段链现役终态八锚+段 2-10 正文：[code-map.md（附录 A）（见 code-map.md 附录 A）（本篇十阶段全景的内容基准源）</li>
+<li>十件 CLI 与行数：<code>TriCompany/runtime/cognition/</code>（preflight/qualify/plan_scope 405 行/dce_steps 242 行/verify 276 行/score_cli 117 行/score_rubric 192 行/close_skill 171 行/close_cli 99 行/notify_done 117 行·2026-11-14 实读）</li>
+<li>全链自测读数：2026-11-14 实勘 <code>python -m pytest runtime/cognition/ -q</code>（184 passed·smoke 口径·TriCompany 仓根；discover 口径 181=不含 smoke_test 3 案·口径差双真）</li>
+<li>payload 现役形：cmd_len=2750/md5=4e1c7df5·2026-11-13 22:12 换锚在役（判据锚卷 <code>值守预期形-十阶段形判据锚-20261113.md</code>·TriMetaverse W46 树 fade001-phase1-build-20261114）</li>
+<li>首拍判读与两层窗：<code>cto-firstshot-expected-state-brief-20261114.md</code>（判读表 v2·W46 树 fade001-tenstage-deploy-20261115）</li>
+<li>冻结窗口与反面案例：<code>TriMMC/docs/ops/trimc-cron-plane-shift-runbook.md</code> §7（W34→W35 落旧基 ae3d32fe 实录）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

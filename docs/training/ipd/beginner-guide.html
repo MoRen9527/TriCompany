@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPD CLI 与代码工作流程教程（小白版） · RDT 教程</title>
+<meta name="claude:search" content="IPD CLI 与代码工作流程教程（小白版）——RDT 技术培训教程（讲解面·非真源）。源 md：ipd/beginner-guide.md。版本：1.0.0 日期：2026 07 09 状态：渐进式教程真源（诚实化：标注 planned 功能，更新命令表与实际 CLI 一致） sourceOfTruth: TriCompany/docs/training/ipd/beginner guide.md publishedFrom: 当前文件">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · ipd</div>
+  <h1>IPD CLI 与代码工作流程教程（小白版）</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-07-09</span><span>状态 渐进式教程真源（诚实化：标注 [planned] 功能，更新命令表与实际 CLI 一致）</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#0-教学定位">0. 教学定位</a></li><li><a href="#1-一句话先看懂-ipd-cli-在干什么">1. 一句话先看懂 IPD CLI 在干什么</a></li><li><a href="#2-cli-启动链路">2. CLI 启动链路</a><ul><li><a href="#21-第-1-跳tmvcmd">2.1 第 1 跳：tmv.cmd</a></li><li><a href="#22-第-2-跳tmvps1">2.2 第 2 跳：tmv.ps1</a></li><li><a href="#23-第-3-跳scriptsdev-taskps1">2.3 第 3 跳：scripts/dev-task.ps1</a></li></ul></li><li><a href="#3-python-cli-入口怎么分发命令">3. Python CLI 入口怎么分发命令</a></li><li><a href="#4-从一条任务到-casetask-intake">4. 从一条任务到 case：task-intake</a><ul><li><a href="#41-输入">4.1 输入</a></li><li><a href="#42-代码执行">4.2 代码执行</a></li><li><a href="#43-输出">4.3 输出</a></li><li><a href="#44-最常见暂停">4.4 最常见暂停</a></li></ul></li><li><a href="#5-模块路由这里是否调用搜索工具">5. 模块路由：这里是否调用搜索工具？</a></li><li><a href="#6-intake-签核从入口-briefing-到第一阶段-work-item">6. intake 签核：从入口 briefing 到第一阶段 work item</a><ul><li><a href="#61-输入">6.1 输入</a></li><li><a href="#62-代码执行">6.2 代码执行</a></li><li><a href="#63-输出">6.3 输出</a></li></ul></li><li><a href="#7-discoveryplanned当前-cli-无-discovery-子命令引擎无自动化函数">7. Discovery（[planned]：当前 CLI 无 discovery 子命令，引擎无自动化函数）</a><ul><li><a href="#71-planned-输入">7.1 [planned] 输入</a></li><li><a href="#72-是否调用搜索工具">7.2 是否调用搜索工具？</a></li><li><a href="#73-输出">7.3 输出</a></li><li><a href="#74-现势增补2026-12-19-施工令discovery-全链-walkthrough从需求说明书被批到intelligence-门">7.4 现势增补（2026-12-19 施工令）：Discovery 全链 walkthrough——从「需求说明书被批」到「Intelligence 门」</a></li></ul></li><li><a href="#8-intelligence开源代码-referencecodegraph-与-prd-输入">8. Intelligence：开源代码 reference、CodeGraph 与 PRD 输入</a><ul><li><a href="#81-输入">8.1 输入</a></li><li><a href="#82-是否调用搜索工具">8.2 是否调用搜索工具？</a></li><li><a href="#83-输出">8.3 输出</a></li></ul></li><li><a href="#9-autopilotplanned当前引擎和-cli-无此功能">9. Autopilot（[planned]：当前引擎和 CLI 无此功能）</a><ul><li><a href="#91-planned-它会自动做的事">9.1 [planned] 它会自动做的事</a></li><li><a href="#92-planned-它会暂停的情况">9.2 [planned] 它会暂停的情况</a></li><li><a href="#93-planned-为什么-cpo-cto-阶段常会暂停">9.3 [planned] 为什么 CPO / CTO 阶段常会暂停</a></li></ul></li><li><a href="#10-coding-到-delivery为什么需要真实工程证据">10. Coding 到 Delivery：为什么需要真实工程证据</a></li><li><a href="#11-tridev-bridgeplanned当前引擎和-cli-无此集成">11. TriDev bridge（[planned]：当前引擎和 CLI 无此集成）</a></li><li><a href="#12-每个主流程节点的输入-输出速查">12. 每个主流程节点的输入 / 输出速查</a></li><li><a href="#13-小白调试时先看什么">13. 小白调试时先看什么</a></li><li><a href="#14-分段讲解建议">14. 分段讲解建议</a></li><li><a href="#15-渐进式维护规则">15. 渐进式维护规则</a></li><li><a href="#16-当前未完成-待继续优化">16. 当前未完成 / 待继续优化</a></li><li><a href="#17-真源回链">17. 真源回链</a></li><li><a href="#18-变更记录">18. 变更记录</a></li></ul></nav>
+<article>
+<p>版本：1.0.0</p>
+<p>日期：2026-07-09</p>
+<p>状态：渐进式教程真源（诚实化：标注 [planned] 功能，更新命令表与实际 CLI 一致）</p>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/ipd/beginner-guide.md</li>
+<li>publishedFrom: 当前文件（source）</li>
+<li>syncMode: source-only</li>
+<li>publishTier: source-only</li>
+<li>supportPublishedCopy: TriCompany-host-assets/docs/training/ipd-cli-and-code-workflow-beginner-course.md</li>
+<li>supportSyncRule: IPD runtime engine（ipd_case_engine.py）或 CLI（chief_of_staff_ipd_case.py）发生稳定语义变更后，本教程应在同轮或下一轮追平</li>
+<li>lastSyncedAt: 2026-07-09</li>
+<li>lastSyncedCommit: 9793ee8e</li>
+</ul>
+<h2 id="0-教学定位">0. 教学定位</h2>
+<p>这份教程由 <code>RAndDTrainer</code>（小吴）面向技术研发新人维护，用来把 IPD 的 CLI 启动、代码执行链、搜索 / CodeGraph 调用边界、每个流程节点的输入输出讲清楚。</p>
+<p>本教程是 <code>TriCompany</code> 模块内的 training 真源，不替代以下真源：</p>
+<ol>
+<li>流程真源：<a href="../../workflow/integrated-product-development-flow.md">../workflow/integrated-product-development-flow.md</a></li>
+<li>运行时代码：<code>TriCompany-host-assets/runtime/cognition/chief_of_staff_ipd_case.py</code></li>
+<li>IPD case engine：<code>TriCompany-host-assets/runtime/cognition/ipd_case_engine.py</code></li>
+</ol>
+<p>当前目标分两条线同步推进：</p>
+<ol>
+<li>IPD 全流程继续完善：<strong>现役改善走 minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例）</strong>——旧 <code>process-improvement + WORKFLOW</code> / <code>project-delivery + PLATFORM</code> 双 case 优化线已退役（主文档 1.0.5·留痕见配套 meta json retired_notes·CEO 2026-12-19 01:13 勘正令清扫）。</li>
+<li>IPD 教程同步完成：流程每改稳一段，本教程就补齐对应讲解，保证未来培训学院可复用。</li>
+</ol>
+<h2 id="1-一句话先看懂-ipd-cli-在干什么">1. 一句话先看懂 IPD CLI 在干什么</h2>
+<p>你在 <code>TriMetaverse</code> 根目录输入：</p>
+<pre><code class="language-powershell">.\tmv.cmd dev-task &quot;做一个完整模型 API 平台 MVP&quot;
+</code></pre>
+<p>它不是直接写代码。它会先把这句话变成一条 <code>TriCompany IPD case</code>，再让 runtime 判断：</p>
+<ol>
+<li>这个任务信息够不够进入正式 IPD。</li>
+<li>当前应该停在 CEO 补槽、总助分派、CPO / CTO owner action，还是继续自动签核。</li>
+<li>如果进入开发型项目线，是否需要桥接 <code>TriDev</code> 的十阶段 phase engine。</li>
+</ol>
+<p>把它想成三层：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>负责什么</th>
+<th>主要文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI 外壳</td>
+<td>把用户命令转成 PowerShell / Python 调用</td>
+<td><code>TriMetaverse/tmv.cmd</code>、<code>TriMetaverse/tmv.ps1</code>、<code>TriMetaverse/scripts/dev-task.ps1</code></td>
+</tr>
+<tr>
+<td>TriCompany IPD runtime</td>
+<td>管 case、intake、阶段、签核、暂停、证据门禁</td>
+<td><code>TriCompany-host-assets/runtime/cognition/chief_of_staff_ipd_case.py</code>、<code>TriCompany-host-assets/runtime/cognition/ipd_case_engine.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-cli-启动链路">2. CLI 启动链路</h2>
+<h3 id="21-第-1-跳tmvcmd">2.1 第 1 跳：<code>tmv.cmd</code></h3>
+<p>入口：</p>
+<pre><code class="language-powershell">.\tmv.cmd dev-task &quot;任务描述&quot;
+</code></pre>
+<p>代码位置：<code>TriMetaverse/tmv.cmd</code></p>
+<p>它只做一件事：用 PowerShell 运行 <code>tmv.ps1</code>。</p>
+<p>输入：</p>
+<ul>
+<li><code>dev-task</code></li>
+<li>后面的任务描述和参数</li>
+</ul>
+<p>输出：</p>
+<ul>
+<li>把参数原样交给 <code>tmv.ps1</code></li>
+<li>返回 <code>tmv.ps1</code> 的退出码</li>
+</ul>
+<h3 id="22-第-2-跳tmvps1">2.2 第 2 跳：<code>tmv.ps1</code></h3>
+<p>代码位置：<code>TriMetaverse/tmv.ps1</code></p>
+<p>它识别 <code>dev-task</code> 命令，然后调用：</p>
+<pre><code class="language-powershell">scripts\dev-task.ps1
+</code></pre>
+<p>输入：</p>
+<ul>
+<li><code>Command = dev-task</code></li>
+<li><code>Arguments = &lt;任务描述和选项&gt;</code></li>
+</ul>
+<p>输出：</p>
+<ul>
+<li>如果命令是 <code>dev-task</code>：继续执行 <code>scripts\dev-task.ps1</code></li>
+<li>如果命令为空：打印帮助</li>
+<li>如果命令未知：报错 <code>Unknown tmv command</code></li>
+</ul>
+<h3 id="23-第-3-跳scriptsdev-taskps1">2.3 第 3 跳：<code>scripts/dev-task.ps1</code></h3>
+<p>代码位置：<code>TriMetaverse/scripts/dev-task.ps1</code></p>
+<p>这是稳定 CLI alias 的核心脚本。它会：</p>
+<ol>
+<li>收集参数：<code>--workspace-root</code>、<code>--tridev-root</code>、<code>--intake-only</code>、<code>--manual-ceo-signoff</code> 等。</li>
+<li>把剩余文本拼成 <code>taskDescription</code>。</li>
+<li>找到同级源仓：<code>D:\OneDrive\Code\ai\TriCompany</code>。</li>
+<li><code>Push-Location</code> 到 <code>TriCompany</code>。</li>
+<li>先运行 <code>task-intake</code>。</li>
+<li>如果不是 <code>--intake-only</code>，运行后续流程（autopilot [planned]：当前引擎无 autopilot 功能，实际为人工推进）。</li>
+<li>把 intake 和后续结果的 JSON 合并成最终 JSON 输出。</li>
+</ol>
+<p>关键 Python 调用是：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case task-intake &quot;任务描述&quot;
+# autopilot [planned]：当前 CLI 无此子命令，实际需手动 intake-approve / submit / signoff 逐步推进
+</code></pre>
+<p>输入：</p>
+<ul>
+<li>用户任务描述</li>
+<li>可选的 workspace / TriDev root / 自动签核策略</li>
+</ul>
+<p>输出：</p>
+<ul>
+<li><code>caseId</code></li>
+<li><code>intake</code> JSON</li>
+<li><code>[planned]</code> autopilot JSON（当前 CLI 无 autopilot 功能）</li>
+</ul>
+<p>常用变体：</p>
+<pre><code class="language-powershell">.\tmv.cmd dev-task --intake-only &quot;只创建 case，不继续执行后续流程（[planned] autopilot）&quot;
+.\tmv.cmd dev-task --manual-ceo-signoff &quot;创建 case，并在 CEO 签核点暂停（[planned] autopilot）&quot;
+.\tmv.cmd dev-task --tridev-root D:\OneDrive\Code\ai\TriDev &quot;显式指定 TriDev 源仓（[planned] TriDev bridge）&quot;
+</code></pre>
+<h2 id="3-python-cli-入口怎么分发命令">3. Python CLI 入口怎么分发命令</h2>
+<p>代码位置：<code>TriCompany-host-assets/runtime/cognition/chief_of_staff_ipd_case.py</code></p>
+<p>这个文件使用 <code>argparse</code> 定义 IPD 子命令。你可以把它理解为 IPD runtime 的命令总路由。</p>
+<p><strong>当前可用命令（7 个）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子命令</th>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task-intake</code></td>
+<td><code>initialize_ipd_case(...)</code></td>
+<td>把一句任务变成 IPD case 和 intake brief</td>
+</tr>
+<tr>
+<td><code>init</code></td>
+<td><code>initialize_ipd_case(...)</code></td>
+<td>精调 / 补齐 intake 字段</td>
+</tr>
+<tr>
+<td><code>intake-approve</code></td>
+<td><code>record_intake_signoff(...)</code></td>
+<td>记录 CEO / 总助的 intake 签核</td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td><code>submit_stage_output(...)</code></td>
+<td>阶段 owner 提交阶段产物</td>
+</tr>
+<tr>
+<td><code>signoff</code></td>
+<td><code>record_stage_signoff(...)</code></td>
+<td>CEO / 总助对阶段产物签核</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>read_ipd_case(...)</code></td>
+<td>读取 case 当前状态</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td><code>reconcile_ipd_case(...)</code></td>
+<td>让 runtime 按当前状态重算能否推进</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>[planned]</code> 设计目标命令（当前不可用）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子命令</th>
+<th>设计目标函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery</code></td>
+<td><code>run_discovery_stage_automation(...)</code></td>
+<td>自动生成 Discovery reference package</td>
+</tr>
+<tr>
+<td><code>intelligence</code></td>
+<td><code>run_intelligence_stage_automation(...)</code></td>
+<td>自动生成 Intelligence code/reference package</td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td><code>rollback_ipd_case(...)</code></td>
+<td>回退到 <code>ceo-demand</code>、<code>task-dispatch</code> 或某个 stage</td>
+</tr>
+<tr>
+<td><code>freeze</code> / <code>unfreeze</code></td>
+<td><code>freeze_ipd_case(...)</code> / <code>unfreeze_ipd_case(...)</code></td>
+<td>条件性冻结或恢复</td>
+</tr>
+<tr>
+<td><code>autopilot</code></td>
+<td><code>run_case_autopilot(...)</code></td>
+<td>自动推进可自动处理的节点</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-从一条任务到-casetask-intake">4. 从一条任务到 case：<code>task-intake</code></h2>
+<h3 id="41-输入">4.1 输入</h3>
+<p>最小输入是一句任务：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case task-intake &quot;做一个完整模型 API 平台 MVP&quot;
+</code></pre>
+<p>也可以显式补字段：</p>
+<blockquote>
+<p><strong>示例命令注（CEO 2026-12-19 01:13 勘正令）</strong>：本节及后文 CLI 示例中的 <code>IPD-20260629-PLATFORM-001</code> / <code>IPD-20260611-WORKFLOW-001</code> 等 id 与 <code>project-delivery</code> / <code>process-improvement</code> 分类=<strong>历史命令形（已废弃叙事）</strong>——现行 case 命名照主文档 §4.0.1 治理（<code>IPD-日期-简称-序号</code>·如 <code>IPD-20260611-DEMO-001</code>），caseCategory 现行枚举以 runtime 现形为准。示例保留作 CLI 参数形态教学。</p>
+</blockquote>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case task-intake `
+  --case-id IPD-20260629-PLATFORM-001 `
+  --case-category project-delivery `
+  --reference-theme PLATFORM `
+  --slot-answer &quot;competitorReference=OpenAI API Platform、OpenRouter、One API&quot; `
+  --slot-answer &quot;targetUserScenario=内部产品和技术负责人验证统一模型 API 入口&quot; `
+  --slot-answer &quot;deliveryWindow=1 周内完成 Discovery 与 Intelligence&quot; `
+  --slot-answer &quot;budgetGuardrail=只用现有人力和少量工具试验成本&quot; `
+  --slot-answer &quot;successMetric=自动形成 discovery / intelligence markdown package&quot; `
+  --slot-answer &quot;mustHaveScope=完成首轮 package 与可提交 stage output&quot; `
+  --slot-answer &quot;explicitOutOfScope=不涉及 TriMC 服务器正式版上线&quot; `
+  &quot;做一个完整模型 API 平台 MVP&quot;
+</code></pre>
+<h3 id="42-代码执行">4.2 代码执行</h3>
+<p><code>chief_of_staff_ipd_case.py</code> 会做这些事：</p>
+<ol>
+<li><code>_normalize_task_text(...)</code>：把多段参数合并成一段任务描述。</li>
+<li><code>_generate_case_id(...)</code>：如果没传 <code>--case-id</code>，自动生成 <code>IPD-YYYYMMDD-主题-序号</code>。</li>
+<li><code>_derive_title(...)</code> / <code>_derive_objective(...)</code>：从任务描述推导标题和目标。</li>
+<li><code>_resolve_related_modules(...)</code>：推断相关模块。</li>
+<li><code>initialize_ipd_case(...)</code>：创建 case、intake、阶段模板和 clarification sheet。</li>
+</ol>
+<h3 id="43-输出">4.3 输出</h3>
+<p>运行态对象默认写到 support workbench，而不是写进 TriCompany 源仓：</p>
+<pre><code class="language-text">TriMetaverse\TriCompany-host-assets\knowledge\employees\ceo-chief-of-staff\workbench\ipd\cases\&lt;case-id&gt;\
+</code></pre>
+<p>关键文件：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case.json</code></td>
+<td>case 主状态</td>
+</tr>
+<tr>
+<td><code>intake-brief.json</code></td>
+<td>intake briefing、clarification sheet、签核信息</td>
+</tr>
+<tr>
+<td><code>events.jsonl</code></td>
+<td>事件流水</td>
+</tr>
+<tr>
+<td><code>work-items\*.json</code></td>
+<td>每个阶段激活时生成的工作单</td>
+</tr>
+<tr>
+<td><code>outputs\*.json</code></td>
+<td>阶段提交后的产物包</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="44-最常见暂停">4.4 最常见暂停</h3>
+<p>如果关键槽位不完整，系统会停在 <code>paused-intake-clarification</code>（[planned] autopilot 功能；当前为人工判断暂停点）：</p>
+<pre><code class="language-text">paused-intake-clarification
+</code></pre>
+<p>这不是失败，而是提醒 CEO / 总助先补齐：</p>
+<ul>
+<li>竞品 / 对标对象</li>
+<li>目标用户与场景</li>
+<li>工期</li>
+<li>预算护栏</li>
+<li>成功信号</li>
+<li>必须交付范围</li>
+<li>明确不做项</li>
+</ul>
+<h2 id="5-模块路由这里是否调用搜索工具">5. 模块路由：这里是否调用搜索工具？</h2>
+<p><code>task-intake</code> 会推断 <code>relatedModules</code>，但默认不做网页搜索。</p>
+<p>它有三种路由模式：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+<th>是否外部调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deterministic</code></td>
+<td>用本地关键词规则匹配模块，例如模型 API -&gt; <code>TriStaciss</code>，Web 前端 -&gt; <code>TriAvatar</code></td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>cpo</code></td>
+<td>调用环境变量 <code>TRICOMPANY_CPO_MODULE_ROUTER_COMMAND</code> 指向的 CPO router</td>
+<td>是，<code>subprocess.run(..., shell=True)</code></td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>如果 CPO router 已配置就先调用；没配置就回退 deterministic</td>
+<td>可能</td>
+</tr>
+</tbody>
+</table></div>
+<p>当前稳定 CLI 默认是 <code>auto</code>。如果没有设置 <code>TRICOMPANY_CPO_MODULE_ROUTER_COMMAND</code>，就不会调用外部 CPO router，也不会调用搜索工具。</p>
+<p>如果 CPO router 返回 <code>needsBusinessStrategyEscalation=true</code>，runtime 会直接报错并要求升级 <code>BusinessStrategy</code>，不会静默回退。</p>
+<h2 id="6-intake-签核从入口-briefing-到第一阶段-work-item">6. intake 签核：从入口 briefing 到第一阶段 work item</h2>
+<h3 id="61-输入">6.1 输入</h3>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case intake-approve `
+  --case-id &lt;case-id&gt; `
+  --role CEO `
+  --decision approved
+
+python -m runtime.cognition.chief_of_staff_ipd_case intake-approve `
+  --case-id &lt;case-id&gt; `
+  --role CEOChiefOfStaff `
+  --decision approved
+</code></pre>
+<h3 id="62-代码执行">6.2 代码执行</h3>
+<p><code>record_intake_signoff(...)</code> 会：</p>
+<ol>
+<li>读取 <code>case.json</code>。</li>
+<li>计算 intake package hash。</li>
+<li>记录 web3-simulated 签名信息。</li>
+<li>当 <code>CEOChiefOfStaff</code> 最终签核且 approvals 全部通过时，签发 intake release version。</li>
+<li>调用 <code>reconcile_ipd_case(...)</code>。</li>
+</ol>
+<h3 id="63-输出">6.3 输出</h3>
+<p>成功后，case 通常进入：</p>
+<pre><code class="language-text">waiting-stage-output
+</code></pre>
+<p>并激活第一阶段，比如 <code>discovery</code> 或流程优化线的 <code>backlog</code>。runtime 会写出：</p>
+<pre><code class="language-text">work-items\01-discovery.json
+</code></pre>
+<p><code>entryCheckpoint</code> 通常会从 <code>ceo-demand</code> 变成 <code>task-dispatch</code> 或正式 stage key。</p>
+<h2 id="7-discoveryplanned当前-cli-无-discovery-子命令引擎无自动化函数">7. Discovery（[planned]：当前 CLI 无 <code>discovery</code> 子命令，引擎无自动化函数）</h2>
+<blockquote>
+<p>以下为设计目标，当前 Discovery 产出由人工（CPO/CTO）手动完成。</p>
+</blockquote>
+<h3 id="71-planned-输入">7.1 [planned] 输入</h3>
+<p>Discovery 的直接输入是：</p>
+<ul>
+<li>总助拆解后的研发任务说明</li>
+<li><code>intake-brief.json</code></li>
+<li>关键槽位答案</li>
+<li>当前阶段边界</li>
+</ul>
+<p>命令（[planned]）：</p>
+<pre><code class="language-powershell"># [planned] 未来命令：
+python -m runtime.cognition.chief_of_staff_ipd_case discovery `
+  --case-id &lt;case-id&gt; `
+  --submit
+</code></pre>
+<h3 id="72-是否调用搜索工具">7.2 是否调用搜索工具？</h3>
+<p>流程真源要求 CPO 做“全网搜索符合情况的产品和官方手册”。但当前 <code>run_discovery_stage_automation(...)</code> 的实现不是实时打开浏览器或搜索引擎。</p>
+<p>当前代码实际做的是：</p>
+<ol>
+<li>基于 case 槽位和内置 <code>_DISCOVERY_SOURCE_SEEDS</code> 生成 seeded source catalog。</li>
+<li>把来源登记为 <code>captureMode = seeded-auto-generated</code>。</li>
+<li>自动写出 Discovery markdown package 草稿。</li>
+<li>要求 CPO / 人工后续补充真实抓取、离线快照或额外官方来源。</li>
+</ol>
+<p>所以小白要记住：</p>
+<pre><code class="language-text">Discovery automation 现在会生成可复核的研究包草稿，但不等于已经完成真实网页搜索和材料下载。
+</code></pre>
+<h3 id="73-输出">7.3 输出</h3>
+<p>输出目录：</p>
+<pre><code class="language-text">TriMetaverse\reference\discovery\&lt;case-id&gt;\
+</code></pre>
+<p>关键文件：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>输出内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reference-source-catalog.json</code></td>
+<td>对标产品 / 官方资料来源目录</td>
+</tr>
+<tr>
+<td><code>discovery-reference-functional-brief.md</code></td>
+<td>功能简报</td>
+</tr>
+<tr>
+<td><code>discovery-competitor-landscape.md</code></td>
+<td>竞品地图</td>
+</tr>
+<tr>
+<td><code>discovery-common-capability-matrix.md</code></td>
+<td>共性能力矩阵</td>
+</tr>
+<tr>
+<td><code>discovery-highlight-opportunity-memo.md</code></td>
+<td>亮点机会备忘录</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果带 <code>--submit</code>，runtime 还会把这些文件作为 evidence 调用 <code>submit_stage_output(...)</code> 提交 Discovery 阶段。</p>
+<h3 id="74-现势增补2026-12-19-施工令discovery-全链-walkthrough从需求说明书被批到intelligence-门">7.4 现势增补（2026-12-19 施工令）：Discovery 全链 walkthrough——从「需求说明书被批」到「Intelligence 门」</h3>
+<blockquote>
+<p><strong>令源与素材</strong>：CEO 2026-12-19 00:46 口谕（施工令·BOD 转 COS 路由）；素材正身=主文档 <code>integrated-product-development-flow.md</code> <strong>v1.0.20</strong>（§2.4/§4/§5.1/§5.2/§5.3/§5.3.1/§5.5）+盘点卷格式模板 v0.1（<code>pm-dem046-inventory-template-v0.1-20261218.md</code>·CPO 验收 PASS）+DEM-046 四席清单十段十维度。<strong>本节=现势人话版全链；上文 §7.1–7.3 为旧 planned 形历史章，现势以本节与主文档为准。</strong></p>
+</blockquote>
+<p><strong>第 0 站·从想法到说明书（含批前磨锐·主文档 §4 四步流程·1.0.24 语义扩=agile/full-ipd 共同前置）</strong>：①<strong>立想法入册</strong>（想法进公司需求册）→②<strong>PRE-PIPELINE 磨锐段</strong>（COS 单轮征询 48h·CEO+各席：CPO/CMO 商业可行性+CTO 技术面等——<strong>七问磨锐在此</strong>·skill=<code>tri-grill-me</code> 批前前置磨 CEO 想法一次·CMO <code>tri-cmo-judgment</code> 并行）→③<strong>汇总草案 handoff</strong>（七问答案卷并入草案=说明书草案演进前身）→④<strong>DEM 呈批</strong>（CEO/COS 批签草案卷=<strong>正式需求说明书定稿形态</strong>·批签=full-ipd 线进 Discovery 放行凭证·D-107 同构留痕）。批签=拿到进主线的资格，但还没进 Discovery 段；agile 线同走磨锐（决策前同形）·磨锐后分叉走外壳。</p>
+<p><strong>第 1 站·进门先挂需求池·三分支路由（主文档 §2.4·1.0.24/25 形）</strong>：说明书进门→需求池挂账→三支路各走各路：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>支路</th>
+<th>什么时候用</th>
+<th>怎么判</th>
+<th>判完去哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>minimal 即时支路</strong></td>
+<td>小任务即时修（改文档、小修小补）</td>
+<td>总助 intake 一眼看小</td>
+<td>需求池挂账+<strong>即时审批</strong>（不等周日评审）·<strong>单层 fade-008 壳直走</strong>（跳 discovery→coding 段壳·minimal≠裸走）</td>
+</tr>
+<tr>
+<td><strong>agile</strong>（与 full-ipd 决策前同形）</td>
+<td>细节迭代·主体已存</td>
+<td><strong>磨锐后判</strong>（决策点在磨锐段之后）</td>
+<td>fade-008 四步外壳（多层完整壳）</td>
+</tr>
+<tr>
+<td><strong>full-ipd</strong>（1.0.25 定名·CEO 裁·maximal 落选）</td>
+<td>新产品/新模块主体</td>
+<td><strong>磨锐后判</strong>（同上）</td>
+<td>DEM 呈批→十段全流程</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>共同前置与分叉点</strong>：agile 与 full-ipd <strong>决策前同形</strong>——都走 PRE-PIPELINE 磨锐段，<strong>磨锐完才分叉</strong>判 agile 还是 full-ipd；层次差=minimal 单层壳／agile 多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。判据程序面=fade-008-governance-loop §11（分支索引正身）。</p>
+<p><strong>第 2 站·七问去哪了（1.0.21 挪批前·1.0.24 语义扩）</strong>：七问（对标谁／给谁用／做多久／花多少钱／怎么算成功／最小先做什么／明确不做什么）<strong>已在 PRE-PIPELINE 磨锐段问清</strong>（agile/full-ipd 共同前置段）——七问答案卷并入草案、批签=定稿。机读侧 clarification sheet 七槽位闸仍在 intake 面：<strong>槽位未齐=case 停 <code>paused-intake-clarification</code></strong>；批签后总助可行性判断不过仍可 <code>paused-frozen</code>（<code>unfreeze</code> 恢复·非拒签）。<strong>full-ipd 线 Discovery 段内不再有磨锐环节——进段即纯自动化（D-108·段内无人协商）</strong>。</p>
+<p><strong>第 3 站·进 Discovery·主线五步（主文档 §5.1+§5.3.1 时序图 1.0.21）</strong>：</p>
+<ol>
+<li><strong>两问复核</strong>（CPO）：需求靠谱吗 + 行业谁做过类似的——批前磨锐已毕，段内首步复核定向；</li>
+<li><strong>CTO 盘点</strong>（CPO 请办固定接力·工具=<code>gh cli</code> 检索自动化 + star-history 趋势图·现役零新装）：产出<strong>盘点卷双产出</strong>=功能矩阵表+趋势图；</li>
+<li><strong>功能矩阵成表</strong>（CPO）：PRD 功能清单<strong>逐条标参照来源</strong>——可溯、无版权纠纷；</li>
+<li><strong>段门交三件</strong>（CPO→段门）：<strong>盘点卷+功能矩阵表+handoff 交棒件</strong>——盘点卷缺失不批（D-107 程序化门禁·state+journal 留痕存在性校验·核门非核人）；</li>
+<li><strong>PASS → 交棒 Intelligence</strong>（FSD/PM 四步接力 handoff·段毕报 COS 台账收口）。</li>
+</ol>
+<p>skill 时序定谳（批前磨一次·批后各段各司）：<code>tri-grill-me</code>=批前 PRE-PIPELINE 用；<code>tri-grill-docs</code>=<strong>INTELLIGENCE 段正位</strong>（官方手册对照·跨段随行）；CMO <code>tri-cmo-judgment</code>=批前并行。</p>
+<p><strong>第 4 站·段内两条模块支线（§5.1.1/§5.2）</strong>：命中既有模块→<code>ModuleTargetingReport</code>（主模块/次模块/依赖/命中理由）→<code>ModuleReadinessInit</code>（identified→audited→init·只补标配缺口不做业务重构）；要开新正式模块→<code>NewModuleBaselineRelease</code>（candidate→approved→init·签核链 CPO 归属/CTO 技术抽取/CAO 治理/总助 CEO 放行）。</p>
+<p><strong>第 5 站·reference 发现包五件套（§5.3·产物 contract 层）</strong>：runtime 在 Discovery 激活时自动生成 markdown 包草稿，CPO 在草稿上补真实内容——<code>reference-source-catalog.json</code> / <code>DiscoveryReferenceFunctionalBrief</code> / <code>DiscoveryCompetitorLandscape</code> / <code>DiscoveryCommonCapabilityMatrix</code> / <code>DiscoveryHighlightOpportunityMemo</code> + 原始材料，落 <code>TriMetaverse/reference/discovery/&lt;case-id&gt;/</code>。<strong>只有链接、没有 Brief 和矩阵，不允许进开源代码搜索或 PRD 收口</strong>。</p>
+<p><strong>沿途的暂停键（三态分野·别混）</strong>：<code>paused-intake-clarification</code>（七问没答齐·门口停）／<code>paused-frozen</code>（条件性冻结·CMO 判非真需求可在 Discovery 期间直接冻、CPO/CTO/COO/CFO 各自窗口可冻、<code>unfreeze</code> 恢复）／<code>blocked</code>（<strong>只有拒签驳回才进</strong>——语义是「这版内容不行」，要重提重签，不是解冻能解决的）。</p>
+<p><strong>到 Intelligence 门</strong>：跨段交接的硬约束=必须拿 <code>DiscoveryReferenceFunctionalBrief</code> 当直接输入（§5.4 第一句·不允许跳过产品研究直接写 PRD）。门那边接下来：开源代码搜索 → 本地 CodeGraph → <code>IntelligenceCapabilityExtractionMatrix</code> → 正式 PRD。</p>
+<p><strong>一图背记（十维度简版·1.0.21）</strong>：输入=批签草案卷（说明书定稿）｜输出=盘点卷双产出｜段内谁=CPO 主+CTO 工具+COO 流程+FSD/PM 接力｜工具=gh cli+star-history｜skill=tri-grill-me 批前+tri-grill-docs Intelligence 正位+tri-cmo-judgment 并行｜完成=两问都答｜产出=件族三件｜时序=批前磨锐（PRE-PIPELINE）→盘点→成表→handoff 固定接力｜标准=榜单同类通用功能｜坑=「通用≠全部」防贪多。</p>
+<h2 id="8-intelligence开源代码-referencecodegraph-与-prd-输入">8. Intelligence：开源代码 reference、CodeGraph 与 PRD 输入</h2>
+<h3 id="81-输入">8.1 输入</h3>
+<p>Intelligence 的直接输入是：</p>
+<ul>
+<li>Discovery package</li>
+<li><code>DiscoveryReferenceFunctionalBrief</code></li>
+<li>市场 / 运营 / 财务 / 产品约束</li>
+<li>相关开源或公开资料锚点</li>
+</ul>
+<p>命令：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case intelligence `
+  --case-id &lt;case-id&gt; `
+  --submit
+</code></pre>
+<p>如果不想尝试 CodeGraph：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.chief_of_staff_ipd_case intelligence `
+  --case-id &lt;case-id&gt; `
+  --submit `
+  --no-codegraph
+</code></pre>
+<h3 id="82-是否调用搜索工具">8.2 是否调用搜索工具？</h3>
+<p>当前 Intelligence automation 也不是实时网页搜索或 git clone。</p>
+<p>它实际做的是：</p>
+<ol>
+<li>根据 Discovery 输入和 <code>_INTELLIGENCE_SOURCE_SEEDS</code> 生成开源 / 公开资料来源目录。</li>
+<li>对带 <code>localPath</code> 的来源，尝试调用本机 <code>codegraph</code>。</li>
+<li>如果 <code>codegraph</code> 不存在，记录 <code>codegraph command not available</code>，并把 CodeGraph 状态降级为待执行或失败说明。</li>
+<li>写出 Intelligence markdown package。</li>
+</ol>
+<p>这里可能发生的外部命令调用只有 CodeGraph：</p>
+<pre><code class="language-text">codegraph status &lt;project&gt;
+codegraph init -i &lt;project&gt;
+codegraph context -p &lt;project&gt; &quot;&lt;task&gt;&quot;
+</code></pre>
+<p>它通过 Python <code>subprocess.run(...)</code> 调用，超时时间 600 秒。</p>
+<h3 id="83-输出">8.3 输出</h3>
+<p>输出目录：</p>
+<pre><code class="language-text">TriMetaverse\reference\intelligence\&lt;case-id&gt;\
+</code></pre>
+<p>关键文件：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>输出内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reference-source-catalog.json</code></td>
+<td>开源 / 公开资料来源目录</td>
+</tr>
+<tr>
+<td><code>intelligence-capability-extraction-matrix.md</code></td>
+<td>能力提取矩阵</td>
+</tr>
+<tr>
+<td><code>intelligence-opensource-landscape.md</code></td>
+<td>开源地图</td>
+</tr>
+<tr>
+<td><code>intelligence-codegraph-analysis.md</code></td>
+<td>CodeGraph 深读记录</td>
+</tr>
+<tr>
+<td><code>intelligence-architecture-option-memo.md</code></td>
+<td>架构选型备忘录</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些输出的目标不是直接替代 PRD，而是给 CPO 写正式 PRD 提供结构化输入。</p>
+<h2 id="9-autopilotplanned当前引擎和-cli-无此功能">9. Autopilot（[planned]：当前引擎和 CLI 无此功能）</h2>
+<blockquote>
+<p>以下为设计目标——<code>run_case_autopilot(...)</code> 在当前 <code>ipd_case_engine.py</code> 中不存在，CLI 无 <code>autopilot</code> 子命令。当前阶段所有步骤需人工手动推进。</p>
+</blockquote>
+<h3 id="91-planned-它会自动做的事">9.1 [planned] 它会自动做的事</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>自动动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>awaiting-intake-approvals</code></td>
+<td>如果待签角色在 auto approve 列表里，自动签 intake</td>
+</tr>
+<tr>
+<td><code>waiting-stage-output</code></td>
+<td>对无需 owner action / 真实工程证据的阶段，生成 participant record 和 autopilot package 并提交</td>
+</tr>
+<tr>
+<td><code>awaiting-stage-approvals</code></td>
+<td>如果待签角色在 auto approve 列表里，自动签阶段</td>
+</tr>
+<tr>
+<td>其他可 reconcile 状态</td>
+<td>调用 <code>reconcile_ipd_case(...)</code> 重算推进</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="92-planned-它会暂停的情况">9.2 [planned] 它会暂停的情况</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>暂停状态</th>
+<th>代表什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>paused-intake-clarification</code></td>
+<td>CEO / 总助还要补槽</td>
+</tr>
+<tr>
+<td><code>paused-frozen</code></td>
+<td>有岗位基于专业判断冻结</td>
+</tr>
+<tr>
+<td><code>paused-manual-approval</code></td>
+<td>某个签核角色不在自动签核列表，例如 <code>--manual-ceo-signoff</code></td>
+</tr>
+<tr>
+<td><code>paused-owner-action</code></td>
+<td>CPO / CTO / 总助 owner action 需要真人提交真实阶段产物</td>
+</tr>
+<tr>
+<td><code>paused-real-execution</code></td>
+<td><code>coding</code> 到 <code>delivery</code> 需要源码、测试、部署或运行证据</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="93-planned-为什么-cpo-cto-阶段常会暂停">9.3 [planned] 为什么 CPO / CTO 阶段常会暂停</h3>
+<p>当前 runtime 明确规定：autopilot 不再代表 <code>ChiefProductOfficer</code> 或 <code>ChiefTechnologyOfficer</code> 直接提交阶段输出。</p>
+<p>如果当前阶段 acting owner 是：</p>
+<ul>
+<li><code>CEOChiefOfStaff</code></li>
+<li><code>ChiefProductOfficer</code></li>
+<li><code>ChiefTechnologyOfficer</code></li>
+</ul>
+<p>autopilot 会先生成 owner action package，然后停下等待真实 owner 提交。</p>
+<p>这样做是为了避免“文档自动生成了”被误认为“产品 / 技术判断已经真实完成”。</p>
+<h2 id="10-coding-到-delivery为什么需要真实工程证据">10. Coding 到 Delivery：为什么需要真实工程证据</h2>
+<p>从以下阶段开始，runtime 要求真实工程执行证据：</p>
+<pre><code class="language-text">coding
+verify-integration
+redteam
+qa
+deployment
+assurance
+delivery
+</code></pre>
+<p>代码判断逻辑在：</p>
+<pre><code class="language-text">TriCompany-host-assets/runtime/cognition/ipd_case_engine.py
+_stage_requires_real_execution(...)
+_validate_stage_submission_evidence(...)
+</code></pre>
+<p>证据不能只来自：</p>
+<ul>
+<li><code>docs/</code></li>
+<li><code>knowledge/</code></li>
+<li><code>workbench/</code></li>
+<li><code>participant-records/</code></li>
+<li><code>autopilot-packages/</code></li>
+<li><code>phase-results/</code></li>
+<li>纯 <code>.md</code> 文档</li>
+</ul>
+<p>它至少要包含真实 source / test / deploy / runtime evidence，例如：</p>
+<ul>
+<li>源码文件改动</li>
+<li>测试代码或测试结果</li>
+<li>部署配置或部署输出</li>
+<li>运行日志或接口调用结果</li>
+<li>非 docs/workbench 生成物的制品</li>
+</ul>
+<p>所以小白要记住：</p>
+<pre><code class="language-text">IPD 不是靠文档自动跑完。Coding 之后必须有真实工程证据。
+</code></pre>
+<h2 id="11-tridev-bridgeplanned当前引擎和-cli-无此集成">11. TriDev bridge（[planned]：当前引擎和 CLI 无此集成）</h2>
+<blockquote>
+<p>以下为设计目标——当前 <code>ipd_case_engine.py</code> 不调用 TriDev workflow，CLI 无 TriDev bridge 功能。开发型项目当前需人工手动推进。</p>
+</blockquote>
+<p>当 autopilot 启用 TriDev bridge 时（[planned]），<code>run_case_autopilot(...)</code> 会：</p>
+<ol>
+<li>找到 <code>TriDev</code> 源仓。</li>
+<li>动态导入 <code>TriDev/src/tridev/workflow.py</code>。</li>
+<li>确保存在对应 run：<code>ipd-&lt;case-id-lowercase&gt;</code>。</li>
+<li>对每个可自动提交的阶段，写一份 TriDev stage artifact。</li>
+<li>调用 <code>record_phase_result(...)</code> 写 phase result。</li>
+<li>调用 <code>record_gate(...)</code> 写 gate ledger。</li>
+<li>到 <code>DELIVERY</code> 时生成 delivery manifest、release bundle，并校验 bundle。</li>
+</ol>
+<p>TriDev 输出目录通常是：</p>
+<pre><code class="language-text">TriMetaverse\TriDev-host-assets\docs\runs\ipd-&lt;case-id-lowercase&gt;\
+</code></pre>
+<p>关键文件：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run-metadata.json</code></td>
+<td>run 主状态</td>
+</tr>
+<tr>
+<td><code>workflow-state.json</code></td>
+<td>当前 phase 状态</td>
+</tr>
+<tr>
+<td><code>phase-results\*.json</code></td>
+<td>每阶段结果</td>
+</tr>
+<tr>
+<td><code>gate-ledger.json</code></td>
+<td>gate 放行记录</td>
+</tr>
+<tr>
+<td><code>artifact-bindings.json</code></td>
+<td>artifact digest 和变更证据</td>
+</tr>
+<tr>
+<td><code>knowledge-bundle.json</code></td>
+<td>给宿主 / 执行器的知识包</td>
+</tr>
+<tr>
+<td><code>host-prompt-context.json</code></td>
+<td>给宿主的 prompt context</td>
+</tr>
+<tr>
+<td><code>coding-task-plan.json</code></td>
+<td>编码任务计划</td>
+</tr>
+<tr>
+<td><code>artifacts\release.zip</code></td>
+<td>delivery 阶段 release bundle</td>
+</tr>
+</tbody>
+</table></div>
+<p>当前边界：</p>
+<pre><code class="language-text">TriDev 已有最小 run / gate / evidence 执行层，但完整岗位 adapter、PRD 分叉并行、多分支 delivery 聚合仍待继续补齐。
+</code></pre>
+<h2 id="12-每个主流程节点的输入-输出速查">12. 每个主流程节点的输入 / 输出速查</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>输入</th>
+<th>输出</th>
+<th>主要状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task-intake</code></td>
+<td>任务描述、可选 case id、slot answers、模块路由模式</td>
+<td><code>case.json</code>、<code>intake-brief.json</code>、<code>clarificationSheet</code></td>
+<td><code>paused-intake-clarification</code> 或 <code>awaiting-intake-approvals</code></td>
+</tr>
+<tr>
+<td><code>intake-approve: CEO</code></td>
+<td>intake package hash、CEO decision</td>
+<td>CEO signature</td>
+<td>仍等待总助签核</td>
+</tr>
+<tr>
+<td><code>intake-approve: CEOChiefOfStaff</code></td>
+<td>CEO 已签的 intake、总助 decision</td>
+<td>intake release version、首阶段 work item</td>
+<td><code>waiting-stage-output</code></td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>阶段 owner、summary、details、evidence、object path</td>
+<td><code>outputs\NN-stage.json</code>、owner signature</td>
+<td><code>awaiting-stage-approvals</code></td>
+</tr>
+<tr>
+<td><code>signoff: CEO</code></td>
+<td>stage package hash、CEO decision</td>
+<td>CEO stage signature</td>
+<td>等待总助终签</td>
+</tr>
+<tr>
+<td><code>signoff: CEOChiefOfStaff</code></td>
+<td>已签 stage package、总助 decision</td>
+<td>stage release version、下一阶段 work item</td>
+<td>下一阶段 <code>waiting-stage-output</code> 或 <code>completed</code></td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>case id</td>
+<td>重算当前状态、推进到下一阶段</td>
+<td>不变或下一等待状态</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>[planned]</code> 节点速查（当前不可用）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>设计目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery</code></td>
+<td>Discovery 五件套自动生成、可选 stage output</td>
+</tr>
+<tr>
+<td><code>intelligence</code></td>
+<td>Intelligence 五件套自动生成、可选 CodeGraph</td>
+</tr>
+<tr>
+<td><code>autopilot</code></td>
+<td>自动推进至人工或真实证据门前暂停</td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td>回退到指定 checkpoint / stage</td>
+</tr>
+<tr>
+<td><code>freeze</code> / <code>unfreeze</code></td>
+<td>冻结 / 解冻角色与原因</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-小白调试时先看什么">13. 小白调试时先看什么</h2>
+<p>按这个顺序排查：</p>
+<ol>
+<li>先看命令输出里的 <code>caseId</code>。</li>
+<li>再跑 <code>status</code> 看 <code>status</code>、<code>entryCheckpoint</code>、<code>currentStageKey</code>、<code>currentOwnerRole</code>。</li>
+<li>如果是 <code>paused-intake-clarification</code>，看 <code>missingSlotKeys</code> 和 <code>followUpQuestions</code>。</li>
+<li>如果是 <code>paused-owner-action</code>，看 <code>ownerActionPackageRef</code>。</li>
+<li>如果是 <code>paused-real-execution</code>，补真实源码 / 测试 / 部署 / 运行证据。</li>
+<li>如果 Discovery / Intelligence 文件生成了，不要只看文件存在，要看正文是否有真实内容和边界。</li>
+<li>如果 CodeGraph 没跑起来，看 Intelligence catalog 里的 <code>codegraph.status</code> 和 <code>statusOutput</code>。</li>
+<li>如果 TriDev bridge 失败，看 <code>TriDev</code> 源仓是否存在，以及 <code>TriDev/src/tridev/workflow.py</code> 是否可导入。</li>
+</ol>
+<h2 id="14-分段讲解建议">14. 分段讲解建议</h2>
+<p>未来培训学院可以把本教程拆成五段课：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>课段</th>
+<th>目标</th>
+<th>学员能复述的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 段：CLI 外壳</td>
+<td>看懂 <code>tmv.cmd -&gt; tmv.ps1 -&gt; dev-task.ps1</code></td>
+<td>知道命令从 TriMetaverse 切到 TriCompany</td>
+</tr>
+<tr>
+<td>第 2 段：case 状态机</td>
+<td>看懂 <code>case.json</code>、<code>intake-brief.json</code>、<code>entryCheckpoint</code></td>
+<td>能判断 case 卡在哪</td>
+</tr>
+<tr>
+<td>第 3 段：Discovery / Intelligence</td>
+<td>看懂 reference package 和 CodeGraph 边界</td>
+<td>知道哪些是自动草稿，哪些需要人工补证</td>
+</tr>
+<tr>
+<td>第 4 段：Autopilot / TriDev bridge</td>
+<td>看懂自动签核、owner action、phase result 和 gate</td>
+<td>知道自动化不会替代 CPO / CTO 判断</td>
+</tr>
+<tr>
+<td>第 5 段：Coding 之后的真实证据</td>
+<td>看懂为什么 docs 不等于交付</td>
+<td>能准备源码、测试、部署和运行证据</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="15-渐进式维护规则">15. 渐进式维护规则</h2>
+<p>本教程不是一次性完成后冻结。后续 IPD 每优化一段，都按这个规则更新：</p>
+<ol>
+<li>先确认改动已按现行「<strong>minimal 模式挂 fade-008（升版链施工）</strong>」完成——旧 <code>WORKFLOW-*</code> / <code>PLATFORM-*</code> 优化 case 线已退役（主文档 1.0.5·CEO 2026-12-19 01:13 勘正令）。</li>
+<li>主文档升版链已落（版本号在配套 meta json 升版历史可查·现役 1.0.20）；旧 replay / Gate A/B/C 口径随双 case 退役不再适用。</li>
+<li>然后更新本教程对应段落。</li>
+<li>如果更新涉及产品判断，交 CPO 复核。</li>
+<li>如果更新涉及 runtime、测试、部署或证据门禁，交 CTO 复核。</li>
+<li>如果 <code>integrated-product-development-flow.md</code>（升版链）或 <code>ipd-company-baseline-checklist.md</code> 改变流程语义、门禁目标或口径，必须把本教程列入同轮检查清单；历史上漏同步的原因（教程=<code>source-only</code> training 真源无自动触发+旧 <code>supportSyncRule</code> 覆盖窄）照录防再犯。</li>
+<li>如果更新涉及 training 发布位置，交 CEOChiefOfStaff 收口。</li>
+<li>未来 TriTraining 模块成熟后，再把稳定版本发布为培训学院课程包。</li>
+</ol>
+<h2 id="16-当前未完成-待继续优化">16. 当前未完成 / 待继续优化</h2>
+<p>当前仍不能写成已完成的能力：</p>
+<ol>
+<li>实时网页搜索 / 浏览器采集没有由 IPD CLI 自动完成；当前 Discovery / Intelligence 主要是 seeded package 与人工补证。</li>
+<li>完整岗位 adapter 尚未完成。</li>
+<li>PRD 分叉并行与多分支 delivery 聚合尚未完成。</li>
+<li>TriMC 服务器正式版上线尚未完成。</li>
+<li>培训学院产品化发布尚未完成。</li>
+</ol>
+<h2 id="17-真源回链">17. 真源回链</h2>
+<ul>
+<li><a href="product-guide.md">IPD 使用教程</a></li>
+<li><a href="../ceo-demand-to-discovery/beginner-guide.md">从 CEO Demand 到 Discovery 的产品与代码教程（小白版）</a></li>
+<li><a href="../../workflow/integrated-product-development-flow.md">集成产品开发流程（IPD 流程）</a></li>
+<li><a href="../../workflow/platform-product-mainline-cutover.md">完整模型 API 平台产品主链切换说明</a></li>
+<li><code>TriMetaverse/tmv.cmd</code></li>
+<li><code>TriMetaverse/tmv.ps1</code></li>
+<li><code>TriMetaverse/scripts/dev-task.ps1</code></li>
+<li><code>TriCompany/runtime/cognition/chief_of_staff_ipd_case.py</code></li>
+<li><code>TriCompany/runtime/cognition/ipd_case_engine.py</code></li>
+<li><code>TriCompany/runtime/cognition/chief_of_staff_wiki_paths.py</code></li>
+<li><code>TriDev/src/tridev/workflow.py</code></li>
+</ul>
+<h2 id="18-变更记录">18. 变更记录</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-06-29</td>
+<td>V0.1</td>
+<td>根据 <code>CARRY-20260629-006</code> 新增独立教程，补齐 CLI 启动链、代码执行链、搜索 / CodeGraph 调用边界、节点输入输出和渐进式维护规则。</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

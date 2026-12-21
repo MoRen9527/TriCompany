@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE 产品版教程：使用方操作指南 · RDT 教程</title>
+<meta name="claude:search" content="FADE 产品版教程：使用方操作指南——RDT 技术培训教程（讲解面·非真源）。源 md：fade/product-guide.md。版本：1.2.0 日期：2026 08 20（原立）/ 2026 08 28（对齐规范重构）/ 2026 11 15（v2.0.6 对表批·七席联审栏 B item1） 状态：当前教程（FADE 已全链落地；协议现役 v2.0.6 对表批·本篇内容基线 v2.0.0~v2.0.3 期·差异见头部对表">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade</div>
+  <h1>FADE 产品版教程：使用方操作指南</h1>
+  <div class="meta"><span>版本 1.2.0</span><span>日期 2026-08-20（原立）/ 2026-08-28（对齐规范重构）/ 2026-11-15（…</span><span>状态 当前教程（FADE 已全链落地；协议现役 v2.0.6 对表批·本篇内容基线 v2.0.0~v…</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#1-这份教程解决什么问题">1. 这份教程解决什么问题</a></li><li><a href="#2-五实例使用总览">2. 五实例使用总览</a></li><li><a href="#3-fade-002-发布链怎么用文件档案发布">3. FADE-002 发布链怎么用（文件/档案发布）</a><ul><li><a href="#31-先演练任何发布的第一步">3.1 先演练（任何发布的第一步）</a></li><li><a href="#32-发-ai-员工档案多宿主渲染">3.2 发 AI 员工档案（多宿主渲染）</a></li><li><a href="#33-自动触发面event-watch">3.3 自动触发面（event-watch）</a></li></ul></li><li><a href="#4-fade-003-周记链怎么用记录归档">4. FADE-003 周记链怎么用（记录归档）</a></li><li><a href="#5-fade-004-上岗链怎么用人员上岗">5. FADE-004 上岗链怎么用（人员上岗）</a></li><li><a href="#6-试卷怎么出fade-实例的考卷">6. 试卷怎么出（FADE 实例的"考卷"）</a></li><li><a href="#7-评分怎么读">7. 评分怎么读</a></li><li><a href="#8-终态与收口怎么走">8. 终态与收口怎么走</a></li><li><a href="#9-触发链怎么走什么时候开始">9. 触发链怎么走（什么时候开始）</a></li><li><a href="#10-常见问题使用方">10. 常见问题（使用方）</a></li><li><a href="#11-真源回链">11. 真源回链</a></li></ul></nav>
+<article>
+<p>版本：1.2.0
+日期：2026-08-20（原立）/ 2026-08-28（对齐规范重构）/ 2026-11-15（v2.0.6 对表批·七席联审栏 B item1）
+状态：当前教程（FADE 已全链落地；协议现役 v2.0.6 对表批·本篇内容基线 v2.0.0~v2.0.3 期·差异见头部对表批）
+维护人：RAndDTrainer（小吴）
+适用对象：使用 FADE 实例的协作者——CEO、总助、CHO、CPO/CTO、各岗位员工，以及需要发起或审批 FADE 流程的任何角色</p>
+<blockquote>
+<p><strong>版本对齐标注（2026-08-28）</strong>：工程规范已完成 ade-pattern-spec.md → <strong>fade-protocol-spec.md v2.0.0</strong> 架构重构（ADE 概念退役，FADE 升为协议本体，FADE-XXX 为协议实例的具体实现；envelope 降格为发布域参考实现；旧规范文件保留为重定向桩）。本文已同步迁移：术语（运行标识）、域称（发布域/员工域，历史代号 ADE-A/B）、实例清单（五实例）、真源链接均已对齐 v2.0.x。<strong>本教程随 fade-protocol-spec.md 更新而联动更新</strong>，后续不再保留滞后差异注记。</p>
+<p><strong>协议对表批（2026-11-15·七席联审栏 B item1 兑现）</strong>：协议现役已 <strong>v2.0.6</strong>（fade-protocol-spec.md 版本史实勘），本篇内容基线停 v2.0.0~v2.0.3 期（2026-08-28）。基线后协议演进七档：v2.0.3 试卷 Plan 时点冻结立法/v1.3.0 节点收口十段/v1.4.0 段合同与实现绑定（runId 四不变量）/v1.4.1 node-report-check 强制校验/v2.0.4 业务定性登记性/v2.0.5 设计思路增补/v2.0.6 Plan 段协同作业规则。本批对表动作：§2 总览 FADE-001 行现役化（十阶段链·周日 23:50 硬锚·两层窗判读）；其余条款未逐条展开处以协议正身为准（版本史=正身文首变更记录）。<strong>联动承诺自本批恢复兑现。</strong></p>
+</blockquote>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade/product-guide.md</li>
+<li>syncMode: follow-spec（本教程讲 FADE 实例的使用方法与操作口径；工程规范真源 = <code>../engineering/fade-protocol-spec.md</code>（v2.0.0 起，替代 ade-pattern-spec.md），实例登记真源 = <code>../engineering/fade-registry.md</code>，试卷模板真源 = <code>../engineering/fade-assessment-paper-template.md</code>；教程随三者联动更新——规范每升版，本文同步核对修订）</li>
+<li>syncWith: docs/engineering/fade-protocol-spec.md, docs/engineering/fade-registry.md, docs/engineering/fade-assessment-paper-template.md</li>
+<li>lastSyncedAt: 2026-11-05（勘误头注记批·正文未动）</li>
+<li>勘误 as-of 2026-11-05（环 3 轮 3 勘定）：本教程对齐基线=规范 v2.0.0-3（2026-08-28 时点）——规范现势已升 v2.0.6（2026-11-02；其中 v2.0.6 §2.8 Plan 段协同作业规则系实质增补）——follow-spec 声明的联动修订候 RDT 培训域排程（实质内容更新非勘误行面）；本批仅刷同步头+声明滞后，正文零改写。</li>
+</ul>
+<h2 id="1-这份教程解决什么问题">1. 这份教程解决什么问题</h2>
+<p>你不需要写代码，但你需要知道：</p>
+<ol>
+<li>手头的活属于哪个 FADE 实例，走哪条链。</li>
+<li>什么时候需要你出手（触发 / 出试卷 / 审批 / 评分 / 收口）。</li>
+<li>评分结果怎么看、卡在哪儿、下一步找谁。</li>
+</ol>
+<p>FADE 对使用方的承诺是：<strong>你只需要做"人的判断"（要不要干、干得对不对、批不批），机器会做"确定的事"（执行、记账、收口）。</strong> 本教程告诉你"人的判断"在哪些节点出现。</p>
+<h2 id="2-五实例使用总览">2. 五实例使用总览</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实例</th>
+<th>你什么时候用它</th>
+<th>你的角色</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FADE-001 周工作平面迁移</td>
+<td>周日 <strong>23:50 硬锚</strong>自动发生（<strong>现役=十阶段迁移链</strong>·首拍 2026-11-15 23:50·预演/生产两层窗分开判读）</td>
+<td>无操作（纯自动·协作者只需守迁移冻结窗口纪律）</td>
+<td>河源 TriRMC cron job 9c81c7ec 载体（2026-11-13 22:12 换装十阶段形 payload·cmd_len=2750·判据锚五条族含 schedule；前值 <code>0 23 * * 0</code> 五步链为历史口径）。专篇教程族见 <a href="../fade-001/README.md">fade-001/</a></td>
+</tr>
+<tr>
+<td>FADE-002 公司文档管理</td>
+<td>真源文档变了要发副本/摘要；AI 员工档案要发布</td>
+<td>发起者（小贾/小赛）；联审者（小乔/小狄）</td>
+<td><code>source_publish_check</code> CLI</td>
+</tr>
+<tr>
+<td>FADE-003 共学周记记录</td>
+<td>要记本周 AI 共学周记</td>
+<td>发起者（任何人）</td>
+<td><code>journal-cli.mjs</code> / 共学周记 prompt</td>
+</tr>
+<tr>
+<td>FADE-004 候选岗位发布</td>
+<td>有新岗位要上岗 / 要审批上岗</td>
+<td>发起者（CEO 勾选）；审批者（CHO）</td>
+<td>TriCade settings→agents / staffing API</td>
+</tr>
+<tr>
+<td>FADE-006 执行面自动拾取</td>
+<td>本地定好计划（任务说明书→拆树）投送后，执行面自动接单</td>
+<td>计划方（M 面 TriMLC+CEO 拟说明书、拆树、材料预封卷）；收口对账（小贾）</td>
+<td>本地 <code>git push sg-bare</code>（hook 秒级派 tick，sg TriMMC cron :18/:48 慢通道兜底）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>先判断你的活属于哪条链</strong>：要发文件走 FADE-002，要记周记走 FADE-003，要上人走 FADE-004，定好的计划要执行面自动接单走 FADE-006。不要混用入口（比如不要用 FADE-002 的命令去记周记）。</p>
+<h2 id="3-fade-002-发布链怎么用文件档案发布">3. FADE-002 发布链怎么用（文件/档案发布）</h2>
+<p>FADE-002 是"公司文档管理"（发布域，历史代号 ADE-A），CLI 是 <code>source_publish_check</code>，一个命令三个面：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>面</th>
+<th>干什么</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sync</td>
+<td>源侧→发布侧目录同步（机械复制）</td>
+<td><code>--check</code> / <code>--check --sync</code></td>
+</tr>
+<tr>
+<td>project-docs</td>
+<td>项目真源文档同步（含语义摘要）</td>
+<td><code>--project-docs [--project-docs-execute]</code></td>
+</tr>
+<tr>
+<td>publish-agents</td>
+<td>AI 员工档案发布（多宿主渲染）</td>
+<td><code>--publish-agents [--agent-execute] [--host=copilot|claude]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>使用铁律：默认是演练（dry-run），不写任何文件。</strong> 确认演练结果符合预期，才加写入参数。</p>
+<h3 id="31-先演练任何发布的第一步">3.1 先演练（任何发布的第一步）</h3>
+<p>在 <code>TriCompany/</code> 根目录执行（以下命令均默认不写入）：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.source_publish_check --source-root . --workspace-root .. --project-docs
+</code></pre>
+<p>输出是 JSON 报告（ade-report envelope）。你只需要看三个值：</p>
+<ul>
+<li><code>status</code>：<code>pass</code>（全部一致）/ <code>partial</code>（有摘要需要候选）/ <code>fail</code>（有错误）</li>
+<li><code>summary.errors</code>：大于 0 说明有错，先解决再继续</li>
+<li><code>items[].action</code>：逐条动作（<code>in_sync</code> 无需处理；<code>requires_candidate</code> 需要小贾准备摘要候选）</li>
+</ul>
+<h3 id="32-发-ai-员工档案多宿主渲染">3.2 发 AI 员工档案（多宿主渲染）</h3>
+<pre><code class="language-powershell"># 发布到 Copilot-host 面（.github/agents/，默认）
+python -m runtime.cognition.source_publish_check --publish-agents
+
+# 发布到 Claude Code 面（.claude/agents/，走渲染管线）
+python -m runtime.cognition.source_publish_check --publish-agents --host=claude
+</code></pre>
+<p>先跑不带 <code>--agent-execute</code> 的版本看 <code>derived_identical</code>（已一致）/ <code>derived_drift</code>（有漂移）计数。确认无误后再加 <code>--agent-execute</code>。</p>
+<p><strong>重要</strong>：<code>.github/agents/</code>、<code>.claude/agents/</code>、<code>.github/binding-profiles/</code> 是保护目标，只有这条发布链的显式执行能写；你手工改它们是违规的（live entry 是渲染产物，禁人工编辑）。</p>
+<h3 id="33-自动触发面event-watch">3.3 自动触发面（event-watch）</h3>
+<p>FADE-002 已支持事件自动触发：</p>
+<pre><code class="language-powershell"># 单次扫描批次（默认 dry-run，无写入）
+python -m runtime.cognition.source_publish_check --event-watch
+</code></pre>
+<ul>
+<li>监听 <code>source-agents/</code>、<code>docs/engineering/</code>、<code>.github/manifests/</code> 的文件变化 + Git HEAD/refs 变化。</li>
+<li>首次运行只建立基线不触发；之后有变更才触发检查。</li>
+<li>写入必须显式加 <code>--auto-sync</code>；<code>project-docs</code> 面永不自动写（摘要必须人工候选 + 联审）。</li>
+<li>审计落在 <code>&lt;source-root&gt;/.ade/event-watch/</code>（events.jsonl + reports/ + state.json）。</li>
+</ul>
+<p>使用建议：这个面交给 daemon 定时唤起（定时巡检链），人不直接操作。</p>
+<h2 id="4-fade-003-周记链怎么用记录归档">4. FADE-003 周记链怎么用（记录归档）</h2>
+<p>入口有两个：<code>.github/prompts/项目级 AI 共学周记.prompt.md</code>（Copilot-host 可直接调），或 CLI。</p>
+<p>CLI 操作三步（每步都带同一个 runId，单号要对得上）：</p>
+<pre><code class="language-powershell"># 1. 开启一笔记录（生成 runId）
+node journal-cli.mjs begin --title &quot;W35 共学周记&quot;
+
+# 2. AI 起草后机械资格检查 + 追加（qualify 不通过会提示修改）
+node journal-cli.mjs qualify --entry &lt;entry.json&gt; --run &lt;runId&gt;
+node journal-cli.mjs append --entry &lt;entry.json&gt; --run &lt;runId&gt;
+
+# 3. 语义裁决 + 收口（verdict 当前实现为 approved / escalated 两态；
+#    升四态 RETRY/FROZEN 已立项登记 R-C4，落地后此处同步）
+node journal-cli.mjs close --run &lt;runId&gt; --verdict approved --note &quot;...&quot;
+</code></pre>
+<ul>
+<li>去重：同一题目重复记录会被拦截（同题去重）。</li>
+<li>审计：<code>journal-run-log.jsonl</code> 记录每一步，收口前会做"五查"。</li>
+<li>触发链：现在以手动 prompt 为主；cron 自动触发是补齐项（机械载体列功能期方向，现无在役 cron 链路——见 fade-007/deep-research.md 段-实现映射表现值）。</li>
+</ul>
+<h2 id="5-fade-004-上岗链怎么用人员上岗">5. FADE-004 上岗链怎么用（人员上岗）</h2>
+<p>链路：<strong>候选全集 → CEO 勾选 → 待 CHO 审批 → 进在岗名册</strong>。</p>
+<p>呈现面是 TriCade settings→agents（或 daemon API）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>谁做</th>
+<th>现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开业勾选</td>
+<td>CEO</td>
+<td>选定岗位直接进名册（"在岗"徽标锁定）</td>
+</tr>
+<tr>
+<td>后补勾选</td>
+<td>CEO</td>
+<td>提交上岗申请 → "CHO 审批中"徽标</td>
+</tr>
+<tr>
+<td>审批 / 驳回</td>
+<td>CHO</td>
+<td>批准 → 进在岗名册；驳回 → 回候选可再申请</td>
+</tr>
+<tr>
+<td>未开业勾选</td>
+<td>任何人</td>
+<td>409 拒绝（"开业完成后才允许增员"）</td>
+</tr>
+</tbody>
+</table></div>
+<p>门禁语义（2026-08-20 上岗 gating）：<strong>在岗 = 可被派工 / 可被 spawn 分身 / 可被调度拉起；未上岗只可见不可用</strong>。</p>
+<ul>
+<li>派工：派发请求携带 <code>ownerRoleId</code> 才会校验在岗；未在岗返回 409 <code>owner_not_active</code>。</li>
+<li>调度：cron job 绑定 <code>roleId</code> 才会校验；未在岗任务 skipped 并记原因，不静默。</li>
+<li>权限：审批人必须是 CHO（或代批面板 panel-cho）；非 CHO 审批 403。</li>
+</ul>
+<p>错误码速查：<code>owner_not_active</code>（派工 409）/ <code>role_not_active</code>（分身工具错误）/ <code>skipped + owner_not_active</code>（调度跳过）——三处都不静默。</p>
+<h2 id="6-试卷怎么出fade-实例的考卷">6. 试卷怎么出（FADE 实例的"考卷"）</h2>
+<p>每个 FADE 实例要配齐"试卷—答卷—评分"。<strong>出试卷是你的职责之一</strong>（通常由实例 owner + 联审人出，格式见 <code>fade-assessment-paper-template.md</code>）。</p>
+<p>试卷 = 固定部分 + 实时部分：</p>
+<ul>
+<li><strong>固定部分</strong>（每实例都有，见模板 §1.1）：六项必查——触发器配置、运行标识载体（如 runId）、Skill 承载文档、CLI 命令与报告、审计记录、终态样本。这六项是"必选项"，任何一次评分都全查。另有<strong>治理对齐项</strong>（v1.2.0 起，spec §2.6）：职责范围与绑定事实是否与最新治理定调一致——防"只查证据存在性、不查内容对不对"。</li>
+<li><strong>实时部分</strong>（按实例声明）：评分项清单，每项含 <code>id / label / weight（权重，总分 100）/ standard（通过标准）/ evidence_ref（证据引用）/ required（是否必选）</code>。</li>
+<li><strong>测试集</strong>（提前备好）：列出 CLI 必做工作（must_do）+ 验证方法（verify_method）+ 质量判定标准。它是事后评分"有没有漏做、做得好不好"的依据。</li>
+</ul>
+<p>实操建议：新开一个 FADE 实例时，在 Plan Skill 阶段就声明好试卷（检查项 + 权重 + 及格线）；每次执行完跑一次评分留存。及格线默认 80/100，阈值声明要 ≤ 总分上限（否则永远过不了线）。</p>
+<h2 id="7-评分怎么读">7. 评分怎么读</h2>
+<p>评分命令（Score CLI，TriCompany 侧）：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.source_publish_check --score `
+  --score-paper &lt;试卷.json&gt; --score-report &lt;本次执行报告.json&gt; `
+  [--score-quality-scores &lt;Score Skill 质量评分.json&gt;] [--score-threshold 80]
+</code></pre>
+<p>输出评分合同（JSON），只读四个关键值：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>你要看的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>verdict</code></td>
+<td>PASS / FAIL</td>
+<td>最终结论</td>
+</tr>
+<tr>
+<td><code>required_all_passed</code></td>
+<td>必选项是否全过</td>
+<td>false 即 FAIL，不看总分</td>
+</tr>
+<tr>
+<td><code>total.score / total.max / total.threshold</code></td>
+<td>总分 / 满分 / 及格线</td>
+<td>score ≥ threshold 才过第二门槛</td>
+</tr>
+<tr>
+<td><code>items[].omission</code></td>
+<td>该项是否遗漏（Score CLI 确定性判定）</td>
+<td>true 的项目按 0 分计；必选项遗漏直接不过</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>评分是两段合成</strong>：Score CLI（机器）查"是否遗漏"（omission/required_all_passed，确定性）；Score Skill（AI）评"每项质量"（score，语义；评定维度含<strong>治理对齐/内容归属</strong>——内容是否属于该角色、职责范围与绑定事实是否与最新治理定调一致）。合并后按双门槛判 <code>verdict</code>。PASS ⇔ 必选项全过 且 总分 ≥ 及格线。</p>
+<p><strong>读了评分之后</strong>：</p>
+<ul>
+<li>PASS → 可以进入 Close 收口。</li>
+<li>FAIL 且是遗漏 → 补做漏掉的工作（RETRY）。</li>
+<li>FAIL 且是质量分不足 → 改进后重跑或升级裁决（ESCALATED）。</li>
+<li>评分 JSON 是 Close Skill 裁决的客观证据，不能伪造或覆盖。</li>
+</ul>
+<h2 id="8-终态与收口怎么走">8. 终态与收口怎么走</h2>
+<p>Close CLI 是最后一道门（终态门），只有它能写入终态：</p>
+<pre><code class="language-powershell">python -m runtime.cognition.source_publish_check --close `
+  --run-id &lt;runId&gt; --verdict APPROVED `
+  --evidence-ref &lt;证据文件路径&gt; --source-revision &lt;源修订标识&gt;
+</code></pre>
+<ul>
+<li><code>--verdict</code> 只接受四词：<code>APPROVED</code>（通过）/ <code>FROZEN</code>（冻结）/ <code>ESCALATED</code>（升级）/ <code>RETRY</code>（重试）。</li>
+<li>校验通过 → 写入终态审计记录 <code>&lt;source-root&gt;/.ade/&lt;runId&gt;.close-ade.json</code>，报告 <code>CLOSED</code>。</li>
+<li>校验失败 → 报告 <code>CLOSE_REJECTED</code>，<strong>绝不静默完成</strong>（非零退出码 + 机器可读错误）。</li>
+<li>同一 runId 只能 close 一次（防重复收口）。</li>
+</ul>
+<p>使用方的判断点：<strong>Close Skill（AI）给出语义裁决，Close CLI（机器）校验并落账。</strong> 你（人）在 Close Skill 之前的裁决可以表达意见，但最终落账以 Close CLI 通过为准。</p>
+<h2 id="9-触发链怎么走什么时候开始">9. 触发链怎么走（什么时候开始）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>走哪条链</th>
+<th>谁触发</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定时例行（周平面、巡检发布）</td>
+<td>定时巡检链（runtime-owned durable）</td>
+<td>cron 唤起维护 Agent（小赛）→ 写周平面待办标注闲时执行 → daemon 闲时自动启动</td>
+<td>任务不依赖单次会话存活</td>
+</tr>
+<tr>
+<td>你现在就要办</td>
+<td>即时触发链（Agent-owned interactive）</td>
+<td>指令 → 维护 Agent 立即触发 → 小贾建树</td>
+<td>完整 FADE 即时执行</td>
+</tr>
+<tr>
+<td>文件/Git 变化自动发现</td>
+<td>FADE-002 event-watch</td>
+<td><code>--event-watch</code> 单次扫描 / <code>--watch</code> 前台循环</td>
+<td>默认 dry-run；<code>--auto-sync</code> 显式才写</td>
+</tr>
+<tr>
+<td>计划投送后执行面自动接单</td>
+<td>FADE-006 执行面自动拾取</td>
+<td>本地定计划拆树后 <code>git push sg-bare</code> → post-receive hook 秒级派 tick；trimc cron（:18/:48）慢通道兜底</td>
+<td>hook 快通道 + cron 慢通道双保险；计划即卷封，收口后 commit/push 回流</td>
+</tr>
+</tbody>
+</table></div>
+<p>两条链的后续流程完全一致，区别只在"谁开的头"。触发探测与执行解耦：探测 Agent 只负责开启触发，执行由编排层（小贾）按 Trees 任务树拉起对应角色。</p>
+<h2 id="10-常见问题使用方">10. 常见问题（使用方）</h2>
+<p><strong>Q：我可以直接手工编辑发布侧的 AI 员工档案吗？</strong>
+不可以。<code>.github/agents/</code>、<code>.claude/agents/</code>、binding-profiles 是渲染/派生产物，禁人工编辑；不一致时用 <code>--publish-agents --agent-execute</code> 重新渲染覆盖（自动审计留痕）。</p>
+<p><strong>Q：评分 FAIL 了还能收口吗？</strong>
+不能。评分不达线只能 RETRY 或 ESCALATED，不得写入终态（spec §2.6 硬门槛）。</p>
+<p><strong>Q：谁有权审批上岗？</strong>
+CHO（首席人力官）或代批面板 panel-cho；CEO 代批为既有兼容行为。非 CHO 审批人一律 403。</p>
+<p><strong>Q：daemon 的 cron 任务被跳过是坏事吗？</strong>
+要看原因。因岗位未在岗被 skipped 是有意设计（连续 3 次 skipped 会触发 degraded 告警，提醒岗位长期无人）；只有真实执行成功才解除 degraded。</p>
+<p><strong>Q：我看到报告里 status=partial 是什么意思？</strong>
+部分通过。典型情况：published-summary 摘要过期，需要小贾准备候选 + 小乔/小狄联审后重跑。不是失败，是"等你出手"。</p>
+<h2 id="11-真源回链">11. 真源回链</h2>
+<ul>
+<li>规范真源：<a href="../../engineering/fade-protocol-spec.md">FADE 协议：Agent 确定性执行全生命周期规范</a>（v2.0.0 起替代原 ADE 模式规范；旧路径 ade-pattern-spec.md 为重定向桩）</li>
+<li>实例登记册（含各实例规范链接）：<a href="../../engineering/fade-registry.md">FADE 成熟实例登记册</a></li>
+<li>试卷模板：<a href="../../engineering/fade-assessment-paper-template.md">FADE 试卷模板</a></li>
+<li>历史整合设计（发布域/员工域两域由来，ADE-A/ADE-B 为历史代号）：<a href="../../engineering/ade-consolidation-proposal.md">ADE 四候选整合提案</a></li>
+<li>FADE-006 规范：<a href="../../../TriMetaverse/docs/execution/fade-006-execution-autopick-spec.md">fade-006-execution-autopick-spec.md</a>（管线设计：<code>fade-pipeline-design.md</code> 同目录）</li>
+<li>知识注入规范：<a href="../../../TriMetaverse/docs/execution/knowledge-injection-spec.md">knowledge-injection-spec.md</a>（FADE-ASSESS-003）</li>
+<li>上岗 gating 规范：<a href="../../../TriMetaverse/docs/execution/fade-005-roster-gating-spec.md">fade-005-roster-gating-spec.md</a>（FADE-ASSESS-005）</li>
+<li>上岗链规范：<a href="../../../TriMetaverse/docs/execution/candidate-staffing-fade.md">candidate-staffing-fade.md</a></li>
+<li>小白入门：<a href="beginner-guide.md">beginner-guide.md</a>；实现细节：<a href="code-map.md">code-map.md</a></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="product-guide.md">product-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

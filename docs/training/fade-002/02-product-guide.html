@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-002 产品版——功能面、工作流与使用旅程 · RDT 教程</title>
+<meta name="claude:search" content="FADE-002 产品版——功能面、工作流与使用旅程——RDT 技术培训教程（讲解面·非真源）。源 md：fade-002/02-product-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 002/02 pro">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-002</div>
+  <h1>FADE-002 产品版——功能面、工作流与使用旅程</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一模块导读四要素">一、模块导读四要素</a></li><li><a href="#二功能面全景">二、功能面全景</a></li><li><a href="#三使用旅程">三、使用旅程</a><ul><li><a href="#旅程-a发布一份项目真源文档以-claudemd-为例">旅程 A：发布一份项目真源文档（以 CLAUDE.md 为例）</a></li><li><a href="#旅程-b发布员工定义到宿主面-publish-agents">旅程 B：发布员工定义到宿主面（--publish-agents）</a></li><li><a href="#旅程-c值班视角event-watch-巡检">旅程 C（值班视角）：event-watch 巡检</a></li></ul></li><li><a href="#四为什么敢托付三道安全门-一套审计">四、为什么敢托付（三道安全门 + 一套审计）</a></li><li><a href="#五价值主张对组织回答为什么要它">五、价值主张（对组织回答"为什么要它"）</a></li><li><a href="#六诚实边界用前必读">六、诚实边界（用前必读）</a></li><li><a href="#七验证方式学完自测">七、验证方式（学完自测）</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-002/02-product-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-05</li>
+</ul>
+<p>读者：要<strong>使用/协作</strong>这条管线的人（改真源的员工、发布窗口的规划与联审角色、运维值班），
+以及想判断"它值不值得依赖"的评审者。不需要读代码。
+前置：已读 <a href="01-beginner-guide.md">小白版</a>（或已懂 真源/dry-run/manifest 三概念）。</p>
+<hr />
+<h2 id="一模块导读四要素">一、模块导读四要素</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>定位</strong></td>
+<td>FADE-002"公司文档管理"实例（登记册历史代号<strong>发布域</strong>）：TriCompany 源侧 → 发布侧的确定性同步管线，一个 CLI 管三类资产、两个宿主面+一个会话面</td>
+</tr>
+<tr>
+<td><strong>成熟度</strong></td>
+<td><strong>已实现并在役</strong>：三业务 scope DCE、生命周期骨架（run-id/Score CLI/Close CLI）、event-watch 检测面、三宿主发布、校验套件 180 项全绿（2026-09-05 实测）。<strong>人工态/待增强</strong>：Plan Skill 与 Close Skill 仍是人工联审（manifest <code>adeLifecycle</code> 如实标注 <code>lifecycle-pending</code>）、文件/Git 事件<strong>自动写入</strong>增强挂 automation-backlog</td>
+</tr>
+<tr>
+<td><strong>真源路径</strong></td>
+<td>协议 <code>docs/engineering/fade-protocol-spec.md</code>；登记册 <code>docs/engineering/fade-registry.md</code>（FADE-002 条）；规范 <code>docs/workflow/project-source-document-sync-ade.md</code>；执行体 <code>runtime/cognition/source_publish_check.py</code>；清单 <code>.github/manifests/project-source-doc-sync-manifest.json</code>（均在 TriCompany 仓）</td>
+</tr>
+<tr>
+<td><strong>常见误区</strong></td>
+<td>① 直接改发布面文件（会被下次发布覆盖且无审计）；② 把 <code>partial</code> 当故障（等摘要候选=常态）；③ 把 event-watch 的顶层 status 当业务检查结果（它只报触发面健康度）；④ 以为机器会写摘要内容（永不，必须候选喂入）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="二功能面全景">二、功能面全景</h2>
+<p>一个 CLI（<code>python -m runtime.cognition.source_publish_check</code>），五类能力：</p>
+<p><strong>三类资产业务 scope</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>scope 命令</th>
+<th>管什么</th>
+<th>写入开关</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--check</code>（+<code>--sync</code>）</td>
+<td>兼容目录扫描域：按目录扫源/发布两侧漂移（hash/git/codegraph/JSON 语义四路 diff）</td>
+<td><code>--sync</code></td>
+</tr>
+<tr>
+<td><code>--project-docs</code></td>
+<td><strong>项目真源文档</strong>：manifest 驱动，逐条目核对——CLAUDE.md/AGENTS.md（字节复制类）、tricompany.md 等两份摘要类</td>
+<td><code>--project-docs-execute</code></td>
+</tr>
+<tr>
+<td><code>--publish-agents</code>（+<code>--host</code>）</td>
+<td><strong>员工/registry 定义发布</strong>：源侧定义 → 各宿主 live 入口</td>
+<td><code>--agent-execute</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一个 <code>--host</code> 参数，三种宿主面</strong>（多宿主渲染模型：未来加宿主=注册表加一条，流程零改动）</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>host</th>
+<th>落点</th>
+<th>形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>copilot</code>（默认）</td>
+<td><code>.github/agents/</code></td>
+<td>字节保真复制</td>
+</tr>
+<tr>
+<td><code>claude</code></td>
+<td><code>.claude/agents/</code></td>
+<td>渲染（工具名映射+白名单+派生标记）</td>
+</tr>
+<tr>
+<td><code>claude-session</code></td>
+<td><code>.claude/hub/&lt;id&gt;.session.md</code></td>
+<td>会话变体渲染：合成件正文+M-001 公共段+会话补充段，无 frontmatter</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两个生命周期/触发面 scope</strong>（复用同一份报告合同）</p>
+<ul>
+<li><code>--close</code>：终态收口 CLI——校验裁决/证据/run-id/版本四输入，全过才写终态审计文件，不过则 <code>CLOSE_REJECTED</code> 非零退出。</li>
+<li><code>--event-watch</code> / <code>--watch</code>：文件指纹∪Git HEAD/refs 轮询（默认 30 秒），变更→去重→派生 scope 自动跑 dry-run 检查、审计落 <code>.ade/event-watch/</code>。检测与建议自动，<strong>写入永远要人显式给 <code>--auto-sync</code></strong>，且 project-docs 永不自动写。</li>
+</ul>
+<p><strong>两段评分收口</strong>：<code>--score</code>（确定性覆盖检查，输出评分合同）+ 联审语义评分（Score Skill），合成双门槛判定（必选项全过∧总分≥阈值）。</p>
+<h2 id="三使用旅程">三、使用旅程</h2>
+<h3 id="旅程-a发布一份项目真源文档以-claudemd-为例">旅程 A：发布一份项目真源文档（以 CLAUDE.md 为例）</h3>
+<p>这是最常走的路。2026-09-04 深夜 LG-028"CLAUDE.md 真源减法"实战走的就是这条路。</p>
+<pre><code>[改内容的人]        [规划/联审]              [执行]                  [收口]
+改真源文件    →   小贾规划候选      →    dry-run 预检       →    核对小票
+(TriCompany/       (摘要类才需要；        --project-docs            execute
+ docs/project-      字节复制类免)          （只看不改）              --project-docs-execute
+ sources/…)    →   小乔核产品语义   →    确认 planned_*     →    复核 in_sync
+               →   小狄核版本与安全门     逐条清单                 逐字节零终验
+                                              ↓
+                                     两仓各留 commit + envelope 小票（run_id 可溯源）
+</code></pre>
+<p>关键点：</p>
+<ul>
+<li><strong>字节复制类</strong>（CLAUDE.md/AGENTS.md）：<code>in_sync</code> = 复印件与真源指纹一致，无事发生；
+  有差异则 dry-run 报 <code>planned_update</code>，execute 后变 <code>updated</code>。</li>
+<li><strong>摘要类</strong>（tricompany.md、dynamic-task-tree-protocol.md 两份）：目标过期时机器报
+  <code>requires_candidate</code>，<strong>等小贾把候选喂进来</strong>（<code>--project-doc-candidate 条目ID=候选文件路径</code>）。
+  候选文件头部必须带四项元信息（sourceOfTruth 指回真源 / syncMode / sourceRevision 指纹 /
+  lastSyncedAt），机器逐项校验，一项不对就拒收。</li>
+<li><strong>验收口径</strong>：发布域的"完成"以逐字节比对为准——2026-09-04 有过一次教训：
+  用"行数一致"当判据放行了带排版漂移的发布面，当晚返工并把判据改成立法级
+  "逐字节比对为唯一判据"（详见<a href="04-deep-research.md">深度研究版</a>字节漂移案）。</li>
+</ul>
+<h3 id="旅程-b发布员工定义到宿主面-publish-agents">旅程 B：发布员工定义到宿主面（--publish-agents）</h3>
+<p>场景：某员工的源侧五件套/合成件改了（岗位调整、域知识更新），要把变更送到运行面。</p>
+<ol>
+<li><strong>检查</strong>：<code>--publish-agents --host claude</code>（默认 dry-run）→ 报告逐条给
+   <code>derived_drift</code>（渲染结果与 live 现状漂移）或 <code>derived_identical</code>（一致）。
+   注意 claude 面比的不是"文件等不等于源"，是"文件等不等于<strong>渲染(源+模板)</strong>"——
+   因为 live 文件是派生加载壳，天生和源长得不一样。</li>
+<li><strong>执行</strong>：加 <code>--agent-execute</code>（可加 <code>--employees</code> 只发某人；<code>--run-id</code> 给本次运行
+   起可读名字，如 <code>lg024-batch2-rdt-render</code>，事后审计按名索骥）。</li>
+<li><strong>宿主差异自然发生</strong>：同一次发布，copilot 面走字节复制（<code>skipped_identical</code>），
+   claude 面走渲染（<code>derived_identical</code>）——一份源、两张面孔，各是各的正确。</li>
+<li><strong>会话面</strong>（claude-session）：只对 manifest 里声明了 <code>sessionBody</code> 键的条目生效，
+   其余条目在该面零行为；渲染正文=合成件全量+全席公共段（M-001 状态条合同，运行时
+   从纪律册正身抽取注入）+该席会话补充片段，尾附"禁人工编辑"派生标记。</li>
+</ol>
+<h3 id="旅程-c值班视角event-watch-巡检">旅程 C（值班视角）：event-watch 巡检</h3>
+<p>daemon/cron 定期唤起 <code>--event-watch</code>（单次）或 <code>--watch</code>（循环）：</p>
+<ul>
+<li>无变化 → 单条 <code>deduped</code>，连日志都不写（防噪音）；</li>
+<li>有变化 → 一条批次记录 + 各 scope 自动 dry-run + 建议（变更数≥阈值或含关键文件才建议 sync）；</li>
+<li>顶层 <code>status</code> <strong>只回答"巡检这一趟健康吗"</strong>——业务上的 partial（如等候选）不会顶上来，
+  否则巡检天天误报。业务细节在 <code>scope_specific</code> 里分层看。</li>
+</ul>
+<h2 id="四为什么敢托付三道安全门-一套审计">四、为什么敢托付（三道安全门 + 一套审计）</h2>
+<ol>
+<li><strong>默认不写</strong>：三个业务 scope 全部 dry-run 起步；写入必须显式配对开关（<code>--sync</code> /
+   <code>--agent-execute</code> / <code>--project-docs-execute</code>），开关与 scope 绑死，错配直接报错。</li>
+<li><strong>禁区硬编码</strong>：员工五件套（soul/memory/colleagues/social/body）、binding profiles、
+   live 入口被写死在 CLI 保护清单；发布白名单落在禁区=整轮否决（不是跳过，是拒绝）；
+   路径逃逸（绝对路径/盘符相对/<code>..</code> 越界）在解析层直接拒。</li>
+<li><strong>单写者纪律</strong>：每个宿主面只有管线自己是合法写入者（翻转逻辑：授权落区之外全是禁区）。</li>
+<li><strong>全程小票</strong>：每次运行输出 envelope（协议报告合同）：七字段基座 + 守恒不变量
+   （<code>total == changed + skipped + errors</code>，校验套件强制）+ 退出码契约（有 error → 非零，
+   CI 可感知）。<code>--run-id</code> 让每次运行可命名、可引用。</li>
+</ol>
+<h2 id="五价值主张对组织回答为什么要它">五、价值主张（对组织回答"为什么要它"）</h2>
+<ul>
+<li><strong>可控</strong>：写什么、写到哪、谁批准，三件事分别在 manifest/保护链/联审记录里，全部版本化。</li>
+<li><strong>可审计</strong>：任何一次发布，凭 run_id 能拉出当次小票+两仓 commit；凭 hash 能证明"发布后发布面与真源逐字节一致"。</li>
+<li><strong>可扩展</strong>：新宿主=渲染注册表加一条；新文档=manifest 加一个条目；管线本体零改动。</li>
+<li><strong>省人</strong>：确定性环节（比对、复制、校验、记账）机器全包，人只做语义决策（写什么、批不批）——这是"13 名 AI 员工的定义能一晚全量重渲上线"的前提。</li>
+</ul>
+<h2 id="六诚实边界用前必读">六、诚实边界（用前必读）</h2>
+<ul>
+<li><strong>已实现</strong>：上文全部命令与安全门（校验套件 180 项，2026-09-05 全绿实测）。</li>
+<li><strong>人工态</strong>：Plan Skill / Close Skill 未结构化装载——发布窗口的规划与终裁由人（小贾/联审）承载，manifest <code>adeLifecycle</code> 字段如实标注 pending，不是缺陷是现状。</li>
+<li><strong>待增强</strong>：文件/Git 事件的<strong>自动写入</strong>挂 automation-backlog（CTO 2026-08-21 裁决）；检测面已落地。</li>
+<li><strong>历史档提示</strong>：<code>docs/workflow/project-source-document-sync-ade.md</code> §7 的报告形状是 envelope 立位前的旧合同，现行以协议 §2.2 与代码为准；读旧规范先看版本行。</li>
+</ul>
+<h2 id="七验证方式学完自测">七、验证方式（学完自测）</h2>
+<ol>
+<li>跑 <code>--project-docs</code>（dry-run）：能说出 4 个条目各自的 action 与原因。</li>
+<li>跑 <code>--publish-agents --host claude-session</code>（dry-run）：观察哪些条目有行为、哪些零行为，能说出"零行为"的判定条件（manifest 有无 sessionBody 键）。</li>
+<li>跑校验套件 <code>python -m unittest runtime.cognition.source_publish_check_validation</code>：全绿（当前基线 180 项）。</li>
+<li>口测：向同事复述旅程 A 全流程不卡壳，并指出两道最关键的门（dry-run 默认 / 禁区整轮否决）。</li>
+</ol>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>命令面：<code>source_publish_check.py</code> <code>build_parser</code> L3033-3286（全部参数定义实读）；宿主注册表 L174-226；保护清单 L47-103</li>
+<li>功能语义：协议 <code>fade-protocol-spec.md</code> §2.2（envelope 合同）/§2.4（安全门）/§6.1（发布域条目）/§8.6（event-watch）；登记册 FADE-002 条（评分 90→93）</li>
+<li>manifest：<code>project-source-doc-sync-manifest.json</code>（4 条目+notes 三条克制条款）</li>
+<li>成熟度标注：manifest <code>adeLifecycle</code> 字段原文；automation-backlog 裁决见登记册 FADE-002 补齐项</li>
+<li>旅程 A 实战底本：2026-09-04/05 LG-028 第二步发布窗（TriMetaverse commit fe60f355/82babd95，台账镜像 <code>.fade/hub-snapshots/ledger-mirror.md</code>）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="02-product-guide.md">02-product-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

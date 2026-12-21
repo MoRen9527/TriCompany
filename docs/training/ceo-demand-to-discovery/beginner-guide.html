@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>从 CEO Demand 到 Discovery 的产品与代码教程（小白版） · RDT 教程</title>
+<meta name="claude:search" content="从 CEO Demand 到 Discovery 的产品与代码教程（小白版）——RDT 技术培训教程（讲解面·非真源）。源 md：ceo-demand-to-discovery/beginner-guide.md。版本：1.0.0 日期：2026 06 17 状态：当前可用真源（TriCompany） sourceOfTruth: TriCompany/docs/training/ceo demand to discovery/beginner guide.md publishedFrom: 当前文件（sou">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · ceo-demand-to-discovery</div>
+  <h1>从 CEO Demand 到 Discovery 的产品与代码教程（小白版）</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-06-17</span><span>状态 当前可用真源（TriCompany）</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#0-方案联审结论cpo-cto">0. 方案联审结论（CPO / CTO）</a><ul><li><a href="#01-本次确认的问题">0.1 本次确认的问题</a></li><li><a href="#02-cpo-确认">0.2 CPO 确认</a></li><li><a href="#03-cto-确认">0.3 CTO 确认</a></li><li><a href="#04-总助收口">0.4 总助收口</a></li></ul></li><li><a href="#1-这份教程教你什么">1. 这份教程教你什么</a></li><li><a href="#2-先搞懂两个词">2. 先搞懂两个词</a><ul><li><a href="#21-ceo-demand-是什么">2.1 ceo-demand 是什么</a></li><li><a href="#22-discovery-是什么">2.2 discovery 是什么</a></li></ul></li><li><a href="#3-你将扮演的角色">3. 你将扮演的角色</a></li><li><a href="#4-产品流程图小白版">4. 产品流程图（小白版）</a></li><li><a href="#5-代码实操一步一步复制执行">5. 代码实操（一步一步复制执行）</a><ul><li><a href="#51-看当前-case-在哪里">5.1 看当前 case 在哪里</a></li><li><a href="#52-执行-discovery自动生成并提交">5.2 执行 Discovery（自动生成并提交）</a></li><li><a href="#53-看-discovery-五件套输出">5.3 看 Discovery 五件套输出</a></li></ul></li><li><a href="#6-小白验收清单必须全过">6. 小白验收清单（必须全过）</a></li><li><a href="#7-你最容易踩的坑">7. 你最容易踩的坑</a><ul><li><a href="#71-坑一只看文件生成了就以为通过">7.1 坑一：只看“文件生成了”就以为通过</a></li><li><a href="#72-坑二四个-seeded-competitors-名字还在但内容退化">7.2 坑二：四个 seeded competitors 名字还在，但内容退化</a></li><li><a href="#73-坑三把内部边界输入丢掉">7.3 坑三：把内部边界输入丢掉</a></li></ul></li><li><a href="#8-你要知道的代码位置">8. 你要知道的代码位置</a></li><li><a href="#9-课程边界避免误解">9. 课程边界（避免误解）</a></li><li><a href="#10-下一步学习建议">10. 下一步学习建议</a></li><li><a href="#11-evidence-surface">11. Evidence Surface</a></li></ul></nav>
+<article>
+<p>版本：1.0.0
+日期：2026-06-17
+状态：当前可用真源（TriCompany）</p>
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/ceo-demand-to-discovery/beginner-guide.md</li>
+<li>publishedFrom: 当前文件（source）</li>
+<li>syncMode: source-only</li>
+<li>publishTier: source-only</li>
+<li>supportPublishedCopy: 暂不发布</li>
+<li>supportSyncRule: 未来 TriTraining + TriAvatar + TriStaciss 模块成熟后，再评估发布到 TriMetaverse/TriTraining-copilot-host-assets（勘误 as-of 2026-11-05：该路径系 LG-046 正名前旧宿主资产根名——正名后=<code>TriMetaverse/TriCompany-host-assets</code>；出册≠不存在，旧名叙述照勘十四 K5-K12 口径保留历史面）</li>
+<li>lastSyncedAt: 2026-11-05（勘误头注记批·正文未动）</li>
+<li>勘误 as-of 2026-11-05（环 3 轮 3 勘定）：本教程 2026-06-17 时点「当前可用真源」状态未随 2026-06→今产品流程演进复勘（IPD 命令面本批抽验未深探）——实质滞后面候 RDT 培训域排程；本批仅刷同步头+旧宿主名括注，正文零改写。</li>
+</ul>
+<h2 id="0-方案联审结论cpo-cto">0. 方案联审结论（CPO / CTO）</h2>
+<h3 id="01-本次确认的问题">0.1 本次确认的问题</h3>
+<p>是否可以先把“从 <code>ceo-demand</code> 到 <code>discovery</code>”的教程真源放在 <code>TriCompany/docs/training</code>，并暂不发布到 <code>TriMetaverse/TriTraining-copilot-host-assets</code>，等 TriTraining + TriAvatar + TriStaciss 成熟后再统一研究发布。</p>
+<h3 id="02-cpo-确认">0.2 CPO 确认</h3>
+<ul>
+<li>结论：<code>APPROVE</code></li>
+<li>理由：当前阶段教程的首要目标是让新人准确理解真实流程和真实边界；放在 TriCompany 源侧可以保证与产品真源同步，避免先发宿主副本导致教材漂移。</li>
+<li>条件：教程必须明确区分“已实现”“待验证”“后续发布计划”，不能把当前培训材料写成已发布课程体系。</li>
+</ul>
+<h3 id="03-cto-确认">0.3 CTO 确认</h3>
+<ul>
+<li>结论：<code>APPROVE</code></li>
+<li>理由：<code>ceo-demand -&gt; discovery</code> 直接依赖 runtime/validation 实际行为，源侧教程更适合紧贴代码和命令更新。</li>
+<li>条件：教程必须包含真实可执行命令、真实输出位置和失败排查，不要写成纯概念文。</li>
+</ul>
+<h3 id="04-总助收口">0.4 总助收口</h3>
+<ul>
+<li>决策：<code>APPROVE</code></li>
+<li>执行：当前教程真源固定在 <code>TriCompany/docs/training</code>；未来是否发布到 <code>TriMetaverse/TriTraining-copilot-host-assets</code>，等三模块成熟后另开发布评审。</li>
+</ul>
+<h2 id="1-这份教程教你什么">1. 这份教程教你什么</h2>
+<p>你会学会两件事：</p>
+<ol>
+<li>产品面：CEO 提一个需求后，怎么在 IPD 里从 <code>ceo-demand</code> 走到 <code>discovery</code>。</li>
+<li>代码面：你在本地应该跑哪些命令、会产出哪些文件、如何判断你有没有走对。</li>
+</ol>
+<p>本教程只覆盖到 <code>discovery</code> 结束，不继续讲 <code>intelligence</code> 之后的阶段。</p>
+<h2 id="2-先搞懂两个词">2. 先搞懂两个词</h2>
+<h3 id="21-ceo-demand-是什么">2.1 <code>ceo-demand</code> 是什么</h3>
+<p>这是“需求刚提出来”的入口状态，通常意味着：</p>
+<ul>
+<li>你有一个方向（例如模型 API 转接平台）</li>
+<li>但还没完成可签核的 intake 信息</li>
+<li>case 还不能直接进入产品研究包</li>
+</ul>
+<h3 id="22-discovery-是什么">2.2 <code>discovery</code> 是什么</h3>
+<p>这是“把需求变成结构化研究输入”的第一个正式阶段，至少会产出：</p>
+<ul>
+<li>对标对象目录（catalog）</li>
+<li>功能简报（functional brief）</li>
+<li>对标地图（competitor landscape）</li>
+<li>共性能力矩阵（capability matrix）</li>
+<li>机会备忘录（opportunity memo）</li>
+</ul>
+<h2 id="3-你将扮演的角色">3. 你将扮演的角色</h2>
+<p>小白第一次上手，不用同时扮演所有岗位。按最小闭环，你只要记住：</p>
+<ol>
+<li><code>CEOChiefOfStaff</code>：负责把需求翻译成可跑的 case，并守住边界。</li>
+<li><code>ChiefProductOfficer</code>：负责提交 <code>discovery</code> 阶段产物。</li>
+<li><code>ChiefTechnologyOfficer</code>：负责保证 runtime/validation 规则真实生效（你失败时主要看这层）。</li>
+</ol>
+<h2 id="4-产品流程图小白版">4. 产品流程图（小白版）</h2>
+<div class="diagram-panel"><div class="mermaid">
+flowchart TD
+    A[CEO 提需求] --> B[task-intake / init 完成 intake]
+    B --> C[intake-approve: CEO]
+    C --> D[intake-approve: CEOChiefOfStaff]
+    D --> E[entryCheckpoint: task-dispatch]
+    E --> F[discovery --submit]
+    F --> G[生成 Discovery 五件套]
+    G --> H[awaiting-stage-approvals]
+</div></div>
+<p>你先把这条线跑通，就是第一阶段成功。</p>
+<h2 id="5-代码实操一步一步复制执行">5. 代码实操（一步一步复制执行）</h2>
+<p>以下命令在 <code>TriCompany</code> 仓执行（PowerShell）。</p>
+<h3 id="51-看当前-case-在哪里">5.1 看当前 case 在哪里</h3>
+<pre><code class="language-powershell">python runtime\cognition\chief_of_staff_ipd_case.py status --case-id IPD-20260610-PLATFORM-001 --workspace-root &quot;d:\OneDrive\Code\ai\TriMetaverse&quot;
+</code></pre>
+<p>你要重点看：</p>
+<ul>
+<li><code>status</code></li>
+<li><code>entryCheckpoint</code></li>
+<li><code>currentStageKey</code></li>
+<li><code>currentOwnerRole</code></li>
+</ul>
+<h3 id="52-执行-discovery自动生成并提交">5.2 执行 Discovery（自动生成并提交）</h3>
+<pre><code class="language-powershell">python runtime\cognition\chief_of_staff_ipd_case.py discovery --case-id IPD-20260610-PLATFORM-001 --submit --workspace-root &quot;d:\OneDrive\Code\ai\TriMetaverse&quot;
+</code></pre>
+<p>如果成功，你会看到类似：</p>
+<ul>
+<li><code>automationStageKey: discovery</code></li>
+<li><code>submitted: true</code></li>
+<li><code>status: awaiting-stage-approvals</code></li>
+</ul>
+<h3 id="53-看-discovery-五件套输出">5.3 看 Discovery 五件套输出</h3>
+<p>目录：</p>
+<ul>
+<li><code>TriMetaverse/reference/discovery/IPD-20260610-PLATFORM-001/</code></li>
+</ul>
+<p>关键文件：</p>
+<ol>
+<li><code>reference-source-catalog.json</code></li>
+<li><code>discovery-reference-functional-brief.md</code></li>
+<li><code>discovery-competitor-landscape.md</code></li>
+<li><code>discovery-common-capability-matrix.md</code></li>
+<li><code>discovery-highlight-opportunity-memo.md</code></li>
+</ol>
+<h2 id="6-小白验收清单必须全过">6. 小白验收清单（必须全过）</h2>
+<p>跑完后你按这个顺序检查：</p>
+<ol>
+<li>Case 状态是否到了 <code>awaiting-stage-approvals</code>。</li>
+<li>五件套是否都生成。</li>
+<li><code>LiteLLM</code>、<code>sub2api</code>、<code>OpenRouter</code>、<code>OpenAI API Platform</code> 是否同时出现在：
+   - catalog
+   - brief
+   - landscape</li>
+<li><code>LiteLLM / sub2api</code> 是否不是 <code>manual-to-confirm</code> 占位口径。</li>
+<li>平台边界输入是否还在：
+   - <code>TriAvatar README</code>
+   - <code>Tristaciss Phase C ingress design</code></li>
+</ol>
+<h2 id="7-你最容易踩的坑">7. 你最容易踩的坑</h2>
+<h3 id="71-坑一只看文件生成了就以为通过">7.1 坑一：只看“文件生成了”就以为通过</h3>
+<p>不行。你必须看正文质量，不是只看文件存在。</p>
+<h3 id="72-坑二四个-seeded-competitors-名字还在但内容退化">7.2 坑二：四个 seeded competitors 名字还在，但内容退化</h3>
+<p>这会被判成 <code>revision-required</code>，不是 <code>pass</code>。</p>
+<h3 id="73-坑三把内部边界输入丢掉">7.3 坑三：把内部边界输入丢掉</h3>
+<p><code>TriAvatar / Tristaciss</code> 在这个 case 里是关键边界，不是可有可无的备注。</p>
+<h2 id="8-你要知道的代码位置">8. 你要知道的代码位置</h2>
+<p>如果你要继续深入（不是本节必须），先看两个文件：</p>
+<ol>
+<li><code>TriCompany/runtime/cognition/ipd_case_engine.py</code></li>
+<li><code>TriCompany/runtime/cognition/chief_of_staff_ipd_case_validation.py</code></li>
+</ol>
+<p>你先看函数名，不用一次看完全部实现：</p>
+<ul>
+<li><code>run_discovery_stage_automation</code></li>
+<li><code>_build_discovery_sources</code></li>
+<li><code>_validate_discovery_seeded_competitor_coverage</code></li>
+</ul>
+<h2 id="9-课程边界避免误解">9. 课程边界（避免误解）</h2>
+<p>本教程只说明“ceo-demand 到 discovery 结束”这段路径的最小可用闭环。</p>
+<p>它不等于：</p>
+<ol>
+<li>整个 IPD 已跑完</li>
+<li>智能体培训体系已发布到 TriTraining 宿主资产</li>
+<li>平台已经进入生产发布</li>
+</ol>
+<h2 id="10-下一步学习建议">10. 下一步学习建议</h2>
+<p>你跑通本教程后，再进入：</p>
+<ol>
+<li><code>intelligence</code> 阶段输入和代码研究包</li>
+<li>PRD 收口路径（CPO 主线）</li>
+<li>设计到编码阶段的证据链（CTO 主线）</li>
+</ol>
+<h2 id="11-evidence-surface">11. Evidence Surface</h2>
+<ul>
+<li><a href="../ipd/product-guide.md">IPD Usage Guide</a></li>
+<li><a href="../../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/11-discovery-replay-role-script.md">Discovery Replay 验证角色脚本</a></li>
+<li><a href="../../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/09-cto-focused-self-test-001.md">CTO Focused Self-Test 实例</a></li>
+<li><a href="../../workflow/agile-improvement/IPD-20260612-WORKFLOW-002/10-discovery-replay-result-001.md">Discovery Replay 结果实例</a></li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{
+  primaryColor:'#e9eff7',primaryTextColor:'#1a2330',primaryBorderColor:'#7d94b5',
+  lineColor:'#7d94b5',actorBkg:'#1a2330',actorTextColor:'#ffffff',actorBorder:'#1a2330',
+  signalTextColor:'#3d4c60',noteBkgColor:'#f5f0e4',noteTextColor:'#4a3d20',noteBorderColor:'#d9cf9e',
+  sequenceNumberColor:'#ffffff',fontSize:'13px'},flowchart:{useMaxWidth:true},sequence:{useMaxWidth:true,mirrorActors:false}});
+</script>
+
+</body>
+</html>

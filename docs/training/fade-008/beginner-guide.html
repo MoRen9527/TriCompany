@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-008 入门——受控压缩与治理闭环（新人第一课） · RDT 教程</title>
+<meta name="claude:search" content="FADE-008 入门——受控压缩与治理闭环（新人第一课）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-008/beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 008/beginner">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-008</div>
+  <h1>FADE-008 入门——受控压缩与治理闭环（新人第一课）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话">一、一句话</a></li><li><a href="#二三层概念两分钟ceo-2026-09-20-定谳">二、三层概念两分钟（CEO 2026-09-20 定谳）</a></li><li><a href="#三新人最常问三问">三、新人最常问三问</a></li><li><a href="#四学习路径与验证">四、学习路径与验证</a></li><li><a href="#五常见误区">五、常见误区</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-008/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-008/beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>编号缠绕如实注（先读）</strong>："FADE-008"在册内有<strong>两个名址</strong>（registry 自注）：①<strong>受控压缩实例</strong>（<code>TriCompany/docs/engineering/fade-registry.md</code> FADE-008 条·CEO 批治理闭环标准实例化首跑）②<strong>治理闭环实例</strong>（<code>TriCompany/docs/execution/fade-008-governance-loop.md</code>·CEO 2026-09-14 批/D-16 转正）。两形态同号不同物——读任何"FADE-008"引用先辨形态。归口候 CAO（归口项②）。</p>
+</blockquote>
+<h2 id="一一句话">一、一句话</h2>
+<p><strong>FADE-008 = 框架在「PACE 路径×治理闭环」上的实现</strong>——形态 A 把"常驻会话上下文乱了怎么办"变成有合同有验收的受控压缩闭环；形态 B 把 CEO 治理循环（裁决→台账→筛→任务书→挂平面→路由派工→回声销账）标准化为 FADE 管线实例。</p>
+<h2 id="二三层概念两分钟ceo-2026-09-20-定谳">二、三层概念两分钟（CEO 2026-09-20 定谳）</h2>
+<ol>
+<li><strong>FADE=标准化框架</strong>（全生命周期智能体确定执行·体系名非字母缩写）；</li>
+<li><strong>PACE 只是框架下其中一条路径</strong>（P=Plan 铸计划/A=Attach 挂平面/C=Commission 侦测派工/E=Echo 执行回声——首字母巧合凑成 FADE，禁止与体系名绑定书写）；</li>
+<li><strong>FADE-008=框架在「PACE 路径×治理闭环」的实现，FADE-009=框架在「席内闭环路径×反向自动推」的实现</strong>——按席内闭环形态落地即合规，正是框架不局限的实证。</li>
+</ol>
+<h2 id="三新人最常问三问">三、新人最常问三问</h2>
+<p><strong>Q1：FADE-008 已经程序化了吗？</strong>
+没有完整程序化。现势=<strong>文档完整的纸面协议（v3）+散落半程序件</strong>（charter 生成/合并/签/pickup/收口等散件在役，落点见 <a href="code-map.md">code-map.md</a>）——程序化执行器=DEM-027，<strong>已暂缓</strong>并关联 DEM-030（IPD/FADE/OS 统一规划），规划实施完再评估。批前零动工。</p>
+<p><strong>Q2：受控压缩和治理闭环什么关系？</strong>
+同号双形态：受控压缩=治理闭环的一次<strong>首跑实例</strong>（状态污染响应场景）；治理闭环=PACE 四段的全循环协议。学的时候先分形态，用的时候按场景入座。</p>
+<p><strong>Q3：我作为新人现在能做什么？</strong>
+读两份真源（registry FADE-008 条+governance-loop 卷）建立心智模型；散件代码可以读（<a href="code-map.md">code-map.md</a> 指路）；<strong>不要预写执行器代码</strong>（DEM-027 批前零动工）。</p>
+<h2 id="四学习路径与验证">四、学习路径与验证</h2>
+<ol>
+<li>读 <a href="product-guide.md">product-guide.md</a>——验证：能说出受控压缩五步闭环与两 owner 分工，能背 PACE 四段名与各段一句话。</li>
+<li>读 <a href="code-map.md">code-map.md</a>——验证：能指出散件族各件落点与"半程序/纸面"判定，能说出 node-status.jsonl 缺位为什么是根本缺口。</li>
+<li>读 <a href="deep-research.md">deep-research.md</a>——验证：能复述 2026-10-15 重估改判要点（攒批废/资格门前置）与 DEM-027 暂缓的取舍逻辑。</li>
+</ol>
+<h2 id="五常见误区">五、常见误区</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>误区</th>
+<th>正解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>把 FADE-008 只当"受控压缩"或只当"治理闭环"</td>
+<td>双形态并存·读引用先辨形态</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把 PACE 当 FADE 的全称展开</td>
+<td>首字母巧合·体系名解耦（三层概念）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>把暂缓读成废弃</td>
+<td>暂缓=等 DEM-030 统一规划·规划实施完按序评估</td>
+</tr>
+<tr>
+<td>4</td>
+<td>看到散件代码就以为执行器已上线</td>
+<td>散件=半程序·自动拾取未接·node-status 零命中</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>registry 条：<code>TriCompany/docs/engineering/fade-registry.md</code> FADE-008 条（含三层概念注记/补齐项/编号缠绕注）</li>
+<li>治理闭环正身：<code>TriCompany/docs/execution/fade-008-governance-loop.md</code>（v3 重估 2026-10-15）</li>
+<li>现势：<code>TriMetaverse/docs/workflow/operating-records/2026-W50/company-demand-pool.md</code> DEM-027/030+demand-review-rulings-20261207.md</li>
+<li>本篇=入门卷 1.0.0（2026-12-07 目录标准化批·自 fade-008-guide.md 单文件拆分+DEM-027 现势并入）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="beginner-guide.md">beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-012 每日工作进度维护——草稿卷（draft） · RDT 教程</title>
+<meta name="claude:search" content="FADE-012 每日工作进度维护——草稿卷（draft）——RDT 技术培训教程（讲解面·非真源）。源 md：fade-012/README.md。&lt;! GOVERNANCE: 本教程卷真源在 TriCompany/docs/training/fade 012/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 012/READM">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-012</div>
+  <h1>FADE-012 每日工作进度维护——草稿卷（draft）</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#fade-012-是什么一段话">FADE-012 是什么（一段话）</a></li><li><a href="#卷内文件2026-12-07-目录标准化批后四标准文档形">卷内文件（2026-12-07 目录标准化批后=四标准文档形）</a></li><li><a href="#学习路径草稿态">学习路径（草稿态）</a></li><li><a href="#真源指针教程不替代真源">真源指针（教程不替代真源）</a></li><li><a href="#候办编制正式教程时">候办（编制正式教程时）</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程卷真源在 TriCompany/docs/training/fade-012/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-012/README.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<blockquote>
+<p><strong>建卷性质（2026-11-14·CEO 19:48:54 fade-001 重写令随批）</strong>：本目录系 <strong>FADE-012 培训草稿卷</strong>——重写令原文：
+「fade-001 纯净性——fade-012 内容不得掺和在 fade-001 文档内；决定拆分的内容怕丢了：另建 fade-012 草稿卷单独存（与 fade-001 文档族分立·互不混装）」。
+本卷聚合 FADE-012（每日工作进度维护）的全部培训材料。<strong>现态=素材聚合+出处锚，非正式教程</strong>——正式教程候编制（编制时按 FADE 教学协议重写）。</p>
+</blockquote>
+<h2 id="fade-012-是什么一段话">FADE-012 是什么（一段话）</h2>
+<p>FADE-012=<strong>每日工作进度维护</strong>实例（registry 已立条 v2.2.0/0c54864·候 CEO 追认——FADE-001 拆审四席一致 4/4·BOD 采 CTO 编号方案）：
+每天由两支笔维护 <code>TriMetaverse/docs/workflow/operating-records/&lt;周&gt;/daily-progress.md</code>——
+<strong>助理事件驱动主叙事</strong>（销账/交付/裁决后随手记，质量最高）+ <strong>patrol 巡检兜底补写</strong>（sg watcher 每 10 分钟，确定性脚本只追加 commit 清单块、绝不改写别人内容）；
+三端持久（本地 / sg-bare 必达 / GitHub 尽力而为），最坏丢失窗口 23h→10 分钟，机器全灭仅凭 GitHub 可重建；Score shadow 评分观测中（T1-T8·CLI 确定性六项 80+Skill 语义两项 20）。</p>
+<p>拆分沿革：拆分前叙述为 FADE-001「维护域②」（双域时代）→ 2026-11-12 FADE-001 拆审四席一致、FADE-001 单域化（=周日翻页）→ 2026-11-14 本卷随重写令落位。</p>
+<h2 id="卷内文件2026-12-07-目录标准化批后四标准文档形">卷内文件（2026-12-07 目录标准化批后=四标准文档形）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>卷</th>
+<th>文件</th>
+<th>性质与来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 入门</td>
+<td><a href="beginner-guide.md">beginner-guide.md</a></td>
+<td>机制面聚合（小白入门段落/双通道与安全设计/评分 shadow/patrol 代码地图/四大机制/评分实现/接手起步）——原 mechanics-patrol.md 迁入（从 fade-001/ 01/02/03 三篇拆出·2026-11-14 重写令）</td>
+</tr>
+<tr>
+<td>② 产品面</td>
+<td><a href="product-guide.md">product-guide.md</a></td>
+<td>工作流与设计理据聚合（双通道工作流/灾后重建/理据三题/演进档/案 a 分叉归账复盘/验证方式）——原 workflow-and-rationale.md 迁入（从 fade-001/ 02/04 两篇拆出）</td>
+</tr>
+<tr>
+<td>③ 代码地图</td>
+<td><a href="code-map.md">code-map.md</a></td>
+<td>执行体指路（daily_progress_patrol.py+自测+registry 锚·浅卷候扩）</td>
+</tr>
+<tr>
+<td>④ 深研</td>
+<td><a href="deep-research.md">deep-research.md</a></td>
+<td>历史档合稿（788 行双稿·08-28 基线·<strong>附录 A=deep-dive.md 324 行双域时代首作全文合入</strong>）——原 maintenance-deep-dive.md+deep-dive.md·git mv 保历史</td>
+</tr>
+<tr>
+<td>试卷</td>
+<td><code>TriCompany/docs/engineering/fade-papers/FADE-012-paper-maintenance.json</code></td>
+<td>冻结卷（已随拆分迁移毕·git mv+冻结仪式重走 3f92dfc4）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="学习路径草稿态">学习路径（草稿态）</h2>
+<ol>
+<li>读本 README「一段话」定位。验证：能说出 FADE-012 与 FADE-001 的分工边界——012=每日进度兜底、001=周日翻页。</li>
+<li>读 <a href="beginner-guide.md">beginner-guide.md</a> 小白段落与四大机制。验证：能指出拓扑门限（commits_since）与 recovery push 的函数位置。</li>
+<li>跑自测（TriCompany 仓根，沙箱安全）：<code>python -m runtime.cognition.daily_progress_patrol --self-test</code>——基线 30 用例全 ok、EXIT=0（2026-09-05 实测）。</li>
+<li>深入：<a href="product-guide.md">product-guide.md</a> 理据三题+案 a 复盘；历史档合稿 <a href="deep-research.md">deep-research.md</a> 及其附录 A 按需读（08-28 基线，行号接手时以现行版实读为准）。</li>
+</ol>
+<h2 id="真源指针教程不替代真源">真源指针（教程不替代真源）</h2>
+<ul>
+<li>registry：<code>TriCompany/docs/engineering/fade-registry.md</code> FADE-012 条（v2.2.0·0c54864·候 CEO 追认）</li>
+<li>执行体：<code>TriCompany/runtime/cognition/daily_progress_patrol.py</code>（patrol 951 行·2026-09-05 实读基线）</li>
+<li>试卷：<code>TriCompany/docs/engineering/fade-papers/FADE-012-paper-maintenance.json</code>（冻结·3f92dfc4）</li>
+<li>进度文件：<code>TriMetaverse/docs/workflow/operating-records/&lt;当前周&gt;/daily-progress.md</code></li>
+<li>拆条与考卷随迁锚：TriCompany 0c54864（registry 拆条 v2.2.0）/ 3f92dfc4（冻结重走）/ dea32d1（考卷改名对表现役名）</li>
+</ul>
+<h2 id="候办编制正式教程时">候办（编制正式教程时）</h2>
+<ul>
+<li>按 FADE 教学协议（大图→协议→MVP→原理→丰富→生产级）重写正式四版教程；本卷聚合件的行号锚以接手时现行版实读为准。</li>
+<li>registry FADE-012 条候 CEO 追认后，对表本卷与正式教程。</li>
+<li>对外培训引用 FADE-012 材料时先走授权边界过滤（本卷含内网拓扑与运行细节）。</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="README.md">README.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

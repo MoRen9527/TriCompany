@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-006 小白版——计划写完，谁来开工？ · RDT 教程</title>
+<meta name="claude:search" content="FADE-006 小白版——计划写完，谁来开工？——RDT 技术培训教程（讲解面·非真源）。源 md：fade-006/01-beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 006/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 006/01 beg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-006</div>
+  <h1>FADE-006 小白版——计划写完，谁来开工？</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话说清这是什么">一、一句话说清这是什么</a></li><li><a href="#二为什么需要它手工推计划的三个坑">二、为什么需要它（手工推计划的三个坑）</a></li><li><a href="#三只需要先懂三个词">三、只需要先懂三个词</a></li><li><a href="#四一个比喻贯穿全程快递分拣线">四、一个比喻贯穿全程：快递分拣线</a></li><li><a href="#五活体证据现在就有一棵没被拿走的树">五、活体证据：现在就有一棵"没被拿走"的树</a></li><li><a href="#六最小体验读一棵树不碰生产">六、最小体验：读一棵树（不碰生产）</a></li><li><a href="#七三个最常见的新人疑问">七、三个最常见的新人疑问</a></li><li><a href="#八带走的三句话心智模型">八、带走的三句话心智模型</a></li><li><a href="#九往下读哪">九、往下读哪</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-006/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-006/01-beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-07</li>
+</ul>
+<p>读者：完全零基础的新人。不需要懂 FADE 协议。
+目标：30 分钟后，你能说出"一份计划从写完到自动开工"的完整旅程，并看懂一棵真树。</p>
+<hr />
+<h2 id="一一句话说清这是什么">一、一句话说清这是什么</h2>
+<blockquote>
+<p>FADE-006 是公司的<strong>自动开工流水线</strong>：把写好的计划（任务说明书+任务树）挂到每周工作台
+的"待拾取"架子上，满足条件的，服务器上的"吊车"（自动侦测）会自动抓走、派给合适的
+员工执行、盯到做完、收好回执——<strong>全程不需要任何人催</strong>。</p>
+</blockquote>
+<p>它的前身问题只有一句话：<strong>计划写完还要人推着做</strong>——写计划的人得记得安排执行、
+盯着进度、催办、收尾。人一忙，计划就躺在文件夹里过期。</p>
+<h2 id="二为什么需要它手工推计划的三个坑">二、为什么需要它（手工推计划的三个坑）</h2>
+<ol>
+<li><strong>忘推</strong>：计划写好了，安排执行的事一忙就忘，三天后想起来黄花菜凉了。</li>
+<li><strong>漏盯</strong>：执行到一半出故障，没人发现，任务静默烂尾。</li>
+<li><strong>说不清</strong>：做完之后"当时照哪份计划做的、材料有没有被改过"——没有凭证。</li>
+</ol>
+<p>FADE-006 的解法是把"推"这件事整个交给机器：<strong>落盘即入队，双通道自动拾取，自治执行到收口，
+材料全程防篡改</strong>。2026-08-26/27 的首场实战（P0 审计修复战役）就是它一口气自治跑完八个任务。</p>
+<h2 id="三只需要先懂三个词">三、只需要先懂三个词</h2>
+<p><strong>1. 任务树（tree）</strong>
+一份计划的执行拆解图，登记在每周工作台的 <code>trees/&lt;树名&gt;/tree-op.json</code> 文件里。树上有若干
+<strong>节点</strong>（node），每个节点是一件具体的活，指派给某个员工角色。树文件就是这套流水线的
+"包裹面单"。</p>
+<p><strong>2. 三重门（拾取条件）</strong>
+吊车不是见单就抓——面单要过三道检查，全过才拿：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>门</th>
+<th>白话</th>
+<th>不过会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status=active</code></td>
+<td>计划<strong>定稿了</strong>，不是草稿、不是待批</td>
+<td>吊车不拿，单子躺在架上</td>
+</tr>
+<tr>
+<td><code>server-executable</code></td>
+<td>这活<strong>能在服务器上干</strong>（别是只能在某人电脑上干的活）</td>
+<td>不拿，避免抓起来干不了</td>
+</tr>
+<tr>
+<td><code>pending</code> 无时间门</td>
+<td>待干的活<strong>没带"等某个时间再说"的条件</strong></td>
+<td>带时间门的活等条件满足的下轮</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有一个分拣维度：<strong>face 路由</strong>——面单上写明这活归哪条执行线。取值两族：
+<code>r-face</code>（生产位姿任务，<strong>严格制</strong>——必须显式标注才有 R 面流水线认领）和
+<code>m-face</code>（缺省值——管理面任务由 TriMMC 侧承接）。你现在看的这棵树写着 <code>m-face</code>，
+就是"走缺省管理面"的意思；取值语义详见<a href="02-product-guide.md">产品版</a>。</p>
+<p><strong>3. 卷封（sealing）</strong>
+计划引用的原材料（哪些文件、哪些锚点）在开工前<strong>封存指纹</strong>（hash）。执行时第一件事是
+"验卷"：材料跟封存时一模一样才准开工；不一样就停下报告——<strong>防的是"计划照着 A 写，
+执行时 A 被人改成了 B"</strong>。</p>
+<h2 id="四一个比喻贯穿全程快递分拣线">四、一个比喻贯穿全程：快递分拣线</h2>
+<ul>
+<li><strong>计划文档</strong> = 商家的发货方案</li>
+<li><strong>tree-op.json</strong> = 每个包裹的面单（收件人=执行角色、内件清单=节点、封条=卷封）</li>
+<li><strong>挂平面</strong>（push 到 sg-bare） = 包裹上传送带</li>
+<li><strong>双通道拾取</strong> = 扫码机：传送带末端的<strong>高速扫码</strong>（git hook，push 后秒级触发）为主，
+  每 30 分钟一班<strong>巡回扫码车</strong>（cron :18/:48）兜底——高速口漏扫的，巡回车补</li>
+<li><strong>三重门</strong> = 扫码机的三个感应器（定稿？能在本仓干？没挂时间牌？）</li>
+<li><strong>编排层</strong> = 分拣调度员：按面单把包裹分给对应工位的机器人（spawn 执行会话），一次一件</li>
+<li><strong>节点报告</strong> = 每件包裹的签收回单（干到哪一步、装了什么、门禁过没过）</li>
+<li><strong>Merkle root 存档</strong> = 整批交接单的防伪总章：一批活干完，把所有回单算一个总指纹入档，
+  之后任何人想改任何一张回单，总章对不上</li>
+</ul>
+<h2 id="五活体证据现在就有一棵没被拿走的树">五、活体证据：现在就有一棵"没被拿走"的树</h2>
+<p>打开本周工作台：<code>TriMetaverse/docs/workflow/operating-records/2026-W37/trees/duty-night-patrol/tree-op.json</code></p>
+<p>你会看到 <code>"status": "pending"</code>——<strong>这就是它还躺在架子上没被拾取的原因</strong>（三重门第一关：
+active 才拿）。这棵树的 source 字段写着它出自哪道令、acceptance 写着验收标准、nodes 列着
+三个待办节点。等它定稿改 active、推上远端，流水线自动接手。</p>
+<p>对照组：<code>2026-W35/trees/</code> 里躺着三十余棵树，其中首场战役与教程树（如
+<code>p0fix1-agent-core-perm</code>、<code>fade-tutorial-003-deep</code>）<strong>已经干完</strong>——status 与节点全是
+收口态；其余各树状态以你打开所见为准。pending 与 done 两态对照看一遍，这套流水线就"活"了。</p>
+<p>彩蛋：W35 那批 <code>fade-tutorial-001..007-deep</code> 树，正是当年<strong>用 FADE-006 流水线生成
+FADE 系列教程</strong>的树——这套流水线连你正在读的教程前辈都是它做的。</p>
+<h2 id="六最小体验读一棵树不碰生产">六、最小体验：读一棵树（不碰生产）</h2>
+<p>流水线的吊车在服务器上，本机不跑它；新人第一课是<strong>读懂面单</strong>：</p>
+<ol>
+<li>打开上面 W37 的 tree-op.json，找出五个字段：<code>treeId</code>（单号）、<code>status</code>（当前状态）、
+   <code>face</code>（归哪条线）、<code>acceptance</code>（怎么算干完）、<code>nodes</code>（几件活、派给谁）。</li>
+<li>对着三重门说一遍它现在为什么没被动。</li>
+<li>再去 W35 随便开一棵收口树，对比 status 和 nodes 的状态差异。</li>
+</ol>
+<p><strong>验证</strong>：能指着字段说出"它为什么还没被拾取、干了之后回单会记什么"——小白版毕业。</p>
+<h2 id="七三个最常见的新人疑问">七、三个最常见的新人疑问</h2>
+<p><strong>Q1：自动拾取会不会乱干活？</strong>
+不会，四层保险：①三重门挡住未定稿/不可执行/带时间条件的树；②<strong>人批准才 active</strong>——
+status 从 pending 改 active 本身就是人的决定；③卷封制保证照原计划干，材料被动过就停；
+④预算双门（每日 token 台账+月度金额）挡住跑飞。机器只放大"已批准的计划"，不产生新决定。</p>
+<p><strong>Q2：执行一半出故障怎么办？</strong>
+流水线自带"分层取证"：工具被拒、通道缺失、push 失败……每类故障有预置的定位方法和解法锚
+（三天实战总结的"六面墙"速查表，见产品版）。规则是：出事先取证定层，不自作聪明重试到好。</p>
+<p><strong>Q3：它和我听过的周平面迁移（FADE-001）、发布管线（FADE-002）什么关系？</strong>
+三个实例各管一段：FADE-001 管<strong>工作台翻页和日志兜底</strong>（每周日/每 10 分钟），FADE-002 管
+<strong>真源到发布面的同步</strong>（改了真源谁去铺副本），FADE-006 管<strong>计划到执行的自动派工</strong>
+（批准的计划谁去干）。它们共用同一套 FADE 协议（十段、卷封、评分、终态门）——学完一个，
+另外两个的骨架你已经懂了。</p>
+<h2 id="八带走的三句话心智模型">八、带走的三句话心智模型</h2>
+<ol>
+<li><strong>挂单即入队，过门才派工</strong>——定稿（active）是人的决定，抓取是机器的事。</li>
+<li><strong>验卷开工，回单收工</strong>——材料对不上封条不开工；干完每件活留结构化回单。</li>
+<li><strong>高速口＋巡回车</strong>——双通道拾取，秒级响应，兜底不漏。</li>
+</ol>
+<h2 id="九往下读哪">九、往下读哪</h2>
+<ul>
+<li>六步配方、护栏、故障速查 → <a href="02-product-guide.md">产品版 02-product-guide.md</a></li>
+<li>编排器与工具族代码地图 → <a href="03-code-map.md">代码版 03-code-map.md</a></li>
+<li>80→91 分的增评弧线与 P0 战役复盘 → <a href="04-deep-research.md">深度研究版 04-deep-research.md</a></li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>配方与护栏原文：<code>TriMetaverse/docs/execution/fade-006-execution-autopick-spec.md</code>（2026-09-07 全文实读）</li>
+<li>三重门/映射表：<code>TriCompany/docs/engineering/fade-registry.md</code> FADE-006 条（2026-09-05 实读）</li>
+<li>活体样本：W37 <code>trees/duty-night-patrol/tree-op.json</code>（status=pending/face=m-face，2026-09-07 亲读）+ W35 trees 九树清单</li>
+<li>首役证据：spec §五（design-review CONDITIONAL_PASS→P0/P1 全修、AC-4 PASS、root 40ee6f8c…）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="01-beginner-guide.md">01-beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

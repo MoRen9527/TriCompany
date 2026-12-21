@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-006 深度研究版——设计理据、升格弧线与首役复盘 · RDT 教程</title>
+<meta name="claude:search" content="FADE-006 深度研究版——设计理据、升格弧线与首役复盘——RDT 技术培训教程（讲解面·非真源）。源 md：fade-006/04-deep-research.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 006/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 006/04 dee">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-006</div>
+  <h1>FADE-006 深度研究版——设计理据、升格弧线与首役复盘</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一设计理据五题">一、设计理据五题</a><ul><li><a href="#1-为什么拾取要双通道hook-秒级-cron-兜底">1. 为什么拾取要双通道（hook 秒级 + cron 兜底）？</a></li><li><a href="#2-为什么是三重门机械筛选而不是人审每一单">2. 为什么是三重门机械筛选，而不是人审每一单？</a></li><li><a href="#3-为什么卷封制要配-soft-drift-分寸">3. 为什么卷封制要配 SOFT-DRIFT 分寸？</a></li><li><a href="#4-为什么一次一节点fresh-spawn">4. 为什么一次一节点、fresh spawn？</a></li><li><a href="#5-为什么-run-root-必须-append-only收口必须-merkle-root">5. 为什么 run-root 必须 append-only、收口必须 Merkle root？</a></li></ul></li><li><a href="#二升格时间轴从首役到标准档">二、升格时间轴：从首役到标准档</a></li><li><a href="#三首役复盘六面墙是怎么长出来的">三、首役复盘：六面墙是怎么长出来的</a></li><li><a href="#四评分哲学80-诚实低计与-91-补证据">四、评分哲学：80 诚实低计与 91 补证据</a></li><li><a href="#五开放问题与演进">五、开放问题与演进</a></li><li><a href="#六使用依据">六、使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-006/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-006/04-deep-research.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-07</li>
+</ul>
+<p>读者：维护者/架构研究者。读法：①节理据→②节升格时间轴→③节首役复盘→④节评分哲学→⑤节开放问题。
+锚点纪律：spec/registry/papers/树标本全部可 <code>git</code>/文件复核；代码锚同<a href="03-code-map.md">代码版</a>（2026-09-07 实读）。</p>
+<hr />
+<h2 id="一设计理据五题">一、设计理据五题</h2>
+<h3 id="1-为什么拾取要双通道hook-秒级-cron-兜底">1. 为什么拾取要双通道（hook 秒级 + cron 兜底）？</h3>
+<p>push 事件是<strong>最强信号</strong>（变更即知，秒级响应），但不是<strong>可靠信号</strong>——hook 会因环境陷阱失效
+（D-08：git hook 里操作其他仓库必须 unset GIT_DIR 系变量；锁文件归属随推送者漂移须 666 共享——
+这些都是首役真实撞过的墙）。cron :18/:48 轮询是<strong>保底信号</strong>：慢 30 分钟，但 hook 哑了它还响。
+设计原则：<strong>快通道负责体验，慢通道负责可靠性</strong>——两者指纹相同（pending 集合），判重冷却保证
+双通道不双触发。这与你学过的"事件至少投递一次"同构：信号可重复，拾取靠指纹+冷却幂等。</p>
+<h3 id="2-为什么是三重门机械筛选而不是人审每一单">2. 为什么是三重门机械筛选，而不是人审每一单？</h3>
+<p>因为 <strong>active 本身就是人的决定</strong>——树从 pending 改 active 这一步已经承载了全部语义审批；
+三重门只是机械校验"这份批准是否完整"（定稿了？可执行？没挂时间条件？）。这个分工让流水线
+做到<strong>零催办且零越权</strong>：机器永不开启一株没人批准的树，也永不漏掉一株批准了的树。
+反面设计（每单人审）会让"自动拾取"退化回"人推着做"——本实例要消灭的就是那个动作。</p>
+<h3 id="3-为什么卷封制要配-soft-drift-分寸">3. 为什么卷封制要配 SOFT-DRIFT 分寸？</h3>
+<p>卷封解决的是"<strong>照 A 写的计划，别照 B 干</strong>"——材料指纹对不上即停，硬坎。但跨 Win/Unix 流转
+行尾漂移（CRLF↔LF）是<strong>流转现实而非内容篡改</strong>，一律按污染裁决会让卷封在现实里天天误停。
+所以 <code>_fadehash</code> 双 hash（raw+lf）：lf 一致=内容一致，raw 漂移=SOFT-DRIFT 警告留痕不拦
+（CTO-F6 裁定）。<strong>威胁模型的精确化</strong>：拦的该拦（内容变化），放的该放（表示层漂移）——
+这正是"byte-exact 唯一判据"在多平台现实下的成熟形态：判据逐字节，豁免明文列出。</p>
+<h3 id="4-为什么一次一节点fresh-spawn">4. 为什么一次一节点、fresh spawn？</h3>
+<p>两个隔离：<strong>上下文隔离</strong>（每个节点新会话，不受前一节点残留影响——干 TM-2 的会话没见过
+TM-1 的纠结，只看它的收口报告）与<strong>权力隔离</strong>（每节点按树面单派工，会话拿不到树外授权）。
+配套三件套：开工验卷（材料核对封条）→ 先写后报+原子即提交（工件先落盘留证，动作可中断
+不烂尾）→ blocked 分层取证<strong>不盲试</strong>（取原始拒绝文本定层，修复后自愈复工<strong>不复用旧进度</strong>）。
+信任链：节点报告（十字段+机读核心）是唯一交接物——下一个会话/审计者凭它无损接续。</p>
+<h3 id="5-为什么-run-root-必须-append-only收口必须-merkle-root">5. 为什么 run-root 必须 append-only、收口必须 Merkle root？</h3>
+<p>因为审计的终局要求是"<strong>事后不可改</strong>"。run-root.json v2 的 recompute_history 只增不改
+（trilc-lineage-merge 实件里连"补算"本身都是历史的一条记录，含董事会授权出处）；
+战役级 Merkle root 把全部工件指纹收成一个总章——改任何一张回单，总章对不上。
+LG-008 的教训必须刻在这里：初版代码<strong>注释里写了</strong>"永不覆盖"，路径却与覆盖写并存——
+验收实测抓出后立法修正：<strong>"永不覆盖"必须是代码路径，不是注释口径</strong>。</p>
+<h2 id="二升格时间轴从首役到标准档">二、升格时间轴：从首役到标准档</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时点</th>
+<th>事件</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-08-26/27</td>
+<td><strong>P0 审计修复战役=首个完整运行</strong>：八实例九项 P0 全修复（agent-core 4/TriRMC 2/TriLC 三通道/TriModel 流式 fallback）；设计审查 CONDITIONAL_PASS→P0/P1 全修；AC-4 受控实验 PASS</td>
+<td>spec §五；fadeslow-verify-001/reports/slow-path.md</td>
+</tr>
+<tr>
+<td>2026-08-27</td>
+<td>首评 <strong>80/100</strong>（回溯建卷）：卷封完整性 5/8+节点收口报告 3/8 <strong>如实低计</strong>——两项立法晚于运行期；root 口径敏感坑（九树口径）记卷 notes</td>
+<td>fade-papers/FADE-006-score-2026-08-27.json</td>
+</tr>
+<tr>
+<td>2026-08-28</td>
+<td>LG-004 双轨增评 <strong>91/100</strong>：卷封 8/8（§9.3(a) 真实触发+verify=0 双分支闭环）+节点报告 7/8（node-report-check 首跑 FAIL→机读核心增补→PASS 2/2 如实弧线）；补齐项关闭</td>
+<td>FADE-006-*-rereview-2026-08-28.json</td>
+</tr>
+<tr>
+<td>2026-08-28</td>
+<td><strong>LG-008 升格完整实例标准档</strong>：映射表首行填制+试卷 Plan 时点冻结（spec v2.0.3）+run-root 补算 c841f337（五要合规）+覆盖写缺陷验收抓出修 9d97f563</td>
+<td>登记册升格标注；ledger LG-008</td>
+</tr>
+<tr>
+<td>其后</td>
+<td>harvest-rc matcher 立法（Close CLI 载体三态声明）；LG-016 件 3 治理注入（D-04/D-01/D-10 运行时提取进 tick）；08-31 rmc-orchestrate-tick 去 runAs 250 连错清零</td>
+<td>登记册映射表；W36 daily-progress</td>
+</tr>
+<tr>
+<td>2026-09-08 窗</td>
+<td>W37 duty-night-patrol 挂树（pending+sg-duty-executable）——拾取模式<strong>首次实战值班位</strong>待发</td>
+<td>本教程活体样本</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>升格判断读法</strong>：80→91 不是"改分"，是<strong>补证据</strong>——两项低计项各自攒齐实证后逐项回修，
+其余九项零回归。"标准但不完美"的诚实读数在先，证据齐后的升分在后——评分始终是证据的函数。</p>
+<h2 id="三首役复盘六面墙是怎么长出来的">三、首役复盘：六面墙是怎么长出来的</h2>
+<p>P0 战役三天（八实例并行自治），每面墙=一类真实撞出的故障，每面墙的解法后来都升格为 D 系纪律：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>墙</th>
+<th>战役中的样子</th>
+<th>沉淀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具命令被拒</td>
+<td>审批前缀匹配层拦裸命令组合拳</td>
+<td>D-11 裸命令/cwd 直落</td>
+</tr>
+<tr>
+<td>执行通道缺失</td>
+<td>spawn 白名单没带全 npm/tsc</td>
+<td>--allowedTools 全家桶</td>
+</tr>
+<tr>
+<td>push 被拒</td>
+<td>裸仓 objects 属主分布漂移</td>
+<td>D-10 chgrp+sharedRepository+heal cron</td>
+</tr>
+<tr>
+<td>push 后无反应</td>
+<td>hook 里 GIT_DIR 污染/D-08</td>
+<td>unset GIT_DIR+锁文件 666</td>
+</tr>
+<tr>
+<td>tick 看不到新树</td>
+<td>worktree 同步降级</td>
+<td>P1-1 自愈内建</td>
+</tr>
+<tr>
+<td>归账互拒</td>
+<td>多线同补丁异 SHA</td>
+<td>merge-only 归账铁律</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>方法论</strong>：六面墙不是设计出来的，是<strong>让系统真跑三天、每撞一面记一面</strong>换来的——与"接线+实测
+才算立法完成"（细则 10）同源。细则 10 的三个判例（节点报告校验器/harvest-rc 匹配器前 14 位
+修正/v2.0.0 重构静默丢节找回）全部出自本实例域——FADE-006 是协议的"实差部队"。</p>
+<h2 id="四评分哲学80-诚实低计与-91-补证据">四、评分哲学：80 诚实低计与 91 补证据</h2>
+<ul>
+<li>首评 80 的两项低计（卷封 5/8、节点报告 3/8）<strong>不是扣分是如实</strong>：立法发生在运行期之后，
+  首役不可能合规——"回溯建卷按历史口径如实标注"（不溯及既往）。</li>
+<li>增评 91 的每一分变化都有实证锚：卷封补的是 §9.3(a) 真实触发+verify=0 双分支；
+  节点报告补的是校验器首跑 FAIL→增补机读核心→PASS 的完整弧线（<strong>FAIL 也入卷</strong>——修复弧线
+  本身是证据，藏起来的失败才是污点）。</li>
+<li>映射表首行填制（§2.8 细则 2 标本）：每段"载体类型与形态+不变量满足证据引用"，Verify 段
+  诚实写"可选段未启用——不凑段"。<strong>范式价值</strong>：后来实例（007+）照此骨架长。</li>
+</ul>
+<h2 id="五开放问题与演进">五、开放问题与演进</h2>
+<ul>
+<li><strong>blocked 边沿告警</strong>：v1.2 待办——blocked 发生时编排层被动等复工申请，主动告警未接。</li>
+<li><strong>harvest-rc 例行化宽口径</strong>：matcher 载体已接线（p0fix4 MATCH 实证+部署 9215886），例行化
+  解除条件=LG-005 首个真实战役实证（观测中，禁凭本条外推）。</li>
+<li><strong>M 面 tick 演进</strong>：TriMMC src/orchestration（TS 模块化），与 R 面 python tick 双栈并存——
+  三重门语义同源，实现栈异构，长期是否归一面候裁。</li>
+<li><strong>预算双门台账现值</strong>：15 亿 token/日+月度金额的当前配置属运行态，核验走台账读数不凭教程。</li>
+</ul>
+<h2 id="六使用依据">六、使用依据</h2>
+<ul>
+<li>spec 正身（六步/护栏/六面墙/证据链）：fade-006-execution-autopick-spec.md 全文实读</li>
+<li>升格与映射表：fade-registry FADE-006 条+LG-008/LG-004 ledger 段（2026-09-05 实读）</li>
+<li>评分五卷：fade-papers/FADE-006-*（2026-09-07 清单实勘）</li>
+<li>标本：W35 trilc-lineage-merge 全套（tree-op/merge-log/node-TM-1/run-root 亲读）+W37 duty-night-patrol（pending 态）</li>
+<li>代码现行锚：TriRMC/scripts/rmc_tick.py+scripts/fade/ 四件（2026-09-07 实读，同代码版）</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="04-deep-research.md">04-deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

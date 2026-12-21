@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>################################### · RDT 教程</title>
+<meta name="claude:search" content="###################################——RDT 技术培训教程（讲解面·非真源）。源 md：ceo-demand-to-discovery/deep-research.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） 版本：1.0.0 日期：2026 07 04 状态：教学中（进行中） 1. 每一次课只讲 一小段 ：一个函">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · ceo-demand-to-discovery</div>
+  <h1>###################################</h1>
+  <div class="meta"><span>版本 1.0.0</span><span>日期 2026-07-04</span><span>状态 教学中（进行中）</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><ul><li><a href="#教学约定">教学约定</a></li><li><a href="#第一段task-intake-这个命令是什么">第一段：task-intake 这个命令是什么</a><ul><li><a href="#业务逻辑">业务逻辑</a></li><li><a href="#argparse-位置参数-vs-可选参数语法小课">argparse 位置参数 vs 可选参数（语法小课）</a></li><li><a href="#代码逻辑逐行讲">代码逻辑逐行讲</a></li></ul></li><li><a href="#第二段initialize_ipd_case-函数签名与前-4-行">第二段：initialize_ipd_case() 函数签名与前 4 行</a><ul><li><a href="#业务逻辑_1">业务逻辑</a></li><li><a href="#代码逐行">代码逐行</a></li></ul></li><li><a href="#第三段新建还是重开case_rootexists-分支">第三段：新建还是重开？case_root.exists() 分支</a><ul><li><a href="#业务逻辑_2">业务逻辑</a></li><li><a href="#代码逐行_1">代码逐行</a></li></ul></li><li><a href="#第四段审批骨架与七槽位澄清表">第四段：审批骨架与七槽位澄清表</a><ul><li><a href="#业务逻辑_3">业务逻辑</a></li><li><a href="#第-1543-行_build_approvals">第 1543 行：_build_approvals()</a></li><li><a href="#第-1544-行_normalize_slot_answers">第 1544 行：_normalize_slot_answers()</a></li><li><a href="#第-1545-1549-行_build_intake_clarification_sheet">第 1545-1549 行：_build_intake_clarification_sheet()</a></li></ul></li><li><a href="#第五段分类主题与阶段模板选择ipd-的铁路道岔">第五段：分类、主题与阶段模板选择——IPD 的铁路道岔</a><ul><li><a href="#业务逻辑_4">业务逻辑</a></li><li><a href="#第-1550-1553-行_normalize_case_category">第 1550-1553 行：_normalize_case_category()</a></li><li><a href="#第-1554-1558-行_normalize_reference_theme">第 1554-1558 行：_normalize_reference_theme()</a></li><li><a href="#第-1559-1562-行_initial_stage_templates">第 1559-1562 行：_initial_stage_templates()</a></li><li><a href="#两种模板对比">两种模板对比</a></li></ul></li><li><a href="#第六段组装-case_payload顶层字段与-intake-子对象">第六段：组装 case_payload——顶层字段与 intake 子对象</a><ul><li><a href="#业务逻辑_5">业务逻辑</a></li><li><a href="#第-1563-1573-行顶层-case-字段">第 1563-1573 行：顶层 case 字段</a></li><li><a href="#第-1574-1605-行intake-子对象按分组讲">第 1574-1605 行：intake 子对象（按分组讲）</a></li></ul></li><li><a href="#第七段stages-数组的列表推导式生成">第七段：stages 数组的列表推导式生成</a><ul><li><a href="#业务逻辑_6">业务逻辑</a></li><li><a href="#代码结构第-1606-1639-行">代码结构（第 1606-1639 行）</a></li><li><a href="#三类字段详解">三类字段详解</a></li><li><a href="#语法重点为什么到处是-list-和-dict">语法重点：为什么到处是 list() 和 dict()？</a></li></ul></li><li><a href="#第八段initialize_ipd_case-收尾写入磁盘-事件记录-对账">第八段：initialize_ipd_case() 收尾——写入磁盘 + 事件记录 + 对账</a><ul><li><a href="#业务逻辑_7">业务逻辑</a></li><li><a href="#第一步_write_intake_brief第-1641-行">第一步：_write_intake_brief()（第 1641 行）</a></li><li><a href="#第二步回填-briefpath第-1642-行">第二步：回填 briefPath（第 1642 行）</a></li><li><a href="#第三步_save_case第-1643-行">第三步：_save_case()（第 1643 行）</a></li><li><a href="#第四步_append_event第-1644-1653-行">第四步：_append_event()（第 1644-1653 行）</a></li><li><a href="#第五步return-reconcile_ipd_case第-1654-行">第五步：return reconcile_ipd_case()（第 1654 行）</a></li></ul></li><li><a href="#第九段intake-approve从-cli-命令到签核生效">第九段：intake-approve——从 CLI 命令到签核生效</a><ul><li><a href="#业务逻辑_8">业务逻辑</a></li><li><a href="#cli-层第-212-218-行-第-402-413-行">CLI 层（第 212-218 行 + 第 402-413 行）</a></li><li><a href="#核心函数record_intake_signoff第-1681-1735-行">核心函数：record_intake_signoff()（第 1681-1735 行）</a></li></ul></li><li><a href="#第十段_reconcile_case_payloadipd-中央状态机">第十段：_reconcile_case_payload——IPD 中央状态机</a><ul><li><a href="#业务逻辑_9">业务逻辑</a></li><li><a href="#三大分支">三大分支</a></li><li><a href="#分支-c正常状态机第-2473-2526-行">分支 C：正常状态机（第 2473-2526 行）</a></li><li><a href="#c1无活跃阶段第-2477-2490-行">C1：无活跃阶段（第 2477-2490 行）</a></li><li><a href="#_activate_stage第-2532-2561-行">_activate_stage()（第 2532-2561 行）</a></li><li><a href="#c2已有活跃阶段第-2491-2526-行概览">C2：已有活跃阶段（第 2491-2526 行，概览）</a></li><li><a href="#重点两层-intake">重点：两层 intake</a></li></ul></li><li><a href="#第十一段_activate_stage阶段激活的八个动作">第十一段：_activate_stage()——阶段激活的八个动作</a><ul><li><a href="#业务逻辑_10">业务逻辑</a></li><li><a href="#代码逻辑第-2532-2561-行">代码逻辑（第 2532-2561 行）</a></li><li><a href="#语法小课python-字典引用-vs-副本">语法小课：Python 字典引用 vs 副本</a></li></ul></li><li><a href="#第十二段_seed_stage_supporting_artifacts种子文件从哪里来">第十二段：_seed_stage_supporting_artifacts()——种子文件从哪里来</a><ul><li><a href="#业务逻辑_11">业务逻辑</a></li><li><a href="#代码逻辑第-2796-2831-行">代码逻辑（第 2796-2831 行）</a></li><li><a href="#_seed_stage_reference_catalog第-2834-2858-行">_seed_stage_reference_catalog（第 2834-2858 行）</a></li><li><a href="#语法小课pathparentmkdirparentstrue-exist_oktrue">语法小课：path.parent.mkdir(parents=True, exist_ok=True)</a></li></ul></li><li><a href="#第十三段_write_stage_work_item阶段执行者的任务单">第十三段：_write_stage_work_item()——阶段执行者的任务单</a><ul><li><a href="#业务逻辑_12">业务逻辑</a></li><li><a href="#代码逻辑第-2564-2626-行">代码逻辑（第 2564-2626 行）</a></li><li><a href="#语法小课fn02d-格式化">语法小课：f"{n:02d}" 格式化</a></li></ul></li><li><a href="#第十四段_activate_stage-返回之后状态机的回程与阶段推进">第十四段：_activate_stage 返回之后——状态机的回程与阶段推进</a><ul><li><a href="#业务逻辑_13">业务逻辑</a></li><li><a href="#代码逻辑_activate_stage-返回后的收尾">代码逻辑：_activate_stage 返回后的收尾</a></li><li><a href="#阶段推进的完整序列">阶段推进的完整序列</a></li><li><a href="#为什么自动化不是自动触发的">为什么自动化不是自动触发的？</a></li></ul></li><li><a href="#第十五段run_discovery_stage_automationdiscovery-自动化的全部秘密">第十五段：run_discovery_stage_automation()——Discovery 自动化的全部秘密</a><ul><li><a href="#业务逻辑_14">业务逻辑</a></li><li><a href="#代码逻辑第-1889-1946-行">代码逻辑（第 1889-1946 行）</a></li><li><a href="#_ensure_stage_ready_for_automation自动化前的安检门第-2012-2024-行">_ensure_stage_ready_for_automation()——自动化前的安检门（第 2012-2024 行）</a></li><li><a href="#_build_discovery_sources对标来源的雷达扫描第-3147-3189-行">_build_discovery_sources()——对标来源的"雷达扫描"（第 3147-3189 行）</a></li><li><a href="#_write_stage_reference_catalog写入来源目录第-3059-3062-行">_write_stage_reference_catalog()——写入来源目录（第 3059-3062 行）</a></li><li><a href="#_write_discovery_documentsdiscovery-四份-md-的生成第-3065-3104-行">_write_discovery_documents()——Discovery 四份 MD 的生成（第 3065-3104 行）</a></li><li><a href="#_validate_discovery_seeded_competitor_coverage覆盖完整性校验第-3238-3285-行">_validate_discovery_seeded_competitor_coverage()——覆盖完整性校验（第 3238-3285 行）</a></li><li><a href="#_finalize_stage_automation收尾第-2027-2054-行">_finalize_stage_automation()——收尾（第 2027-2054 行）</a></li><li><a href="#discovery-五件套全景回顾">Discovery 五件套全景回顾</a></li><li><a href="#完整调用链路">完整调用链路</a></li><li><a href="#设计哲学">设计哲学</a></li></ul></li></ul></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<h1 id="文档提示词你是小吴吧你现在带着我从ipd的ceo-demand开始一小段一小段的先业务逻辑后代码逻辑细到连语法都讲如有必要我们花几天时间把ipd初始化到discovery的五件套生成把他捋清楚你找个文档来保存这个过程一小段一小段细细讲我说明确说明白了我们再进入下一个一小段">文档提示词：你是小吴吧，你现在带着我从ipd的ceo-demand开始，一小段一小段的，先业务逻辑后代码逻辑（细到连语法都讲如有必要），我们花几天时间，把ipd初始化到discovery的五件套生成，把他捋清楚，你找个文档来保存这个过程。一小段一小段细细讲，我说明确说明白了，我们再进入下一个一小段。</h1>
+<h1 id="_1"></h1>
+<h1 id="ceo-demand-discovery-逐段深讲小吴教学日志">CEO Demand → Discovery 逐段深讲（小吴教学日志）</h1>
+<p>版本：1.0.0
+日期：2026-07-04
+状态：教学中（进行中）</p>
+<h2 id="教学约定">教学约定</h2>
+<ol>
+<li>每一次课只讲<strong>一小段</strong>：一个函数调用、一个分支、一个文件。</li>
+<li>先讲业务逻辑（这一段在流程中做什么、为什么在这），再讲代码逻辑（怎么写的、每一行在干什么），必要时讲到 Python 语法。</li>
+<li>你说"明白了"，我们才进入下一小段。</li>
+<li>本文档是教学过程的记录，随着教学推进不断追加。</li>
+</ol>
+<hr />
+<h2 id="第一段task-intake-这个命令是什么">第一段：task-intake 这个命令是什么</h2>
+<h3 id="业务逻辑">业务逻辑</h3>
+<p>你敲下这条命令：</p>
+<pre><code>python -m runtime.cognition.chief_of_staff_ipd_case task-intake \
+  --case-id IPD-20260610-PLATFORM-001 \
+  &quot;做一个统一模型 API 平台&quot;
+</code></pre>
+<p><code>task-intake</code> 是子命令（subcommand），<code>"做一个统一模型 API 平台"</code> 是子命令的<strong>位置参数</strong>（positional argument）。注意：这里没有写 <code>--task</code> 或 <code>task</code> 关键字，因为它是位置参数——直接放在选项后面就行。</p>
+<p><code>task-intake</code> 是 IPD 世界里的"前台窗口"——你只需要给一段自然语言描述，它帮你把 ID、标题、目标、关联模块、七槽位全部处理好，调 <code>initialize_ipd_case()</code> 创建 case。跟 <code>init</code> 子命令的区别是：<code>init</code> 是"精细模式"，每个字段都要你自己填；<code>task-intake</code> 是"智能模式"，能从你的大白话里自动推断。</p>
+<h3 id="argparse-位置参数-vs-可选参数语法小课">argparse 位置参数 vs 可选参数（语法小课）</h3>
+<p>看第 143 行的注册代码：</p>
+<pre><code class="language-python">task_intake_parser.add_argument(&quot;task&quot;, nargs=&quot;+&quot;)
+</code></pre>
+<p><code>"task"</code> 前面<strong>没有</strong> <code>--</code>，所以 argparse 把它当位置参数处理。用户不需要写 <code>--task</code> 或 <code>task</code>，直接把文本放在命令行末尾即可。</p>
+<p>对比第 145 行：</p>
+<pre><code class="language-python">task_intake_parser.add_argument(&quot;--case-id&quot;, ...)
+</code></pre>
+<p><code>"--case-id"</code> 前面有 <code>--</code>，这是可选参数（optional argument），用户必须写 <code>--case-id IPD-...</code>。</p>
+<p><code>nargs="+"</code> 的意思是"至少一个，可以多个"——所以你写 <code>"做平台"</code> 是一个词，写 <code>"做一个 统一模型 API 平台"</code> 会被 argparse 拆成多个词然后拼起来。</p>
+<h3 id="代码逻辑逐行讲">代码逻辑逐行讲</h3>
+<pre><code class="language-python"># 第 351 行
+if args.command == &quot;task-intake&quot;:
+</code></pre>
+<p><code>args.command</code> 是 argparse 自动解析出来的。你在命令行写 <code>task-intake</code>，这里就进这个分支。</p>
+<pre><code class="language-python"># 第 352 行
+task_description = _normalize_task_text(args.task)
+</code></pre>
+<p><code>args.task</code> 是你命令行里 <code>"做一个统一模型 API 平台"</code> 这段文字。<code>nargs="+"</code>（第 143 行）表示可以写多个词，argparse 会把它们拼成一个列表。<code>_normalize_task_text</code> 把它拼成干净的字符串。</p>
+<pre><code class="language-python"># 第 353-354 行 — case_id 的自动生成
+case_id=args.case_id or _generate_case_id(task_description, workspace_root=args.workspace_root),
+</code></pre>
+<p>这是 Python 的 <code>or</code> 短路求值：如果你传了 <code>--case-id</code>，就用你的；如果没传，<code>_generate_case_id()</code> 会从任务描述里提取关键词（比如 "平台" → <code>PLATFORM</code>），加上日期和序号自动生成一个 <code>IPD-20260704-PLATFORM-001</code> 这样的 ID。</p>
+<pre><code class="language-python"># 第 355 行 — 标题自动推导
+title=args.title or _derive_title(task_description),
+</code></pre>
+<p>同样的 <code>or</code> 逻辑：没传 <code>--title</code> 就从任务描述里推断一个。</p>
+<pre><code class="language-python"># 第 356 行 — 目标自动推导
+objective=args.objective or _derive_objective(task_description),
+</code></pre>
+<p>同上。</p>
+<pre><code class="language-python"># 第 362-363 行 — 关联模块的自动路由
+related_modules=args.related_module
+    or _resolve_related_modules(task_description, mode=args.module_routing_mode),
+</code></pre>
+<p>这里的 <code>or</code> 有三层逻辑（对应 <code>--module-routing-mode</code>）：
+- <code>deterministic</code>：直接拿内置的 <code>_MODULE_ROUTING_HINTS</code> 做关键词匹配，比如描述里有"模型 API"就匹配到 TriStaciss
+- <code>cpo</code>：调用外部 CPO 路由器
+- <code>auto</code>（默认）：先试 CPO，失败就回退到 deterministic</p>
+<pre><code class="language-python"># 第 393-394 行
+slot_answers=_parse_slot_answers(args.slot_answer),
+require_clarification_slots=True,
+</code></pre>
+<p>如果你通过 <code>--slot-answer competitorReference=Cursor</code> 手动填了槽位，这里解析成字典。<code>require_clarification_slots=True</code> 意味着七槽位不全的情况下状态会标记为 <code>paused-intake-clarification</code>。</p>
+<pre><code class="language-python"># 第 399 行
+print(json.dumps(result, ensure_ascii=False, indent=2))
+</code></pre>
+<p>最终调用 <code>initialize_ipd_case()</code> 返回的结果是一个大字典，打印成格式化的 JSON 给你看。</p>
+<blockquote>
+<p><strong>总结这一小段的要点</strong>：<code>task-intake</code> 就是一个智能接单窗口。你说大白话，它补全 ID、标题、目标、模块，然后调 <code>initialize_ipd_case()</code>。你不需要记住所有参数——只记住 <code>--case-id</code> 和任务描述就够了。</p>
+</blockquote>
+<hr />
+<h2 id="第二段initialize_ipd_case-函数签名与前-4-行">第二段：<code>initialize_ipd_case()</code> 函数签名与前 4 行</h2>
+<h3 id="业务逻辑_1">业务逻辑</h3>
+<p><code>initialize_ipd_case()</code> 是整个 IPD 的"出生证明签发处"。不管你是走 <code>task-intake</code>（智能模式）还是 <code>init</code>（精细模式），最终都落到这个函数。它做三件顶层的事：</p>
+<ol>
+<li>确定 case 在文件系统里的位置（目录路径）</li>
+<li>判断是新建还是重新细化（refine）已有的 intake</li>
+<li>组装一个巨大的 <code>case_payload</code> 字典写进 <code>case.json</code></li>
+</ol>
+<p>我们这一小段只看前 4 行代码——时间戳、ID 标准化、目录路径、空变量初始化。</p>
+<h3 id="代码逐行">代码逐行</h3>
+<pre><code class="language-python"># 第 1501-1502 行 — 函数签名里的 *
+def initialize_ipd_case(
+    *,
+</code></pre>
+<p><code>*</code> 是 Python 的 <strong>keyword-only 参数分隔符</strong>。它后面的所有参数都<strong>必须</strong>用关键字传递，不能用位置。比如你只能写 <code>initialize_ipd_case(case_id="...", title="...")</code>，不能写 <code>initialize_ipd_case("...", "...")</code>。</p>
+<p><strong>为什么这样设计？</strong> 这个函数有 30 个参数，如果允许位置传参，调用方很容易搞错顺序。强制关键字传参是一种防御性设计——宁可多打几个字，也不要因为参数顺序错了 debug 半天。</p>
+<pre><code class="language-python"># 第 1531 行 — 返回值类型
+) -&gt; dict[str, Any]:
+</code></pre>
+<p><code>dict[str, Any]</code> 是 Python 的类型标注：键是字符串，值可以是任何类型。这个函数返回一个巨大的嵌套字典——就是我们之前说的 <code>case_payload</code>。</p>
+<pre><code class="language-python"># 第 1532 行
+now = _timestamp_now()
+</code></pre>
+<p>给这次创建操作打一个统一时间戳。后续所有用到"创建时间"的地方都用这个变量，保证一致性。<code>_timestamp_now()</code> 返回 ISO 8601 格式字符串，比如 <code>"2026-07-05T17:10:00+08:00"</code>。</p>
+<pre><code class="language-python"># 第 1533 行
+normalized_case_id = _normalize_identifier(case_id)
+</code></pre>
+<p>把你传进来的 <code>case_id</code>（可能是 <code>IPD-20260610-PLATFORM-001</code> 或用户手打的 <code>ipd-20260610-platform-001</code>）统一成标准格式：大写前缀 + 日期 + 主题 + 序号。<code>_normalize_identifier</code> 负责大小写统一、多余空格清除、非法字符替换。</p>
+<pre><code class="language-python"># 第 1534 行
+case_root = chief_of_staff_ipd_case_root(normalized_case_id, workspace_root)
+</code></pre>
+<p>这行算出 case 在文件系统里的目录路径。<code>chief_of_staff_ipd_case_root</code> 来自 <code>chief_of_staff_wiki_paths</code> 模块，返回值是 <code>pathlib.Path</code> 对象。最终路径类似：</p>
+<pre><code>workbench/ipd/cases/ipd-20260610-platform-001/
+</code></pre>
+<pre><code class="language-python"># 第 1535 行 — 类型标注 + 初始值
+existing_case_payload: dict[str, Any] | None = None
+</code></pre>
+<p><code>dict[str, Any] | None</code> 是 Python 3.10+ 的联合类型语法，等价于旧写法 <code>Optional[dict[str, Any]]</code>。意思是"这个变量要么是一个字典，要么是 <code>None</code>"。先初始化成 <code>None</code>——假设这个 case 还不存在；等检查完文件系统再决定要不要读取已有数据。</p>
+<blockquote>
+<p><strong>总结这一小段</strong>：函数开头 4 行做了三件事——拿时间戳、规范化 ID、确定目录路径。<code>*</code> 强制关键字传参是防御性设计（30 个参数不能搞混顺序）。<code>case_root</code> 是后续所有读写操作的根目录。</p>
+</blockquote>
+<hr />
+<h2 id="第三段新建还是重开case_rootexists-分支">第三段：新建还是重开？<code>case_root.exists()</code> 分支</h2>
+<h3 id="业务逻辑_2">业务逻辑</h3>
+<p>当你执行 <code>task-intake</code> 时，可能有两种情况：</p>
+<ol>
+<li><strong>这个 case 是全新的</strong>——目录不存在 → 创建目录，走新建流程</li>
+<li><strong>这个 case 已经存在</strong>——目录已存在 → 加载旧数据，走"精细化重填"流程</li>
+</ol>
+<p>第二种情况对应实际场景：小贾第一次可能只建了粗略的 case，后来 CPO 补充了更多信息，需要回到 intake 阶段重新编辑。但这里有一道硬门禁：<strong>如果 case 已经推进到了 intake 之后（比如已经进入 discovery），就不允许回头改 intake 了</strong>。</p>
+<h3 id="代码逐行_1">代码逐行</h3>
+<pre><code class="language-python"># 第 1535 行
+existing_case_payload: dict[str, Any] | None = None
+</code></pre>
+<p>先初始化为 <code>None</code>——默认假设 case 不存在。</p>
+<pre><code class="language-python"># 第 1536 行
+if case_root.exists():
+</code></pre>
+<p><code>case_root</code> 是上一段算出来的 <code>pathlib.Path</code> 对象。<code>.exists()</code> 检查这个目录在文件系统里是否已存在。返回 <code>True</code> 或 <code>False</code>。</p>
+<pre><code class="language-python"># 第 1537 行 — 目录存在：加载旧数据
+existing_case_payload = _load_case(normalized_case_id, workspace_root)
+</code></pre>
+<p><code>_load_case()</code> 读取目录下的 <code>case.json</code> 文件，解析成 Python 字典。<strong>case 的唯一真源就是 <code>case.json</code></strong>，所有状态都存在这个 JSON 文件里。</p>
+<pre><code class="language-python"># 第 1538-1539 行 — 硬门禁
+if not _can_refine_intake(existing_case_payload):
+    raise FileExistsError(
+        f&quot;IPD case already exists and cannot be reinitialized: {normalized_case_id}&quot;
+    )
+</code></pre>
+<p><code>_can_refine_intake()</code> 判断这个 case 是否还允许回头编辑 intake。如果 case 已经推进到了 discovery 及之后，它返回 <code>False</code>，函数直接抛 <code>FileExistsError</code>（Python 内置异常）终止。</p>
+<p><strong>门禁背后的业务规则</strong>：intake 一旦签核通过（CEO + CEOChiefOfStaff 双签），case 进入正式流水线，不能再回头改需求。这保护的是"签核之后不乱改需求"这条治理规则。</p>
+<pre><code class="language-python"># 第 1540-1541 行 — 目录不存在：新建目录
+else:
+    case_root.mkdir(parents=True, exist_ok=True)
+</code></pre>
+<p><code>mkdir(parents=True, exist_ok=True)</code> 是 <code>pathlib.Path</code> 的方法：
+- <code>parents=True</code>：如果父目录（比如 <code>workbench/ipd/cases/</code>）也不存在，一并创建
+- <code>exist_ok=True</code>：防御性编程，即使目录存在也不报错（防止竞态条件）</p>
+<pre><code class="language-python"># 第 1542 行
+existing_intake = existing_case_payload.get(&quot;intake&quot;, {}) if isinstance(existing_case_payload, dict) else {}
+</code></pre>
+<p>为后续做准备：如果是重开已有 case，从旧数据里提取 <code>intake</code> 字段（嵌套字典）；如果是新建，给空字典 <code>{}</code>。<code>isinstance(existing_case_payload, dict)</code> 做类型安全检查——确保读出来的确实是字典。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>if case_root.exists()</code> 做的事就是"新建目录 vs 加载旧数据"。核心门禁在 <code>_can_refine_intake()</code>——case 一旦推进到 discovery 之后，回头改 intake 的路就堵死了。</p>
+</blockquote>
+<hr />
+<h2 id="第四段审批骨架与七槽位澄清表">第四段：审批骨架与七槽位澄清表</h2>
+<h3 id="业务逻辑_3">业务逻辑</h3>
+<p><code>initialize_ipd_case()</code> 的第 1543-1549 行在做两件 intake 的核心工作：</p>
+<ol>
+<li><strong>搭建审批骨架</strong>（<code>_build_approvals</code>）——给 CEO 和 CEOChiefOfStaff 各建一条审批记录</li>
+<li><strong>生成七槽位澄清表</strong>（<code>_build_intake_clarification_sheet</code>）——CEO 必须回答的 7 个关键问题</li>
+</ol>
+<p>这两件事合在一起，决定了 intake 的初始状态：<strong>"等待 CEO 填槽 + CEO + 总助双签"</strong>。</p>
+<h3 id="第-1543-行_build_approvals">第 1543 行：<code>_build_approvals()</code></h3>
+<pre><code class="language-python">approvals = _build_approvals(required_approvers, auto_approved_role=None, now=now)
+</code></pre>
+<p><code>required_approvers</code> 默认值是 <code>INTAKE_REQUIRED_APPROVERS</code>，即 <code>("CEO", "CEOChiefOfStaff")</code>（第 46 行定义）。</p>
+<p><code>_build_approvals()</code> 给每个审批角色生成一条结构化审批记录：</p>
+<pre><code class="language-json">[
+  {&quot;role&quot;: &quot;CEO&quot;,              &quot;decision&quot;: &quot;pending&quot;, &quot;signedAt&quot;: &quot;&quot;, ...},
+  {&quot;role&quot;: &quot;CEOChiefOfStaff&quot;,  &quot;decision&quot;: &quot;pending&quot;, &quot;signedAt&quot;: &quot;&quot;, ...}
+]
+</code></pre>
+<p><code>auto_approved_role=None</code> 意味着<strong>没有任何角色可以自动通过</strong>——intake 阶段必须两个人手动签。这是最严的门禁。</p>
+<h3 id="第-1544-行_normalize_slot_answers">第 1544 行：<code>_normalize_slot_answers()</code></h3>
+<pre><code class="language-python">normalized_slot_answers = _normalize_slot_answers(slot_answers)
+</code></pre>
+<p>把用户通过 <code>--slot-answer competitorReference=Cursor</code> 传进来的键值对，做 key 标准化（大小写、空格清理），返回干净的 <code>{slotKey: value}</code> 字典。</p>
+<h3 id="第-1545-1549-行_build_intake_clarification_sheet">第 1545-1549 行：<code>_build_intake_clarification_sheet()</code></h3>
+<pre><code class="language-python">clarification_sheet = _build_intake_clarification_sheet(
+    task_description=task_description,
+    slot_answers=normalized_slot_answers,
+    required=require_clarification_slots,
+)
+</code></pre>
+<p>这是七槽位的<strong>生成引擎</strong>。它遍历 <code>_INTAKE_CLARIFICATION_SLOT_TEMPLATES</code>（第 1305 行），七个槽位：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>slotKey</th>
+<th>问题</th>
+<th>为什么重要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>competitorReference</code></td>
+<td>对标哪 1-3 个产品/平台？</td>
+<td>没对标，CPO 没研究起点</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>targetUserScenario</code></td>
+<td>先服务谁、什么场景？</td>
+<td>没用户/场景，CMO 无法验证需求</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>deliveryWindow</code></td>
+<td>什么节奏推进？</td>
+<td>没节奏约束，无法拆阶段</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>budgetGuardrail</code></td>
+<td>预算窗口/成本上限？</td>
+<td>没预算，CFO 无法形成护栏</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>successMetric</code></td>
+<td>首轮成功的信号？</td>
+<td>没信号，容易把"做完了"当"做对了"</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>mustHaveScope</code></td>
+<td>必须交付的最小范围？</td>
+<td>没最小范围，PRD 会膨胀</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>explicitOutOfScope</code></td>
+<td>明确不做哪些？</td>
+<td>没不做项，远期能力污染当前目标</td>
+</tr>
+</tbody>
+</table></div>
+<p>核心遍历逻辑（第 5035-5058 行）：</p>
+<pre><code class="language-python">for template in _INTAKE_CLARIFICATION_SLOT_TEMPLATES:
+    slot_key = template[&quot;slotKey&quot;]
+    current_value = slot_answers.get(slot_key, &quot;&quot;)   # 从用户填的答案里取
+    status = &quot;provided&quot; if current_value else &quot;needs-ceo-input&quot;
+    if required and not current_value:
+        missing_slot_keys.append(slot_key)            # 记入缺失列表
+        follow_up_questions.append(template[&quot;question&quot;])
+</code></pre>
+<p>最后：</p>
+<pre><code class="language-python">overall_status = &quot;ready-for-dispatch&quot; if not missing_slot_keys else &quot;needs-ceo-clarification&quot;
+</code></pre>
+<ul>
+<li><strong>七槽全满</strong> → <code>"ready-for-dispatch"</code>，可以进入审批签核</li>
+<li><strong>有槽位空缺</strong> → <code>"needs-ceo-clarification"</code>，case 挂起在 <code>paused-intake-clarification</code>，等 CEO 回来填</li>
+</ul>
+<blockquote>
+<p><strong>总结</strong>：这三行代码搭建了 intake 的两大支柱——双人审批链 + 七槽位澄清表。槽位不全 = 流程暂停，CEO 必须回来补。这也是为什么 §3 教程里说"槽位不全 → paused-intake-clarification"。</p>
+</blockquote>
+<hr />
+<h2 id="第五段分类主题与阶段模板选择ipd-的铁路道岔">第五段：分类、主题与阶段模板选择——IPD 的铁路道岔</h2>
+<h3 id="业务逻辑_4">业务逻辑</h3>
+<p>这三行（1550-1562）是 IPD 最重要的<strong>分叉点</strong>——决定了这个 case 走"十阶段项目交付流水线"还是"agile sprint 流程优化线"。</p>
+<pre><code>case_id: IPD-20260610-PLATFORM-001  →  &quot;project-delivery&quot;   →  十阶段模板
+case_id: IPD-20260612-WORKFLOW-002  →  &quot;process-improvement&quot; →  5 阶段 agile 模板
+</code></pre>
+<p>推理依据是 case_id 里的短名（PLATFORM / WORKFLOW / TRAINING / VALIDATION），不需要手动传 <code>--case-category</code>。</p>
+<h3 id="第-1550-1553-行_normalize_case_category">第 1550-1553 行：<code>_normalize_case_category()</code></h3>
+<pre><code class="language-python">resolved_case_category = _normalize_case_category(
+    case_category or str(existing_intake.get(&quot;caseCategory&quot;) or &quot;&quot;),
+    case_id=normalized_case_id,
+)
+</code></pre>
+<p>优先级链（Python <code>or</code> 短路求值）：</p>
+<ol>
+<li>用户显式传了 <code>--case-category project-delivery</code> → 直接用</li>
+<li>重开已有 case → 从旧 <code>existing_intake["caseCategory"]</code> 取</li>
+<li>都没有 → 从 <code>case_id</code> 推断</li>
+</ol>
+<p>推断规则：<code>_PROCESS_IMPROVEMENT_REFERENCE_THEMES = {"WORKFLOW", "TRAINING", "VALIDATION"}</code>（第 50 行）。case_id 中包含这些短名 → <code>"process-improvement"</code>；否则 → <code>"project-delivery"</code>。</p>
+<h3 id="第-1554-1558-行_normalize_reference_theme">第 1554-1558 行：<code>_normalize_reference_theme()</code></h3>
+<pre><code class="language-python">resolved_reference_theme = _normalize_reference_theme(
+    reference_theme or str(existing_intake.get(&quot;referenceTheme&quot;) or &quot;&quot;),
+    case_id=normalized_case_id,
+    case_category=resolved_case_category,
+)
+</code></pre>
+<p>同样的 <code>or</code> 优先级链。<code>reference_theme</code> 是从 case_id 中提取的短名（如 <code>PLATFORM</code>、<code>WORKFLOW</code>）。它后续用于 Discovery/Intelligence 阶段的 <strong>source seed 过滤</strong>——只选匹配 theme 的竞品和开源代码种子。</p>
+<h3 id="第-1559-1562-行_initial_stage_templates">第 1559-1562 行：<code>_initial_stage_templates()</code></h3>
+<p>这个函数只有 3 行（第 5136-5139 行）：</p>
+<pre><code class="language-python">def _initial_stage_templates(*, case_category: str, reference_theme: str):
+    if str(case_category or &quot;&quot;).strip() == _CASE_CATEGORY_PROCESS_IMPROVEMENT:
+        return _PROCESS_IMPROVEMENT_STAGE_TEMPLATES   # 5 阶段 agile sprint
+    return _STAGE_TEMPLATES                            # 10 阶段交付流水线
+</code></pre>
+<p><code>reference_theme</code> 当前未使用（参数预留）。真正的分叉只看 <code>case_category</code>。</p>
+<h3 id="两种模板对比">两种模板对比</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>_STAGE_TEMPLATES</code></th>
+<th><code>_PROCESS_IMPROVEMENT_STAGE_TEMPLATES</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用途</td>
+<td>项目交付</td>
+<td>流程优化</td>
+</tr>
+<tr>
+<td>阶段数</td>
+<td>10</td>
+<td>5（+ validation-handoff）</td>
+</tr>
+<tr>
+<td>第一阶段</td>
+<td>discovery</td>
+<td>backlog</td>
+</tr>
+<tr>
+<td>核心 owner</td>
+<td>CPO / CTO</td>
+<td>CEOChiefOfStaff / CTO / CPO</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>产品代码</td>
+<td>更好的流程规则</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>总结</strong>：这三行就是 IPD 的"铁路道岔"——case_id 里的短名决定了整条 case 走哪条轨道。<code>_initial_stage_templates</code> 是最终裁决者，只有 3 行代码，但决定了后续所有阶段的生成逻辑。</p>
+</blockquote>
+<hr />
+<h2 id="第六段组装-case_payload顶层字段与-intake-子对象">第六段：组装 <code>case_payload</code>——顶层字段与 intake 子对象</h2>
+<h3 id="业务逻辑_5">业务逻辑</h3>
+<p>前面五段都是在<strong>做准备工作</strong>——时间戳、ID、目录、审批骨架、七槽位、分类。现在 <code>case_payload</code> 字典开始把这些全部<strong>组装成一个 JSON 文档</strong>。这一小段看顶层字段和 <code>intake</code> 子对象（第 1563-1605 行）。</p>
+<p><code>intake</code> 子对象是 case 的"出生档案"——记录了 CEO 最初提了什么、七槽位填了什么、谁审批了、release 版本是什么。它<strong>不会随着 case 推进到 discovery 而改变</strong>（<code>_can_refine_intake</code> 门禁堵死了回头路）。</p>
+<h3 id="第-1563-1573-行顶层-case-字段">第 1563-1573 行：顶层 case 字段</h3>
+<pre><code class="language-python">case_payload = {
+    &quot;schemaVersion&quot;: IPD_CASE_SCHEMA_VERSION,   # &quot;1.0&quot; — 数据格式版本
+    &quot;caseId&quot;: normalized_case_id,               # 标准化后的 ID
+    &quot;title&quot;: title.strip(),                     # 标题（去首尾空格）
+    &quot;status&quot;: &quot;awaiting-intake-approvals&quot;,      # 初始状态：等签核
+    &quot;priority&quot;: priority.strip() or &quot;high&quot;,     # 优先级，默认 high
+    &quot;relatedModules&quot;: _string_list(related_modules),  # [&quot;TriStaciss&quot;, &quot;TriAvatar&quot;]
+    &quot;createdAt&quot;: str((existing_case_payload or {}).get(&quot;createdAt&quot;) or now),  # 保留原始创建时间
+    &quot;updatedAt&quot;: now,                           # 本次更新时间
+    &quot;currentStageKey&quot;: &quot;&quot;,                      # 初始为空，签核后才赋值
+    &quot;currentWorkItemPath&quot;: &quot;&quot;,                  # 同上
+</code></pre>
+<p>值得注意的两点：</p>
+<ul>
+<li><code>"createdAt"</code> 用了 Python 的 <code>or</code> 链式短路求值：<code>(None or {}).get("createdAt")</code> → 新建时返回 <code>None</code> → 取 <code>now</code>。重开时保留原始时间。</li>
+<li><code>_string_list()</code> 确保任何传入的可迭代对象都转成干净的字符串列表。比如 <code>"hello"</code> → <code>["hello"]</code>。</li>
+</ul>
+<h3 id="第-1574-1605-行intake-子对象按分组讲">第 1574-1605 行：intake 子对象（按分组讲）</h3>
+<p><strong>① 经营上下文（第 1575-1586 行）</strong></p>
+<pre><code class="language-python">&quot;objective&quot;: objective.strip(),           # 目标
+&quot;taskDescription&quot;: task_description,      # 原始任务描述
+&quot;constraints&quot;: [...],                     # 约束条件
+&quot;opportunitySignals&quot;: _merge_string_lists(opportunity_signals, market_context),
+&quot;businessModelFit&quot;: [...],               # 商业模式匹配
+&quot;stageFit&quot;: [...],                       # 当前阶段匹配
+&quot;companyContext&quot;: [...],                 # 公司背景
+&quot;ownerProposal&quot;: _merge_string_lists(owner_proposal, division_of_work),
+&quot;resourceEnvelope&quot;: _merge_string_lists(resource_envelope, staffing_cost, other_cost),
+&quot;prerequisites&quot;: [...],                  # 前置条件
+&quot;requiredSupport&quot;: [...],               # 需要支持的岗位
+&quot;expectedOutcomes&quot;: [...],              # 期望产出
+</code></pre>
+<p><code>_merge_string_lists()</code> 做历史兼容合并——旧代码可能用 <code>marketContext</code> / <code>divisionOfWork</code> / <code>staffingCost</code> 等旧字段名，合并后统一存进新字段。</p>
+<p><strong>② 澄清与分类（第 1587-1592 行）</strong></p>
+<pre><code class="language-python">&quot;slotAnswers&quot;: normalized_slot_answers,        # 七槽位答案
+&quot;clarificationRequired&quot;: True,                 # 强制要求
+&quot;clarificationSheet&quot;: clarification_sheet,     # 完整的七槽位结构
+&quot;caseCategory&quot;: &quot;project-delivery&quot;,            # 分类
+&quot;referenceTheme&quot;: &quot;PLATFORM&quot;,                  # 主题
+&quot;roleAssignmentMatrix&quot;: _build_intake_role_assignment_matrix(),
+</code></pre>
+<p><code>_build_intake_role_assignment_matrix()</code>（第 5000 行）把岗位分配矩阵转成字典列表——方便后续查"CMO 能在 discovery 冻结 case 吗"。</p>
+<p><strong>③ Release 元数据（第 1594-1600 行）</strong>——DST-04 contract 在此初始化：</p>
+<pre><code class="language-python">&quot;briefPath&quot;: &quot;&quot;,            # intake-brief.json 路径，后面 _write_intake_brief 补
+&quot;packageHash&quot;: &quot;&quot;,          # 空，签核时才计算哈希
+&quot;releaseCounter&quot;: 0,        # 发布计数
+&quot;releaseVersion&quot;: &quot;&quot;,       # 发布版本号
+&quot;releaseStatus&quot;: &quot;draft&quot;,   # draft → released
+&quot;releaseIssuedAt&quot;: &quot;&quot;,      # 发布时间
+&quot;releaseIssuedByRole&quot;: &quot;&quot;,  # 签发人
+</code></pre>
+<p><strong>④ 审批（第 1601-1604 行）</strong></p>
+<pre><code class="language-python">&quot;createdBy&quot;: &quot;CEOChiefOfStaff&quot;,
+&quot;createdAt&quot;: str(...),       # 保留原始 intake 创建时间
+&quot;approvals&quot;: approvals,      # CEO + CEOChiefOfStaff 双人 pending
+&quot;status&quot;: _approval_rollup(approvals),  # → &quot;pending&quot;
+</code></pre>
+<p><code>_approval_rollup()</code> 聚合所有审批记录：全部 approved → <code>"approved"</code>，有待签 → <code>"pending"</code>。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>intake</code> 子对象分四组——经营上下文、七槽位+分类、release 元数据、审批链。它是 case 的"出生档案"，签核后不可改。</p>
+</blockquote>
+<hr />
+<h2 id="第七段stages-数组的列表推导式生成">第七段：<code>stages</code> 数组的列表推导式生成</h2>
+<h3 id="业务逻辑_6">业务逻辑</h3>
+<p><code>stage_templates</code> 是第五段里 <code>_initial_stage_templates()</code> 返回的——project-delivery 十条、process-improvement 五条。每条模板是一个字典，定义了阶段的"设计蓝图"：谁管、谁做、什么阶段、需要什么输入。</p>
+<p>列表推导式把每条模板<strong>实例化</strong>成一个 stage record——相当于拿蓝图造出了具体的阶段对象，给每个阶段注入审批人、初始化为 pending 状态、并预留后续运行时会填写的字段。</p>
+<h3 id="代码结构第-1606-1639-行">代码结构（第 1606-1639 行）</h3>
+<pre><code class="language-python">&quot;stages&quot;: [
+    {
+        # 第一类：模板直接复制（8 个）
+        &quot;stageKey&quot;: template[&quot;stageKey&quot;],           # &quot;intake&quot;
+        &quot;title&quot;: template[&quot;title&quot;],                 # &quot;初始化与受理&quot;
+        &quot;businessOwner&quot;: template[&quot;businessOwner&quot;], # &quot;CEO&quot;
+        &quot;actingOwner&quot;: template[&quot;actingOwner&quot;],     # &quot;CEOChiefOfStaff&quot;
+        &quot;moduleExecutor&quot;: template[&quot;moduleExecutor&quot;], # &quot;CEOChiefOfStaff&quot;
+        &quot;gateOwner&quot;: template[&quot;gateOwner&quot;],         # &quot;CEOChiefOfStaff&quot;
+        &quot;ownerRole&quot;: template[&quot;actingOwner&quot;],       # 历史兼容字段
+        &quot;phaseKey&quot;: template[&quot;phaseKey&quot;],           # &quot;intake&quot;
+        &quot;participantRoles&quot;: list(template[&quot;participantRoles&quot;]),
+
+        # 第二类：动态生成（2 个）
+        &quot;requiredApprovers&quot;: _stage_required_approvers(template[&quot;actingOwner&quot;]),
+        &quot;approvals&quot;: _build_approvals(..., auto_approved_role=None, now=&quot;&quot;),
+
+        # 第三类：初始化为空/草稿（12 个）
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;workItemPath&quot;: &quot;&quot;, &quot;outputPath&quot;: &quot;&quot;,
+        &quot;packageHash&quot;: &quot;&quot;, &quot;releaseCounter&quot;: 0, &quot;releaseVersion&quot;: &quot;&quot;,
+        &quot;releaseStatus&quot;: &quot;draft&quot;, &quot;releaseIssuedAt&quot;: &quot;&quot;, &quot;releaseIssuedByRole&quot;: &quot;&quot;,
+        &quot;activatedAt&quot;: &quot;&quot;, &quot;submittedAt&quot;: &quot;&quot;, &quot;completedAt&quot;: &quot;&quot;,
+        &quot;blockedReason&quot;: &quot;&quot;, &quot;outputSummary&quot;: &quot;&quot;,
+        &quot;lastUpdatedAt&quot;: now,
+    }
+    for template in stage_templates
+],
+</code></pre>
+<h3 id="三类字段详解">三类字段详解</h3>
+<p><strong>第一类：模板直接复制。</strong> 8 个字段从 <code>_STAGE_TEMPLATES</code> 或 <code>_PROCESS_IMPROVEMENT_STAGE_TEMPLATES</code> 原样搬过来。第 1614 行 <code>"ownerRole": template["actingOwner"]</code> 和第 1611 行重复——历史兼容，旧代码查 <code>ownerRole</code>，新代码查 <code>actingOwner</code>。</p>
+<p><strong>第二类：动态生成。</strong> <code>_stage_required_approvers("CEOChiefOfStaff")</code> 返回 <code>["CEOChiefOfStaff"]</code>——每个阶段只需要它的 actingOwner 审批。<code>auto_approved_role=None</code> 意味着即使总助审自己的阶段，也必须显式签 <code>approved</code>。</p>
+<p><strong>第三类：未来运行时填充。</strong> 全是空字符串或 0。DST-04 release 四件套（packageHash / releaseCounter / releaseVersion / releaseStatus）和阶段生命周期时间戳（activatedAt → submittedAt → completedAt）都在后续运行时逐步填写。<code>lastUpdatedAt</code> 初始化为 <code>now</code>——和别的空字段不同，至少有一个"被碰过"的时间戳。</p>
+<h3 id="语法重点为什么到处是-list-和-dict">语法重点：为什么到处是 <code>list()</code> 和 <code>dict()</code>？</h3>
+<pre><code class="language-python">&quot;participantRoles&quot;: list(template[&quot;participantRoles&quot;]),        # ← list()
+&quot;schemaHint&quot;:        dict(template[&quot;schemaHint&quot;]),              # ← dict()
+&quot;inputRequirements&quot;: list(template[&quot;inputRequirements&quot;]),       # ← list()
+&quot;superDevReferenceStages&quot;: list(template[&quot;superDevReferenceStages&quot;]),  # ← list()
+</code></pre>
+<p>Python 字典赋值是<strong>引用传递</strong>。如果不做 <code>list()</code> 浅拷贝，stage record 里的 <code>participantRoles</code> 和模板里的 <code>participantRoles</code> 就是<strong>同一个列表对象</strong>。后续 <code>list.append("CMO")</code> 会污染模板，下一个 case 初始化时会带上不该有的角色。<code>list()</code> 和 <code>dict()</code> 创建新对象，切断引用链。</p>
+<blockquote>
+<p><strong>总结</strong>：列表推导式把一个 10 条（或 5 条）模板数组，转成同等数量的 stage record 数组。每个 stage record 混合了三类来源——模板静态数据 + 动态审批生成 + 空字段占位。</p>
+</blockquote>
+<hr />
+<h2 id="第八段initialize_ipd_case-收尾写入磁盘-事件记录-对账">第八段：<code>initialize_ipd_case()</code> 收尾——写入磁盘 + 事件记录 + 对账</h2>
+<h3 id="业务逻辑_7">业务逻辑</h3>
+<p><code>case_payload</code> 组装完还在内存里。收尾四步把它落地为三个磁盘文件，然后做一次"写后对账"确保数据一致。</p>
+<pre><code>ipd-cases/IPD-20260706-PLATFORM-001/
+├── case.json          # 完整 case（_save_case）
+├── intake-brief.json  # 签核用精简版（_write_intake_brief）
+└── events.jsonl       # 事件日志（_append_event，追加模式）
+</code></pre>
+<h3 id="第一步_write_intake_brief第-1641-行">第一步：<code>_write_intake_brief()</code>（第 1641 行）</h3>
+<p>独立函数（4913-4965 行）提取 ~30 个字段生成 <code>intake-brief.json</code>。存在理由是：<code>case.json</code> 会随着推进越来越臃肿，但<strong>签核只需要 intake 数据</strong>。brief 是签核快照。</p>
+<pre><code class="language-python"># 第 4921 行：写文件前先算哈希
+intake[&quot;packageHash&quot;] = _package_hash(_build_intake_signature_payload(case_payload))
+</code></pre>
+<p>DST-04 防篡改——签核后 brief 被改过，哈希就对不上了。</p>
+<p>文件分三层：<strong>元数据</strong>（<code>kind: "ipd-intake-brief"</code>、<code>executionFlow</code>、<code>stageLine</code>）、<strong>审批</strong>（<code>signaturePolicy</code>、<code>signatureChain</code>、<code>packageHash</code>）、<strong>内容</strong>（<code>briefing</code> 组 9 个子字段）。</p>
+<h3 id="第二步回填-briefpath第-1642-行">第二步：回填 briefPath（第 1642 行）</h3>
+<pre><code class="language-python">case_payload[&quot;intake&quot;][&quot;briefPath&quot;] = intake_brief_path.as_posix()
+</code></pre>
+<p><code>as_posix()</code> 把 Windows 反斜杠转正斜杠，跨平台兼容。</p>
+<h3 id="第三步_save_case第-1643-行">第三步：<code>_save_case()</code>（第 1643 行）</h3>
+<p>只有 5 行（4805-4809），但<strong>每次写前都调 <code>_ensure_case_defaults</code></strong>：</p>
+<pre><code class="language-python">def _save_case(case_payload, workspace_root):
+    _ensure_case_defaults(case_payload)     # ← 先归一化！
+    case_path = _case_file_path(...)
+    case_path.parent.mkdir(parents=True, exist_ok=True)
+    case_path.write_text(json.dumps(case_payload, ensure_ascii=False, indent=2) + &quot;\n&quot;, ...)
+</code></pre>
+<p><code>_ensure_case_defaults</code>（4830-4880 行）做两件事：
+1. <strong>类型强制</strong>：<code>str()</code> 文本、<code>int()</code> 计数、<code>bool()</code> 布尔——防 <code>None</code> 污染
+2. <strong>历史字段合并</strong>：<code>marketContext</code> → <code>opportunitySignals</code>、<code>roughDivisionOfWork</code> → <code>ownerProposal</code>、<code>staffingCost</code> + <code>otherCosts</code> → <code>resourceEnvelope</code>。字段改名后确保落盘结构一致。</p>
+<h3 id="第四步_append_event第-1644-1653-行">第四步：<code>_append_event()</code>（第 1644-1653 行）</h3>
+<pre><code class="language-python">_append_event(case_id,
+    &quot;intake-brief-refined&quot; if existing_case_payload is not None else &quot;case-initialized&quot;,
+    {&quot;createdBy&quot;: ..., &quot;intakeStatus&quot;: ..., &quot;intakeBriefPath&quot;: ...})
+</code></pre>
+<p>实现（4812-4827）：</p>
+<pre><code class="language-python">def _append_event(case_id, event_type, payload, *, workspace_root):
+    path = _events_file_path(case_id, workspace_root)    # → events.jsonl
+    body = {&quot;timestamp&quot;: _timestamp_now(), &quot;eventType&quot;: event_type, &quot;payload&quot;: payload}
+    with path.open(&quot;a&quot;, encoding=&quot;utf-8&quot;) as handle:    # ← &quot;a&quot; = append
+        handle.write(json.dumps(body, ensure_ascii=False) + &quot;\n&quot;)
+</code></pre>
+<ul>
+<li><strong><code>.jsonl</code> 格式</strong>：每行一个 JSON 对象，不是 JSON 数组。追加写入不用重写整个文件。</li>
+<li><strong><code>"a"</code> 模式</strong>：文件不存在自动创建，存在则末尾追加。</li>
+<li><strong>事件类型分叉</strong>：新建 → <code>"case-initialized"</code>，重开 → <code>"intake-brief-refined"</code>。</li>
+</ul>
+<h3 id="第五步return-reconcile_ipd_case第-1654-行">第五步：<code>return reconcile_ipd_case()</code>（第 1654 行）</h3>
+<pre><code class="language-python">def reconcile_ipd_case(case_id, *, workspace_root):
+    case_payload = _load_case(case_id, workspace_root)          # 重新读盘
+    case_payload, summary = _reconcile_case_payload(case_payload, workspace_root)
+    _save_case(case_payload, workspace_root)                    # 写回
+    return summary
+</code></pre>
+<p><strong>写后对账</strong>——写完立即读回、做一致性修复（补默认字段）、再写回。返回值含 <code>advanced</code>、<code>status</code>，供 CLI 输出。</p>
+<blockquote>
+<p><strong>总结</strong>：收尾四步把内存落地为三个磁盘文件。<code>events.jsonl</code> 用 append，<code>case.json</code> 和 <code>intake-brief.json</code> 全量覆写。<code>_ensure_case_defaults</code> 每次 <code>_save_case</code> 前做类型强制和历史字段合并。最后 <code>reconcile_ipd_case</code> 做写后对账。<code>initialize_ipd_case()</code> 到此全函数走完。</p>
+</blockquote>
+<hr />
+<h2 id="第九段intake-approve从-cli-命令到签核生效">第九段：<code>intake-approve</code>——从 CLI 命令到签核生效</h2>
+<h3 id="业务逻辑_8">业务逻辑</h3>
+<p><code>initialize_ipd_case()</code> 走完后，case 状态是 <code>"awaiting-intake-approvals"</code>。CEO 和总助需要分别在 <code>intake-brief.json</code> 上签 <code>approved</code>。两人都签完，intake 才算正式通过。</p>
+<h3 id="cli-层第-212-218-行-第-402-413-行">CLI 层（第 212-218 行 + 第 402-413 行）</h3>
+<pre><code class="language-bash">python chief_of_staff_ipd_case.py intake-approve \
+    --case-id IPD-20260706-PLATFORM-001 \
+    --role CEO \
+    --decision approved
+</code></pre>
+<p>dispatch 只做一件事——把 argparse 参数透传给 <code>record_intake_signoff()</code>：</p>
+<pre><code class="language-python">if args.command == &quot;intake-approve&quot;:
+    result = record_intake_signoff(
+        args.case_id, role=args.role, decision=args.decision,
+        note=args.note, signing_key=args.signing_key,
+        mnemonic=args.mnemonic, workspace_root=args.workspace_root,
+    )
+</code></pre>
+<h3 id="核心函数record_intake_signoff第-1681-1735-行">核心函数：<code>record_intake_signoff()</code>（第 1681-1735 行）</h3>
+<p>9 个步骤，按顺序走：</p>
+<p><strong>步骤 1：加载 + 冻结检查</strong></p>
+<pre><code class="language-python">case_payload = _load_case(case_id, workspace_root)
+_assert_case_not_frozen(case_payload, action=&quot;intake signoff&quot;)
+</code></pre>
+<p>冻结的 case 不能签核——<code>freeze</code> 命令的保护。</p>
+<p><strong>步骤 2：重新计算 packageHash</strong></p>
+<pre><code class="language-python">package_hash = _package_hash(_build_intake_signature_payload(case_payload))
+case_payload[&quot;intake&quot;][&quot;packageHash&quot;] = package_hash
+</code></pre>
+<p>每次签核前重算哈希——两次签核之间数据可能被改过。哈希写进审批记录，作为"我签的是这个版本"的证据。</p>
+<p><strong>步骤 3：原地修改审批记录</strong></p>
+<pre><code class="language-python">approval_record = _record_signed_approval(
+    case_payload[&quot;intake&quot;][&quot;approvals&quot;],   # ← 传引用，原地改！
+    role=role, decision=decision, note=note,
+    now=now, package_hash=package_hash,
+    signing_key=signing_key, mnemonic=mnemonic,
+    default_seed=_default_wallet_seed(role),
+)
+</code></pre>
+<p>找到 <code>role</code> 匹配的记录，填上 <code>decision</code>、<code>signedAt</code>、<code>packageHash</code>、<code>signerAddress</code>。同一个人签两次不会创建重复记录（原地覆盖）。</p>
+<p><strong>步骤 4：汇总状态</strong></p>
+<pre><code class="language-python">case_payload[&quot;intake&quot;][&quot;status&quot;] = _approval_rollup(case_payload[&quot;intake&quot;][&quot;approvals&quot;])
+</code></pre>
+<p>三态：
+- 有任一 <code>rejected</code> → <code>"rejected"</code>
+- 全部 <code>approved</code> → <code>"approved"</code>
+- 其他 → <code>"pending"</code></p>
+<p><strong>步骤 5：总助签核时触发 DST-04 release（第 1709-1716 行）</strong></p>
+<pre><code class="language-python">if role == &quot;CEOChiefOfStaff&quot; and decision.strip().lower() == &quot;approved&quot; \
+   and case_payload[&quot;intake&quot;][&quot;status&quot;] == &quot;approved&quot;:
+    release_version = _issue_release(
+        case_payload[&quot;intake&quot;], case_id=..., subject_token=&quot;INTAKE&quot;,
+        issued_by_role=role, now=now,
+    )
+</code></pre>
+<p>只在<strong>总助签核 + 两人都 approved</strong>时触发。为什么是总助？因为总助是 intake 的 actingOwner——owner 负责"发布"，审批人只负责"批准"。CEO 签完 → <code>approved</code>，总助签完 → <code>released</code>。</p>
+<p><strong>步骤 6-9：写入磁盘</strong>（和第八段一模一样的收尾模式）</p>
+<pre><code class="language-python">intake_brief_path = _write_intake_brief(...)       # 重写 brief（含新签名）
+case_payload[&quot;intake&quot;][&quot;briefPath&quot;] = ...
+_append_event(..., &quot;intake-signoff-recorded&quot;, ...) # 事件日志
+_save_case(case_payload, workspace_root)            # 写 case.json
+return reconcile_ipd_case(...)                      # 写后对账
+</code></pre>
+<blockquote>
+<p><strong>总结</strong>：签核是幂等的——同角色签两次原地覆盖。CEO 和总助谁先签都行，release 只在总助签核且两人都 approved 时触发。签核后的 intake 三态：<code>"pending"</code> / <code>"approved"</code> / <code>"rejected"</code>。</p>
+</blockquote>
+<hr />
+<h2 id="第十段_reconcile_case_payloadipd-中央状态机">第十段：<code>_reconcile_case_payload</code>——IPD 中央状态机</h2>
+<h3 id="业务逻辑_9">业务逻辑</h3>
+<p><code>_reconcile_case_payload</code> 是 IPD 的<strong>中央状态机</strong>。每次 case 被碰过（签核、提交、冻结……），<code>reconcile_ipd_case</code> 都会调它来判断"现在该干什么"。整个 case 生命周期靠它推进。返回值 <code>summary["advanced"]</code> 标记"这次是否让 case 往前推进了一步"。</p>
+<h3 id="三大分支">三大分支</h3>
+<pre><code class="language-python">def _reconcile_case_payload(case_payload, *, workspace_root):
+    # 分支 A：执行完整性异常 → 自动修复，直接返回
+    # 分支 B：冻结 → 标记当前阶段 frozen，返回
+    # 分支 C：正常状态机（下面是重点）
+</code></pre>
+<h3 id="分支-c正常状态机第-2473-2526-行">分支 C：正常状态机（第 2473-2526 行）</h3>
+<pre><code class="language-python">intake_status = _approval_rollup(case_payload[&quot;intake&quot;][&quot;approvals&quot;])
+current_stage = _current_stage(case_payload)
+
+if current_stage is None:
+    # C1：还没激活任何阶段
+else:
+    # C2：已有活跃阶段
+</code></pre>
+<p><strong><code>_current_stage</code>（5077-5084 行）</strong>：读 <code>currentStageKey</code>，在 stages 数组里找匹配的阶段。初始化为空字符串 → 返回 <code>None</code>。</p>
+<h3 id="c1无活跃阶段第-2477-2490-行">C1：无活跃阶段（第 2477-2490 行）</h3>
+<p>intake 签核后第一次对账走这里：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>intake 状态</th>
+<th>七槽位</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rejected</td>
+<td>—</td>
+<td><code>"blocked"</code></td>
+</tr>
+<tr>
+<td>pending</td>
+<td>—</td>
+<td><code>"awaiting-intake-approvals"</code></td>
+</tr>
+<tr>
+<td>approved</td>
+<td>有空缺</td>
+<td><code>"paused-intake-clarification"</code></td>
+</tr>
+<tr>
+<td>approved</td>
+<td>ready</td>
+<td><strong>激活第一个阶段！</strong></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">elif not _intake_clarification_ready(case_payload[&quot;intake&quot;]):
+    case_payload[&quot;status&quot;] = &quot;paused-intake-clarification&quot;
+else:
+    next_stage = _next_pending_stage(case_payload)  # 第一个 pending 阶段
+    _activate_stage(case_payload, next_stage[&quot;stageKey&quot;], ...)
+    advanced = True
+</code></pre>
+<ul>
+<li><code>_intake_clarification_ready</code>（4522-4524）：<code>clarificationSheet.status</code> 是不是 <code>"ready-for-dispatch"</code> 或 <code>"not-enforced"</code></li>
+<li><code>_next_pending_stage</code>（5093-5094）：<code>next(stage for stage in stages if stage["status"] == "pending")</code> ——按顺序取第一个 pending 阶段</li>
+</ul>
+<h3 id="_activate_stage第-2532-2561-行"><code>_activate_stage()</code>（第 2532-2561 行）</h3>
+<pre><code class="language-python">def _activate_stage(case_payload, stage_key, *, workspace_root, activated_at):
+    stage[&quot;status&quot;] = &quot;in-progress&quot;            # pending → in-progress
+    stage[&quot;activatedAt&quot;] = activated_at
+    stage[&quot;approvals&quot;] = _build_approvals(...)  # 重建审批链
+    _seed_stage_supporting_artifacts(...)       # 播种种子文件
+    work_item_path = _write_stage_work_item(...)
+    case_payload[&quot;currentStageKey&quot;] = stage_key
+    case_payload[&quot;status&quot;] = &quot;waiting-stage-output&quot;
+</code></pre>
+<h3 id="c2已有活跃阶段第-2491-2526-行概览">C2：已有活跃阶段（第 2491-2526 行，概览）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>当前阶段状态</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"submitted"</code></td>
+<td>查审批 → approved 则完成当前、激活下一个</td>
+</tr>
+<tr>
+<td><code>"rejected"</code></td>
+<td>case → <code>"blocked"</code></td>
+</tr>
+<tr>
+<td><code>"frozen"</code></td>
+<td>case → <code>"paused-frozen"</code></td>
+</tr>
+<tr>
+<td><code>"in-progress"</code></td>
+<td>case → <code>"waiting-stage-output"</code></td>
+</tr>
+<tr>
+<td><code>"completed"</code></td>
+<td>激活下一个 pending 阶段</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="重点两层-intake">重点：两层 intake</h3>
+<p>容易搞混——intake 有两个层面：
+- <strong>Case 级</strong>：<code>record_intake_signoff()</code> 操作 <code>case_payload["intake"]["approvals"]</code>——CEO+总助对<strong>整个 case 立项</strong>签核
+- <strong>Stage 级</strong>：stages 数组里 <code>stageKey == "intake"</code> 的阶段——总助作为 actingOwner <strong>执行</strong> intake 工作</p>
+<p>流程：case 级签核通过 → 状态机激活 stage 级 intake → stage 级 intake 提交/通过 → 状态机激活 discovery。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>_reconcile_case_payload</code> 三层分支（异常→冻结→正常）。正常分支根据"有没有活跃阶段"分两条路：没活跃就看 intake 签核决定是否激活第一阶段；有活跃就根据阶段状态决定推进/阻塞/等待。</p>
+</blockquote>
+<hr />
+<h2 id="第十一段_activate_stage阶段激活的八个动作">第十一段：<code>_activate_stage()</code>——阶段激活的八个动作</h2>
+<h3 id="业务逻辑_10">业务逻辑</h3>
+<p>上一段我们看到，状态机在 intake 签核通过且七槽位就绪后，会调用 <code>_activate_stage(case_payload, next_stage["stageKey"], ...)</code> 来激活第一个阶段。</p>
+<p><code>_activate_stage()</code> 是 IPD 引擎里<strong>阶段切换的微观执行者</strong>。它的职责不是"判断该不该激活"（那是状态机的活），而是"一旦决定激活，把所有东西准备好"。你可以理解为：状态机是调度中心，<code>_activate_stage()</code> 是现场施工队——到了现场就按清单干活，不讨论该不该来。</p>
+<p>它做了 8 件事，按顺序排列：
+1. 把阶段状态从 <code>"pending"</code> 翻成 <code>"in-progress"</code>
+2. 清除阻塞原因
+3. 重建审批链（阶段级审批，全手动，无人可自动通过）
+4. <strong>播种种子文件</strong>（<code>_seed_stage_supporting_artifacts</code>）——这是 Discovery 五件套的源头！
+5. <strong>生成工作项 JSON</strong>（<code>_write_stage_work_item</code>）——这是阶段执行者的"任务单"
+6. 更新 case 的 <code>currentStageKey</code> 和 <code>currentWorkItemPath</code>
+7. 把 case 状态翻成 <code>"waiting-stage-output"</code>
+8. 记一条 <code>"stage-activated"</code> 事件日志</p>
+<h3 id="代码逻辑第-2532-2561-行">代码逻辑（第 2532-2561 行）</h3>
+<pre><code class="language-python">def _activate_stage(
+    case_payload: dict[str, Any],
+    stage_key: str,
+    *,
+    workspace_root: str | None,
+    activated_at: str,
+) -&gt; None:
+</code></pre>
+<p><strong>语法点</strong>：<code>-&gt; None</code> 表示这个函数不返回任何有意义的值（只做副作用——改 case_payload、写文件）。</p>
+<h4 id="第一步定位阶段对象">第一步：定位阶段对象</h4>
+<pre><code class="language-python">    stage = _require_stage(case_payload, stage_key)
+</code></pre>
+<p><code>_require_stage</code> 在 stages 数组里按 <code>stageKey</code> 查找。找到了就返回那个 stage 字典的<strong>引用</strong>（不是副本），所以接下来对 <code>stage</code> 的修改会直接反映到 <code>case_payload["stages"]</code> 里。找不到就抛异常——"必须存在"的语义。</p>
+<h4 id="第二步翻状态-清阻塞">第二步：翻状态 + 清阻塞</h4>
+<pre><code class="language-python">    stage[&quot;status&quot;] = &quot;in-progress&quot;
+    stage[&quot;activatedAt&quot;] = activated_at
+    stage[&quot;blockedReason&quot;] = &quot;&quot;
+</code></pre>
+<p>三行一起看：pending → in-progress，记录激活时间戳，把可能残留的阻塞原因清空。</p>
+<h4 id="第三步重建审批链">第三步：重建审批链</h4>
+<pre><code class="language-python">    stage[&quot;requiredApprovers&quot;] = _stage_required_approvers(stage[&quot;actingOwner&quot;])
+    stage[&quot;approvals&quot;] = _build_approvals(stage[&quot;requiredApprovers&quot;], auto_approved_role=None, now=&quot;&quot;)
+    stage[&quot;lastUpdatedAt&quot;] = activated_at
+</code></pre>
+<p><code>_stage_required_approvers</code> 根据 <code>actingOwner</code> 决定谁需要审批这个阶段。注意 <code>auto_approved_role=None</code>——阶段级审批<strong>没有人能自动通过</strong>，这和前面第四段讲的 case 级 intake 审批逻辑一致。</p>
+<h4 id="第四步核心播种种子文件">第四步（★核心）：播种种子文件</h4>
+<pre><code class="language-python">    _seed_stage_supporting_artifacts(case_payload, stage, workspace_root=workspace_root, written_at=activated_at)
+</code></pre>
+<p>这一行是 Discovery 五件套的源头。我们马上展开。</p>
+<h4 id="第五步核心生成工作项">第五步（★核心）：生成工作项</h4>
+<pre><code class="language-python">    work_item_path = _write_stage_work_item(case_payload, stage, workspace_root=workspace_root, written_at=activated_at)
+    stage[&quot;workItemPath&quot;] = work_item_path.as_posix()
+</code></pre>
+<p>生成 <code>work-items/XX-{stageKey}.json</code>，并把路径写回 stage。下一段会展开。</p>
+<h4 id="第六七步更新-case-级指针">第六、七步：更新 case 级指针</h4>
+<pre><code class="language-python">    case_payload[&quot;currentStageKey&quot;] = stage_key
+    case_payload[&quot;currentWorkItemPath&quot;] = work_item_path.as_posix()
+    case_payload[&quot;status&quot;] = &quot;waiting-stage-output&quot;
+</code></pre>
+<p>把 case 的"当前焦点"指向刚激活的阶段，状态翻成"等待阶段产出"。</p>
+<h4 id="第八步记日志">第八步：记日志</h4>
+<pre><code class="language-python">    _append_event(
+        case_payload[&quot;caseId&quot;],
+        &quot;stage-activated&quot;,
+        {
+            &quot;stageKey&quot;: stage_key,
+            &quot;ownerRole&quot;: stage[&quot;actingOwner&quot;],
+            &quot;workItemPath&quot;: work_item_path.as_posix(),
+        },
+        workspace_root=workspace_root,
+    )
+</code></pre>
+<h3 id="语法小课python-字典引用-vs-副本">语法小课：Python 字典引用 vs 副本</h3>
+<pre><code class="language-python">stage = _require_stage(case_payload, stage_key)  # stage 是引用
+stage[&quot;status&quot;] = &quot;in-progress&quot;  # 直接改了 case_payload 里的原始字典
+</code></pre>
+<p>Python 里，字典、列表等可变对象在赋值时传递的是<strong>引用</strong>而非副本。所以 <code>stage["status"] = "in-progress"</code> 等价于 <code>case_payload["stages"][0]["status"] = "in-progress"</code>。这就是为什么 <code>_activate_stage</code> 不需要 <code>return case_payload</code>。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>_activate_stage()</code> 的核心价值在于两步——<strong>播种种子文件</strong>和<strong>生成工作项</strong>。前者创建阶段初始目录结构和空模板，给后续 agent 一个可操作的起点；后者把 intake 上下文打包成任务单，告诉阶段执行者"你是谁、你该干什么、你的约束是什么"。这两步合在一起，就是 IPD 从"规划"到"执行"的交接仪式。</p>
+</blockquote>
+<hr />
+<h2 id="第十二段_seed_stage_supporting_artifacts种子文件从哪里来">第十二段：<code>_seed_stage_supporting_artifacts()</code>——种子文件从哪里来</h2>
+<h3 id="业务逻辑_11">业务逻辑</h3>
+<p>每个阶段激活时，IPD 都会在该 case 目录下自动创建一组<strong>种子文件</strong>。这不是"把活干了"，而是"把工作台搭好"——就像给你一张空白的实验记录表，告诉你"在这里填结果"。</p>
+<p>种子文件分两类：
+1. <strong>reference-source-catalog.json</strong>：来源目录（空的，等你填）
+2. <strong>Markdown 文档</strong>：从阶段模板的 <code>standardFlow</code> 里读出来，可能是 <code>summaryDocument</code>、<code>analysisDocument</code>、<code>packageDocuments</code> 等</p>
+<p>这些文件都<strong>只创建不覆盖</strong>——如果文件已经存在（比如之前激活过又重开），就跳过。所以"种子"这个比喻很准确：只在空地播种，不铲已有的苗。</p>
+<h3 id="代码逻辑第-2796-2831-行">代码逻辑（第 2796-2831 行）</h3>
+<pre><code class="language-python">def _seed_stage_supporting_artifacts(
+    case_payload: dict[str, Any],
+    stage: dict[str, Any],
+    *,
+    workspace_root: str | None,
+    written_at: str,
+) -&gt; None:
+</code></pre>
+<h4 id="第一步读阶段模板的-standardflow">第一步：读阶段模板的 standardFlow</h4>
+<pre><code class="language-python">    standard_flow = _stage_standard_flow(case_payload, stage)
+    if not standard_flow:
+        return
+</code></pre>
+<p><code>_stage_standard_flow</code>（第 2770-2774 行）做了两件事：
+1. 从阶段模板（<code>_stage_template(stage["stageKey"])</code>）取 <code>standardFlow</code> 字段
+2. 用 <code>_materialize_stage_template()</code> 把模板里的占位符（如 <code>{caseId}</code>）替换成实际值</p>
+<p>如果这个阶段模板根本没有 <code>standardFlow</code>，就直接返回——不是所有阶段都需要种子文件。</p>
+<h4 id="第二步播种-reference-source-catalogjson">第二步：播种 reference-source-catalog.json</h4>
+<pre><code class="language-python">    catalog_path = str(standard_flow.get(&quot;catalogPath&quot;) or &quot;&quot;).strip()
+    if catalog_path:
+        _seed_stage_reference_catalog(case_payload, stage, catalog_path=catalog_path, workspace_root=workspace_root, written_at=written_at)
+</code></pre>
+<p>如果 <code>standardFlow.catalogPath</code> 有值，就调用 <code>_seed_stage_reference_catalog</code> 创建。注意这个路径经过了 <code>_materialize_stage_template</code> 的替换，所以 <code>{caseId}</code> 已经变成了实际值（如 <code>IPD-20260610-PLATFORM-001</code>）。</p>
+<h4 id="第三步播种-markdown-文档">第三步：播种 Markdown 文档</h4>
+<pre><code class="language-python">    for document in _stage_markdown_documents(standard_flow):
+        path = str(document.get(&quot;path&quot;) or &quot;&quot;).strip()
+        if not path:
+            continue
+        _seed_stage_markdown_document(
+            case_payload,
+            stage,
+            document=document,
+            workspace_root=workspace_root,
+            written_at=written_at,
+        )
+</code></pre>
+<p><code>_stage_markdown_documents</code>（第 2822-2831 行）从 <code>standardFlow</code> 里捞出所有需要创建的 Markdown 文档：</p>
+<pre><code class="language-python">def _stage_markdown_documents(standard_flow: dict[str, Any]) -&gt; list[dict[str, Any]]:
+    documents: list[dict[str, Any]] = []
+    for key in (&quot;summaryDocument&quot;, &quot;analysisDocument&quot;):
+        document = standard_flow.get(key)
+        if isinstance(document, dict) and str(document.get(&quot;path&quot;) or &quot;&quot;).strip():
+            documents.append(document)
+    for document in standard_flow.get(&quot;packageDocuments&quot;, []):
+        if isinstance(document, dict) and str(document.get(&quot;path&quot;) or &quot;&quot;).strip():
+            documents.append(document)
+    return documents
+</code></pre>
+<p><strong>语法点</strong>：<code>for key in ("summaryDocument", "analysisDocument")</code> 用元组做循环——先取 <code>summaryDocument</code>，再取 <code>analysisDocument</code>。每个取出来如果是 dict 且有非空 path，就加入列表。然后 <code>packageDocuments</code> 是一个数组，用 <code>list.extend()</code> 风格逐个追加。</p>
+<p>所以一个阶段的种子文档 = <code>summaryDocument</code>（可选）+ <code>analysisDocument</code>（可选）+ <code>packageDocuments</code>（0 到 N 个）。</p>
+<h3 id="_seed_stage_reference_catalog第-2834-2858-行"><code>_seed_stage_reference_catalog</code>（第 2834-2858 行）</h3>
+<pre><code class="language-python">def _seed_stage_reference_catalog(
+    case_payload: dict[str, Any],
+    stage: dict[str, Any],
+    *,
+    catalog_path: str,
+    workspace_root: str | None,
+    written_at: str,
+) -&gt; None:
+    path = _resolve_workspace_artifact_path(catalog_path, workspace_root)
+    if path.exists():
+        return                          # ★ 已存在就跳过
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        &quot;schemaVersion&quot;: IPD_CASE_SCHEMA_VERSION,
+        &quot;kind&quot;: f&quot;ipd-{stage['stageKey']}-reference-source-catalog&quot;,
+        &quot;caseId&quot;: case_payload[&quot;caseId&quot;],
+        &quot;stageKey&quot;: stage[&quot;stageKey&quot;],
+        &quot;generatedAt&quot;: written_at,
+        &quot;sources&quot;: [],                  # ★ 空数组，等你填
+        &quot;notes&quot;: [
+            f&quot;本文件由 {stage['stageKey']} 阶段激活时自动生成。&quot;,
+            &quot;请在后续研究中持续补齐来源、官方性、锚点位置和用途说明。&quot;,
+        ],
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+</code></pre>
+<p><strong>关键细节</strong>：
+- <code>if path.exists(): return</code>——防御性语义："只在空地播种"
+- <code>sources: []</code>——空的！这个文件是<strong>模板</strong>，需要 agent 在阶段执行过程中手动填充
+- <code>kind</code> 是动态生成的：<code>f"ipd-{stage['stageKey']}-reference-source-catalog"</code>。对于 discovery 阶段，就是 <code>"ipd-discovery-reference-source-catalog"</code></p>
+<h3 id="语法小课pathparentmkdirparentstrue-exist_oktrue">语法小课：<code>path.parent.mkdir(parents=True, exist_ok=True)</code></h3>
+<pre><code class="language-python">path.parent.mkdir(parents=True, exist_ok=True)
+</code></pre>
+<ul>
+<li><code>path.parent</code>：取文件路径的父目录。比如 <code>Path("a/b/c.json").parent</code> → <code>Path("a/b")</code></li>
+<li><code>mkdir(parents=True)</code>：等价于 <code>mkdir -p</code>，自动创建所有中间目录</li>
+<li><code>exist_ok=True</code>：如果目录已存在不报错</li>
+</ul>
+<p>合起来就是"确保目录存在，没有就建，有就跳过"。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>_seed_stage_supporting_artifacts</code> 是阶段激活时的"基建队"——从阶段模板里读 <code>standardFlow</code>，按清单创建 <code>reference-source-catalog.json</code> 和各 Markdown 种子文档。所有文件都"只建不覆盖"，空地播种、不伤已有产出。这就是为什么你看到的 <code>reference-source-catalog.json</code> 里 <code>sources</code> 总是空的——它是个<strong>待填模板</strong>，不是已完成的报告。</p>
+</blockquote>
+<hr />
+<h2 id="第十三段_write_stage_work_item阶段执行者的任务单">第十三段：<code>_write_stage_work_item()</code>——阶段执行者的任务单</h2>
+<h3 id="业务逻辑_12">业务逻辑</h3>
+<p>种子文件建好了，但阶段执行者（比如 discovery 阶段的 CPO+CTO）还需要知道"我要做什么、我有哪些上下文、我的产出要求是什么"。</p>
+<p><code>_write_stage_work_item()</code> 就是干这个的——它把 case 层面的全部上下文（intake 信息、角色分配、输入引用、输出要求）打包成一个独立的 JSON 文件，放到 <code>work-items/</code> 目录下。你可以把它理解为<strong>阶段的任务派发单</strong>：执行者打开这个文件，就知道自己是谁、目标是什么、有什么约束、要产出什么。</p>
+<p>这个文件有两个重要特征：
+1. <strong>独立自包含</strong>——它把 intake 的核心字段都复制了一份进去，不需要执行者再回去翻 <code>case.json</code>
+2. <strong>内含 draft template</strong>——它预嵌了一个 <code>draftTemplate</code> 对象，告诉执行者"按这个骨架填内容"。这就是 discovery 阶段里那些 <code>discovery-summary.md</code> 等文档的<strong>初始空模板</strong>的来源</p>
+<h3 id="代码逻辑第-2564-2626-行">代码逻辑（第 2564-2626 行）</h3>
+<pre><code class="language-python">def _write_stage_work_item(
+    case_payload: dict[str, Any],
+    stage: dict[str, Any],
+    *,
+    workspace_root: str | None,
+    written_at: str,
+) -&gt; Path:
+</code></pre>
+<p>返回值是 <code>Path</code>——创建的文件路径，要写回 <code>stage["workItemPath"]</code>。</p>
+<h4 id="第一步确定文件路径">第一步：确定文件路径</h4>
+<pre><code class="language-python">    case_root = chief_of_staff_ipd_case_root(case_payload[&quot;caseId&quot;], workspace_root)
+    work_items_root = case_root / &quot;work-items&quot;
+    work_items_root.mkdir(parents=True, exist_ok=True)
+    path = work_items_root / f&quot;{_stage_index_for_case(case_payload, stage['stageKey']) + 1:02d}-{stage['stageKey']}.json&quot;
+</code></pre>
+<p><strong>关键</strong>：文件名格式是 <code>{序号}-{stageKey}.json</code>。序号是阶段在 <code>stages</code> 数组里的索引 + 1（因为索引从 0 开始）。</p>
+<p><code>_stage_index_for_case</code>（第 5111-5115 行）：</p>
+<pre><code class="language-python">def _stage_index_for_case(case_payload, stage_key):
+    return next(
+        index for index, stage in enumerate(case_payload.get(&quot;stages&quot;, []))
+        if str(stage.get(&quot;stageKey&quot;) or &quot;&quot;).strip() == normalized_stage_key
+    )
+</code></pre>
+<p><strong>语法点</strong>：<code>next(generator)</code> 从生成器表达式里取第一个匹配项。如果找不到会抛 <code>StopIteration</code>——这是故意的，说明数据不一致。</p>
+<p>所以对于 discovery 阶段（十阶段模板里的第 2 个，索引为 1），文件名是 <code>02-discovery.json</code>。</p>
+<h4 id="第二步组装-payload第-2575-2624-行">第二步：组装 payload（第 2575-2624 行）</h4>
+<pre><code class="language-python">    payload = {
+        &quot;schemaVersion&quot;: IPD_CASE_SCHEMA_VERSION,
+        &quot;kind&quot;: &quot;ipd-stage-work-item&quot;,
+        &quot;caseId&quot;: case_payload[&quot;caseId&quot;],
+        &quot;stageKey&quot;: stage[&quot;stageKey&quot;],
+        &quot;phaseKey&quot;: stage[&quot;phaseKey&quot;],
+        &quot;title&quot;: f&quot;{case_payload['title']} / {stage['title']}&quot;,
+        ...
+</code></pre>
+<p><code>title</code> 是 case 标题和 stage 标题的拼接。例如：<code>"做一个统一模型 API 平台 / 市场调研与技术发现"</code>。</p>
+<pre><code class="language-python">        &quot;businessOwner&quot;: stage[&quot;businessOwner&quot;],
+        &quot;actingOwner&quot;: stage[&quot;actingOwner&quot;],
+        &quot;moduleExecutor&quot;: stage[&quot;moduleExecutor&quot;],
+        &quot;gateOwner&quot;: stage[&quot;gateOwner&quot;],
+        &quot;ownerRole&quot;: stage[&quot;actingOwner&quot;],
+        &quot;participantRoles&quot;: list(stage.get(&quot;participantRoles&quot;, [])),
+</code></pre>
+<p>四角色（businessOwner / actingOwner / moduleExecutor / gateOwner）原样从阶段模板复制。<code>ownerRole</code> 等于 <code>actingOwner</code>——这是给执行者的身份标签。</p>
+<pre><code class="language-python">        &quot;status&quot;: stage[&quot;status&quot;],          # &quot;in-progress&quot;
+        &quot;createdAt&quot;: written_at,
+        &quot;updatedAt&quot;: written_at,
+        &quot;priority&quot;: case_payload[&quot;priority&quot;],
+        &quot;summary&quot;: _stage_summary(case_payload, stage),
+</code></pre>
+<p><code>_stage_summary</code> 生成一段中文摘要，例如：</p>
+<blockquote>
+<p>"CPO 需要基于 CEO / 总助已整理并获签核的 intake briefing，围绕目标"做一个统一模型 API 平台"推进 市场调研与技术发现（discovery），并协同 CTO，并在提交后等待 CEO 签名与 CEOChiefOfStaff 最终验证签发。"</p>
+</blockquote>
+<h4 id="第三步复制-intake-上下文第-2593-2611-行">第三步：复制 intake 上下文（第 2593-2611 行）</h4>
+<pre><code class="language-python">        &quot;intake&quot;: {
+            &quot;objective&quot;: case_payload[&quot;intake&quot;][&quot;objective&quot;],
+            &quot;taskDescription&quot;: case_payload[&quot;intake&quot;][&quot;taskDescription&quot;],
+            &quot;caseCategory&quot;: case_payload[&quot;intake&quot;][&quot;caseCategory&quot;],
+            &quot;referenceTheme&quot;: case_payload[&quot;intake&quot;][&quot;referenceTheme&quot;],
+            &quot;constraints&quot;: list(case_payload[&quot;intake&quot;][&quot;constraints&quot;]),
+            &quot;opportunitySignals&quot;: list(case_payload[&quot;intake&quot;][&quot;opportunitySignals&quot;]),
+            ...
+            &quot;clarificationSheet&quot;: dict(case_payload[&quot;intake&quot;][&quot;clarificationSheet&quot;]),
+        },
+</code></pre>
+<p>这里<strong>不是引用</strong>，是<strong>复制</strong>。<code>list(...)</code> 和 <code>dict(...)</code> 做了浅拷贝，所以修改 work-item 里的 intake 不会污染 <code>case.json</code> 里的原始数据。12 个字段 + clarificationSheet 完整打包。</p>
+<h4 id="第四步角色矩阵-输入输出第-2612-2619-行">第四步：角色矩阵 + 输入输出（第 2612-2619 行）</h4>
+<pre><code class="language-python">        &quot;roleAssignmentMatrix&quot;: _stage_role_assignment_matrix(stage[&quot;stageKey&quot;]),
+        &quot;requiredApprovers&quot;: list(stage[&quot;requiredApprovers&quot;]),
+        &quot;relatedModules&quot;: list(case_payload[&quot;relatedModules&quot;]),
+        &quot;inputRefs&quot;: _input_refs(case_payload),
+        &quot;inputRequirements&quot;: list(stage.get(&quot;inputRequirements&quot;, [])),
+        &quot;outputRequirements&quot;: list(_stage_template(stage[&quot;stageKey&quot;])[&quot;outputRequirements&quot;]),
+        &quot;superDevReferenceStages&quot;: list(stage.get(&quot;superDevReferenceStages&quot;, [])),
+        &quot;schemaHint&quot;: dict(stage[&quot;schemaHint&quot;]),
+</code></pre>
+<ul>
+<li><code>roleAssignmentMatrix</code>：从阶段模板取该阶段的角色分配矩阵</li>
+<li><code>inputRefs</code>：收集前序阶段的产出路径（brieffile + case.json + 已完成阶段的 outputPath）</li>
+<li><code>outputRequirements</code>：从阶段模板读取该阶段的输出要求列表（如 <code>["技术选型报告", "市场 analysis", "可行性评估"]</code>）</li>
+<li><code>schemaHint</code>：该阶段的对象类型提示（如 discovery 阶段是 <code>"discovery-package"</code>）</li>
+</ul>
+<h4 id="第五步核心内嵌-draft-template">第五步（★核心）：内嵌 draft template</h4>
+<pre><code class="language-python">        &quot;draftTemplate&quot;: _draft_template(case_payload, stage, written_at=written_at),
+</code></pre>
+<p><code>_draft_template</code>（第 2721-2755 行）生成了一个嵌入的模板骨架：</p>
+<pre><code class="language-python">def _draft_template(case_payload, stage, *, written_at):
+    payload = {
+        &quot;kind&quot;: &quot;ipd-engine-native-draft&quot;,
+        &quot;objectType&quot;: stage[&quot;schemaHint&quot;][&quot;objectType&quot;],
+        &quot;phaseKey&quot;: stage[&quot;phaseKey&quot;],
+        &quot;businessOwner&quot;: stage[&quot;businessOwner&quot;],
+        &quot;actingOwner&quot;: stage[&quot;actingOwner&quot;],
+        ...
+        &quot;summary&quot;: _stage_summary(case_payload, stage),
+        &quot;inputRequirements&quot;: list(stage.get(&quot;inputRequirements&quot;, [])),
+        &quot;requiredOutput&quot;: list(_stage_template(stage_key)[&quot;outputRequirements&quot;]),
+        &quot;superDevReferenceStages&quot;: list(stage.get(&quot;superDevReferenceStages&quot;, [])),
+        &quot;workflowRefs&quot;: [{...}],
+    }
+    # 如果阶段模板有 standardFlow，嵌入
+    standard_flow = _stage_standard_flow(case_payload, stage)
+    if standard_flow:
+        payload[&quot;standardFlow&quot;] = standard_flow
+    # 如果阶段模板有 templateFields，嵌入（已替换 {caseId}）
+    template_fields = _stage_template(stage_key).get(&quot;templateFields&quot;)
+    if template_fields:
+        payload[&quot;templateFields&quot;] = _materialize_stage_template(template_fields, case_id=case_payload[&quot;caseId&quot;])
+    # 如果阶段模板有 scorecardSchema，嵌入
+    scorecard_schema = _stage_template(stage_key).get(&quot;scorecardSchema&quot;)
+    if scorecard_schema:
+        payload[&quot;scorecardSchema&quot;] = _materialize_stage_template(scorecard_schema, case_id=case_payload[&quot;caseId&quot;])
+    return payload
+</code></pre>
+<p>这个 <code>draftTemplate</code> 就是后续自动化（如 <code>run_discovery_stage_automation</code>）用来生成实际阶段产出文档的<strong>源代码级模板</strong>。<code>standardFlow</code> 里定义了要创建哪些文件（<code>summaryDocument</code>、<code>analysisDocument</code>、<code>packageDocuments</code> 等），<code>templateFields</code> 定义了每个文件里要填哪些字段。</p>
+<h4 id="第六步写入磁盘">第六步：写入磁盘</h4>
+<pre><code class="language-python">    standard_flow = _stage_standard_flow(case_payload, stage)
+    if standard_flow:
+        payload[&quot;standardFlow&quot;] = standard_flow
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+    return path
+</code></pre>
+<p>注意 <code>standardFlow</code> 既嵌在 <code>draftTemplate</code> 里，又放在 payload 顶层——顶层是给自动化快速读取的，<code>draftTemplate</code> 里是给模板引擎用的。两者指向同一个对象（<code>_stage_standard_flow</code> 的返回值），但因为 <code>json.dumps</code> 序列化时会展开，所以写入文件后是两份独立数据。</p>
+<h3 id="语法小课fn02d-格式化">语法小课：<code>f"{n:02d}"</code> 格式化</h3>
+<pre><code class="language-python">f&quot;{_stage_index_for_case(...) + 1:02d}-{stage['stageKey']}.json&quot;
+</code></pre>
+<ul>
+<li><code>:02d</code>：十进制整数，至少 2 位，不足补零</li>
+<li>索引 1 → <code>"02"</code>，索引 9 → <code>"10"</code></li>
+<li>这是为了文件名自然排序（<code>01-</code>、<code>02-</code>... 而不是 <code>1-</code>、<code>10-</code>、<code>2-</code>）</li>
+</ul>
+<blockquote>
+<p><strong>总结</strong>：<code>_write_stage_work_item</code> 生成了一个<strong>自包含的阶段任务派发单</strong>。它把 intake 上下文、角色矩阵、输入引用、输出要求和 draft 模板全部打包进一个 JSON 文件。阶段执行者打开 <code>work-items/02-discovery.json</code> 就知道全部上下文。这个文件里最关键的字段是 <code>draftTemplate</code>——它包含了 <code>standardFlow</code>（要创建哪些文件）和 <code>templateFields</code>（每个文件填什么），是后续自动化的源代码。</p>
+</blockquote>
+<hr />
+<h2 id="第十四段_activate_stage-返回之后状态机的回程与阶段推进">第十四段：<code>_activate_stage</code> 返回之后——状态机的回程与阶段推进</h2>
+<h3 id="业务逻辑_13">业务逻辑</h3>
+<p>第十三段讲完了 <code>_activate_stage</code> 做了什么。现在要回答一个关键问题：<strong><code>_activate_stage</code> 返回后，case 怎么继续往前走？</strong></p>
+<p>先厘清一个容易混淆的点：<code>_activate_stage</code> <strong>不会自动执行阶段工作</strong>。它只是把工作台搭好（种子文件 + 任务单），然后把 case 状态设为 <code>"waiting-stage-output"</code>。<strong>真正的阶段执行</strong>（比如 discovery 的市场调研）是后续由人（或自动化脚本）显式调用的。</p>
+<p>所以从 ceo-demand 到 discovery 五件套，中间经过的是：</p>
+<pre><code>intake 签核通过
+  → reconcile_ipd_case()
+    → 状态机看到 current_stage is None + intake approved + 七槽位 ready
+    → _activate_stage(&quot;ceo-demand&quot;)  ← 激活第一个阶段
+    → case status = &quot;waiting-stage-output&quot;
+
+ceo-demand 阶段完成（CEO 提交/签核）
+  → reconcile_ipd_case()
+    → 状态机看到 ceo-demand status = &quot;completed&quot;
+    → _activate_stage(&quot;discovery&quot;)  ← 激活第二个阶段
+    → case status = &quot;waiting-stage-output&quot;
+
+discovery 阶段已激活
+  → run_discovery_stage_automation()  ← 显式调用自动化
+    → 生成五件套
+</code></pre>
+<p>每一次推进都靠 <code>reconcile_ipd_case</code> 驱动——它是 IPD 的心跳。</p>
+<h3 id="代码逻辑_activate_stage-返回后的收尾">代码逻辑：<code>_activate_stage</code> 返回后的收尾</h3>
+<p><code>_activate_stage</code> 在第 2489 行被调用后，状态机继续执行：</p>
+<pre><code class="language-python">                _activate_stage(case_payload, next_stage[&quot;stageKey&quot;], workspace_root=workspace_root, activated_at=now)
+                advanced = True          # ← 标记&quot;推进了一步&quot;
+    # ... 所有分支结束后 ...
+    case_payload[&quot;updatedAt&quot;] = now      # 第 2528 行
+    return case_payload, _summary_for_case(case_payload, advanced=advanced, workspace_root=workspace_root)
+</code></pre>
+<p>只有两行收尾：
+1. 刷新 <code>updatedAt</code>
+2. 返回 <code>(case_payload, summary)</code> 元组</p>
+<p>然后回到 <code>reconcile_ipd_case</code>（第 1657-1661 行）：</p>
+<pre><code class="language-python">def reconcile_ipd_case(case_id, *, workspace_root=None):
+    case_payload = _load_case(case_id, workspace_root)          # 读 case.json
+    case_payload, summary = _reconcile_case_payload(case_payload, workspace_root=workspace_root)  # 状态机
+    _save_case(case_payload, workspace_root)                     # 写回 case.json
+    return summary                                               # 返回摘要给调用者
+</code></pre>
+<p><strong>三步走</strong>：读 → 对账（可能激活阶段、可能推进状态）→ 写回。<code>summary</code> 里的 <code>advanced</code> 字段告诉调用者"这次有没有推动进度"。</p>
+<h3 id="阶段推进的完整序列">阶段推进的完整序列</h3>
+<p>以 project-delivery 十阶段为例，从 ceo-demand 到 discovery 激活：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>谁调用</th>
+<th>发生什么</th>
+<th>case status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>task-intake</code></td>
+<td>创建 case，stages 全 pending</td>
+<td><code>awaiting-intake-approvals</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>reconcile_ipd_case</code></td>
+<td>第一次对账：intake 未签核，不动</td>
+<td><code>awaiting-intake-approvals</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>intake-approve</code> (CEO)</td>
+<td>CEO 签核 intake</td>
+<td><code>awaiting-intake-approvals</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>intake-approve</code> (总助)</td>
+<td>总助签核 → intake approved</td>
+<td><code>awaiting-intake-approvals</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>reconcile_ipd_case</code></td>
+<td>第二次对账：intake approved + 七槽位 ready → <strong>激活 ceo-demand</strong></td>
+<td><code>waiting-stage-output</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>CEO 提交 ceo-demand</td>
+<td>stage status → submitted</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>reconcile_ipd_case</code></td>
+<td>第三次对账：ceo-demand submitted → approved → completed → <strong>激活 discovery</strong></td>
+<td><code>waiting-stage-output</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>run_discovery_stage_automation</code></td>
+<td>显式调自动化</td>
+<td>（自动化内部处理）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键洞察</strong>：步骤 1-5 我们已经讲完了（第一到十三段）。步骤 6-7 是阶段提交/审批流程，步骤 8 才是 discovery 自动化的入口。</p>
+<h3 id="为什么自动化不是自动触发的">为什么自动化不是自动触发的？</h3>
+<p>你可能会问：状态机在第 5 步激活了 ceo-demand，为什么不顺便把自动化跑了？</p>
+<p>因为 IPD 的阶段分两类：
+- <strong>需人工判断的阶段</strong>（ceo-demand、intake 执行等）：激活后等人操作
+- <strong>可自动化的阶段</strong>（discovery、intelligence 等）：激活后由自动化脚本填充</p>
+<p>但即使是可自动化的阶段，<code>_activate_stage</code> 也只做"基建"不做"施工"。这是刻意的设计——<strong>激活和执行的解耦</strong>让流程更灵活：可以先激活看看上下文，再决定是否自动执行；也可以手动补充种子文件后再跑自动化。</p>
+<blockquote>
+<p><strong>总结</strong>：<code>_activate_stage</code> 返回后，状态机只做 <code>updatedAt</code> 刷新和返回 summary。<code>reconcile_ipd_case</code> 负责"读 → 对账 → 写回"三步。每一次对账都是一次心跳——检查有没有签核变化、阶段有没有提交、该不该激活下一个阶段。Discovery 的自动化不是状态机触发的，而是由 <code>run_discovery_stage_automation()</code> 显式调用——它是 IPD 的外挂执行器，不是状态机的一部分。</p>
+</blockquote>
+<hr />
+<h2 id="第十五段run_discovery_stage_automationdiscovery-自动化的全部秘密">第十五段：<code>run_discovery_stage_automation()</code>——Discovery 自动化的全部秘密</h2>
+<h3 id="业务逻辑_14">业务逻辑</h3>
+<p>这是我们整个教学旅程的"大结局"——从 CEO 一句话"做一个统一模型 API 平台"，经过初始化、签核、阶段激活，终于来到 <strong>Discovery 五件套的自动生成</strong>。</p>
+<p><code>run_discovery_stage_automation()</code> 是整个 Discovery 自动化的入口函数。它的职责是：</p>
+<ol>
+<li><strong>装载 case，校验状态</strong>——当前阶段必须是 discovery，且状态就绪</li>
+<li><strong>组装对标来源列表</strong>——从 CEO 在 intake 阶段填的 <code>competitorReference</code> 槽位出发，匹配内置种子库，补齐项目边界来源</li>
+<li><strong>写入 reference-source-catalog.json</strong>——把来源列表持久化</li>
+<li><strong>生成 Discovery 五件套</strong>——五个 Markdown 文档，一次性写完</li>
+<li><strong>校验覆盖完整性</strong>——CEO 指定的对标对象必须全部出现在文档中</li>
+<li><strong>收尾</strong>——根据是否 <code>submit</code>，选择提交 stage 还是仅返回摘要</li>
+</ol>
+<p>流程极简但每个子步骤都富含深意。我们一步步来。</p>
+<hr />
+<h3 id="代码逻辑第-1889-1946-行">代码逻辑（第 1889-1946 行）</h3>
+<h4 id="主函数入口">主函数入口</h4>
+<pre><code class="language-python">def run_discovery_stage_automation(
+    case_id: str,
+    *,
+    workspace_root: str | None = None,
+    submit: bool = False,
+) -&gt; dict[str, Any]:
+</code></pre>
+<p><strong>语法小课：<code>*</code> 作为分隔符</strong></p>
+<pre><code class="language-python">def func(a, *, b, c):
+</code></pre>
+<p><code>*</code> 之后的所有参数都是<strong>关键字参数</strong>（keyword-only），调用时<strong>必须写名字</strong>：</p>
+<pre><code class="language-python">func(&quot;x&quot;, b=1, c=2)  # ✅ 正确
+func(&quot;x&quot;, 1, 2)      # ❌ 报错！b 和 c 必须用关键字传
+</code></pre>
+<p>这是 Python 3 的特性，用来强制调用者写清楚每个参数的语义。这里 <code>workspace_root</code> 和 <code>submit</code> 都用了这个模式。</p>
+<hr />
+<h4 id="第一步装载与防御">第一步：装载与防御</h4>
+<pre><code class="language-python">    case_payload = _load_case(case_id, workspace_root)               # line 1895
+    _assert_case_not_frozen(case_payload, action=&quot;discovery automation&quot;)  # line 1896
+    stage = _ensure_stage_ready_for_automation(case_payload, &quot;discovery&quot;, submit=submit)  # line 1897
+</code></pre>
+<p>三行代码，三层防御：</p>
+<ol>
+<li><code>_load_case</code>——读 <code>case.json</code>。我们在第一段讲过，路径是 <code>&lt;workspace&gt;/ipd-cases/&lt;caseId&gt;/case.json</code></li>
+<li><code>_assert_case_not_frozen</code>——如果 case 被 freeze 了，立即抛异常。Frozen case 是"只读保护区"，不允许任何自动化写入</li>
+<li><code>_ensure_stage_ready_for_automation</code>——双重校验：当前阶段必须是 discovery，且状态必须是 <code>in-progress</code>/<code>submitted</code>/<code>completed</code> 之一</li>
+</ol>
+<hr />
+<h3 id="_ensure_stage_ready_for_automation自动化前的安检门第-2012-2024-行"><code>_ensure_stage_ready_for_automation()</code>——自动化前的安检门（第 2012-2024 行）</h3>
+<pre><code class="language-python">def _ensure_stage_ready_for_automation(
+    case_payload: dict[str, Any],
+    stage_key: str,
+    *,
+    submit: bool,
+) -&gt; dict[str, Any]:
+    stage = _require_stage(case_payload, stage_key)      # 在 stages 数组里找 discovery
+    current_stage_key = str(case_payload.get(&quot;currentStageKey&quot;) or &quot;&quot;).strip()
+    if current_stage_key != stage_key:                    # 当前焦点不是 discovery？
+        raise ValueError(
+            f&quot;current stage is {current_stage_key or 'none'}, not {stage_key}&quot;
+        )
+    if stage.get(&quot;status&quot;) not in {&quot;in-progress&quot;, &quot;submitted&quot;, &quot;completed&quot;}:
+        raise ValueError(
+            f&quot;stage {stage_key} is not available for automation: {stage.get('status')}&quot;
+        )
+    return stage
+</code></pre>
+<p><strong>业务含义</strong>：自动化只能在"当前活跃阶段是 discovery 且状态就绪"时运行。如果 discovery 还是 <code>pending</code>（还没被状态机激活），或者当前焦段在别的阶段，直接报错。</p>
+<p><strong>注意</strong>：<code>_require_stage</code> 我们在第十一段讲过，它从 <code>case_payload["stages"]</code> 数组里按 <code>stageKey</code> 查找。找不到也报错。</p>
+<hr />
+<h4 id="第二步读取阶段模板">第二步：读取阶段模板</h4>
+<pre><code class="language-python">    standard_flow = _stage_standard_flow(case_payload, stage)   # line 1898
+</code></pre>
+<p>这我们在第十二段详细讲过——从阶段模板的 <code>standardFlow</code> 字段取出文档路径清单（<code>summaryDocument</code>、<code>packageDocuments</code> 等），并用 <code>_materialize_stage_template</code> 把 <code>{caseId}</code> 替换成实际值。对于 discovery 阶段，<code>standard_flow</code> 大致是：</p>
+<pre><code class="language-json">{
+  &quot;summaryDocument&quot;: {
+    &quot;path&quot;: &quot;ipd-cases/{caseId}/discovery/discovery-summary.md&quot;,
+    &quot;title&quot;: &quot;...&quot;
+  },
+  &quot;packageDocuments&quot;: [
+    { &quot;path&quot;: &quot;ipd-cases/{caseId}/discovery/competitor-landscape.md&quot;, ... },
+    { &quot;path&quot;: &quot;ipd-cases/{caseId}/discovery/common-capability-matrix.md&quot;, ... },
+    { &quot;path&quot;: &quot;ipd-cases/{caseId}/discovery/highlight-opportunity-memo.md&quot;, ... }
+  ],
+  &quot;catalogPath&quot;: &quot;ipd-cases/{caseId}/discovery/reference-source-catalog.json&quot;
+}
+</code></pre>
+<p>咦，不是说"五件套"吗？怎么只列出了四个文档？别急——实际上有五份产出：
+1. <strong>discovery-summary.md</strong>（functional brief）
+2. <strong>competitor-landscape.md</strong>（竞品地图）
+3. <strong>common-capability-matrix.md</strong>（共性功能矩阵）
+4. <strong>highlight-opportunity-memo.md</strong>（亮点机会备忘录）
+5. <strong>reference-source-catalog.json</strong>（来源目录）</p>
+<p>其中 <code>reference-source-catalog.json</code> 在第三步单独写入，其余四个 Markdown 在第四步一起写入。所以实际上是 <strong>1 个 JSON + 4 个 MD = 五件套</strong>。</p>
+<hr />
+<h4 id="第三步组装对标来源列表">第三步：组装对标来源列表</h4>
+<pre><code class="language-python">    generated_at = _timestamp_now()                            # line 1899
+    sources = _build_discovery_sources(case_payload)           # line 1900
+</code></pre>
+<p><code>sources</code> 是一个 <code>list[dict]</code>，每个元素代表一个对标来源。它的组装逻辑在 <code>_build_discovery_sources()</code> 中（第 3147-3189 行），这是我们接下来重点。</p>
+<hr />
+<h3 id="_build_discovery_sources对标来源的雷达扫描第-3147-3189-行"><code>_build_discovery_sources()</code>——对标来源的"雷达扫描"（第 3147-3189 行）</h3>
+<pre><code class="language-python">def _build_discovery_sources(case_payload: dict[str, Any]) -&gt; list[dict[str, Any]]:
+    targets = _extract_reference_targets(
+        _slot_answer(case_payload, &quot;competitorReference&quot;, default=&quot;&quot;)
+    )
+    sources: list[dict[str, Any]] = []
+</code></pre>
+<h4 id="第一步拆解-competitorreference">第一步：拆解 competitorReference</h4>
+<p><code>_slot_answer</code> 从七槽位里取 <code>competitorReference</code> 字段的值。我们在第四段讲过七槽位——CEO 在 intake 时填的竞品参考，可能包含逗号、分号、顿号分隔的多个名称（如 <code>"LiteLLM, OpenAI, One API"</code>）。</p>
+<p><code>_extract_reference_targets()</code>（第 3320-3327 行）把它拆成列表：</p>
+<pre><code class="language-python">def _extract_reference_targets(value: str) -&gt; list[str]:
+    raw_targets = re.split(r&quot;[、，,;；/|]+&quot;, str(value or &quot;&quot;))  # 按分隔符拆
+    targets: list[str] = []
+    for item in raw_targets:
+        text = str(item or &quot;&quot;).strip()
+        if text and text not in targets:          # 去重
+            targets.append(text)
+    return targets
+</code></pre>
+<p><strong>语法小课：<code>re.split()</code></strong></p>
+<pre><code class="language-python">import re
+re.split(r&quot;[、，,;；/|]+&quot;, &quot;LiteLLM, OpenAI、One API&quot;)
+# → ['LiteLLM', ' OpenAI', 'One API']
+</code></pre>
+<p><code>[...]+</code> 表示匹配方括号内任意字符的一次或多次。所以无论用户用逗号、顿号还是分号分隔，都能正确拆分。</p>
+<hr />
+<h4 id="第二步匹配内置种子库">第二步：匹配内置种子库</h4>
+<pre><code class="language-python">    for target in targets:
+        seed = _find_discovery_seed(target)
+        if seed is None:
+            sources.append({ ... &quot;manual-to-confirm&quot; ... })
+            continue
+        sources.append({ key: value for key, value in seed.items()
+                         if key not in {&quot;aliases&quot;, ...} })
+</code></pre>
+<p><code>_find_discovery_seed()</code>（第 3337-3343 行）：</p>
+<pre><code class="language-python">def _find_discovery_seed(target: str) -&gt; dict[str, Any] | None:
+    normalized = _normalize_search_key(target)
+    for seed in _DISCOVERY_SOURCE_SEEDS:
+        aliases = {_normalize_search_key(alias) for alias in seed.get(&quot;aliases&quot;, ())}
+        if normalized in aliases:
+            return seed
+    return None
+</code></pre>
+<p><code>_normalize_search_key()</code>（第 3330-3334 行）把文本全部转成小写、把连字符和底线替换成空格、压缩多余空格：</p>
+<pre><code class="language-python">def _normalize_search_key(value: str) -&gt; str:
+    text = str(value or &quot;&quot;).strip().lower()
+    text = re.sub(r&quot;[-_]+&quot;, &quot; &quot;, text)
+    text = re.sub(r&quot;\s+&quot;, &quot; &quot;, text)
+    return text.strip()
+</code></pre>
+<p><strong>为什么这么做？</strong> 用户写的 <code>"LiteLLM"</code>、<code>"litellm"</code>、<code>"LITE-LLM"</code> 都指向同一个种子。通过归一化实现模糊匹配。</p>
+<p>内置种子库 <code>_DISCOVERY_SOURCE_SEEDS</code>（第 950 行开始）目前包含 LiteLLM 等预置竞品，每个种子有：
+- <code>aliases</code>：归一化后的别名集合（用于匹配）
+- <code>sourceId</code>、<code>name</code>、<code>productUrl</code>、<code>sourceUrl</code> 等：来源元数据
+- <code>commonCapabilities</code>：预填的共性功能（矩阵的初始行）
+- <code>highlightFeatures</code>：预填的亮点功能（memo 的初始素材）
+- <code>differences</code>：差异点分析</p>
+<p><strong>未命中种子怎么办？</strong> 生成一个 <code>manual-to-confirm</code> 占位：</p>
+<pre><code class="language-python">{
+    &quot;sourceId&quot;: &quot;manual-&quot; + ...,
+    &quot;name&quot;: target,
+    &quot;category&quot;: &quot;manual-to-confirm&quot;,
+    &quot;official&quot;: False,
+    &quot;captureStatus&quot;: &quot;needs-manual-confirmation&quot;,
+    &quot;intendedUse&quot;: &quot;该对标对象未命中内置发现种子，需要补官方入口与手册链接。&quot;,
+    ...
+}
+</code></pre>
+<p>这<strong>不是错误</strong>——它是给 CPO/CTO 的标记："这个竞品我没查过，你来补"。</p>
+<hr />
+<h4 id="第三步追加项目边界来源">第三步：追加项目边界来源</h4>
+<pre><code class="language-python">    sources.extend(_build_discovery_project_boundary_sources(case_payload))
+</code></pre>
+<p><code>_build_discovery_project_boundary_sources()</code>（第 3192-3235 行）：</p>
+<pre><code class="language-python">def _build_discovery_project_boundary_sources(case_payload):
+    intake = case_payload.get(&quot;intake&quot;, {}) if isinstance(...) else {}
+    if str(intake.get(&quot;caseCategory&quot;) or &quot;&quot;).strip() != _CASE_CATEGORY_PROJECT_DELIVERY:
+        return []                          # 不是项目交付类 case，不追
+    if not str(intake.get(&quot;referenceTheme&quot;) or &quot;&quot;).strip().upper().startswith(&quot;PLATFORM&quot;):
+        return []                          # 参考主题不是 PLATFORM 开头，不追
+</code></pre>
+<p>只有<strong>项目交付</strong>且参考主题以 <strong>PLATFORM</strong> 开头的 case 才触发。然后扫描 intake 的 <code>objective</code>、<code>taskDescription</code>、<code>mustHaveScope</code> 三个字段：</p>
+<pre><code class="language-python">    combined_text = &quot; &quot;.join(part for part in (objective_text, task_text, scope_text) if part)
+    if &quot;triavatar&quot; not in combined_text and &quot;tristaciss&quot; not in combined_text:
+        return []
+</code></pre>
+<p>如果在这些字段里找到了 <code>triavatar</code> 或 <code>tristaciss</code> 关键词，就自动追加内部模块来源——比如此时追加 <code>TriAvatar README</code> 和 <code>TriStaciss Phase C design</code> 作为 Discovery 的边界参考。</p>
+<p><strong>业务含义</strong>：CEO 说"做一个统一模型 API 平台"，平台 referenceTheme 是 PLATFORM，且 intake 里提到 TriAvatar（前端入口）和 TriStaciss（后端 ingress），自动执行器就帮你把这两个模块标记为"当前产品边界来源"，提醒 CPO/CTO 在 Discovery 阶段要确认这两块的功能不丢。</p>
+<hr />
+<h4 id="第四步兜底">第四步：兜底</h4>
+<pre><code class="language-python">    if not sources:
+        sources.append({
+            &quot;sourceId&quot;: &quot;manual-discovery-target&quot;,
+            &quot;name&quot;: &quot;待补 Discovery 对标对象&quot;,
+            &quot;captureStatus&quot;: &quot;needs-manual-confirmation&quot;,
+            ...
+        })
+    return sources
+</code></pre>
+<p>如果 CEO 没填竞品、又不是项目交付类，就生成一个占位，提醒"需要手动补"。</p>
+<hr />
+<h3 id="_write_stage_reference_catalog写入来源目录第-3059-3062-行"><code>_write_stage_reference_catalog()</code>——写入来源目录（第 3059-3062 行）</h3>
+<pre><code class="language-python">def _write_stage_reference_catalog(
+    catalog_ref: str, payload: dict[str, Any], *, workspace_root: str | None
+) -&gt; None:
+    path = _resolve_workspace_artifact_path(catalog_ref, workspace_root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+</code></pre>
+<p>回到主函数第 1901-1918 行：</p>
+<pre><code class="language-python">    catalog_ref = str(standard_flow.get(&quot;catalogPath&quot;) or &quot;&quot;).strip()
+    _write_stage_reference_catalog(
+        catalog_ref,
+        {
+            &quot;schemaVersion&quot;: IPD_CASE_SCHEMA_VERSION,
+            &quot;kind&quot;: &quot;discovery-reference-source-catalog&quot;,
+            &quot;caseId&quot;: case_payload[&quot;caseId&quot;],
+            &quot;stageKey&quot;: &quot;discovery&quot;,
+            &quot;captureMode&quot;: &quot;seeded-auto-generated&quot;,    # ← 标记&quot;自动生成&quot;
+            &quot;generatedAt&quot;: generated_at,
+            &quot;notes&quot;: [
+                &quot;该 catalog 由 discovery 自动执行器根据当前 case 槽位和内置种子自动生成。&quot;,
+                &quot;请在人工复核后补充真实抓取、离线快照或额外官方来源。&quot;,
+            ],
+            &quot;sources&quot;: sources,                        # ← 核心：来源列表
+        },
+        workspace_root=workspace_root,
+    )
+</code></pre>
+<p><strong>关键字段 <code>captureMode: "seeded-auto-generated"</code></strong>——它告诉后续的读者（CPO/CTO/agent）："这个 catalog 是机器根据种子库自动拼的，不是人工逐条核实过的。请复核。"</p>
+<hr />
+<h3 id="_write_discovery_documentsdiscovery-四份-md-的生成第-3065-3104-行"><code>_write_discovery_documents()</code>——Discovery 四份 MD 的生成（第 3065-3104 行）</h3>
+<p>这是最核心的产出步骤：</p>
+<pre><code class="language-python">def _write_discovery_documents(
+    case_payload: dict[str, Any],
+    *,
+    standard_flow: dict[str, Any],
+    sources: list[dict[str, Any]],
+    written_at: str,
+    workspace_root: str | None,
+) -&gt; list[str]:
+</code></pre>
+<h4 id="第一步预处理数据">第一步：预处理数据</h4>
+<pre><code class="language-python">    capability_rows = _build_discovery_capability_rows(sources)
+    highlight_rows = _build_discovery_highlight_rows(sources)
+    intelligence_questions = _build_discovery_intelligence_questions(sources)
+</code></pre>
+<p>三个辅助函数从 sources 里提取结构化数据：
+- <code>capability_rows</code>：从每个 source 的 <code>commonCapabilities</code> 字段汇总，用于<strong>共性功能矩阵</strong>
+- <code>highlight_rows</code>：从每个 source 的 <code>highlightFeatures</code> 字段汇总，用于<strong>亮点机会备忘录</strong>
+- <code>intelligence_questions</code>：预生成 intelligence 阶段的探索问题，用于 <strong>functional brief</strong></p>
+<h4 id="第二步组装四份文档">第二步：组装四份文档</h4>
+<pre><code class="language-python">    document_texts = {
+        str(standard_flow[&quot;summaryDocument&quot;][&quot;path&quot;]):
+            _render_discovery_functional_brief(
+                case_payload, sources=sources,
+                capability_rows=capability_rows,
+                intelligence_questions=intelligence_questions,
+                written_at=written_at,
+            ),
+        str(standard_flow[&quot;packageDocuments&quot;][0][&quot;path&quot;]):
+            _render_discovery_competitor_landscape(
+                case_payload, sources=sources, written_at=written_at,
+            ),
+        str(standard_flow[&quot;packageDocuments&quot;][1][&quot;path&quot;]):
+            _render_discovery_common_capability_matrix(
+                case_payload, capability_rows=capability_rows, written_at=written_at,
+            ),
+        str(standard_flow[&quot;packageDocuments&quot;][2][&quot;path&quot;]):
+            _render_discovery_highlight_opportunity_memo(
+                case_payload, highlight_rows=highlight_rows, written_at=written_at,
+            ),
+    }
+</code></pre>
+<p><strong>文档对应关系</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>序号</th>
+<th>文档路径</th>
+<th>中文名</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>discovery-summary.md</code></td>
+<td>功能概要（Functional Brief）</td>
+<td>目标、竞品清单、共性功能摘要、待探索问题</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>competitor-landscape.md</code></td>
+<td>竞品地图</td>
+<td>每个竞品的定位、优势、差异</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>common-capability-matrix.md</code></td>
+<td>共性功能矩阵</td>
+<td>表格：功能 × 竞品 的覆盖矩阵</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>highlight-opportunity-memo.md</code></td>
+<td>亮点机会备忘录</td>
+<td>各竞品的亮点功能、为什么值得关注、风险</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="第三步写入磁盘">第三步：写入磁盘</h4>
+<pre><code class="language-python">    for ref, text in document_texts.items():
+        path = _resolve_workspace_artifact_path(ref, workspace_root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding=&quot;utf-8&quot;)
+    return list(document_texts.keys())
+</code></pre>
+<p>四个文档一次性写入，返回路径列表。</p>
+<p><strong>关键细节</strong>：<code>_write_discovery_documents</code> 的 <code>document_texts</code> 字典的 key 是路径、value 是内容。因为每个文档用独立的 <code>_render_*()</code> 函数渲染，所以它们的内容互不依赖——这意味着<strong>四个文档可以并行生成</strong>（当前实现是顺序的，但架构上支持并行）。</p>
+<hr />
+<h3 id="_validate_discovery_seeded_competitor_coverage覆盖完整性校验第-3238-3285-行"><code>_validate_discovery_seeded_competitor_coverage()</code>——覆盖完整性校验（第 3238-3285 行）</h3>
+<p>回到主函数第 1926-1932 行：</p>
+<pre><code class="language-python">    _validate_discovery_seeded_competitor_coverage(
+        case_payload,
+        catalog_ref=catalog_ref,
+        summary_ref=str(standard_flow.get(&quot;summaryDocument&quot;, {}).get(&quot;path&quot;) or &quot;&quot;),
+        landscape_ref=str(standard_flow.get(&quot;packageDocuments&quot;, [{}])[0].get(&quot;path&quot;) or &quot;&quot;),
+        workspace_root=workspace_root,
+    )
+</code></pre>
+<p>这个校验函数做三件事：</p>
+<ol>
+<li><strong>从 catalog 里读 source names</strong>：打开刚写入的 <code>reference-source-catalog.json</code>，提取所有 <code>sources[].name</code></li>
+<li><strong>从 summary 和 landscape 里搜索关键词</strong>：把两个 MD 文件全文归一化后查找</li>
+<li><strong>交叉比对</strong>：CEO 填的每个 <code>competitorReference</code> 必须同时出现在 catalog、summary 和 landscape 中</li>
+</ol>
+<pre><code class="language-python">    normalized_target = _normalize_search_key(target)
+    if normalized_target not in source_names:
+        missing_in_catalog.append(target)
+    if normalized_target not in normalized_summary:
+        missing_in_summary.append(target)
+    if normalized_target not in normalized_landscape:
+        missing_in_landscape.append(target)
+</code></pre>
+<p><strong>如果有缺失</strong>，抛异常并精确报告"catalog missing: LiteLLM; brief missing: OpenAI"。</p>
+<p><strong>业务含义</strong>：CEO 指定的竞品，一个都不能漏。如果某个竞品在种子库里不存在，<code>_build_discovery_sources</code> 会生成 <code>manual-to-confirm</code> 占位（catalog 层面不缺失），但 render 函数可能在生成 MD 时漏掉它。这个校验就是"最后的保险丝"——确保 CEO 说过的每个竞品都出现在交付物中。</p>
+<p><strong>如果没有缺失</strong>，<code>return</code> 什么都不做（沉默的成功）。</p>
+<hr />
+<h3 id="_finalize_stage_automation收尾第-2027-2054-行"><code>_finalize_stage_automation()</code>——收尾（第 2027-2054 行）</h3>
+<p>回到主函数最后一步：</p>
+<pre><code class="language-python">    generated_refs = [catalog_ref, *document_refs]    # 全部产出文件的路径列表
+    details = [
+        f&quot;已自动登记 {len(sources)} 个 Discovery 对标来源。&quot;,
+        &quot;已自动刷新 Discovery 的竞品 landscape、共性功能矩阵、亮点功能 memo 与 functional brief。&quot;,
+    ]
+    return _finalize_stage_automation(
+        case_payload, stage,
+        generated_refs=generated_refs,
+        details=details,
+        object_path=str(standard_flow.get(&quot;summaryDocument&quot;, {}).get(&quot;path&quot;) or &quot;&quot;),
+        submit=submit,
+        workspace_root=workspace_root,
+    )
+</code></pre>
+<p><strong>语法小课：<code>*</code> 解包运算符</strong></p>
+<pre><code class="language-python">[catalog_ref, *document_refs]
+</code></pre>
+<p><code>*document_refs</code> 把列表"展开"为独立元素。假设 <code>document_refs = ["a.md", "b.md", "c.md", "d.md"]</code>，结果就是：</p>
+<pre><code class="language-python">[&quot;catalog.json&quot;, &quot;a.md&quot;, &quot;b.md&quot;, &quot;c.md&quot;, &quot;d.md&quot;]
+</code></pre>
+<p>等价于 <code>[catalog_ref] + document_refs</code>。</p>
+<p><code>_finalize_stage_automation()</code> 内部：</p>
+<pre><code class="language-python">def _finalize_stage_automation(case_payload, stage, *, generated_refs, details,
+                                object_path, submit, workspace_root):
+    if submit:
+        result = submit_stage_output(           # 正式提交 stage
+            case_payload[&quot;caseId&quot;],
+            stage_key=stage[&quot;stageKey&quot;],
+            submitted_by=stage[&quot;actingOwner&quot;],
+            summary=_AUTOMATION_STAGE_SUMMARIES[stage[&quot;stageKey&quot;]],
+            details=details,
+            evidence=generated_refs,
+            object_path=object_path,
+            workspace_root=workspace_root,
+        )
+        result[&quot;submitted&quot;] = True
+    else:
+        result = _summary_for_case(case_payload, advanced=False, workspace_root=workspace_root)
+        result[&quot;submitted&quot;] = False
+    result[&quot;automationStageKey&quot;] = stage[&quot;stageKey&quot;]
+    result[&quot;generatedFiles&quot;] = generated_refs
+    return result
+</code></pre>
+<p><strong>分支逻辑</strong>：
+- <code>submit=True</code>：调用 <code>submit_stage_output()</code>（第 1738 行开始），它会把 stage 状态翻成 <code>submitted</code>，生成 package hash、记录 owner 签名，case status 变成 <code>awaiting-stage-approvals</code>。<strong>这是"正式提交"路径</strong>。
+- <code>submit=False</code>（默认）：只返回当前 case 摘要，不改变任何状态。<strong>这是"试跑/预览"路径</strong>。</p>
+<p>返回体格式：</p>
+<pre><code class="language-json">{
+  &quot;submitted&quot;: true/false,
+  &quot;automationStageKey&quot;: &quot;discovery&quot;,
+  &quot;generatedFiles&quot;: [
+    &quot;ipd-cases/.../reference-source-catalog.json&quot;,
+    &quot;ipd-cases/.../discovery-summary.md&quot;,
+    &quot;ipd-cases/.../competitor-landscape.md&quot;,
+    &quot;ipd-cases/.../common-capability-matrix.md&quot;,
+    &quot;ipd-cases/.../highlight-opportunity-memo.md&quot;
+  ],
+  ... // case summary fields
+}
+</code></pre>
+<hr />
+<h3 id="discovery-五件套全景回顾">Discovery 五件套全景回顾</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>类型</th>
+<th>内容</th>
+<th>核心渲染函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>reference-source-catalog.json</code></td>
+<td>JSON</td>
+<td>对标来源清单（种子命中 + 项目边界 + 人工待补）</td>
+<td><code>_write_stage_reference_catalog()</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>discovery-summary.md</code></td>
+<td>MD</td>
+<td>功能概要：目标、竞品清单、共性功能摘要、待探索问题</td>
+<td><code>_render_discovery_functional_brief()</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>competitor-landscape.md</code></td>
+<td>MD</td>
+<td>竞品地图：逐一对比定位、优势、差异</td>
+<td><code>_render_discovery_competitor_landscape()</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>common-capability-matrix.md</code></td>
+<td>MD</td>
+<td>共性功能矩阵：功能 × 竞品表格</td>
+<td><code>_render_discovery_common_capability_matrix()</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>highlight-opportunity-memo.md</code></td>
+<td>MD</td>
+<td>亮点机会备忘录：各竞品亮点、风险、机会</td>
+<td><code>_render_discovery_highlight_opportunity_memo()</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="完整调用链路">完整调用链路</h3>
+<pre><code>run_discovery_stage_automation()
+  ├── _load_case()                          # 读 case.json
+  ├── _assert_case_not_frozen()             # 防冻结
+  ├── _ensure_stage_ready_for_automation()  # 安检：当前阶段=discovery 且状态就绪
+  │     └── _require_stage()                # 在 stages 数组找 discovery
+  ├── _stage_standard_flow()                # 读阶段模板 → 文档路径清单
+  │     └── _materialize_stage_template()   # 替换占位符 {caseId}
+  ├── _build_discovery_sources()            # 组装对标来源列表
+  │     ├── _extract_reference_targets()    # 拆解 competitorReference 槽位
+  │     ├── _normalize_search_key()         # 归一化文本
+  │     ├── _find_discovery_seed()          # 匹配内置种子库
+  │     └── _build_discovery_project_boundary_sources()  # 追加项目边界来源
+  ├── _write_stage_reference_catalog()      # 写入 reference-source-catalog.json
+  ├── _write_discovery_documents()          # 生成 4 份 MD 文档
+  │     ├── _build_discovery_capability_rows()
+  │     ├── _build_discovery_highlight_rows()
+  │     ├── _build_discovery_intelligence_questions()
+  │     ├── _render_discovery_functional_brief()
+  │     ├── _render_discovery_competitor_landscape()
+  │     ├── _render_discovery_common_capability_matrix()
+  │     └── _render_discovery_highlight_opportunity_memo()
+  ├── _validate_discovery_seeded_competitor_coverage()  # 覆盖完整性校验
+  └── _finalize_stage_automation()          # 收尾：submit 或 仅摘要
+        └── submit_stage_output() [if submit]
+</code></pre>
+<hr />
+<h3 id="设计哲学">设计哲学</h3>
+<p><code>run_discovery_stage_automation</code> 的设计体现了四个原则：</p>
+<ol>
+<li><strong>种子驱动</strong>——不是从零写，而是从预置种子库（<code>_DISCOVERY_SOURCE_SEEDS</code>）出发，用 CEO 的输入做筛选和补充。种子库里存的是"已知的最佳实践"。</li>
+<li><strong>不做最终决策</strong>——自动生成的文档标记为 <code>seeded-auto-generated</code>，所有 <code>manual-to-confirm</code> 占位提醒人工复核。机器负责"拼装"，人负责"判断"。</li>
+<li><strong>覆盖可验证</strong>——<code>_validate_discovery_seeded_competitor_coverage</code> 确保 CEO 说的每个竞品都在交付物中，漏了就报错。这是工程交付的闭环。</li>
+<li><strong>试跑/提交分离</strong>——<code>submit=False</code> 可以先预览，<code>submit=True</code> 才正式写入。这在 CLI 里体现为 <code>--submit</code> flag。</li>
+</ol>
+<blockquote>
+<p><strong>总结</strong>：<code>run_discovery_stage_automation()</code> 完成的是从 CEO 需求 → Discovery 五件套的"最后一公里"。它不创造新知识，而是用内置种子库 + CEO 的竞品列表 + 项目边界识别，自动组装出一套结构化的 Discovery 文档。这个自动化的价值在于<strong>标准化</strong>——每个 case 的 Discovery 都以一致的格式产出，CPO/CTO 拿到的是结构化的"待复核素材"而非"从零填写的空白文档"。Discovery 之后就是 Intelligence（代码深读）阶段，留待后续教学。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p><strong>教学旅程里程碑</strong>：从第一段到第十五段，我们完整走通了 IPD 的 <strong>CEO Demand → Discovery 五件套</strong> 全链路。你已经理解了 <code>task-intake</code> → <code>initialize_ipd_case</code> → <code>intake-approve</code> → <code>_activate_stage</code> → <code>run_discovery_stage_automation</code> 的完整代码逻辑。剩下的 Intelligence、Solution、Plan 等阶段，都是这个骨架的延伸和复用。恭喜！</p>
+</blockquote>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

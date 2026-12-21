@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FADE-002 小白版——真源改了，副本怎么自动跟平？ · RDT 教程</title>
+<meta name="claude:search" content="FADE-002 小白版——真源改了，副本怎么自动跟平？——RDT 技术培训教程（讲解面·非真源）。源 md：fade-002/01-beginner-guide.md。&lt;! GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade 002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 sourceOfTruth: TriCompany/docs/training/fade 002/01 beg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · fade-002</div>
+  <h1>FADE-002 小白版——真源改了，副本怎么自动跟平？</h1>
+  <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一一句话说清这是什么">一、一句话说清这是什么</a></li><li><a href="#二为什么需要它先看手工复制的三个坑">二、为什么需要它（先看手工复制的三个坑）</a></li><li><a href="#三只需要先懂三个词">三、只需要先懂三个词</a></li><li><a href="#四一个比喻贯穿全程">四、一个比喻贯穿全程</a></li><li><a href="#五活体证据你正在读的这段话从哪来">五、活体证据：你正在读的这段话从哪来</a></li><li><a href="#六最小体验亲手跑通一条命令">六、最小体验：亲手跑通一条命令</a></li><li><a href="#七三个最常见的新人疑问">七、三个最常见的新人疑问</a></li><li><a href="#八带走的三句话心智模型">八、带走的三句话心智模型</a></li><li><a href="#九往下读哪">九、往下读哪</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<article>
+<!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/fade-002/，由 RDT 维护；讲解事实以文中标注的真源文件为准，冲突时回真源不回教程。 -->
+
+<h2 id="文档同步元信息">文档同步元信息</h2>
+<ul>
+<li>sourceOfTruth: TriCompany/docs/training/fade-002/01-beginner-guide.md</li>
+<li>syncMode: source-only</li>
+<li>lastSyncedAt: 2026-09-05</li>
+</ul>
+<p>读者：完全零基础的新人。不需要懂 FADE 协议，不需要读过源码。
+目标：30 分钟后，你能说出这套东西是干什么的、为什么需要它，并亲手跑通一条命令。</p>
+<hr />
+<h2 id="一一句话说清这是什么">一、一句话说清这是什么</h2>
+<blockquote>
+<p>TriCompany 公司里，"正本"文件放在源侧仓库，各处要用的"复印件"放在发布侧仓库。
+<strong>FADE-002 就是一台自动对照正本、更新复印件的机器——每次动手前先给你看它要改什么，
+每改一笔都开一张小票存档。</strong></p>
+</blockquote>
+<p>就这么简单。后面所有名词，都是给这句话的每个词补细节。</p>
+<h2 id="二为什么需要它先看手工复制的三个坑">二、为什么需要它（先看手工复制的三个坑）</h2>
+<p>TriCompany 的文件分两层：</p>
+<ul>
+<li><strong>源侧（真源层）</strong>：<code>TriCompany/</code> 仓库。员工的岗位定义、协议文档、项目真源文档都住这里。这里是"唯一说了算"的地方。</li>
+<li><strong>发布侧（消费层）</strong>：<code>TriMetaverse/</code> 仓库。运行时真正去读的文件在这里——比如 <code>TriMetaverse/CLAUDE.md</code>、<code>.claude/agents/</code> 下的员工定义、<code>.claude/hub/</code> 下的会话文件。</li>
+</ul>
+<p>源侧改了一条规则，发布侧必须跟着改，否则运行时用的还是旧规则。让 AI 员工或人"手动复制"会踩三个坑：</p>
+<ol>
+<li><strong>忘抄</strong>：源侧改了 3 个文件，只抄了 2 个，第三个悄悄过期。</li>
+<li><strong>抄错</strong>：抄的时候手一抖，多一个空格少一行，没人发现。</li>
+<li><strong>说不清</strong>：三天后问"这个文件为什么变了、谁改的、照哪份改的"——答不上来。</li>
+</ol>
+<p>坑 1 和 2 叫<strong>漂移</strong>（正本和复印件长得不一样了），坑 3 叫<strong>不可审计</strong>（变化没有留痕）。
+FADE-002 的全部设计，就是针对这三个坑。</p>
+<h2 id="三只需要先懂三个词">三、只需要先懂三个词</h2>
+<p><strong>1. 真源（source of truth）</strong>
+唯一说了算的那份文件。规则是：要改，只改真源；复印件永远"照着真源抄"。
+你在 <code>TriMetaverse/CLAUDE.md</code> 第一行能看到一行声明："本文件真源在
+TriCompany/docs/project-sources/……禁直接修改项目侧副本"——这就是真源规则贴在复印件上的封条。</p>
+<p><strong>2. dry-run（先看后动）</strong>
+这台机器默认<strong>只看不改</strong>：跑一次，它会告诉你"如果让我执行，我会新建/更新哪几个文件"，
+但一个字节都不动。你确认没问题，加一个"执行"参数它才真写。
+类比：打印店先给你看预览，你点头才打印。</p>
+<p><strong>3. manifest（清单）</strong>
+一张登记表（JSON 文件），写着"哪个真源 → 抄到哪个复印件"。机器不猜、不全盘扫描，
+只照清单办事。清单本身就是可审计的：谁加的条目、谁批准的，都在版本管理里。
+FADE-002 的清单在 <code>TriCompany/.github/manifests/project-source-doc-sync-manifest.json</code>，
+目前登记了 4 个条目（2 份"摘要类" + 2 份"逐字节复制类"；条目数会随发布扩容变化，以你实跑为准）。</p>
+<h2 id="四一个比喻贯穿全程">四、一个比喻贯穿全程</h2>
+<p>把这套系统想成一家用"母版-复印件"管理的打印店：</p>
+<ul>
+<li><strong>真源</strong> = 母版文件（只此一份，改它才作数）</li>
+<li><strong>发布面</strong> = 各门店领走的复印件</li>
+<li><strong>manifest</strong> = 配送单（哪家门店领哪份、什么方式领）</li>
+<li><strong>CLI（<code>source_publish_check</code>）</strong> = 配送员：先按配送单逐项核对（dry-run），向你报"哪份需要换新"；你说"执行"（execute）它才换</li>
+<li><strong>envelope 报告</strong> = 每次配送的小票：几项核对、几项换新、几项没问题，逐项有前后"指纹"（hash），想赖账都赖不掉</li>
+<li><strong>保护链</strong> = 配送员的禁区清单：员工隐私文件（soul/memory 等五件套）、绑定档案（binding profiles）永远不碰，清单写得再大也不碰</li>
+</ul>
+<h2 id="五活体证据你正在读的这段话从哪来">五、活体证据：你正在读的这段话从哪来</h2>
+<p>如果你是在岗员工席位，打开自己的会话配置（比如 <code>TriMetaverse/.claude/hub/rd-trainer.session.md</code>），
+看最后一行会有一句："本文件由统一发布管线渲染生成（--host=claude-session），禁人工编辑；
+会话面内容修订走源侧 session-body 合同。"</p>
+<p>这份会话文件<strong>不是任何人手写的</strong>——它是真源（TriCompany 源侧的合成件+会话补充片段）
+经过 FADE-002 管线<strong>渲染</strong>出来的。2026-09-04/05 深夜的"全员工 13 席会话文件"就是这条管线
+一次性渲染落地的（那一晚是大批量启用，管线本身更早建成，演进故事见<a href="04-deep-research.md">深度研究版</a>）。
+也就是说：这套管线不只管文档，连"你为什么这样说话"的配置本身，都是它发布的。</p>
+<p>一个现成的对照实验（30 秒）：
+1. 打开 <code>TriMetaverse/CLAUDE.md</code> 第 1 行 → 看到封条声明；
+2. 打开它的真源 <code>TriCompany/docs/project-sources/trimetaverse-claude-md.md</code> → 内容一致；
+3. 这就是"in_sync（已同步）"——2026-09-05 上午实测，两者的内容指纹（SHA-256）完全相同。</p>
+<h2 id="六最小体验亲手跑通一条命令">六、最小体验：亲手跑通一条命令</h2>
+<p>前置：能访问 <code>D:/Code/ai/TriCompany/</code>（源侧仓库根）。在 <strong>TriCompany 根目录</strong>执行：</p>
+<pre><code>python -m runtime.cognition.source_publish_check --project-docs
+</code></pre>
+<p>这是 2026-09-05 上午的一次真实输出（节选，你跑到的 hash 值会不同，结构相同）：</p>
+<pre><code class="language-json">{
+  &quot;protocol&quot;: &quot;ade-report&quot;,
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;scope&quot;: &quot;project-docs&quot;,
+  &quot;run_id&quot;: &quot;ade-project-docs-20260905T035648586217&quot;,
+  &quot;mode&quot;: &quot;dry-run&quot;,
+  &quot;status&quot;: &quot;partial&quot;,
+  &quot;summary&quot;: { &quot;total&quot;: 4, &quot;changed&quot;: 0, &quot;skipped&quot;: 4, &quot;errors&quot;: 0 },
+  &quot;items&quot;: [
+    { &quot;action&quot;: &quot;in_sync&quot;, &quot;scope_key&quot;: &quot;tricompany-central-summary&quot;, ... },
+    { &quot;action&quot;: &quot;requires_candidate&quot;, &quot;scope_key&quot;: &quot;dynamic-task-tree-protocol-summary&quot;, ... },
+    { &quot;action&quot;: &quot;in_sync&quot;, &quot;entry_id&quot;: &quot;trimetaverse-claude-md-copy&quot;, ... }
+  ]
+}
+</code></pre>
+<p>逐行读懂它（这一张就是"小票"）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode: dry-run</code></td>
+<td>这次只看没动</td>
+</tr>
+<tr>
+<td><code>status: partial</code></td>
+<td>整体"部分就绪"——不是错误，见下</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>4 项检查、0 项改动、0 项错误</td>
+</tr>
+<tr>
+<td><code>action: in_sync</code></td>
+<td>这份复印件和母版一致，不用动</td>
+</tr>
+<tr>
+<td><code>action: requires_candidate</code></td>
+<td>这份是"摘要类"文件，机器<strong>故意</strong>不自动写——摘要得由规划者（小贾）拟好、联审通过后作为"候选"喂给机器，机器只负责校验和抄写。等候选=正常营业状态，不是故障</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意这台机器的克制：摘要类文件它<strong>永远不会自己编内容</strong>（这是写死在代码和 manifest
+声明里的规矩），宁可一直报"等候选"。确定性机器不做语义创作——这是整个 FADE 体系的底线。</p>
+<p><strong>验证</strong>：你跑完命令、退出码是 0、能对照上表说出 status 和任一 item 的含义——小白版毕业。</p>
+<h2 id="七三个最常见的新人疑问">七、三个最常见的新人疑问</h2>
+<p><strong>Q1：为什么不干脆手动复制，还能少维护一套机器？</strong>
+手动复制踩第二节那三个坑。这台机器每次跑都留小票（envelope），每张小票有改前/改后
+指纹，三分钟后审计、三个月后审计都一样答得上来。维护机器的成本，远低于事后查"谁改的"的成本。</p>
+<p><strong>Q2：status 出现 partial / fail 我该慌吗？</strong>
+- <code>pass</code>：全绿。
+- <code>partial</code>：有项在"等人工"（最典型=摘要类等候选）。常态，不是事故。
+- <code>fail</code>：有 <code>error</code>。这时才需要看 item 里的 error 字段，按错误码回真源排查。</p>
+<p><strong>Q3：我赶时间，直接改发布侧的文件行不行？</strong>
+不行，而且会被"双重惩罚"：① 下次管线发布时你的改动被真源版本<strong>静默覆盖</strong>；
+② 这次改动没有小票，审计链上等于没发生过。正确路径永远是：改真源 → 走管线发布。
+（在岗员工席另有纪律条 D-07/D-16 把这件事立成了硬规矩。）</p>
+<h2 id="八带走的三句话心智模型">八、带走的三句话心智模型</h2>
+<ol>
+<li><strong>真源只有一个，复印件全部照单（manifest）核平</strong>。</li>
+<li><strong>机器默认只看不改（dry-run），动手要显式授权（execute），每动必留小票（envelope）</strong>。</li>
+<li><strong>确定性的事交机器（复制、校验、记账），语义的事交人（拟摘要、做裁决）</strong>。</li>
+</ol>
+<h2 id="九往下读哪">九、往下读哪</h2>
+<ul>
+<li>想知道"一次完整发布要经过哪些角色和步骤"→ <a href="02-product-guide.md">产品版 02-product-guide.md</a></li>
+<li>想接手代码 → 先产品版，再 <a href="03-code-map.md">代码版 03-code-map.md</a></li>
+<li>想知道这套设计为什么长这样、失败过几次、怎么防再犯 → <a href="04-deep-research.md">深度研究版 04-deep-research.md</a></li>
+</ul>
+<h2 id="使用依据">使用依据</h2>
+<ul>
+<li>命令与输出：2026-09-05T03:56Z 在 TriCompany 根实跑 <code>--project-docs</code> 取得（本文第六节为原样节选）</li>
+<li>真源封条：<code>TriCompany/docs/project-sources/trimetaverse-claude-md.md</code> L1（其发布副本 <code>TriMetaverse/CLAUDE.md</code> L1 同文，字节一致为当日 dry-run in_sync 实证）</li>
+<li>派生标记：<code>TriMetaverse/.claude/hub/</code> 各 <code>.session.md</code> 尾注（标记常量定义于 <code>source_publish_check.py</code> L160-162）</li>
+<li>manifest 四条目："published-summary/published-copy 分域"见 <code>TriCompany/.github/manifests/project-source-doc-sync-manifest.json</code></li>
+<li>requires_candidate 语义（CLI 永不合成摘要）：manifest notes 第 3 条 + <code>source_publish_check.py</code> L1745-1747 docstring</li>
+</ul>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="01-beginner-guide.md">01-beginner-guide.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>

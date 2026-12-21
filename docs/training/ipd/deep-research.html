@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPD 双线优化与 Merge 流程教程 · RDT 教程</title>
+<meta name="claude:search" content="IPD 双线优化与 Merge 流程教程——RDT 技术培训教程（讲解面·非真源）。源 md：ipd/deep-research.md。sourceOfTruth: 本文件（培训域正身） syncMode: write time lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D 47 增补款正形） 版本：1.0.0（初稿） 日期：2026 07 03 状态：教程草稿，随 IPD 优化深入持续更新 本文档">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --fg:#1a2330; --muted:#5b6878; --accent:#0f6fde; --amber:#b06f14;
+  --panel:#ffffff; --panel-line:#d7dde5;
+  --chip:#e9eff7; --line:#dde2e9;
+  --code-bg:#eef1f6; --code-fg:#1c2a3a;
+  --face:'IBM Plex Sans',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --fg:#e8eaf0; --muted:#9aa5b5; --accent:#6aa8ff; --amber:#e2a54f;
+  --panel:#171d26; --panel-line:#2b3644;
+  --chip:#1f2836; --line:#2b3644;
+  --code-bg:#0e1319; --code-fg:#dbe4ef; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--face);
+  font-size:15.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:880px;margin:0 auto;}
+header.doc-head{padding-block:36px 8px;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500;}
+h1{font-size:30px;font-weight:700;line-height:1.2;margin:10px 0 8px;text-wrap:balance;letter-spacing:-.01em;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:3px 9px;}
+nav.toc{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:12px 18px 14px;margin-top:18px;}
+nav.toc .toc-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+nav.toc ul{list-style:none;margin:6px 0 0;padding-left:0;}
+nav.toc ul ul{padding-left:16px;}
+nav.toc li{margin:3px 0;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{color:var(--accent);text-decoration:underline;}
+article{margin-top:8px;}
+h2{font-size:20px;font-weight:600;margin:36px 0 8px;padding-top:10px;border-top:1px solid var(--line);text-wrap:balance;}
+h3{font-size:17px;font-weight:600;margin:26px 0 6px;}
+h4{font-size:15.5px;font-weight:600;margin:20px 0 4px;}
+p{margin:9px 0;max-width:74ch;}
+a{color:var(--accent);}
+ul,ol{padding-left:22px;}
+li{margin:4px 0;}
+pre{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);border-radius:6px;
+  padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;}
+code{font-family:var(--mono);font-size:.92em;}
+:not(pre)>code{background:var(--chip);border-radius:3px;padding:1px 4px;}
+.table-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:2px solid var(--line);font-weight:500;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--amber);background:var(--panel);border-radius:0 6px 6px 0;}
+blockquote p{margin:6px 0;}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0;}
+img{max-width:100%;}
+details{margin:10px 0;}
+summary{cursor:pointer;}
+.diagram-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:16px 12px 8px;margin:14px 0;overflow-x:auto;}
+.mermaid{display:flex;justify-content:center;}
+footer{margin-top:40px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+footer a{color:var(--accent);}
+@media (max-width:640px){h1{font-size:24px} h2{font-size:18px} table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <div class="eyebrow">RDT 技术培训 · ipd</div>
+  <h1>IPD 双线优化与 Merge 流程教程</h1>
+  <div class="meta"><span>版本 1.0.0（初稿）</span><span>日期 2026-07-03</span><span>状态 教程草稿，随 IPD 优化深入持续更新</span><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
+</header>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档定位">文档定位</a></li><li><a href="#1-双线总览">1. 双线总览</a></li><li><a href="#2-优化-审批-merge-全链条实例讲解">2. 优化 → 审批 → Merge 全链条（实例讲解）</a><ul><li><a href="#21-第一步workflow-提出优化方案">2.1 第一步：WORKFLOW 提出优化方案</a></li><li><a href="#22-背景从验证桩到产品主链的迁移">2.2 背景：从验证桩到产品主链的迁移</a></li><li><a href="#23-第二步platform-验证桩验证">2.3 第二步：PLATFORM 验证桩验证</a></li><li><a href="#24-第三步workflow-002-继承并迁移到产品主链">2.4 第三步：WORKFLOW-002 继承并迁移到产品主链</a></li><li><a href="#25-第四步backfill-001-审批批次">2.5 第四步：backfill-001 审批批次</a></li><li><a href="#26-第五步through-pass-merge">2.6 第五步：Through-Pass Merge</a></li><li><a href="#27-merge-前后的关键区别">2.7 Merge 前后的关键区别</a></li></ul></li><li><a href="#3-merge-后ceo-demand-intelligence-业务流">3. Merge 后：ceo-demand → Intelligence 业务流</a></li><li><a href="#4-merge-后ceo-demand-intelligence-代码流">4. Merge 后：ceo-demand → Intelligence 代码流</a><ul><li><a href="#41-代码调用链全景">4.1 代码调用链全景</a></li><li><a href="#42-关键文件映射">4.2 关键文件映射</a></li><li><a href="#43-merge-后的-6-项-runtime-contractdst-markers">4.3 Merge 后的 6 项 Runtime Contract（DST markers）</a></li></ul></li><li><a href="#5-如何参与下一轮优化现行形2026-12-19-勘正令改写">5. 如何参与下一轮优化（现行形·2026-12-19 勘正令改写）</a><ul><li><a href="#如果你发现了流程问题">如果你发现了流程问题</a></li><li><a href="#历史-freeze-项backfill-001-历史回流留档">历史 FREEZE 项（backfill-001 历史回流·留档）</a></li></ul></li><li><a href="#6-主文档-4-摘出细节承接autopilot-签核取舍与现势边界2026-12-18-增">6. 主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界（2026-12-18 增）</a><ul><li><a href="#61-为什么自动签核也要走完整签名协议取舍一协议完整性-谁按的手">6.1 为什么自动签核也要走完整签名协议（取舍一：协议完整性 ≠ 谁按的手）</a></li><li><a href="#62-default-seed-deterministic-wallet-为什么不是作弊取舍二确定性换审计一致性">6.2 default seed deterministic wallet 为什么不是作弊（取舍二：确定性换审计一致性）</a></li><li><a href="#63-ceo-签核点的人工保留取舍三自动化到边界止步">6.3 CEO 签核点的人工保留（取舍三：自动化到边界止步）</a></li><li><a href="#64-现势边界未完成面如实注">6.4 现势边界（未完成面·如实注）</a></li></ul></li><li><a href="#7-discovery-全链设计逻辑深读2026-12-19-施工令增">7. Discovery 全链设计逻辑深读（2026-12-19 施工令增）</a><ul><li><a href="#71-三分路由的取舍门禁成本与产出价值匹配102425-语境随改">7.1 三分路由的取舍（门禁成本与产出价值匹配·1.0.24/25 语境随改）</a></li><li><a href="#72-两问先行真伪判断与参照系建立先于一切产出1021-语境随改">7.2 两问先行（真伪判断与参照系建立先于一切产出·1.0.21 语境随改）</a></li><li><a href="#73-逐条标参照来源可溯性一石二鸟">7.3 逐条标参照来源（可溯性一石二鸟）</a></li><li><a href="#74-复刻判读三值枚举红线判据化">7.4 复刻判读三值枚举（红线判据化）</a></li><li><a href="#75-呈现层与-contract-层两分同段两层">7.5 呈现层与 contract 层两分（同段两层）</a></li><li><a href="#76-核门非核人存在性校验的分工哲学">7.6 核门非核人（存在性校验的分工哲学）</a></li><li><a href="#77-磨锐挪批前的取舍2026-12-19-终裁pre-pipeline-段">7.7 磨锐挪批前的取舍（2026-12-19 终裁·PRE-PIPELINE 段）</a></li></ul></li><li><a href="#8-版本历史">8. 版本历史</a></li></ul></nav>
+<article>
+<ul>
+<li>sourceOfTruth: 本文件（培训域正身）</li>
+<li>syncMode: write-time</li>
+<li>lastSyncedAt: 卷面时点锚=git commit 时戳（零手打·D-47 增补款正形）</li>
+</ul>
+<p>版本：1.0.0（初稿）
+日期：2026-07-03
+状态：教程草稿，随 IPD 优化深入持续更新</p>
+<h2 id="文档定位">文档定位</h2>
+<p>本文档讲解 TriCompany IPD 的<strong>流程优化线</strong>与<strong>项目交付线</strong>如何协同工作，以及优化成果如何通过 CPO/CTO 审批 merge 回公司级 baseline。</p>
+<p>读者：全体赛博公司岗位（CPO、CTO、CEOChiefOfStaff、CMO、COO、CFO），以及对 IPD 运作机制感兴趣的新成员。</p>
+<p>前置阅读：
+- <a href="../../workflow/integrated-product-development-flow.md">integrated-product-development-flow.md</a> — 公司级 IPD 主流程
+- <a href="product-guide.md">product-guide.md</a> — IPD CLI 使用指南</p>
+<hr />
+<h2 id="1-双线总览">1. 双线总览</h2>
+<pre><code>                      ┌─────────────────────┐
+                      │    IPD 双线闭环      │
+                      └─────────┬───────────┘
+                                │
+          ┌─────────────────────┴─────────────────────┐
+          │                                           │
+  ┌───────▼────────┐                         ┌───────▼────────┐
+  │ 流程优化线      │                         │ 项目交付线      │
+  │ (process-       │                         │ (project-       │
+  │  improvement)   │                         │  delivery)      │
+  │                 │                         │                 │
+  │ WORKFLOW case   │                         │ CEO demand →    │
+  │ Agile sprint    │                         │ 10-stage flow   │
+  │                 │                         │                 │
+  │ 优化 intake/    │      验证优化成果       │ PLATFORM case   │
+  │ dispatch/       │◄──────────────────────►│ proving-ground  │
+  │ signoff/stage   │                         │ replay          │
+  └───────┬────────┘                         └─────────────────┘
+          │
+          │ 验证通过
+          ▼
+  ┌───────────────────┐
+  │ 审批 merge        │
+  │ CPO + CTO 审批    │
+  │ → 主流程文档      │
+  │ → runtime 双写    │
+  └───────────────────┘
+</code></pre>
+<ul>
+<li><strong>流程优化线</strong>（<code>process-improvement</code>）：用 WORKFLOW case + agile sprint 方式改进 IPD 自身的规则、门禁、签核和阶段语义。<strong>只改流程本身，不直接产出产品。</strong></li>
+<li><strong>项目交付线</strong>（<code>project-delivery</code>）：正常接收 CEO 需求，走 Discovery → Intelligence → Designing → ... → Delivery 十阶段交付产品。</li>
+</ul>
+<p>两条线的衔接：优化线产出 → PLATFORM case proving-ground 验证 → CPO/CTO 审批 → merge 回公司 baseline → 后续所有项目交付 case 自动继承。</p>
+<hr />
+<h2 id="2-优化-审批-merge-全链条实例讲解">2. 优化 → 审批 → Merge 全链条（实例讲解）</h2>
+<p>以 <code>2026-06-11</code> 到 <code>2026-07-03</code> 完成的第一轮优化为例：</p>
+<h3 id="21-第一步workflow-提出优化方案">2.1 第一步：WORKFLOW 提出优化方案</h3>
+<pre><code>WORKFLOW-001 (process-improvement)
+  提出 IPD 流程改进方案：
+  - Discovery 阶段应生成五件套作为最小交付物
+  - Intelligence 阶段应生成四件套
+  - PRD 必须基于 CapabilityExtractionMatrix
+  - QA 评分体系、Delivery manifest/report 等
+</code></pre>
+<h3 id="22-背景从验证桩到产品主链的迁移">2.2 背景：从验证桩到产品主链的迁移</h3>
+<p>最初的设计是用 <code>IPD-20260611-PLATFORM-001</code> 作为<strong>验证桩（proving-ground stake）</strong>，在上面跑 <code>IPD-20260611-WORKFLOW-001</code> 的优化方案。验证桩是一条独立的小型 project-delivery 链路，用于快速验证流程改动是否可行，不影响产品主链。</p>
+<p>在 WORKFLOW-001 验证通过后，团队意识到：验证桩能证明"改得通"，但无法证明"在产品主链的全链条上也能跑通"。为了在真实的项目交付主链上做全链条优化验证，决策将验证阵地迁到产品主链 <code>IPD-20260610-PLATFORM-001</code>。因为 WORKFLOW-001 的优化是直接在验证桩上跑的，而主链 PLATFORM-001 需要一条能覆盖主链全阶段的优化方案，所以新建了 <code>IPD-20260612-WORKFLOW-002</code>，<strong>在吸收 WORKFLOW-001 全部已验证增量的基础上</strong>，补齐了主链特有的需求（approval-backfill rehearsal、Discovery replay 验证链、task-intake 三模式模块路由等）。</p>
+<p>换句话说：</p>
+<pre><code>第一轮（验证桩阶段）：
+  IPD-20260611-WORKFLOW-001（优化方案）
+        ↓ 验证于
+  IPD-20260611-PLATFORM-001（验证桩，小型独立链路）
+        ↓ 结论：优化可行，但仅在验证桩上成立
+
+第二轮（产品主链阶段）：
+  IPD-20260612-WORKFLOW-002（继承 001 + 补齐主链需求）
+        ↓ 验证于
+  IPD-20260610-PLATFORM-001（产品主链，全链条项目交付）
+        ↓ 结论：优化在主链全阶段可用 → 进入审批 merge
+</code></pre>
+<p>这就是为什么会有 WORKFLOW-001 和 WORKFLOW-002 的继承关系——<strong>不是 001 有问题被替换，而是验证阶段递进：验证桩 → 产品主链。</strong></p>
+<h3 id="23-第二步platform-验证桩验证">2.3 第二步：PLATFORM 验证桩验证</h3>
+<pre><code>IPD-20260611-PLATFORM-001 (project-delivery, proving-ground stake)
+  独立验证桩，全链路 ceo-demand → delivery 跑通
+  验证：WORKFLOW-001 提出的规则在实际 case 中是否可行
+  产出：真实 stage package、签核记录、release version
+  结论：优化可行，但需在主链上进一步验证
+</code></pre>
+<h3 id="24-第三步workflow-002-继承并迁移到产品主链">2.4 第三步：WORKFLOW-002 继承并迁移到产品主链</h3>
+<pre><code>IPD-20260612-WORKFLOW-002 (process-improvement)
+  吸收 WORKFLOW-001 全部已验证增量
+  运行于产品主链 IPD-20260610-PLATFORM-001
+  补齐：
+  - approval-backfill rehearsal
+  - Discovery replay 验证链
+  - task-intake 三模式模块路由
+</code></pre>
+<h3 id="25-第四步backfill-001-审批批次">2.5 第四步：backfill-001 审批批次</h3>
+<pre><code>IPD-FIRST-REAL-APPROVAL-BACKFILL-001
+
+CPO 审批（ipd-product-acceptance-contract-cpo-review.md）
+  10 项产品验收 contract 审查
+  → 7 APPROVE（through-pass）：
+    - Discovery 五件套为最小通过条件
+    - 无 DiscoveryReferenceFunctionalBrief 不得进 Intelligence
+    - Intelligence 四件套为最小通过条件
+    - PRD 范围只能来自 CapabilityExtractionMatrix
+    - QA = 统一评分 + candidate delivery + readiness
+    - Delivery 必须产出 final manifest/report
+    - Delivery 不等于生产级上线完成
+  → 3 FREEZE（回流下一轮 sprint）：
+    - QA 分值阈值
+    - 一票否决维度列表
+    - candidate→final delivery 门槛
+
+CTO 审批（ipd-runtime-evidence-contract-cto-review.md）
+  10 项 runtime evidence contract 审查
+  → 8 APPROVE（through-pass，6 项需 runtime 双写）：
+    - Scorecard 命名保留
+    - templateFields/standardFlow/handoffChecklist 进入稳定 contract
+    - 真实 evidence 底线
+    - Coding 后不得 docs 假完成
+    - packageHash/signatureChain/release 四组对象
+    - manual-ceo-signoff 保留
+    - simulated wallet 签名原则
+    - Deployment/Assurance 分层
+  → 2 FREEZE：
+    - default seed/mnemonic 细节
+    - local-only deployment strategy 细节
+</code></pre>
+<h3 id="26-第五步through-pass-merge">2.6 第五步：Through-Pass Merge</h3>
+<pre><code>CEOChiefOfStaff 执行 merge：
+
+1. 主流程文档合并
+   integrated-product-development-flow.md V0.6 → V0.7
+   新增 §2.3 第一次真实审批 merge 执行记录
+   15 项 APPROVE 标记为长期 contract
+
+2. Runtime 双写（CTO）
+   ipd_case_engine.py：
+     添加 DST-01 ~ DST-06 contract stability markers
+   chief_of_staff_ipd_case_validation.py：
+     添加 6 条 test_contract_dst* 验证用例
+   6/6 通过
+
+3. FREEZE 回流
+   5 项 FREEZE → ipd-long-term-contract-solidification-list.md
+   作为下一轮 WORKFLOW sprint backlog seeds
+
+4. Operating record 同步
+   W27 OP-202606-W27-001 更新
+   CARRY-20260629-006 状态刷新
+
+5. 批次闭合
+   backfill-001 batchStatus → completed
+</code></pre>
+<h3 id="27-merge-前后的关键区别">2.7 Merge 前后的关键区别</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>merge 前</th>
+<th>merge 后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>五件套/四件套规则</td>
+<td>"PLATFORM-001 跑通了，可以参考"</td>
+<td>"这是公司级稳定 contract，新 case 自动继承"</td>
+</tr>
+<tr>
+<td>新开 IPD case</td>
+<td>需要手动参考历史 case 的做法</td>
+<td><code>initialize_ipd_case</code> 直接按 contract 生成 stage template</td>
+</tr>
+<tr>
+<td>规则修改</td>
+<td>可以直接改文档</td>
+<td>必须走新一轮 WORKFLOW → PLATFORM → 审批</td>
+</tr>
+<tr>
+<td>PRD 来源约束</td>
+<td>建议遵循</td>
+<td><code>submit_stage_output</code> 硬校验</td>
+</tr>
+<tr>
+<td>签核</td>
+<td>可选</td>
+<td>packageHash + signature + release 四组对象全流程记录</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-merge-后ceo-demand-intelligence-业务流">3. Merge 后：ceo-demand → Intelligence 业务流</h2>
+<pre><code>CEO 提需求
+  │  &quot;做一个统一模型 API 平台&quot;
+  ▼
+┌─────────────────────────────────────────────┐
+│ CEOChiefOfStaff 接单（task-intake）           │
+│                                              │
+│ 补齐 7 个关键槽位（clarification sheet）：      │
+│   competitorReference  竞品/对标对象           │
+│   targetUserScenario   首轮目标用户与场景       │
+│   deliveryWindow       期望工期/节奏           │
+│   budgetGuardrail      预算护栏/成本窗口       │
+│   successMetric        首轮成功信号            │
+│   mustHaveScope        必须交付的最小范围       │
+│   explicitOutOfScope   明确不做项              │
+│                                              │
+│ 槽位不全 → paused-intake-clarification        │
+│ 可行性不成立 → paused-frozen                  │
+└───────────────────┬─────────────────────────┘
+                    │ 槽位齐全 + 可行性通过
+                    ▼
+┌─────────────────────────────────────────────┐
+│ CEO + CEOChiefOfStaff 签核 intake            │
+│ → packageHash + signerAddress + signature    │
+│ → release version 发放                       │
+└───────────────────┬─────────────────────────┘
+                    │ currentStageKey → &quot;discovery&quot;
+                    ▼
+┌─────────────────────────────────────────────┐
+│ 【Discovery】CPO 主责                         │
+│                                              │
+│ 动作：                                        │
+│ 1. 按总助拆解的任务，搜索相关产品与官方手册      │
+│ 2. 下载原始材料到                              │
+│    TriMetaverse/reference/discovery/&lt;case-id&gt;/│
+│ 3. 自动生成五件套：                            │
+│    ├─ DiscoveryReferenceFunctionalBrief       │
+│    ├─ DiscoveryCompetitorLandscape            │
+│    ├─ DiscoveryCommonCapabilityMatrix         │
+│    ├─ DiscoveryHighlightOpportunityMemo       │
+│    └─ reference-source-catalog.json           │
+│                                              │
+│ 门禁（merge 后硬约束）：                        │
+│ ❌ 五件套不全 → 不允许 submit                  │
+│ ❌ 没有 ReferenceFunctionalBrief → 不允许进    │
+│    Intelligence（handoffToIntelligence 断言）  │
+│                                              │
+│ CMO 可在 Discovery 期间冻结 case               │
+│ （判断&quot;这不是市场真实需求&quot;）                    │
+└───────────────────┬─────────────────────────┘
+                    │ CPO 签核
+                    ▼
+┌─────────────────────────────────────────────┐
+│ 【Intelligence】CPO 主责 + CTO 参与           │
+│                                              │
+│ 动作：                                        │
+│ 1. 消费 DiscoveryReferenceFunctionalBrief    │
+│ 2. 搜索相关开源代码到                          │
+│    TriMetaverse/reference/intelligence/&lt;case-id&gt;/│
+│ 3. 建立 CodeGraph（如宿主暂未挂载，先记录锚点） │
+│ 4. 自动生成四件套：                            │
+│    ├─ IntelligenceCapabilityExtractionMatrix │
+│    ├─ IntelligenceOpenSourceLandscape        │
+│    ├─ IntelligenceCodegraphAnalysis          │
+│    └─ IntelligenceArchitectureOptionMemo     │
+│ 5. 基于 ExtractionMatrix 收口正式 PRD         │
+│                                              │
+│ 门禁（merge 后硬约束）：                        │
+│ ❌ PRD 不得直接照搬上游仓库结构                 │
+│ ❌ PRD 范围只能来自 ExtractionMatrix 的纳入项   │
+│                                              │
+│ CTO/COO/CFO 可在各自窗口冻结 case              │
+└───────────────────┬─────────────────────────┘
+                    │ CPO 签核
+                    ▼
+┌─────────────────────────────────────────────┐
+│ 【Designing】CTO 接班                          │
+│ （后续阶段……）                                │
+└─────────────────────────────────────────────┘
+</code></pre>
+<hr />
+<h2 id="4-merge-后ceo-demand-intelligence-代码流">4. Merge 后：ceo-demand → Intelligence 代码流</h2>
+<h3 id="41-代码调用链全景">4.1 代码调用链全景</h3>
+<p><code>initialize_ipd_case()</code> 首先解析 <code>case_category</code>，按两类分叉：</p>
+<pre><code>initialize_ipd_case(case_id, title, objective, ..., case_category, ...)
+  │
+  ├─ 解析 case_category
+  │    ├─ &quot;project-delivery&quot; → _STAGE_TEMPLATES（十阶段交付流水线）
+  │    └─ &quot;process-improvement&quot; → _PROCESS_IMPROVEMENT_STAGE_TEMPLATES（agile sprint）
+  │
+  ├─ 补齐 clarification sheet（7 槽位）← 两类都走，属于 intake 通用流程
+  │
+  └─ 按对应模板生成 stage records → 写入 case.json
+</code></pre>
+<h4 id="a-project-delivery十阶段交付流水线">A. project-delivery（十阶段交付流水线）</h4>
+<pre><code>1. 入口
+   ipd_case_main([&quot;task-intake&quot;, &quot;--case-id&quot;, &quot;IPD-...&quot;, &quot;任务描述&quot;])
+     │
+     └─→ initialize_ipd_case(case_category=&quot;project-delivery&quot;)
+           │  补齐 clarification sheet（7 槽位）
+           │  从 _STAGE_TEMPLATES 生成 10 阶段 record
+           │  每个 stage record 含：
+           │    - packageHash / releaseCounter / releaseVersion / releaseStatus
+           │    - businessOwner / actingOwner / moduleExecutor / gateOwner
+           │    - standardFlow / handoffChecklist / templateFields（如适用）
+           │  写入 case.json
+           │
+           └─→ status: &quot;awaiting-intake-approvals&quot;
+
+2. Intake 签核
+   record_intake_signoff(case_id, role=&quot;CEO&quot;, decision=&quot;approved&quot;)
+     │  → _package_hash(_build_intake_signature_payload(case_payload))
+     │  → _record_signed_approval()
+     │       → _default_wallet_seed(role)  生成 deterministic simulated wallet
+     │       → sign_web3_package_hash()    签名
+     │  → _issue_release()                 发放 INTAKE release version
+     │  → _write_intake_brief()            更新 intake briefing
+     │  → _save_case() + _append_event()
+     │
+     └─→ status → &quot;approved&quot;
+         entryCheckpoint → &quot;task-dispatch&quot;
+         currentStageKey → &quot;discovery&quot;
+
+3. Discovery 自动化（autopilot 或手动 CLI）
+   run_discovery_stage_automation(case_id, submit=True)
+     │
+     ├─ _build_discovery_sources(case_payload)
+     │   → 从 _DISCOVERY_SOURCE_SEEDS 筛选匹配的竞品/官方产品
+     │   → 按 referenceTheme 过滤（PLATFORM / WORKFLOW / ...）
+     │
+     ├─ _write_discovery_documents(case_payload, sources)
+     │   → 生成五件套 markdown + reference-source-catalog.json
+     │   → 写入 TriMetaverse/reference/discovery/&lt;case-id&gt;/
+     │
+     ├─ submit_stage_output(case_id, stage_key=&quot;discovery&quot;, ...)
+     │   │
+     │   ├─ _require_stage()  找到 discovery stage record
+     │   │
+     │   ├─ evidence 校验：
+     │   │   必须包含 reference-source-catalog.json
+     │   │   必须包含 discovery-reference-functional-brief.md
+     │   │   必须包含三份 markdown package
+     │   │
+     │   ├─ _REAL_EXECUTION_STAGE_KEYS 检查：
+     │   │   discovery 不在 coding→assurance 六阶段内
+     │   │   → 允许 autopilot 自动提交
+     │   │
+     │   ├─ _stage_standard_flow(template)
+     │   │   → 按 standardFlow.requiredActions 逐条检查
+     │   │
+     │   └─ _package_hash + sign_web3_package_hash
+     │       → 写回 stage record 的 packageHash / signerAddress
+     │
+     └─→ status: &quot;awaiting-stage-approvals&quot;
+
+4. CPO 签核 Discovery → 推进到 Intelligence
+   record_stage_signoff(case_id, stage_key=&quot;discovery&quot;,
+                        role=&quot;ChiefProductOfficer&quot;, decision=&quot;approved&quot;)
+     │  → _issue_release() 发放 DISCOVERY release version
+     │  → 激活下一阶段：currentStageKey → &quot;intelligence&quot;
+     │
+     └─→ status: &quot;active&quot;（intelligence 阶段）
+
+5. Intelligence 自动化
+   run_intelligence_stage_automation(case_id, submit=True,
+                                     enable_codegraph=True)
+     │
+     ├─ 前置检查：
+     │   必须存在 DiscoveryReferenceFunctionalBrief
+     │   （handoffToIntelligence contract）
+     │
+     ├─ _build_intelligence_sources(case_payload)
+     │   → 从 _INTELLIGENCE_SOURCE_SEEDS 筛选匹配的开源代码
+     │   → 按 referenceTheme 过滤
+     │
+     ├─ _collect_codegraph_insights(source)
+     │   → 对每个 source 建立本地 CodeGraph
+     │   → 返回 contextMarkdown + statusOutput
+     │
+     ├─ _write_intelligence_documents(case_payload, sources)
+     │   → 生成四件套 markdown + reference-source-catalog.json
+     │   → 写入 TriMetaverse/reference/intelligence/&lt;case-id&gt;/
+     │
+     ├─ submit_stage_output(case_id, stage_key=&quot;intelligence&quot;, ...)
+     │   │
+     │   ├─ evidence 校验：
+     │   │   必须包含 intelligence-capability-extraction-matrix.md
+     │   │   必须包含三份 markdown package
+     │   │
+     │   ├─ PRD 规则（DST-01 contract）：
+     │   │   standardFlow.prdRule 要求 PRD 基于 ExtractionMatrix
+     │   │   不得照搬上游仓库结构
+     │   │
+     │   └─ packageHash + signerAddress 记录
+     │
+     └─→ status: &quot;awaiting-stage-approvals&quot;
+
+6. CPO 签核 Intelligence → 推进到 Designing
+   record_stage_signoff(case_id, stage_key=&quot;intelligence&quot;,
+                        role=&quot;ChiefProductOfficer&quot;, decision=&quot;approved&quot;)
+     │  → _issue_release()
+     │  → currentStageKey → &quot;designing&quot;（CTO 接班）
+     │
+     └─→ Designing 阶段激活……
+</code></pre>
+<h4 id="b-process-improvementagile-sprint-流程优化">B. process-improvement（Agile Sprint 流程优化）</h4>
+<p>process-improvement case <strong>不走十阶段交付流水线</strong>，而是走 5 阶段 agile sprint：</p>
+<pre><code>1. 入口
+   ipd_case_main([&quot;task-intake&quot;, &quot;--case-id&quot;, &quot;IPD-...-WORKFLOW-002&quot;,
+                 &quot;--case-category&quot;, &quot;process-improvement&quot;, &quot;优化描述&quot;])
+     │
+     └─→ initialize_ipd_case(case_category=&quot;process-improvement&quot;)
+          │  补齐 clarification sheet（7 槽位）← 同 project-delivery
+          │  从 _PROCESS_IMPROVEMENT_STAGE_TEMPLATES 生成 5 阶段 record：
+          │    ┌──────────────┬─────────────────────────┬──────────────┐
+          │    │ stageKey     │ 阶段                    │ actingOwner  │
+          │    ├──────────────┼─────────────────────────┼──────────────┤
+          │    │ backlog      │ 流程增量整理             │ CEOChiefOfStaff │
+          │    │ sprint-planning │ 迭代计划              │ CEOChiefOfStaff │
+          │    │ sprint-execution │ 实施与验证           │ CTO           │
+          │    │ sprint-review   │ 阶段评审              │ CPO           │
+          │    │ retrospective   │ 复盘固化              │ CEOChiefOfStaff │
+          │    └──────────────┴─────────────────────────┴──────────────┘
+          │
+          └─→ status: &quot;awaiting-intake-approvals&quot;
+
+2. Backlog → Sprint-Planning → Sprint-Execution → Sprint-Review → Retrospective
+   产出物写入 TriCompany/docs/workflow/agile-improvement/{caseId}/
+   ├─ 01-backlog-memo.md
+   ├─ 02-sprint-plan.md
+   ├─ 03-sprint-execution-log.md
+   ├─ 04-sprint-review-memo.md
+   └─ 05-retrospective-memo.md
+
+3. Retrospective 通过后 → 进入审批 merge（与 project-delivery 共享同一审批链路）
+   验证通过的流程增量 → CPO + CTO 审批 → merge 回公司 baseline
+</code></pre>
+<blockquote>
+<p><strong>关键区别</strong>：project-delivery 的交付物是"产品"（代码、设计、部署），process-improvement 的交付物是"更好的流程规则"。两条线共享 intake（七槽位）、签核（Web3 签名）和审批 merge 机制，但<strong>阶段模板完全不同</strong>。</p>
+</blockquote>
+<h3 id="42-关键文件映射">4.2 关键文件映射</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>业务概念</th>
+<th>代码文件</th>
+<th>关键位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>十阶段模板</td>
+<td><code>runtime/cognition/ipd_case_engine.py</code></td>
+<td><code>_STAGE_TEMPLATES</code>（第 66 行起）</td>
+</tr>
+<tr>
+<td>Agile sprint 模板</td>
+<td>同上</td>
+<td><code>_PROCESS_IMPROVEMENT_STAGE_TEMPLATES</code>（第 713 行起）</td>
+</tr>
+<tr>
+<td>七槽位 intake</td>
+<td>同上</td>
+<td><code>_INTAKE_CLARIFICATION_SLOT_TEMPLATES</code>（第 1279 行起）</td>
+</tr>
+<tr>
+<td>岗位分配矩阵</td>
+<td>同上</td>
+<td><code>_INTAKE_STAGE_ROLE_ASSIGNMENT_MATRIX</code>（第 1379 行起）</td>
+</tr>
+<tr>
+<td>Web3 签核</td>
+<td><code>runtime/cognition/web3_signing.py</code></td>
+<td><code>sign_web3_package_hash</code> / <code>verify_web3_signature</code></td>
+</tr>
+<tr>
+<td>自动推进</td>
+<td><code>ipd_case_engine.py</code></td>
+<td><code>run_case_autopilot()</code></td>
+</tr>
+<tr>
+<td>阶段提交</td>
+<td>同上</td>
+<td><code>submit_stage_output()</code></td>
+</tr>
+<tr>
+<td>阶段签核</td>
+<td>同上</td>
+<td><code>record_stage_signoff()</code></td>
+</tr>
+<tr>
+<td>CLI 入口</td>
+<td><code>runtime/cognition/chief_of_staff_ipd_case.py</code></td>
+<td><code>main()</code></td>
+</tr>
+<tr>
+<td>验证测试</td>
+<td><code>runtime/cognition/chief_of_staff_ipd_case_validation.py</code></td>
+<td><code>ChiefOfStaffIpdCaseValidationTest</code></td>
+</tr>
+<tr>
+<td>Discovery seeds</td>
+<td><code>ipd_case_engine.py</code></td>
+<td><code>_DISCOVERY_SOURCE_SEEDS</code>（第 924 行起）</td>
+</tr>
+<tr>
+<td>Intelligence seeds</td>
+<td>同上</td>
+<td><code>_INTELLIGENCE_SOURCE_SEEDS</code>（第 1141 行起）</td>
+</tr>
+<tr>
+<td>Contract 稳定标记</td>
+<td>同上</td>
+<td>文件头顶部 DST-01 ~ DST-06</td>
+</tr>
+<tr>
+<td>Agile improvement 产出</td>
+<td><code>docs/workflow/agile-improvement/{caseId}/</code></td>
+<td>01~05 五份 memo</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="43-merge-后的-6-项-runtime-contractdst-markers">4.3 Merge 后的 6 项 Runtime Contract（DST markers）</h3>
+<p>DST Downstream Stability Test，<strong>下游稳定性验证</strong>，用于确保 merge 后的流程规则在后续 case 中不会被破坏。
+每条 DST 都有对应的 validation test 做退化防护——改代码后跑  chief_of_staff_ipd_case_validation.py ，哪条断了就报哪条。本质上是"CTO 审批通过后，把口头约定钉进代码注释 + 测试断言"的双写机制。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>合约</th>
+<th>含义</th>
+<th>为什么重要</th>
+<th>退化防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DST-01</td>
+<td>templateFields/standardFlow/handoffChecklist</td>
+<td>阶段模板三件套稳定</td>
+<td>新增阶段必须照此格式，否则下游自动化断裂</td>
+<td>validation test 断言</td>
+</tr>
+<tr>
+<td>DST-02</td>
+<td>真实 evidence 底线</td>
+<td><code>_REAL_EXECUTION_BLOCK_REASON</code> 常量</td>
+<td>防止"跑个 autopilot 就当阶段完成"</td>
+<td>validation test 检查非空</td>
+</tr>
+<tr>
+<td>DST-03</td>
+<td>Coding 后不得 docs 假完成</td>
+<td><code>_REAL_EXECUTION_STAGE_KEYS</code> 六阶段</td>
+<td>防止"写个 README 就当阶段完成了"</td>
+<td>validation test 检查六阶段齐全</td>
+</tr>
+<tr>
+<td>DST-04</td>
+<td>packageHash/signatureChain/release</td>
+<td>所有 stage record 含四字段</td>
+<td>全流程可追溯，每阶段必须有哈希+签名+版本</td>
+<td>validation test 遍历检查</td>
+</tr>
+<tr>
+<td>DST-05</td>
+<td>manual-ceo-signoff 保留</td>
+<td><code>_AUTOPILOT_OWNER_ACTION_ROLES</code> 含 CEOChiefOfStaff</td>
+<td>autopilot 不能跳过 CEO 签核点</td>
+<td>validation test 检查</td>
+</tr>
+<tr>
+<td>DST-06</td>
+<td>simulated wallet 签名原则</td>
+<td><code>_default_wallet_seed(role)</code> 确定性</td>
+<td>签名协议不走形式，同岗位同 seed 可复验</td>
+<td>validation test 检查同 role 同 seed</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-如何参与下一轮优化现行形2026-12-19-勘正令改写">5. 如何参与下一轮优化（现行形·2026-12-19 勘正令改写）</h2>
+<p><strong>现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳，升版链施工——不立 sprint case、不开 WORKFLOW/PLATFORM 优化 case</strong>（旧双线已退役·见卷首档案注）。DEM-046 本次 IPD 优化即实例：四席清单十段十维度 → 主文档升版链 1.0.1→1.0.20 逐版施工（patch 级 CAO 合规核·涉语义面 CPO/CTO 复核）。</p>
+<h3 id="如果你发现了流程问题">如果你发现了流程问题</h3>
+<ol>
+<li>在 <code>docs/workflow/operating-records/</code> 当前周记录问题与建议；</li>
+<li>走 minimal 分诊（fade-008 §11 三判据）：流程类小改=直走升版链施工（主文档 §2.1「minimal 流程管理」）；跨步迭代=fade-008 四步外壳承接；</li>
+<li>升版经版本合规核（patch 级 version_approved_by=CAO）+涉语义改动 CPO/CTO 复核；</li>
+<li>更新本教程对应段落（培训同轮检查清单）。</li>
+</ol>
+<h3 id="历史-freeze-项backfill-001-历史回流留档">历史 FREEZE 项（backfill-001 历史回流·留档）</h3>
+<p>五项（QA 分值阈值/一票否决维度/candidate→final delivery 门槛/default seed 细节/local-only deployment 策略）=first real approval 批次历史回流，仍在 <a href="../../workflow/ipd-long-term-contract-solidification-list.md">ipd-long-term-contract-solidification-list.md</a> backlog——清单回写位照主文档 §2.1 继续有效；推进不再走 sprint case，候现行窗随批处理。</p>
+<hr />
+<h2 id="6-主文档-4-摘出细节承接autopilot-签核取舍与现势边界2026-12-18-增">6. 主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界（2026-12-18 增）</h2>
+<blockquote>
+<p><strong>退役档案注（先读·CEO 2026-12-19 01:13 勘正令升级）</strong>：本卷 <strong>§1–§5 全部</strong>为旧双线（<code>process-improvement</code>+WORKFLOW / <code>project-delivery</code>+PLATFORM case 族）<strong>历史教学档案</strong>——2026-12-07 归拢自旧 deep-dive；主文档 1.0.5（2026-12-18）已退役两命名（retired_notes 留痕），三示例 case（<code>IPD-20260612-WORKFLOW-002</code>/<code>IPD-20260610-PLATFORM-001</code>/<code>IPD-20260611-PLATFORM-001</code>）叙事=历史案例，<strong>不作现行流程讲</strong>。<strong>现行「IPD 优化线」=minimal 模式挂 fade-008 四步外壳（升版链施工·DEM-046 本次 IPD 优化即实例·见 §五现行形改写）</strong>。本卷现行面=§六（tech_details 承接）/§七（Discovery 设计逻辑）；现行面以主文档 <strong>v1.0.20</strong>+配套 meta json 为准。</p>
+<p><strong>令源</strong>：CEO 2026-12-18 20:54 口谕+COS 触发令（台账 9d914888f）；真源=<code>integrated-product-development-flow.meta.json</code> <code>tech_details</code> 块（raw 留档）；机制面兄弟节=<a href="code-map.md">code-map.md</a> §五。</p>
+</blockquote>
+<h3 id="61-为什么自动签核也要走完整签名协议取舍一协议完整性-谁按的手">6.1 为什么自动签核也要走完整签名协议（取舍一：协议完整性 ≠ 谁按的手）</h3>
+<p>直觉上「机器自动批」可以记一笔就完，但现役形把签核包做成 <code>packageHash + signerAddress + publicKey + signature</code> 四元组——<strong>hash 绑内容、地址+公钥绑身份、签名绑行为</strong>，每次签核（含 autopilot 的）都可机读验证、可审计、可回放。取舍逻辑：<strong>协议面（签没签、签的是什么、用什么身份签）与人工性（谁实际按的手）分离</strong>——autopilot 保留协议面（审计链不断），人工性由 CEO 签核点控制。这就是「自动签核仍走签名协议，不是跳过签名」的准确含义。</p>
+<h3 id="62-default-seed-deterministic-wallet-为什么不是作弊取舍二确定性换审计一致性">6.2 default seed deterministic wallet 为什么不是作弊（取舍二：确定性换审计一致性）</h3>
+<p>autopilot 无显式凭据时，按<strong>岗位 default seed 生成 deterministic simulated wallet</strong> 签名——同岗位同 seed 恒得同地址，于是「这条自动签名是谁（哪个岗位的自动化）签的」在审计里恒定可辨。若每次随机生成，自动签核的审计面就散了。人工侧对应物=<code>--signing-key</code>/<code>--mnemonic</code> 显式凭据（真人工、真凭据）。</p>
+<h3 id="63-ceo-签核点的人工保留取舍三自动化到边界止步">6.3 CEO 签核点的人工保留（取舍三：自动化到边界止步）</h3>
+<p><code>manual-ceo-signoff</code> 保留+<code>auto_approve_roles</code> 可收窄——设计意图与公司裁决分级同构：<strong>可自动化的顺序签核交给 autopilot，CEO 保留权点不自动</strong>。需要人工暂停的签核点，autopilot 走到那里即停（paused 形），等显式签核再续。</p>
+<h3 id="64-现势边界未完成面如实注">6.4 现势边界（未完成面·如实注）</h3>
+<p>主文档摘出段明列四件<strong>未完成</strong>：①PRD 分叉并行；②多分支 delivery 聚合；③独立 phase package schema 族；④完整岗位 adapter（锚=<code>tech_details.section_4_intro_tech_raw</code> 末句）。培训口径：这四件是<strong>现势边界不是缺陷承诺</strong>——涉及并行/聚合语义，开工候需求与裁决，勿当既有能力讲。</p>
+<h2 id="7-discovery-全链设计逻辑深读2026-12-19-施工令增">7. Discovery 全链设计逻辑深读（2026-12-19 施工令增）</h2>
+<blockquote>
+<p>令源：CEO 2026-12-19 00:46 口谕（施工令）；素材=主文档 v1.0.20+盘点卷模板 v0.1。机制面兄弟节=code-map §六；小白叙事=beginner-guide §7.4。本节只讲「为什么这么设计」。</p>
+</blockquote>
+<h3 id="71-三分路由的取舍门禁成本与产出价值匹配102425-语境随改">7.1 三分路由的取舍（门禁成本与产出价值匹配·1.0.24/25 语境随改）</h3>
+<p>为什么进门分 minimal/agile/full-ipd 三条？<strong>门禁是有成本的</strong>——十段全流程的 package/签核/门禁对小活是纯开销，对新产品是必要保险。三分=按「产出价值/流程成本」比分级：小活走 minimal 即时支路（单层壳直走·成本趋零）、迭代走 agile 四步外壳（中成本·多层完整壳）、新主体走 full-ipd 十段（全保险）。反形是「一律走最重流程」（官僚化拖死小活）或「一律最轻」（新主体裸奔）。<strong>判据时点分层（1.0.24 语义）</strong>：minimal 由总助 intake 一眼判（即时支路不等周日评审）；agile/full-ipd <strong>决策前同形</strong>——都走 PRE-PIPELINE 磨锐，<strong>磨锐完才分叉</strong>（决策点在磨锐段之后）——此时七问答案在手，判据信息比进门时更足，判错率更低；路由名 full-ipd=1.0.25 CEO 裁名（maximal 落选）。程序面在 fade-008 §11。</p>
+<h3 id="72-两问先行真伪判断与参照系建立先于一切产出1021-语境随改">7.2 两问先行（真伪判断与参照系建立先于一切产出·1.0.21 语境随改）</h3>
+<p>磨锐已挪批前（PRE-PIPELINE 段·CEO 想法入册后、DEM 呈批前·COS 单轮征询 48h），Discovery 段内首步=<strong>两问复核</strong>（需求靠谱吗+行业谁做过类似的）——仍是对旧散聊形（「谁想起来谁散聊→感觉靠谱就开干」）的反形设计：磨锐阶段先验伪（CMO <code>tri-cmo-judgment</code> 并行判商业可行性·非真需求可冻）、批签后才进段；段内两问复核定向，再建参照系（盘点=行业已做什么=通用功能谱系），之后的矩阵/成表才有锚。两问答不出=后面全白干——所以磨锐批前一次磨透、段内复核不重谈。</p>
+<h3 id="73-逐条标参照来源可溯性一石二鸟">7.3 逐条标参照来源（可溯性一石二鸟）</h3>
+<p>功能矩阵每条强制标参照来源（榜单+文档节/手册+章节号），一石二鸟：①<strong>版权红线</strong>——功能语义吸收有据可查，实现自研与代码照抄的边界留在纸面；②<strong>通用性加权</strong>——双源印证=行业已验证需求模式，单源=孤证候复核。机械可查（验收锚 A1「点开即达」），不是口号。</p>
+<h3 id="74-复刻判读三值枚举红线判据化">7.4 复刻判读三值枚举（红线判据化）</h3>
+<p>「思想吸收／暂不复刻／反向差异」三值枚举+<strong>禁第四值「照抄」</strong>——把 License 红线做成机械判据（A3 锚：无第四值），不给「就抄一点」留自由度。同行功能名用通用语义名（禁实现专名）保证可比性；行为描述封顶在交互语义（禁滑入实现方案）——盘点卷回答「行业在做什么」，越界写「我们怎么做」就侵入了 Designing 段的领地（分工线）。</p>
+<h3 id="75-呈现层与-contract-层两分同段两层">7.5 呈现层与 contract 层两分（同段两层）</h3>
+<p>主文档 §5.3.1 自己注明的架构：<strong>五件套=产物 contract 层</strong>（机械门消费面·CPO-Discovery-Contract），<strong>十维度时序图=段内流程呈现层</strong>（角色/工具/skill/门禁串联）。两层各喂各的消费方：runtime/门禁读 contract，人读时序。培训同理——讲给新人先时序（谁干什么）后 contract（交什么格式），混在一层讲会两头不清。</p>
+<h3 id="76-核门非核人存在性校验的分工哲学">7.6 核门非核人（存在性校验的分工哲学）</h3>
+<p>段门只做三件留痕的存在性校验（state/journal/门签·盘点卷缺失不批），不做内容评审——「审在不在」机器化（零自由度·零人情），「审好不好」留给岗位与后续段（Intelligence/门禁三件）。分工哲学=机器管确定性事实，人管质量判断——跟段毕报「COS 台账收口·核门非核人」同源。</p>
+<h3 id="77-磨锐挪批前的取舍2026-12-19-终裁pre-pipeline-段">7.7 磨锐挪批前的取舍（2026-12-19 终裁·PRE-PIPELINE 段）</h3>
+<p><strong>为什么挪</strong>：想法未定稿时改最便宜——批前磨 CEO 想法一次（<code>tri-grill-me</code> 前置·COS 单轮征询 48h），七问答案直接并入草案，DEM 呈批批签=定稿+放行凭证；批后才发现想法站不住，返工成本=段机留痕+岗段时间全沉没。<strong>批后各段 skill 正位各司</strong>：<code>tri-grill-docs</code> 归 INTELLIGENCE（官方手册对照·那时才需要深读文档）、CMO <code>tri-cmo-judgment</code> 批前并行（商业可行性在批签前就该有判断）——「批前磨想法·批后各司其职」一刀两断。<strong>进段即纯自动化（D-108·段内无人协商）</strong>——磨锐收口在批前，段内机器推。</p>
+<p><strong>五席工程化保留要点（征询卷随卷条款·培训面择要）</strong>：CTO 粗件兜底形留（磨锐产出允许粗件·段内兜底细化）；CAO 留痕形同步立（批签草案卷=留痕载体）；COO 格式锚先行+参与判据程序化（谁参与征询按判据不按临场）。</p>
+<h2 id="8-版本历史">8. 版本历史</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>日期</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V0.5</td>
+<td>2026-12-19</td>
+<td>磨锐挪批前随裁改（CEO 02:03:47 终裁·主文档 1.0.21 同窗）：§7.2 语境随改（两问复核段内首步·磨锐批前）+增 §7.7「磨锐挪批前的取舍」（五席工程化保留要点+skill 各段正位各司）</td>
+</tr>
+<tr>
+<td>V0.4</td>
+<td>2026-12-19</td>
+<td>勘正清扫（CEO 01:13 令）：卷首档案注升级（§1–§5 全定性=退役档案·三 case 叙事清扫）+§5 重写现行形（minimal 挂 fade-008·DEM-046 实例·FREEZE 表改历史留档）</td>
+</tr>
+<tr>
+<td>V0.3</td>
+<td>2026-12-19</td>
+<td>增 §七「Discovery 全链设计逻辑深读」（六则：三分路由/两问先行/参照来源可溯/复刻判读三值/呈现-contract 两分/核门非核人）（CEO 00:46 施工令）；原 §7 版本历史顺延 §8</td>
+</tr>
+<tr>
+<td>V0.2</td>
+<td>2026-12-18</td>
+<td>增 §六「主文档 §4 摘出细节承接：autopilot 签核取舍与现势边界」（tech_details 承接·CEO 20:54 口谕+COS 触发令）+卷首历史注（§1–§2 旧双线=历史教学卷·主文档 1.0.5 已退役旧双线命名·重写候批面）；原 §6 版本历史顺延 §7</td>
+</tr>
+<tr>
+<td>V0.1</td>
+<td>2026-07-03</td>
+<td>初稿：记录第一轮优化→审批→merge 全链路，覆盖 ceo-demand→Intelligence 业务流与代码流</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<footer>
+  <p>教程真源文本（编辑面）：<a href="deep-research.md">deep-research.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+</footer>
+</div>
+</body>
+</html>
