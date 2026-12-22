@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.30",
+    "version": "1.0.31",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -291,6 +291,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-19T17:48:20+08",
       "record_raw": "- 升版记录 1.0.29→1.0.30（patch·关联键=完整整串）：composite_key 键面+正文精确化；version_approved_by=cao（patch 级）2026-12-19T17:48:20+08"
+    },
+    {
+      "from": "1.0.30",
+      "to": "1.0.31",
+      "type_tag": "patch·IPD 阶段设计补（DEM-056 增补）",
+      "summary_raw": "CEO 2026-12-22 晚口谕（BOD 转达·COS 流转 dd68c9c8e·DEM-056 增补·IPD 阶段设计补）——三阶段行增补：①Deployment 阶段=对复杂依赖的部署做评价·拦住有问题的部署坑 ②Coding 阶段=编译测试（编译构建通过性验证）③Verify-Integration=重点测构建坑（构建/编译类缺陷专项）+评价类门禁总则「要能评的了——放过去留痕·不放拦得住」落 §5 表前；技术门禁实现面候 CTO 面对表联动；version_approved_by=cao（patch 级）2026-12-22T20:53:00+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-22T20:53:00+08",
+      "record_raw": "- 升版记录 1.0.30→1.0.31（patch·IPD 阶段设计补 DEM-056 增补）：三阶段行增补+评价类门禁总则；version_approved_by=cao（patch 级）2026-12-22T20:53:00+08"
     }
   ],
   "cao_reviews": [
@@ -443,6 +452,11 @@
       "field": "cao_reviewed_by（1.0.30）",
       "note": "§六三查✓",
       "at": "2026-12-19T17:48:20+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.31）",
+      "note": "§六三查✓",
+      "at": "2026-12-22T20:53:00+08"
     }
   ],
   "retired_notes": [
