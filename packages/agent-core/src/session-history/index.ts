@@ -54,6 +54,24 @@ export interface LoadedSession {
   customTitle?: string;
   metas: HistoryMeta[];
   lineCount: number;
+  /** A9 装配守卫：本次 load 截断的悬挂 tool_use 尾帧数（0=无半档） */
+  truncatedTailFrames?: number;
+}
+
+/**
+ * A9 装配守卫（DEM-055 增补二十六读数②）：半档截断——档尾连续「assistant 带
+ * tool_calls 但其后无随对 tool role」的帧弹出，直到尾端为完整轮（非悬挂 tool_use）。
+ * 原地修改·返回弹出帧数。
+ */
+export function truncateDanglingToolUse(messages: HistoryMessage[]): number {
+  let removed = 0;
+  for (;;) {
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== 'assistant' || !Array.isArray(last.tool_calls) || last.tool_calls.length === 0) break;
+    messages.pop();
+    removed++;
+  }
+  return removed;
 }
 
 export interface SessionSummary {
@@ -180,7 +198,15 @@ export class SessionHistoryStore {
       }
       if (lastUuid) this.lastUuidByPath.set(path, lastUuid);
     }
-    return { sessionId, path, messages, lastUuid, customTitle, metas, lineCount };
+    // ── A9 装配守卫（DEM-055 增补二十六读数②·CTO 定谳 2026-12-24）──
+    // resume 半档根防：档尾 assistant tool_use 无随对 tool_result（上游 anthropic strict
+    // 校验拒 400）→ 截断到最近完整轮。所有 load/loadPath 消费面（chat resume/attach
+    // transcript/loop 装配）一处根防全链受益。截断只动内存链·不改盘档（盘档正本冻结）。
+    const truncated = truncateDanglingToolUse(messages);
+    if (truncated > 0) {
+      console.warn(`[agent-core:session-history] dangling tool_use tail truncated: ${truncated} frame(s) (session ${sessionId})`);
+    }
+    return { sessionId, path, messages, lastUuid, customTitle, metas, lineCount, truncatedTailFrames: truncated };
   }
 
   /**
