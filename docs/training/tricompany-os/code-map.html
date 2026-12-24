@@ -81,7 +81,7 @@ footer a{color:var(--accent);}
   <h1>TriCompany OS 代码地图——TriRMC 接入现状实勘+真源指路</h1>
   <div class="meta"><span>讲解面 · 非真源</span><span>HTML 形族 · D-117 / D-114</span></div>
 </header>
-<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一trirmc-接入现状唯一连接案例实勘2026-12-07">一、TriRMC 接入现状（唯一连接案例实勘·2026-12-07）</a></li><li><a href="#一b-契约层与运行件现势2026-12-08-午后1358-批实勘">§一·b 契约层与运行件现势（2026-12-08 午后·13:58 批实勘）</a></li><li><a href="#一c-tos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</a></li><li><a href="#一d-域键标准口径与旧键别名对照td-024-裁定批2026-12-15">§一·d 域键标准口径与旧键别名对照（TD-024 裁定批·2026-12-15）</a></li><li><a href="#二真源文件位">二、真源文件位</a></li><li><a href="#三候批面勿预写">三、候批面（勿预写）</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
+<nav class="toc" aria-label="目录"><div class="toc-title">目录</div><ul><li><a href="#文档同步元信息">文档同步元信息</a></li><li><a href="#一trirmc-接入现状唯一连接案例实勘2026-12-07">一、TriRMC 接入现状（唯一连接案例实勘·2026-12-07）</a></li><li><a href="#一b-契约层与运行件现势2026-12-08-午后1358-批实勘">§一·b 契约层与运行件现势（2026-12-08 午后·13:58 批实勘）</a></li><li><a href="#一c-tcos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TCOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</a></li><li><a href="#一d-域键标准口径与旧键别名对照td-024-裁定批2026-12-15">§一·d 域键标准口径与旧键别名对照（TD-024 裁定批·2026-12-15）</a></li><li><a href="#二真源文件位">二、真源文件位</a></li><li><a href="#三候批面勿预写">三、候批面（勿预写）</a></li><li><a href="#使用依据">使用依据</a></li></ul></nav>
 <article>
 <!-- GOVERNANCE: 本教程真源在 TriCompany/docs/training/tricompany-os/，由 RDT 维护；讲解事实以文中标注的真源为准，冲突时回真源不回教程。 -->
 
@@ -257,7 +257,7 @@ footer a{color:var(--accent);}
 </tr>
 </tbody>
 </table></div>
-<h2 id="一c-tos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</h2>
+<h2 id="一c-tcos-派工令结构化信target_seat-message-msg_iddispatch-入口三字段">§一·c TCOS 派工令=结构化信（target_seat / message / msg_id）——dispatch 入口三字段</h2>
 <blockquote>
 <p><strong>时点锚 2026-12-15</strong>（本节读数=W51 梳理卷 <code>docs/workflow/operating-records/2026-W51/bod-tos-r-chain-survey-20261214.md</code> L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/</code> 实勘；与前文 12-08 读数（8714·河源·TriRMC <code>src/os/</code>）不同时点，不互套）。</p>
 </blockquote>
@@ -280,7 +280,7 @@ footer a{color:var(--accent);}
 <tr>
 <td><code>message</code></td>
 <td>令文正文（任务内容）</td>
-<td>必填（缺=<code>message_required</code>·L67）；TOS 包进 <code>[TCOS_ROUTE &lt;msg_id&gt;]</code> 信封发域 COS 转席位（<code>cosEnvelope</code> L47-60）</td>
+<td>必填（缺=<code>message_required</code>·L67）；TCOS 包进 <code>[TCOS_ROUTE &lt;msg_id&gt;]</code> 信封发域 COS 转席位（<code>cosEnvelope</code> L47-60）</td>
 </tr>
 <tr>
 <td><code>msg_id</code></td>
@@ -292,14 +292,14 @@ footer a{color:var(--accent);}
 <p><strong>可选伴生字段</strong>：<code>source_seat</code>（不写默认 <code>bod</code>·dispatch-journal.ts L88/L94）、<code>target_domain</code>（写了须与推断一致，否则 <code>DOMAIN_SEAT_MISMATCH</code>·native-first-router.ts L69-71）。</p>
 <p><strong>为什么叫「结构化信」</strong>：①能机读路由（<code>target_seat</code> 前缀→域）；②能记账（journal 一条 <code>DispatchTask</code>·state 沿 <code>dispatched_cos</code>→<code>accepted_by_cos</code>→<code>delivered_native</code>/<code>delivered_bridge</code>/<code>escalated</code>）；③能对账（<code>msg_id</code> 从请求→信封→回执 marker→journal→查询接口一路贯穿）。</p>
 <p><strong>最小例子</strong>：</p>
-<pre><code class="language-json">POST &lt;TOS 8708&gt;/v1/dispatch
+<pre><code class="language-json">POST &lt;TCOS 8708&gt;/v1/dispatch
 { &quot;target_seat&quot;: &quot;r-duty-cos&quot;, &quot;message&quot;: &quot;把 X 树 t2 节点收口&quot;, &quot;msg_id&quot;: &quot;自定编号；缺省自动生成&quot; }
 </code></pre>
-<p>流转：<code>POST /v1/dispatch</code>（server.ts L371-387·<code>x-tos-caller</code> 鉴权）→ <code>routeDispatch()</code> 校验三字段 → <code>inferTargetDomain</code> → <code>journal.create()</code> → 投域 COS（native-first，失败一次 bridge fallback）→ 席回 <code>TCOS_RESULT</code> → <code>GET /v1/dispatch/&lt;msg_id&gt;</code> 查状态。</p>
+<p>流转：<code>POST /v1/dispatch</code>（server.ts L371-387·<code>x-tos-caller</code> 鉴权〔wire 标识符码面现值仍旧名·§1169 TCOS 正名后业务面存量渐改·随 CTO 波次归一〕）→ <code>routeDispatch()</code> 校验三字段 → <code>inferTargetDomain</code> → <code>journal.create()</code> → 投域 COS（native-first，失败一次 bridge fallback）→ 席回 <code>TCOS_RESULT</code> → <code>GET /v1/dispatch/&lt;msg_id&gt;</code> 查状态。</p>
 <p><strong>代码接手路径</strong>：① <code>native-first-router.ts</code>（<code>DispatchRequest</code> L14-20 / <code>inferTargetDomain</code> L29-37 / <code>cosEnvelope</code> L47-60 / <code>routeDispatch</code> L62 起）→ ② <code>dispatch-journal.ts</code>（<code>DispatchTask</code> L15-43 / <code>create</code> L78-113 / <code>record</code> L115-122）→ ③ <code>server.ts</code>（<code>POST /v1/dispatch</code> L371-387 / journal 查询 L390-401 / 任务生命周期 L334-365）。</p>
 <p><strong>常见误区与勘注</strong>：</p>
 <ul>
-<li><strong>同名避坑</strong>：<code>src/os/types.ts</code> L85 还有一个也叫 <code>DispatchRequest</code> 的类型=老六步 dispatch 管线（<code>dispatch-proxy.ts</code>·<code>task</code> 嵌套形），不是 TOS 派工入口吃的扁平三字段结构，新人容易读串。</li>
+<li><strong>同名避坑</strong>：<code>src/os/types.ts</code> L85 还有一个也叫 <code>DispatchRequest</code> 的类型=老六步 dispatch 管线（<code>dispatch-proxy.ts</code>·<code>task</code> 嵌套形），不是 TCOS 派工入口吃的扁平三字段结构，新人容易读串。</li>
 <li><strong>msg_id 必填面不同</strong>：主入口 <code>/v1/dispatch</code> 可省；relay 中继面 <code>/dispatch</code> 定为必填（<code>msg_id_required</code>·M-7 中继不重造·relay-server.ts L602-607）。</li>
 <li><strong>路径字串待核</strong>：卷面写 <code>/internal/v1/dispatch</code>，本地 TriCompany dev 源码路由字串 <code>/v1/dispatch</code>（server.ts L371）——部署镜像/前置是否另有前缀改写=<strong>待核</strong>（不裁决），当实际命令用前先对部署版。</li>
 </ul>
@@ -406,7 +406,7 @@ footer a{color:var(--accent);}
 <td>四 daemon 静态架构第一站（OS 章候批）</td>
 </tr>
 <tr>
-<td>TOS 派工入口（§一·c·2026-12-15 锚）</td>
+<td>TCOS 派工入口（§一·c·2026-12-15 锚）</td>
 <td>TriCompany <code>src/os/native-first-router.ts</code>＋<code>dispatch-journal.ts</code>＋<code>server.ts</code>（HEAD 11434a8）</td>
 <td>派工令=结构化信三字段/四域路由/journal 记账/回执对账</td>
 </tr>
@@ -424,12 +424,12 @@ footer a{color:var(--accent);}
 <li>活体实勘：ssh 河源 R-HY（ss 端口/curl healthz//proc env 键名零值/data 目录·2026-12-07/08）</li>
 <li>git 沿革：TriRMC src/os 六笔（379fe75→e0885cb·2026-12-04/05 窗）+TriCompany 顶三笔（7e21e0a tree-registry/613f363 probes v3.1/a0ae4d1+902d9a8 roster v1.2.2·2026-12-08）</li>
 <li>派工信实勘（§一·c·2026-12-15）：卷面 W51 梳理卷 L13-14 + TriCompany dev HEAD 11434a8 <code>src/os/native-first-router.ts</code>/<code>dispatch-journal.ts</code>/<code>server.ts</code>/<code>types.ts</code>/<code>relay/relay-server.ts</code></li>
-<li>本篇=代码地图卷 1.4.0（2026-12-15 TD-024 裁定批 P4·§一·c 路由叙述改标准域键+增 §一·d 域键别名对照；1.3.0=2026-12-15 补 §一·c TOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）</li>
+<li>本篇=代码地图卷 1.4.1（2026-12-24 TCOS 正名随勘·CEO §1169 定名令 TOS→TCOS=TriCompany Cognition OS·统一调度位·6 处 TOS→TCOS+wire 标识符 <code>x-tos-caller</code> 勘注·照 CAO 正名卷〔TMV 732471e9e〕·COS 分诊转达；1.4.0=2026-12-15 TD-024 裁定批 P4·§一·c 路由叙述改标准域键+增 §一·d 域键别名对照；1.3.0=2026-12-15 补 §一·c TCOS 派工令=结构化信三字段+§二 真源行；1.2.0=2026-12-08 13:58 批·增契约层 12 件件图+运行件三现势；1.1.0=TriRMC 接入实勘形）</li>
 </ul>
 </article>
 <footer>
   <p>教程真源文本（编辑面）：<a href="code-map.md">code-map.md</a> · 本页=教程 HTML 呈现层（讲解面·非真源·回链照旧）</p>
-  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-21 18:03 +08</p>
+  <p>形族：D-117（RDT 教程用 HTML 纪律）· D-114（html 形族=文档面+结构面）· 由 _tools/tutorial_html.py 自 md 生成 · 2026-12-24 10:43 +08</p>
 </footer>
 </div>
 </body>
