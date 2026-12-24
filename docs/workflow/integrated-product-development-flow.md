@@ -6,11 +6,11 @@
 
 本文定义IPD（集成产品开发流程）是赛博公司（ TriCompany） 当前阶段的自动化开发流程。
 
-IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、流程执行层（段机推进，IPD核心流程）和 运行宿主层（TOS和各域承载）。**项目十段=IPD 十段**——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
+IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、流程执行层（段机推进，IPD核心流程）和 运行宿主层（TCOS和各域承载）。**项目十段=IPD 十段**——同指同一套段序（§5 十阶段表·D-107 段序门），本文行文以「IPD 十段」为准。
 
 当前项目真源改按以下三层关系理解：
 
-1. IPD 是 **公司协同层** 即 **`TriCompany OS`（TOS·统一调度位）** 中的标准流程之一。TOS是公司调度枢纽，公司流程、员工职责、资料组织、门禁完善与书面核签等都在TOS统一规划。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
+1. IPD 是 **公司协同层** 即 **`TCOS`（TriCompany Cognition OS·统一调度位）** 中的标准流程之一。TCOS是公司调度枢纽，公司流程、员工职责、资料组织、门禁完善与书面核签等都在TCOS统一规划。（仓定位与真源沉淀位明细见配套 meta json·plane_definitions）
 2. **IPD 流程执行层** 是IPD的核心实现，是程序控制时序+岗位智能自动化，承担不同规模项目的自动开发流程。IPD自动开发大项目的标准十段推进流程，简图（段名+段序+门禁点位）如下：
 
    ```mermaid
@@ -18,7 +18,7 @@ IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、
        S1[Discovery] --> S2[Intelligence] --> S3[Designing] --> S4[Coding] --> S5[Verify-Integration] --> S6[Redteam] --> S7[QA] --> S8[Deployment] --> S9[Assurance] --> S10[Delivery]
    ```
 
-3. **IPD 运行宿主层** 是IPD实现和任务执行的具体环境，即TOS+本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TOS=TriCompany OS 归公司协同层·见上）交互共同协作完成IPD流程。
+3. **IPD 运行宿主层** 是IPD实现和任务执行的具体环境，即TCOS+本地域/服务域双面四 daemon（域标准代指键·TD-024：本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC）。四域与主控（TCOS=TriCompany Cognition OS 归公司协同层·见上）交互共同协作完成IPD流程。
 
 当前公司级 IPD 基线由哪些书面真源、执行真源、联审输入面和操作资产组成，统一见 [ipd-company-baseline-checklist.md](ipd-company-baseline-checklist.md)。后续任何流程优化若要宣称“进入公司级 IPD 基线”，默认按该清单执行回写与校验。
 

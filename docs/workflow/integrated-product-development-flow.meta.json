@@ -6,7 +6,7 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.31",
+    "version": "1.0.32",
     "schema_version": "1.0.0"
   },
   "status": {
@@ -300,6 +300,15 @@
       "approved_by": "cao",
       "approved_at": "2026-12-22T20:53:00+08",
       "record_raw": "- 升版记录 1.0.30→1.0.31（patch·IPD 阶段设计补 DEM-056 增补）：三阶段行增补+评价类门禁总则；version_approved_by=cao（patch 级）2026-12-22T20:53:00+08"
+    },
+    {
+      "from": "1.0.31",
+      "to": "1.0.32",
+      "type_tag": "patch·TCOS 正名勘正（§1169 定名令）",
+      "summary_raw": "CEO §1169 定名令（2026-12-24 10:29·TOS→TCOS=TriCompany Cognition OS·三元落层 C 面元认知·BOD 呈报 724b5076a）——L9/L13/L21 三处 TOS→TCOS·协同层全称 TriCompany OS（TOS·统一调度位）→TCOS（TriCompany Cognition OS·统一调度位）；meta plane_ownership 随正；升版记录/退役注历史区 TOS 字样照历史冻结不改；正名卷=operating-records/2026-W52/trees/tcos-renaming-ca-20261224/（TMV 侧）；version_approved_by=cao（patch 级）2026-12-24T10:34:31+08",
+      "approved_by": "cao",
+      "approved_at": "2026-12-24T10:34:31+08",
+      "record_raw": "- 升版记录 1.0.31→1.0.32（patch·TCOS 正名勘正 §1169 定名令）：三处 TOS→TCOS+协同层全称随正+plane_ownership 随正；历史区照历史冻结；version_approved_by=cao（patch 级）2026-12-24T10:34:31+08"
     }
   ],
   "cao_reviews": [
@@ -457,6 +466,11 @@
       "field": "cao_reviewed_by（1.0.31）",
       "note": "§六三查✓",
       "at": "2026-12-22T20:53:00+08"
+    },
+    {
+      "field": "cao_reviewed_by（1.0.32）",
+      "note": "§六三查✓",
+      "at": "2026-12-24T10:34:31+08"
     }
   ],
   "retired_notes": [
@@ -556,7 +570,7 @@
   ],
   "plane_definitions": {
     "tricompany_repo": "`TriCompany`（仓）=沉淀所有赛博公司内容资产与代码的仓库（流程定义、员工五件套、registry、纪律册等书面真源沉淀位·非运行调度位）",
-    "plane_ownership": "现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TriCompany OS（TOS）。",
+    "plane_ownership": "现行分工：IPD 流程执行层=D-107 段机+stage-order 契约+fade-008 承接（可换壳）；运行宿主=双面四 daemon（域键·本地域=TriRLC/TriMLC·服务域=TriMMC/TriRMC·TD-024）；公司协同层=TCOS（TriCompany Cognition OS）。",
     "body_pointer": "正文 §1 第 1 条/§6 补充边界——指针行指本块",
     "migrated_at": "1.0.12",
     "裁量注": "L22 宿主层域键明细（TD-024 域键在定义句内）=定义主体非旁注·留正文不迁（防过度迁移·CEO 判据「与行文基本无关」不满足）"
