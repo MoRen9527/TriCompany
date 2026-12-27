@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { closeoutCheck, pickupRun } from './pickup-governance.js';
+import { preflightGate } from './fade008-preflight.js';
 import {
   routeDispatch, type DispatchExecutor, type SeatDirectory,
 } from './native-first-router.js';
@@ -33,7 +34,7 @@ export type Fade008AnchorDepth = (typeof ANCHOR_DEPTHS)[number];
 const CHARTER_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$/;
 const TREE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,80}$/;
 const WEEK_ID_RE = /^\d{4}-W\d{2}$/;
-const SEAT_RE = /^[a-z0-9][a-z0-9._-]{1,60}$/;
+export const SEAT_RE = /^[a-z0-9][a-z0-9._-]{1,60}$/;
 const CONTROL_RE = /[\u0000-\u0008\u000b-\u000c\u000e-\u001f\u007f]/;
 
 const RULING_NOTE = '裁决留席：G0/G1/G2 分流裁决与验收销账归 COS/COO（OS 只记与拦不裁·D-39）';
@@ -432,6 +433,22 @@ export async function commissionCharter(
     return { ok: false, http: 400, error: 'owner_seat_invalid_shape' };
   }
   const ownerSeat = (ownerSeatRaw as string | null | undefined) ?? null;
+
+  // ── 段 1 preflight 强挂（T1·§1271②·CEO 问点「fade-008 没有 preflight 没挡住」的闸位）──
+  // 位序=校验后·tree-op 写前（拦截零副作用）·gateOnly 零外发零落卷（全量落卷面走
+  // REST /v1/fade/008/preflight/:id）。非零=409 charter_preflight_blocked+report 附带
+  // （exit_code 读数照 preflight 语义表 0/2/3/4/5）。
+  {
+    const pf = await preflightGate(cfg, charterId);
+    if (!pf.ok) {
+      ledger(cfg, charterId, {
+        event: 'commission_preflight_blocked', from: 'attached', to: 'attached', by: caller,
+        exit_code: pf.exit_code,
+        reasons: (pf.report?.reasons ?? []).map((x) => x.slice(0, 160)),
+      });
+      return { ok: false, http: 409, error: 'charter_preflight_blocked', detail: `preflight exit_code=${pf.exit_code}`, charter, pickup: pf.report ?? undefined };
+    }
+  }
 
   const iso = now.toISOString();
   const treeDir = path.join(weekDir(cfg, charter.week), 'trees', treeId);

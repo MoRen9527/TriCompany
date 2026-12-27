@@ -33,6 +33,7 @@ import { resolveWorkflowConfig, type WorkflowOverrides } from './workflow-config
 import { ipdIntake, ipdAction, ipdStatus, ipdListCases } from './ipd-workflow.js';
 import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-workflow.js';
 import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport, aggregateEscalationsByEntry } from './fade008-workflow.js';
+import { runPreflight } from './fade008-preflight.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -609,6 +610,18 @@ export function createOsServer(opts: OsServerOptions = {}) {
             escalations: aggregateEscalationsByEntry(workflowCfg),
             threshold: process.env.FADE008_ESCALATION_THRESHOLD ?? null,
           });
+          return;
+        }
+        // 段 1 preflight 全量闸（T1·§1271②）：落卷+node-status 机器记+rc3 双址告警面
+        // （commission 强挂面走 gateOnly·本端点=全量可观测形·exit_code 读数照语义表）
+        const preflightMatch = url.match(/^\/v1\/fade\/008\/preflight\/([^/]+)$/);
+        if (preflightMatch && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(preflightMatch[1]);
+          const r = await runPreflight(workflowCfg, charterId);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'preflight', ref: charterId, rc: r.exit_code, status: r.exit_code === 0 ? 'ok' : `blocked:${r.exit_code}` });
+          json(res, r.exit_code === 0 ? 200 : 409, { ok: r.exit_code === 0, exit_code: r.exit_code, report: r.report, ...(r.notify_failures.length ? { notify_failures: r.notify_failures } : {}) });
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
