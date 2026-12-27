@@ -16,6 +16,8 @@ export type AuditEventName =
   | 'workflow_fade001'
   | 'workflow_fade008'
   | 'domain_heartbeat'
+  // 「最高会议」消息服务事件族（V1·§1314②·零正文/零敏感值面·D-46 照守）
+  | 'council_message'
   | 'cron_order';
 
 export interface AuditEntry {

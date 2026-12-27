@@ -17,7 +17,7 @@
 // 调用方出去，不入本 server 端点。
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import path from 'node:path';
+import path, { resolve as pathResolve } from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
 import { AuditJournal } from './audit-journal.js';
 import { DaemonDispatchExecutor } from './trilc-executor.js';
@@ -39,6 +39,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -106,6 +107,8 @@ export interface OsServerOptions {
   dispatchExecutor?: import('./native-first-router.js').DispatchExecutor;
   /** 中央接线桥 employees 注入缝（§1279 二期·pre-loaded 测试面·缺省=registryDir 真面加载）。 */
   bridgeEmployees?: import('./types.js').EmployeeRecord[];
+  /** 「最高会议」留痕库注入缝（V1·§1314②·测试面 db 句柄控制·缺省=TCOS_COUNCIL_DB/companyRoot data 形）。 */
+  councilStore?: import('./supreme-council.js').CouncilStore;
   /** boardStore 注入缝（T-16 拒启形测试豁免面·缺省内部构造照走 env 检查）。 */
   boardStore?: import('./board-store.js').BoardStore;
   /** workflow 收编面配置/注入缝（IPD/FADE-001/FADE-008·2026-12-15·缺省读 env）。 */
@@ -147,6 +150,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
   }
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
   const workflowCfg = resolveWorkflowConfig(opts.workflow ?? {});
+  // 「最高会议」消息服务留痕库（V1·§1314②·fade.db 同族形 SQLite——部署面 TCOS data/os/ 位·注入缝照 dispatchJournal 先例）
+  const councilStore = opts.councilStore ?? new CouncilStore(pathResolve(process.env.TCOS_COUNCIL_DB ?? path.join(workflowCfg.companyRoot, 'data', 'os', 'council.db')));
   const bridgeEmployees = opts.bridgeEmployees;
   const heartbeatStore = new DomainHeartbeatStore(workflowCfg.heartbeatPath);
   const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
@@ -716,6 +721,57 @@ export function createOsServer(opts: OsServerOptions = {}) {
           const r = await centralAutoDispatch(workflowCfg, charterId, { ...(bridgeEmployees ? { employees: bridgeEmployees } : {}) });
           audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'auto-dispatch', ref: charterId, rc: null, status: r.ok ? `stage:${r.stage}` : `blocked:${r.phase1.action}` });
           json(res, r.ok ? 200 : 409, { ...r });
+          return;
+        }
+        // 「最高会议」消息服务五端点（V1·§1314②·B 形纯消息服务——只走董事会面流转·
+        // 语义面照 §1233 归 COS 链·状态机五态 fail-closed·SQLite 留痕 fade.db 同族形）
+        if (url === '/v1/council/messages' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const r = receiveMessage(councilStore, body, caller);
+          audit?.record({ event: 'council_message', workflow: 'council', action: 'receive', ...(r.message ? { ref: r.message.msg_id } : {}), rc: null, status: r.ok ? `to:${r.message!.to_seat}` : 'rejected' });
+          json(res, r.http, r);
+          return;
+        }
+        if (url.split('?')[0] === '/v1/council/messages' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const u = new URL(req.url ?? '/', `http://127.0.0.1`);
+          const r = listMessages(councilStore, {
+            ...(u.searchParams.get('to_seat') ? { to_seat: u.searchParams.get('to_seat')! } : {}),
+            ...(u.searchParams.get('from_seat') ? { from_seat: u.searchParams.get('from_seat')! } : {}),
+            ...(u.searchParams.get('state') ? { state: u.searchParams.get('state')! } : {}),
+          });
+          json(res, r.http, r);
+          return;
+        }
+        const councilMsgMatch = url.match(/^\/v1\/council\/messages\/([^/]+)(\/(ruling|state))?$/);
+        if (councilMsgMatch) {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const msgId = decodeURIComponent(councilMsgMatch[1]);
+          const sub = councilMsgMatch[3] ?? '';
+          if (!sub && req.method === 'GET') {
+            const r = getMessage(councilStore, msgId);
+            json(res, r.http, r);
+            return;
+          }
+          if (sub && req.method === 'POST') {
+            let body: unknown;
+            try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+            const r = sub === 'ruling' ? recordRuling(councilStore, msgId, body, caller) : advanceState(councilStore, msgId, body, caller);
+            audit?.record({ event: 'council_message', workflow: 'council', action: sub, ref: msgId, rc: null, status: r.ok ? (r.message?.state ?? 'ok') : 'rejected' });
+            json(res, r.http, r);
+            return;
+          }
+        }
+        if (url.split('?')[0] === '/v1/council/log' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const u = new URL(req.url ?? '/', `http://127.0.0.1`);
+          json(res, 200, { ok: true, log: listLog(councilStore, u.searchParams.get('msg_id') ?? undefined) });
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

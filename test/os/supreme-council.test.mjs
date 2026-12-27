@@ -1,0 +1,211 @@
+// 「最高会议」消息服务白盒（V1-V2 起步段·§1314②·2026-12-28）
+// 覆盖: 五端点 smoke（V1 验收锚）/留痕读写一例（SQLite fade.db 同族形·V1 锚二）/机械校验面/
+// 状态机五态 fail-closed/V2 投递腿（notifyLeg 注入=测试信投递达+留痕行在·V2 锚）/对象面过滤/
+// 原文零改写（§1233 ② 照守）/鉴权面。
+// 参照轨=§1233 CTO 评估卷 B 形纯消息服务+§1287 线 3 V1 定形。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createOsServer } from '../../dist/src/os/server.js';
+import { CouncilStore, listLog } from '../../dist/src/os/supreme-council.js';
+import { DispatchJournal } from '../../dist/src/os/dispatch-journal.js';
+
+const COMPANY_ROOT = resolve(import.meta.dirname, '..', '..');
+const CONTRACTS_DIR = join(COMPANY_ROOT, 'src', 'os', 'contracts');
+const BOARD_DIR = mkdtempSync(join(tmpdir(), 'tcos-cv-board-'));
+process.env.TCOS_BOARD_DATA_DIR = process.env.TCOS_BOARD_DATA_DIR || BOARD_DIR;
+const CALLER_HEADERS = { 'content-type': 'application/json', 'x-tos-caller': 'dev', 'x-tos-caller-token': 'tok-cv-dev-1' };
+
+function baseWorkflow(ws) {
+  return {
+    companyRoot: COMPANY_ROOT, workspaceRoot: ws, pythonBin: 'python3', timeoutMs: 120_000,
+    fade001Root: join(ws, 'fade001'), fade001SourceRoot: join(ws, 'fade001-source'),
+    fade008Root: join(ws, 'fade008'), contractsDir: CONTRACTS_DIR,
+    heartbeatPath: join(ws, 'heartbeat.jsonl'), spawn: () => ({ status: 0, stdout: '{}', stderr: '' }),
+  };
+}
+
+async function makeServer(ws, env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'tcos-cv-srv-'));
+  const saved = {};
+  for (const [k, v] of Object.entries(env)) { saved[k] = process.env[k]; process.env[k] = v; }
+  const dbFile = env.TCOS_COUNCIL_DB ?? join(ws, 'council.db');
+  const councilStore = new CouncilStore(dbFile);   // 注入缝（db 句柄测试面控制·防 EBUSY）
+  const srv = createOsServer({
+    port: 0, callerTokens: { dev: 'tok-cv-dev-1' }, daemonTokens: {},
+    auditPath: join(dir, 'audit.jsonl'), dispatchJournal: new DispatchJournal(join(dir, 'j.jsonl')),
+    daemonRoutes: { '__unrouted-': {} }, workflow: baseWorkflow(ws),
+    councilStore,   // 「最高会议」留痕库注入缝（照 dispatchJournal 先例形）
+  });
+  await srv.listen();
+  const addr = srv.server.address();
+  const restore = () => { councilStore.close(); for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } };
+  return { srv, base: `http://127.0.0.1:${addr.port}`, restore };
+}
+
+function mkws() { return mkdtempSync(join(tmpdir(), 'tcos-cv-ws-')); }
+
+async function call(ws, env, method, path, body) {
+  const { srv, base, restore } = await makeServer(ws, env);
+  try {
+    const res = await fetch(`${base}${path}`, { method, headers: CALLER_HEADERS, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: res.status, doc: await res.json() };
+  } finally { srv.close(); restore(); }
+}
+
+const SAMPLE_BODY = '§1338 挪窗令原文全文——「你线两件提前至今晨九点前窗（原窗撤销重排）：①契约补 IO type 即起…②V 线 V1-V2 起步段…」§8.9 照守·九点前毕读数随录呈 CEO 大白话。';
+
+test('CV1 五端点 smoke（V1 验收锚）：收件→列表→单封→裁决→三步流转全链通', async () => {
+  const ws = mkws();
+  try {
+    // ①收件（POST messages）
+    const received = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', '/v1/council/messages', {
+      from_seat: 'm-cos', to_seat: 'm-cto', kind: '流转', subject: 'V 线派工信封', body: SAMPLE_BODY,
+      refs: { charter_id: 'CH-TEST-01', ledger_ref: 'ledger#2057' },
+    });
+    assert.equal(received.status, 200, JSON.stringify(received.doc));
+    assert.equal(received.doc.message.state, 'pending');
+    const id = received.doc.message.msg_id;
+    assert.match(id, /^CV-\d{8}-[0-9a-f]{4}$/);
+    // ②列表读数（GET messages）
+    const list = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'GET', '/v1/council/messages');
+    assert.equal(list.status, 200);
+    assert.ok(list.doc.messages.some((m) => m.msg_id === id));
+    // ③单封读数（GET messages/:id）
+    const one = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'GET', `/v1/council/messages/${id}`);
+    assert.equal(one.status, 200);
+    assert.equal(one.doc.message.subject, 'V 线派工信封');
+    // ④裁决落卷（POST ruling·pending→ruling_done）
+    const ruling = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', `/v1/council/messages/${id}/ruling`, { decision: 'approve', note: '照批·挪窗执行' });
+    assert.equal(ruling.status, 200);
+    assert.equal(ruling.doc.message.state, 'ruling_done');
+    assert.equal(ruling.doc.message.ruling_json && JSON.parse(ruling.doc.message.ruling_json).decision, 'approve');
+    // ⑤流转三步（POST state·executing→reported→closed）
+    const s1 = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', `/v1/council/messages/${id}/state`, { to: 'executing', note: '施工中' });
+    assert.equal(s1.doc.message.state, 'executing');
+    const s2 = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', `/v1/council/messages/${id}/state`, { to: 'reported', brief: '毕报：V1 骨架落码毕', artifact_commit: 'abcdef1234567890' });
+    assert.equal(s2.doc.message.state, 'reported');
+    assert.ok(s2.doc.message.report_json && JSON.parse(s2.doc.message.report_json).brief.includes('V1 骨架'));
+    const s3 = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', `/v1/council/messages/${id}/state`, { to: 'closed', note: 'COS 销账对表' });
+    assert.equal(s3.doc.message.state, 'closed');
+    // 终态零出（closed 迁移表空）
+    const s4 = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', `/v1/council/messages/${id}/state`, { to: 'executing' });
+    assert.equal(s4.status, 400);
+    assert.match(s4.doc.error, /state_transition_invalid/);
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV2 留痕读写一例（V1 锚二）：SQLite db 文件在+log 事件族+原文全文留痕零改写', async () => {
+  const ws = mkws();
+  try {
+    const dbFile = join(ws, 'council.db');
+    const received = await call(ws, { TCOS_COUNCIL_DB: dbFile }, 'POST', '/v1/council/messages', {
+      msg_id: 'CV-FIXED-01', from_seat: 'm-coo', to_seat: 'm-fsd', kind: '派工', subject: '原文留痕案', body: SAMPLE_BODY,
+    });
+    assert.equal(received.status, 200);
+    assert.ok(existsSync(dbFile), 'SQLite db 应落（fade.db 同族形）');
+    // 直开库读留痕（读写一例）
+    const store = new CouncilStore(dbFile);
+    const row = store.db.prepare('SELECT * FROM council_messages WHERE msg_id = ?').get('CV-FIXED-01');
+    assert.equal(row.state, 'pending');
+    assert.equal(row.body, SAMPLE_BODY, 'body 原文全文零改写（§1233 ② 照守）');
+    const logs = listLog(store, 'CV-FIXED-01');
+    assert.ok(logs.some((l) => l.event === 'receive'));
+    assert.ok(logs.some((l) => l.event === 'notify_leg'));
+    store.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV3 机械校验面：缺字段 400/控制字符 400/幂等键 dup 409/形非法 400', async () => {
+  const ws = mkws();
+  try {
+    const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+    const bad1 = await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject: 's' });   // body 缺
+    assert.equal(bad1.status, 400);
+    assert.equal(bad1.doc.error, 'body_required');
+    const bad2 = await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject: 's', body: 'has\u0007bell' });
+    assert.equal(bad2.status, 400);
+    assert.equal(bad2.doc.error, 'body_control_chars');
+    const first = await call(ws, env, 'POST', '/v1/council/messages', { msg_id: 'CV-DUP-01', from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject: 's1', body: 'b1' });
+    assert.equal(first.status, 200);
+    const dup = await call(ws, env, 'POST', '/v1/council/messages', { msg_id: 'CV-DUP-01', from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject: 's2', body: 'b2' });
+    assert.equal(dup.status, 409);
+    assert.match(dup.doc.error, /msg_id_dup/);
+    const bad3 = await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'Bad Seat!', to_seat: 'm-cto', kind: 'k', subject: 's', body: 'b' });
+    assert.equal(bad3.status, 400);
+    assert.equal(bad3.doc.error, 'from_seat_invalid_shape');
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV4 状态机 fail-closed：pending 直跳 closed=400/双裁决=409/合法面读数', async () => {
+  const ws = mkws();
+  try {
+    const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+    const r = await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject: 's', body: 'b' });
+    const id = r.doc.message.msg_id;
+    const jump = await call(ws, env, 'POST', `/v1/council/messages/${id}/state`, { to: 'closed' });
+    assert.equal(jump.status, 400);
+    assert.match(jump.doc.error, /pending→closed/);
+    assert.match(jump.doc.error, /合法面=\[ruling_done\]/);
+    const r1 = await call(ws, env, 'POST', `/v1/council/messages/${id}/ruling`, { decision: 'approve' });
+    assert.equal(r1.status, 200);
+    const r2 = await call(ws, env, 'POST', `/v1/council/messages/${id}/ruling`, { decision: 'reject' });
+    assert.equal(r2.status, 409);
+    assert.match(r2.doc.error, /ruling_done→ruling_done/);
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV5 V2 投递腿（验收锚）：notifyLeg 注入=测试信投递达+留痕行在·缺省 render_only 落痕', async () => {
+  const ws = mkws();
+  try {
+    // 缺省形：render_only 落痕（降级语义照守）
+    const r1 = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') }, 'POST', '/v1/council/messages', {
+      from_seat: 'm-cos', to_seat: 'm-fsd', kind: '派工', subject: '缺省腿案', body: 'b',
+    });
+    assert.equal(r1.doc.notify.status, 'render_only');
+    // 注入形：直调 store 面 mock 腿（REST 面腿注入=server opts 候部署窗·骨架级直调实测）
+    const { receiveMessage } = await import('../../dist/src/os/supreme-council.js');
+    const dbFile = join(ws, 'council-leg.db');
+    const store = new CouncilStore(dbFile);
+    let delivered = false;
+    const leg = (msg) => { delivered = true; return { status: 'sent', detail: `投递达：${msg.to_seat}（seat-wake-watcher 现役链复用形）` }; };
+    const r2 = receiveMessage(store, { from_seat: 'm-cos', to_seat: 'm-fsd', kind: '测试信', subject: '投递达案', body: 'V2 测试信' }, 'm-fsd', leg);
+    assert.equal(r2.ok, true);
+    assert.equal(r2.notify.status, 'sent');
+    assert.equal(delivered, true, '测试信投递达（V2 验收锚·腿 mock 形）');
+    const logs = listLog(store, r2.message.msg_id);
+    const legLine = logs.find((l) => l.event === 'notify_leg');
+    assert.ok(legLine, 'notify_leg 留痕行在（V2 验收锚·留痕行在）');
+    assert.equal(JSON.parse(legLine.detail_json).status, 'sent');
+    store.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV6 对象面过滤：to_seat/from_seat/state 三维读数+非法 state 400', async () => {
+  const ws = mkws();
+  try {
+    const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+    await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cos', to_seat: 'm-fsd', kind: 'k', subject: '给 FSD', body: 'b1' });
+    await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cto', to_seat: 'm-ste', kind: 'k', subject: '给 STE', body: 'b2' });
+    const toFsd = await call(ws, env, 'GET', '/v1/council/messages?to_seat=m-fsd');
+    assert.equal(toFsd.doc.messages.length, 1);
+    assert.equal(toFsd.doc.messages[0].to_seat, 'm-fsd');
+    const fromCto = await call(ws, env, 'GET', '/v1/council/messages?from_seat=m-cto');
+    assert.equal(fromCto.doc.messages.length, 1);
+    const badState = await call(ws, env, 'GET', '/v1/council/messages?state=bogus');
+    assert.equal(badState.status, 400);
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV7 鉴权面：无 token 401（照现役 requireCaller 形）', async () => {
+  const ws = mkws();
+  try {
+    const { srv, base, restore } = await makeServer(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') });
+    try {
+      const res = await fetch(`${base}/v1/council/messages`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      assert.equal(res.status, 401);
+    } finally { srv.close(); restore(); }
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
