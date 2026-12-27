@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "draft": {
+    "is_draft": true,
+    "note": "M2 试点初录草案（shadow 形态）——三席 TABLET 实例（m-sde/m-cto/m-cos）·正式生效候 CEO 批名录（CAO 流程一·anchor 随批语原件归档填实）；名录后续变更 commit 签名者须∈CHO+CAO 联签集（CAO 流程二·件2 定形）。",
+    "drafted_by": "CTO 小狄（m-cto·COO §1338/台账 §2059 督办令代签）",
+    "drafted_at": "2026-12-27T18:52:03Z"
+  },
+  "anchor": {
+    "approved_by": null,
+    "approved_at": null,
+    "archive_ref": null
+  },
+  "seats": [
+    {
+      "seat": "m-sde@tablet",
+      "role": "SDE",
+      "pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII9ZFzFcR4wAVEm7VPLwIz+XT3C9ZH9mwsZk3u1UrUaY m-sde@tablet m1",
+      "key_id": "m1-20261227",
+      "key_path": "~/.ssh/seat_m-sde@tablet_m1",
+      "fingerprint": "SHA256:DZOG8N2G3HNjHfG7Ujo7ZmX5g1V3sl+EKUzUWmQWTxk",
+      "custody": "host-file",
+      "chain_address": null,
+      "status": "active",
+      "added_at": "2026-12-27T18:52:03Z",
+      "revoked_at": null
+    },
+    {
+      "seat": "m-cto@tablet",
+      "role": "CTO",
+      "pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKgBwpTgygDTXLTrYeWe5ssdEvdOP0Klhf4/679kJVn m-cto@tablet m1",
+      "key_id": "m1-20261228",
+      "key_path": "~/.ssh/seat_m-cto@tablet_m1",
+      "fingerprint": "SHA256:tCwxK4Fczr/7l1/JnVCInEqX7fRaiPw2juhXWNOroAQ",
+      "custody": "host-file",
+      "chain_address": null,
+      "status": "active",
+      "added_at": "2026-12-27T18:52:03Z",
+      "revoked_at": null
+    },
+    {
+      "seat": "m-cos@tablet",
+      "role": "COS",
+      "pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM2q5AfikunrJiGL0hIGQvb466tMLkjJ1U7pihWN/ac1 cos@tablet m1",
+      "key_id": "m1-20261228",
+      "key_path": "~/.ssh/seat_cos@tablet_m1",
+      "keyfile_naming_note": "本实例私钥文件名 seat_cos@tablet_m1（无 m- 前缀·与 seat_m-<seat>@tablet_m1 惯例差——生成时点命名事实·seats.seat 字段按 D-13 正名统一·key_path 载实际路径）",
+      "fingerprint": "SHA256:jrLwmnMvgzeqxeUe4fBns4BrdsxncJQ0sg2v4NfFvvw",
+      "custody": "host-file",
+      "chain_address": null,
+      "status": "active",
+      "added_at": "2026-12-27T18:52:03Z",
+      "revoked_at": null
+    }
+  ]
+}
