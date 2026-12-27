@@ -37,7 +37,8 @@ import { runPreflight } from './fade008-preflight.js';
 import { runScore, persistScore } from './fade008-score-cli.js';
 import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading } from './fade008-score-rubric.js';
 import { stageWalk } from './fade008-stage-walk.js';
-import { autoDispatchCharter, autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
+import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
+import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -103,6 +104,8 @@ export interface OsServerOptions {
   seatDirectory?: import('./native-first-router.js').SeatDirectory;
   /** executor 注入缝（B5-2④ T-17 可测性+supervisor/audit 链复用·缺省内部构造零变）。 */
   dispatchExecutor?: import('./native-first-router.js').DispatchExecutor;
+  /** 中央接线桥 employees 注入缝（§1279 二期·pre-loaded 测试面·缺省=registryDir 真面加载）。 */
+  bridgeEmployees?: import('./types.js').EmployeeRecord[];
   /** boardStore 注入缝（T-16 拒启形测试豁免面·缺省内部构造照走 env 检查）。 */
   boardStore?: import('./board-store.js').BoardStore;
   /** workflow 收编面配置/注入缝（IPD/FADE-001/FADE-008·2026-12-15·缺省读 env）。 */
@@ -144,6 +147,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
   }
   const audit = opts.auditPath ? new AuditJournal(opts.auditPath) : null;
   const workflowCfg = resolveWorkflowConfig(opts.workflow ?? {});
+  const bridgeEmployees = opts.bridgeEmployees;
   const heartbeatStore = new DomainHeartbeatStore(workflowCfg.heartbeatPath);
   const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
     routes: dispatchRoutes,
@@ -700,6 +704,20 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, { ok: true, type: r.type, source: r.source, detail: r.detail, machine: r.machine });
           return;
         }
+        // 路由二期中央接线显式触发面（§1279·定形卷 3e0bacdbf §③）：一期链（dry-run→
+        // commission）+dispatch-proxy 6-step 真调度（executor 缺省=调度止读数面·注入则
+        // 真执行——dispatch-proxy 形接口）+四面选域 trace+跨域 supply-letter 读数
+        // （charter.json 单一真源零双账照守）。env on 亦挂 attach 面（centralDispatchIfEnabled）。
+        const autoDispatchMatch = url.match(/^\/v1\/fade\/008\/auto-dispatch\/([^/]+)$/);
+        if (autoDispatchMatch && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(autoDispatchMatch[1]);
+          const r = await centralAutoDispatch(workflowCfg, charterId, { ...(bridgeEmployees ? { employees: bridgeEmployees } : {}) });
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'auto-dispatch', ref: charterId, rc: null, status: r.ok ? `stage:${r.stage}` : `blocked:${r.phase1.action}` });
+          json(res, r.ok ? 200 : 409, { ...r });
+          return;
+        }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
         if (fade008Match) {
           const caller = requireCaller(req, res);
@@ -715,7 +733,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
             let body: unknown = {};
             try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
             let r;
-            let autoDispatch: Awaited<ReturnType<typeof autoDispatchCharter>> | null = null;
+            let autoDispatch: Record<string, unknown> | null = null;
             let autoScore: ReturnType<typeof autoScoreOnEcho> | null = null;
             if (sub === 'attach') r = attachCharter(workflowCfg, charterId, caller);
             else if (sub === 'echo') r = echoCharter(workflowCfg, charterId, body, caller);
@@ -724,13 +742,22 @@ export function createOsServer(opts: OsServerOptions = {}) {
               dispatchExecutor, dispatchJournal,
               ...(seatDirectory ? { seatDirectory } : {}),
             });
-            // 路由一期挂点（§1279·定形卷 3e0bacdbf ②）：attach 毕→minimal 型 auto-dispatch；
+            // 路由二期挂点升级（§1279·定形卷 §③ 中央化形）：attach 毕→centralAutoDispatch
+            // （一期链+dispatch-proxy 6-step 真调度·executor 缺省=调度止读数面）；
             // echo 收口毕→auto-score（§1271② score 链复用）——env FADE008_AUTODISPATCH
             // 缺省 off 零行为（现役形照守·部署面显式配置恒覆盖）。
             if (r.ok && sub === 'attach') {
               const gate = autoDispatchIfEnabled(process.env, () => null);
               if (gate.ran) {
-                autoDispatch = await autoDispatchCharter(workflowCfg, charterId, { commissionCharter: (cfg, id, b2) => commissionCharter(cfg, id, b2, caller, { dispatchExecutor, dispatchJournal, ...(seatDirectory ? { seatDirectory } : {}) }) });
+                const central = await centralDispatchIfEnabled(workflowCfg, charterId, { ...(bridgeEmployees ? { employees: bridgeEmployees } : {}) }, process.env);
+                if (central.ran && central.result) {
+                  autoDispatch = {
+                    ...central.result.phase1,
+                    ...(central.result.phase2 ? { phase2: central.result.phase2 } : {}),
+                    ...(central.result.cross_domain_supply ? { cross_domain_supply: central.result.cross_domain_supply } : {}),
+                    ...(central.result.note ? { central_note: central.result.note } : {}),
+                  };
+                }
               }
             }
             if (r.ok && sub === 'echo') {
