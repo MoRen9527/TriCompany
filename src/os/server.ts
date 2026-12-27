@@ -34,6 +34,7 @@ import { ipdIntake, ipdAction, ipdStatus, ipdListCases } from './ipd-workflow.js
 import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-workflow.js';
 import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport, aggregateEscalationsByEntry } from './fade008-workflow.js';
 import { runPreflight } from './fade008-preflight.js';
+import { runScore, persistScore } from './fade008-score-cli.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -622,6 +623,19 @@ export function createOsServer(opts: OsServerOptions = {}) {
           const r = await runPreflight(workflowCfg, charterId);
           audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'preflight', ref: charterId, rc: r.exit_code, status: r.exit_code === 0 ? 'ok' : `blocked:${r.exit_code}` });
           json(res, r.exit_code === 0 ? 200 : 409, { ok: r.exit_code === 0, exit_code: r.exit_code, report: r.report, ...(r.notify_failures.length ? { notify_failures: r.notify_failures } : {}) });
+          return;
+        }
+        // 段 7 Score CLI minimal（T2·§1271②）：S1-S7 确定性检查跑分+score.json 落卷
+        // （verdict=fail → 409 读数面·机械判分零 LLM·销账唯 COS 照守 S6 不代裁）
+        const scoreMatch = url.match(/^\/v1\/fade\/008\/score\/([^/]+)$/);
+        if (scoreMatch && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(scoreMatch[1]);
+          const r = runScore(workflowCfg, charterId);
+          persistScore(workflowCfg, r.report, r.charter);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'score', ref: charterId, rc: r.exit_code, status: r.report.verdict });
+          json(res, r.exit_code === 0 ? 200 : 409, { ok: r.exit_code === 0, exit_code: r.exit_code, report: r.report });
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
