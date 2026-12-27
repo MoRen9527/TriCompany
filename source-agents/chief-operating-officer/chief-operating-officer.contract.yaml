@@ -97,6 +97,8 @@ io_contract:
       description: 上线窗口和发布节奏
     - type: readiness_assessment
       description: 跨部门 readiness 评估和风险建议
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: >
   当前角色定位:
     - 产品 PRD/市场证据/财务护栏 → 运营计划 → 技术执行窗口 的运营 owner

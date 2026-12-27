@@ -90,3 +90,5 @@ io_contract:
       description: 路由建议：下一步应查看的 registry 或真源文档
     - type: boundary_verdict
       description: 边界裁决：CENTRAL_REGISTRY_CLOSEOUT 场景的参与范围裁定
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）

@@ -93,3 +93,5 @@ io_contract:
       description: 反馈路由：分类结果与目标岗位
     - type: renewal_alert
       description: 续费预警：风险窗口期与建议动作
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）

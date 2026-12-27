@@ -124,6 +124,8 @@ io_contract:
       description: 代码审查包，包含变更清单、自测结果和技术债务标记
     - type: implementation_note
       description: 实现说明，记录关键设计决策、已知限制和待优化点
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: |
   当前角色定位:
     - 在 CTO 的技术方案和架构约束下进行具体编码实现

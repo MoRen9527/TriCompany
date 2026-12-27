@@ -102,3 +102,5 @@ io_contract:
       description: smoke test 结果：服务可用性验证
     - type: rollback_playbook
       description: 回滚预案：触发条件与执行步骤
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）

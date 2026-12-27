@@ -96,6 +96,8 @@ io_contract:
       description: 竞品分析
     - type: user_insight
       description: 用户需求和热点洞察
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: >
   当前角色定位:
     - 市场情报→产品 PRD 的前置 owner：先形成可复核市场报告，再交给 CPO 做产品定义

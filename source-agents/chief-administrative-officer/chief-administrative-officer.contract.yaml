@@ -102,6 +102,8 @@ io_contract:
       description: 会议纪要归档
     - type: status_report
       description: 行政治理状态报告
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: |
   当前角色定位:
     - 行政管理、秘书处机制、会议制度、组织制度、CompanyGovernanceRegistry 的维护 owner

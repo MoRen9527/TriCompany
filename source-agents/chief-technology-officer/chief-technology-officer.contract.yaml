@@ -126,6 +126,8 @@ io_contract:
       description: 风险与缓解：主要技术风险及缓解措施
     - type: release_posture
       description: 发布姿态：发布或交接前必须满足的条件
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: |
   当前角色定位:
     - 负责把 MVP 范围翻译成交付路径、实现顺序、测试门禁和回滚姿态

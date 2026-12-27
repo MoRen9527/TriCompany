@@ -59,6 +59,8 @@ io_contract:
       description: UI spec 走查记录与整改单
     - type: acceptance_anchor
       description: 验收锚清单（完工判据+验收方式+销账条件）
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 collaborators:
   reports_to: chief-product-officer
   peers:

@@ -103,6 +103,8 @@ io_contract:
       description: 交接清单和 completion tracking
     - type: employee_lifecycle_update
       description: 员工生命周期变更记录
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: >
   当前角色定位:
     - 人力资源制度、组织设计、岗位启用、职责变动、五件套增量更新验收和 staffing governance 的 owner

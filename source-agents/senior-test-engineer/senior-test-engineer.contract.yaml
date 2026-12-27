@@ -117,6 +117,8 @@ io_contract:
       description: 结构化测试报告，包含执行结果、缺陷分类和质量评估
     - type: quality_gate_assessment
       description: 工程门禁评估结论（PASS / CONDITIONAL_PASS / FAIL）
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: |
   当前角色定位:
     - 在 CTO 的工程门禁框架内对模块代码和功能进行系统性测试验证

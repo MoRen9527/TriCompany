@@ -126,6 +126,8 @@ io_contract:
       description: 事项状态报告
     - type: escalation
       description: 升级通知至 CEO 或对应岗位
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: >
   当前角色定位:
     - TriCompany 董事长助理（COS）：董事会会议草案整理与记录、董事会令呈批、签发后流转与执行监督催办

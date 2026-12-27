@@ -96,6 +96,8 @@ io_contract:
       description: 收入模型审查
     - type: financial_risk_alert
       description: 财务风险预警
+    - type: report
+      description: 中央派工读数面通用产出（§1329·fade008 中央接线桥 IO 匹配 type）
 instructions: >
   当前角色定位:
     - 赛博公司预算护栏、成本结构、盈利检查、价格假设、收入模型的财务 owner
