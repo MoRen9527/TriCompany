@@ -13,6 +13,7 @@ import {
 import path from 'node:path';
 import { closeoutCheck, pickupRun } from './pickup-governance.js';
 import { preflightGate } from './fade008-preflight.js';
+import { applyTypePrecedence, type RoutingSignals } from './fade008-router-core.js';
 import {
   routeDispatch, type DispatchExecutor, type SeatDirectory,
 } from './native-first-router.js';
@@ -198,8 +199,27 @@ export function createCharter(
     return { ok: false, http: 400, error: `face_not_in_four_face_matrix:${face.value}` };
   }
   // ── O3 ① type/source 一致性校验四步（CTO 定形 7c61eb663·face 四面矩阵后插·照现役拒形族形态）──
-  // 步1 type 必填+三值域
-  const ctype = checkText(b.type, 'charter_type', 20, true);
+  // 步1 type 必填+三值域——路由一期增量（§1279·定形卷 3e0bacdbf ①）：type 缺+
+  // routing_signals 对象在→机械闸四道打标（打标序四层：b.ceo_type＞b.recommended_type＞
+  // 机械闸＞COS 兜底=400 charter_type_required_unrouted 照现役拒形）——现役 type 必填形
+  // 向后兼容（type 在=照旧零动·打标读数走 ledger routing_classified 事件）。
+  let routedType: string | null = null;
+  let routingDetail = '';
+  let routingSource = '';
+  const signalsRaw = b.routing_signals;
+  if ((b.type === undefined || b.type === null || b.type === '')
+    && signalsRaw && typeof signalsRaw === 'object' && !Array.isArray(signalsRaw)) {
+    const routed = applyTypePrecedence(b.ceo_type, b.recommended_type, signalsRaw as RoutingSignals, CHARTER_TYPES);
+    if (!routed.type) {
+      return { ok: false, http: 400, error: 'charter_type_required_unrouted' };
+    }
+    routedType = routed.type;
+    routingDetail = routed.detail;
+    routingSource = routed.source;
+  }
+  const ctype = routedType
+    ? { ok: true as const, value: routedType }
+    : checkText(b.type, 'charter_type', 20, true);
   if (!ctype.ok) return { ok: false, http: 400, error: ctype.error };
   if (!(CHARTER_TYPES as readonly string[]).includes(ctype.value)) {
     return { ok: false, http: 400, error: `charter_type_invalid:${ctype.value}` };
@@ -343,6 +363,10 @@ export function createCharter(
   };
   saveCharter(cfg, charter);
   ledger(cfg, charterId, { event: 'plan', from: null, to: 'planned', by: caller });
+  // 路由一期：机械打标读数事件（routedType 时落·打标序 source+detail 留痕——§1279 活体读数面）
+  if (routedType) {
+    ledger(cfg, charterId, { event: 'routing_classified', routing_source: routingSource, type: routedType, detail: routingDetail.slice(0, 300), by: caller });
+  }
   // v0.4 二扩件①：挂出件例外开形 ledger 注记（独立事件·注名挂出来源）
   if (escalationExempt) {
     ledger(cfg, charterId, { event: 'charter_escalation_exempt', escalation_source: 'fade001-loop', by: caller });

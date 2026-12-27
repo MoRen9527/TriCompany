@@ -37,6 +37,8 @@ import { runPreflight } from './fade008-preflight.js';
 import { runScore, persistScore } from './fade008-score-cli.js';
 import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading } from './fade008-score-rubric.js';
 import { stageWalk } from './fade008-stage-walk.js';
+import { autoDispatchCharter, autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
+import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -684,6 +686,20 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, r.http, r.ok ? { ok: true, walk: r.result } : { ok: false, error: r.error });
           return;
         }
+        // 路由一期打标活体端点（§1279·定形卷 3e0bacdbf ①）：机械闸四道打标实例读数
+        // （body={signals[,ceo_type,recommended_type]}→打标序四层拼装读数·零状态副作用）
+        if (url === '/v1/fade/008/classify' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as { signals?: unknown; ceo_type?: unknown; recommended_type?: unknown };
+          const signals = (b.signals && typeof b.signals === 'object' && !Array.isArray(b.signals) ? b.signals : {}) as RoutingSignals;
+          const r = applyTypePrecedence(b.ceo_type, b.recommended_type, signals, CHARTER_TYPES);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'classify', rc: null, status: r.type ? `typed:${r.type}` : 'unrouted' });
+          json(res, 200, { ok: true, type: r.type, source: r.source, detail: r.detail, machine: r.machine });
+          return;
+        }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
         if (fade008Match) {
           const caller = requireCaller(req, res);
@@ -699,6 +715,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
             let body: unknown = {};
             try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
             let r;
+            let autoDispatch: Awaited<ReturnType<typeof autoDispatchCharter>> | null = null;
+            let autoScore: ReturnType<typeof autoScoreOnEcho> | null = null;
             if (sub === 'attach') r = attachCharter(workflowCfg, charterId, caller);
             else if (sub === 'echo') r = echoCharter(workflowCfg, charterId, body, caller);
             else if (sub === 'batch-reports') r = appendBatchReport(workflowCfg, charterId, body, caller);   // O3 ⑤ 批次回执落位
@@ -706,8 +724,23 @@ export function createOsServer(opts: OsServerOptions = {}) {
               dispatchExecutor, dispatchJournal,
               ...(seatDirectory ? { seatDirectory } : {}),
             });
+            // 路由一期挂点（§1279·定形卷 3e0bacdbf ②）：attach 毕→minimal 型 auto-dispatch；
+            // echo 收口毕→auto-score（§1271② score 链复用）——env FADE008_AUTODISPATCH
+            // 缺省 off 零行为（现役形照守·部署面显式配置恒覆盖）。
+            if (r.ok && sub === 'attach') {
+              const gate = autoDispatchIfEnabled(process.env, () => null);
+              if (gate.ran) {
+                autoDispatch = await autoDispatchCharter(workflowCfg, charterId, { commissionCharter: (cfg, id, b2) => commissionCharter(cfg, id, b2, caller, { dispatchExecutor, dispatchJournal, ...(seatDirectory ? { seatDirectory } : {}) }) });
+              }
+            }
+            if (r.ok && sub === 'echo') {
+              const gate = autoDispatchIfEnabled(process.env, () => null);
+              if (gate.ran) {
+                autoScore = autoScoreOnEcho(workflowCfg, charterId);
+              }
+            }
             audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: sub, ref: charterId, rc: null, status: r.ok ? (r.idempotent ? 'idempotent' : 'ok') : 'rejected' });
-            json(res, r.http, r);
+            json(res, r.http, { ...r, ...(autoDispatch ? { auto_dispatch: autoDispatch } : {}), ...(autoScore ? { auto_score: autoScore } : {}) });
             return;
           }
         }
