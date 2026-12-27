@@ -35,6 +35,7 @@ import { runPlaneShift, listPlaneShiftRuns, getPlaneShiftRun } from './fade001-w
 import { createCharter, attachCharter, commissionCharter, echoCharter, listCharters, getCharterDetail, appendBatchReport, aggregateEscalationsByEntry } from './fade008-workflow.js';
 import { runPreflight } from './fade008-preflight.js';
 import { runScore, persistScore } from './fade008-score-cli.js';
+import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading } from './fade008-score-rubric.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -637,6 +638,39 @@ export function createOsServer(opts: OsServerOptions = {}) {
           audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'score', ref: charterId, rc: r.exit_code, status: r.report.verdict });
           json(res, r.exit_code === 0 ? 200 : 409, { ok: r.exit_code === 0, exit_code: r.exit_code, report: r.report });
           return;
+        }
+        // 段 8 Score Skill minimal（T3·§1271②）：rubric 评分（结构门+红灯不洗白）+
+        // 复核链（review-record.jsonl 落/读回·复核裁决权留席 D-39 照守）
+        const rubricScoreMatch = url.match(/^\/v1\/fade\/008\/rubric-score\/([^/]+)$/);
+        if (rubricScoreMatch && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(rubricScoreMatch[1]);
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as { rubric?: unknown; readings?: unknown };
+          const r = scoreRubric(workflowCfg, charterId, (b.rubric ?? []) as Array<Record<string, unknown>>, (b.readings ?? []) as FamilyReading[]);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'rubric-score', ref: charterId, rc: r.ok ? null : null, status: r.ok ? r.result!.verdict : 'rejected' });
+          json(res, r.http, r.ok ? { ok: true, result: r.result } : { ok: false, error: r.error });
+          return;
+        }
+        const reviewMatch = url.match(/^\/v1\/fade\/008\/review\/([^/]+)$/);
+        if (reviewMatch) {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(reviewMatch[1]);
+          if (req.method === 'POST') {
+            let body: unknown;
+            try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+            const r = appendReviewRecord(workflowCfg, charterId, (body ?? {}) as { reviewer: string; rubric_verdict: string; total_score: number; note?: string });
+            audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'review', ref: charterId, rc: null, status: r.ok ? 'ok' : 'rejected' });
+            json(res, r.http, r.ok ? { ok: true, record: r.record } : { ok: false, error: r.error });
+            return;
+          }
+          if (req.method === 'GET') {
+            json(res, 200, { ok: true, charter_id: charterId, reviews: listReviewRecords(workflowCfg, charterId) });
+            return;
+          }
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
         if (fade008Match) {
