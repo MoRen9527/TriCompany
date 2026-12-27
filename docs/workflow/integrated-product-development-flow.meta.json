@@ -6,13 +6,13 @@
     "title": "集成产品开发流程（IPD 流程）",
     "body_file": "TriCompany/docs/workflow/integrated-product-development-flow.md",
     "meta_file": "TriCompany/docs/workflow/integrated-product-development-flow.meta.json",
-    "version": "1.0.32",
+    "version": "1.0.33",
     "schema_version": "1.0.0"
   },
   "status": {
     "current": "当前公司研发阶段流程设计（CPO/CTO 第一次真实审批 through-pass 已完成，15 项 APPROVE 并入长期 contract，5 项 FREEZE 回流候后续窗定版；宿主阶段与 binding 事实由 binding profile 承载·不入本文档）",
     "initial_date": "2026-07-03",
-    "last_synced_at": "2026-12-18T01:51:21Z",
+    "last_synced_at": "2026-12-27T12:35:22Z",
     "sync_mode": "source-only",
     "publish_tier": "source-only"
   },
@@ -309,6 +309,14 @@
       "approved_by": "cao",
       "approved_at": "2026-12-24T10:34:31+08",
       "record_raw": "- 升版记录 1.0.31→1.0.32（patch·TCOS 正名勘正 §1169 定名令）：三处 TOS→TCOS+协同层全称随正+plane_ownership 随正；历史区照历史冻结；version_approved_by=cao（patch 级）2026-12-24T10:34:31+08"
+    },
+    {
+      "from": "1.0.32",
+      "to": "1.0.33",
+      "type_tag": "minor·§1276 fade 路由流程重定义（三型章程路由修订）",
+      "summary_raw": "CEO §1276 令+§1277 批（d10e8ee14·2026-12-27）——§2.2 重写：唯一入口纪律（direct 旁路废止）·三路由 ipd-full/agile/minimal（type=ipd/full-ipd 统一更名 ipd-full·兼容注随附）·路由判定权两分支入章程（CEO 写明 minimal 直走/未写明 COS 三选一判·判定双留痕）·决策点前移（磨锐后判→入口 COS 判·磨锐段挂 ipd-full/agile 两路线·minimal 无磨锐段=§1277① 修正）·minimal 触发改路由标自动触发 fade-008 机械分派（载体改语义一致）·改判阀+保守偏置采入章程正文（§1277②）；§2.3 两示意同步路由标形；全文 full-ipd→ipd-full 勘正（兼容注除外）；L9 升版链随录。修订草案卷=TMV operating-records/2026-W52/cpo-three-route-charter-revision-20261227.md（6692aeadc）；衔接位三同步点（路由标 schema/打标触发源/§11 勘正）归 CTO 随波件；version_approved_by=ceo（§1277 批）2026-12-27",
+      "approved_by": "ceo",
+      "approved_at": "2026-12-27T12:35:22Z"
     }
   ],
   "cao_reviews": [

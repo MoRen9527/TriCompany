@@ -37,7 +37,7 @@ IPD **存在或流经** 公司协同层（TriCompany OS 公司调度枢纽）、
 需求来源分别为：
 
 - `IPD 市场雷达线`：由 CMO 主责，持续发现公司内外部需求、市场信号、竞品变化、热点、用户痛点和风险机会；该线在形成机会候选和市场真实需求判断后，形成需求草案，提交给 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。
-- `IPD 公司需求线`：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线磨锐后按分支路由挂接（§2.2：agile 四步外壳或 full-ipd 十段——full-ipd 路由挂接 IPD 段机·D-107 程序化·stage-order 契约驱动）。
+- `IPD 公司需求线`：由公司会议产生需求草案，提交 CEO / CEOChiefOfStaff 审批，决定是否成为正式需求。公司需求线磨锐后按分支路由挂接（§2.2：agile 四步外壳或 ipd-full 十段——ipd-full 路由挂接 IPD 段机·D-107 程序化·stage-order 契约驱动）。
 
 审批通过的需求说明书，可启动IPD标准时序流程；公司员工按IPD规定流程和顺序参与IPD分工协作。
 
@@ -51,34 +51,30 @@ flowchart LR
     B --> M[IPD 流程执行层<br/>段机十段推进]
 ```
 
-### 2.2 IPD 入口分支路由
+### 2.2 IPD 入口分支路由（§1276 重定义·1.0.33 落改）
 
-分支路由简图：
+**唯一入口纪律**：一切需求说明书统一进 IPD 入口（需求池挂账）——三路由同门可达，无 direct 旁路（旧例 direct 只达 agile/minimal 即日废止·§1276①）。
 
-```mermaid
-flowchart LR
-    IN[需求说明书进门] --> POOL[需求池挂账]
-    POOL -->|小任务·即时审批| MIN[minimal 即时支路<br/>不等周日评审<br/>单层 fade-008 壳直走]
-    POOL -->|磨锐段| PP[PRE-PIPELINE 磨锐<br/>七问批前磨锐]
-    PP --> BR{磨锐后分叉<br/>决策点}
-    BR -->|细节迭代·主体已存| AG[agile<br/>fade-008 四步外壳]
-    BR -->|新产品主体| FI[full-ipd<br/>DEM 呈批→十段全流程]
-```
+三路由各干各的，不混用：
 
+| 路由 | 什么时候用 | 判完去哪 |
+|---|---|---|
+| **minimal** | 小任务即时修（简单快速·**无磨锐段**） | COS 铸任务书+打 minimal 路由标→**自动触发 fade-008**（机械分派非人工逐段·触发机制=fade-008 路由触发+TCOS 中央实现·§1276④⑤）·即时审批语义保留 |
+| **agile** | 细节迭代·主体已存 | fade-008 四步外壳承接 |
+| **ipd-full**（原 type=ipd·1.0.25 曾定名 full-ipd·1.0.33 统一更名 ipd-full·§1276②） | 新产品/新模块主体 | DEM 呈批→十段全流程 |
 
-需求说明书进门先选流程——三个流程各干各的，不混用：
+**路由判定权（两分支·§1276③ CEO 明裁）**：
+- **分支一（CEO 写明）**：需求说明书 CEO 批**写明走 minimal** → 直接走 minimal 路由——零判断直走。
+- **分支二（未写明·COS 判）**：CEO 批未写明路由 → **COS 自行判断**三路由择一——判据=上表「什么时候用」三行+fade-008-governance-loop.md §11 分支索引（判据程序面·随 ipd-full 更名同步勘正）。
+- **判定留痕**：COS 判路由必留痕（任务书路由标字段+池/台账注双落）——判据可溯、判错可改（见改判阀）。
 
-| 支路 | 什么时候用 | 怎么判 | 判完去哪 |
-|---|---|---|---|
-| **minimal 即时支路** | 小任务即时修 | 总助 intake 一眼看小（改个文档、小修小补类） | 需求池挂账+说明书**即时审批**（不等周日评审）·**单层 fade-008 外壳套壳直走**（跳 discovery→coding 段壳·壳形保留可替换——minimal≠裸走） |
-| **agile**（与 full-ipd 决策前同形） | 细节迭代·主体已存 | **磨锐后判**（决策点在磨锐段之后） | fade-008 四步外壳承接 |
-| **full-ipd**（1.0.25 定名·CEO 2026-12-19 16:17:45 裁·CPO 候选首选采纳·maximal 落选） | 新产品/新模块主体 | **磨锐后判**（决策点在磨锐段之后） | DEM 呈批→十段全流程 |
+**磨锐段（1.0.33 修正·§1277①）**：磨锐段挂 **ipd-full/agile** 两路线（七问征询照旧·产出件=需求说明书草案演进前身，批签草案卷=说明书草案定稿形态）——**minimal 路线无磨锐段**（minimal=简单快速·即时直走）。**决策点前移注**：原「磨锐后分叉判 agile/full-ipd」（1.0.24 语义勘正所设）改「**入口 COS 判**三路由」——磨锐段保留为所选路线内前置段，不再承担路由分叉职能（§1276③ 语义·CEO §1277 批随录）。
 
-**共同前置与分叉点（1.0.24 语义勘正）**：agile 与 full-ipd **决策前同形**——都进需求池候审（也都可以单拿出来直接审）、都走 PRE-PIPELINE 磨锐段；**决策点在磨锐段之后**（磨锐完才判 agile 还是 full-ipd）。**层次差=两流程差异点之一**：minimal=单层 fade-008 壳直走，agile=多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。三分支入口件模板各形=候模板面（本版标注不施工）。minimal 即时支路独立于此前置（即时审批不等周日评审）。
+**改判阀与保守偏置（1.0.33 采入·§1277②）**：
+- **改判阀**：磨锐/执行中证据显示初判路由不当 → COS 改判并留痕——改判≠流程失败，防错判锁死全程。
+- **保守偏置**：拿不准时偏 agile 或候磨锐，不硬塞 ipd-full——ipd-full 全程成本最高，宁小勿大。
 
-**PRE-PIPELINE 磨锐段**（agile 与 full-ipd 共同前置段·1.0.21 定名·1.0.24 语义扩）：需求想法入册后、分叉决策点前的七问磨锐段——CEO+各席（CPO/CMO 商业可行性、CTO 技术面等相关人员）单轮征询磨锐；产出件与说明书关系定形：**磨锐产出件=需求说明书草案演进前身，七问答案卷并入草案，批签草案卷=说明书草案定稿形态**。
-
-**谁判**：总助 intake 分诊（fade-008 承接段入口复核）。**判据程序面**：fade-008-governance-loop.md §11（分支索引正身）。**判完路由**：按上表去向——minimal 即时支路即时审批直走 fade-008；磨锐段后分叉判 agile 进外壳、判 full-ipd 进 DEM 呈批十段。缺口注：本节前三流程选择无明文总纲，本节即补齐（CEO 2026-12-18 23:49:34 令）。
+**层次差=两流程差异点之一**：minimal=单层 fade-008 壳直走（路由标自动触发），agile=多层完整壳（壳=可替换边界·fade 实例更换不动业务面）。三分支入口件模板各形=候模板面（本版标注不施工）。
 
 
 ### 2.3 IPD 自身优化
@@ -88,14 +84,14 @@ IPD 自身优化
 
 ```mermaid
 flowchart LR
-    S1[快速优化需求] --> S2[cos整理需求说明书呈批] --> S3[CEO批] --> S4[IPD入口] --> S5[minimal] --> S6[直达Coding段走FADE-008外壳]
+    S1[快速优化需求] --> S2[cos整理需求说明书呈批] --> S3[CEO批] --> S4[IPD入口] --> S5[COS 铸任务书+打 minimal 路由标] --> S6[路由标自动触发 fade-008 机械分派]
 ```
 
 2、复杂优化走IPD流程执行层 **agile 流程**，简化流程示意如下：
 
 ```mermaid
 flowchart LR
-    S1[复杂优化入需求池] --> S2[COO 组织需求评审·含磨锐七问] --> S3[COS DEM呈批] --> S4[CEO 批] --> S5[IPD执行层入口] --> S6[分叉走agile（fade-008 四步外壳·磨锐后决策点）]
+    S1[复杂优化入需求池] --> S2[COO 组织需求评审·含磨锐七问] --> S3[COS DEM呈批] --> S4[CEO 批] --> S5[IPD执行层入口] --> S6[走agile（fade-008 四步外壳·入口 COS 判路由）]
 ```
 
 （机读部分，人读忽略）流程勘正直走升版链施工，不立 sprint case。长期 contract 固化清单（[ipd-long-term-contract-solidification-list.md](ipd-long-term-contract-solidification-list.md)）回写位继续有效。（旧方法论文档史见配套 meta json·retired_notes）
@@ -183,9 +179,9 @@ flowchart LR
 
 （web3-simulated 签核包/autopilot 自动签名/manual-ceo-signoff 等机制细节=机读档案，见配套 meta json·tech_details。人要记住的：重要节点 CEO 亲自签。）
 
-## 5. IPD full-ipd路由十阶段全解
+## 5. IPD ipd-full路由十阶段全解
 
-full-ipd 路由十段谁干、交什么、谁把关，一张表讲完（表=full-ipd 执行层总览；每段标准动作见 §5.1–§5.5；minimal 单层壳直走、agile 四步外壳不经本章十段）。
+ipd-full 路由十段谁干、交什么、谁把关，一张表讲完（表=ipd-full 执行层总览；每段标准动作见 §5.1–§5.5；minimal 单层壳直走、agile 四步外壳不经本章十段）。
 
 **评价类门禁统一要求：要能评的了——放过去留痕，不放拦得住。**
 
@@ -313,7 +309,7 @@ sequenceDiagram
 
 更准确地说，在当前 canonical 口径里：
 
-1. **IPD 流程执行层**（D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）是 full-ipd 路由下开发型项目从 `Discovery` 到 `Delivery` 的十阶段流程执行层。
+1. **IPD 流程执行层**（D-107 段机+stage-order 契约（SO-01）驱动·执行段内嵌 fade-008 标准外壳可换壳）是 ipd-full 路由下开发型项目从 `Discovery` 到 `Delivery` 的十阶段流程执行层。
 2. `TriCompany IPD case` 是公司侧任务、资料、门禁、核签和跨岗位协同层。
 3. 赛博公司的员工在十阶段各节点参与提交资料、完善门禁、形成可签发版本号的 gate package，再由总助 / CEO 决定是否放行下一阶段。
 4. 当前 source-side runtime 已按 ten-stage 提供 discovery 到 delivery 的一比一 stage line，并显式区分 `businessOwner / actingOwner / moduleExecutor / gateOwner`；PRD 分叉并行、多分支 delivery 聚合、独立 package schema 族和完整岗位 adapter 仍待继续补齐。
