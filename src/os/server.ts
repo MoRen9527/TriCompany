@@ -36,6 +36,7 @@ import { createCharter, attachCharter, commissionCharter, echoCharter, listChart
 import { runPreflight } from './fade008-preflight.js';
 import { runScore, persistScore } from './fade008-score-cli.js';
 import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading } from './fade008-score-rubric.js';
+import { stageWalk } from './fade008-stage-walk.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
 
@@ -671,6 +672,17 @@ export function createOsServer(opts: OsServerOptions = {}) {
             json(res, 200, { ok: true, charter_id: charterId, reviews: listReviewRecords(workflowCfg, charterId) });
             return;
           }
+        }
+        // 段序接线读数面（T4·§1271② 二期）：十段逐段对接读数（charter 状态机对表·T5 合验消费）
+        const walkMatch = url.match(/^\/v1\/fade\/008\/stage-walk\/([^/]+)$/);
+        if (walkMatch && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const charterId = decodeURIComponent(walkMatch[1]);
+          const r = stageWalk(workflowCfg, charterId);
+          audit?.record({ event: 'workflow_fade008', workflow: 'fade008', action: 'stage-walk', ref: charterId, rc: null, status: r.ok ? 'ok' : 'rejected' });
+          json(res, r.http, r.ok ? { ok: true, walk: r.result } : { ok: false, error: r.error });
+          return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);
         if (fade008Match) {
