@@ -82,8 +82,136 @@ export interface CouncilResult {
   notify?: { status: string; detail: string };
 }
 
-/** 投递腿注入缝（V2·缺省 render_only 落痕形·同步面骨架级——异步真腿候部署窗如实注） */
+/** 投递腿注入缝（V2·缺省 render_only 落痕形·同步面骨架级——异步真腿见 AsyncNotifyLeg） */
 export type NotifyLeg = (msg: CouncilMessageRow) => { status: string; detail: string };
+
+// ── V2 真腿扩形（β 轨细锚三案·CTO 定形 a202ef488·2026-12-28） ──
+
+/** 真腿读数（回查在箱正形——POST accepted≠落箱教训照守：发后必回查 message_id 在箱方判 delivered） */
+export interface NotifyLegResult {
+  status: 'sent' | 'failed' | 'render_only';
+  message_id?: string;                       // POST 返回投递键（回查锚）
+  verdict?: 'delivered' | 'pending-recheck' | 'failed';   // 回查在箱判定
+  elapsed_ms?: number;                       // 回查时延（POST→在箱确认）
+  retries?: number;                          // 回查重试计数（败 2 次=failed 终态）
+  recheck_at?: string;                       // 回查时点
+  detail: string;
+}
+
+/** 异步真腿（sg notify→watcher 现役形·部署面注入·18712 端到端通道实证在案） */
+export type AsyncNotifyLeg = (msg: CouncilMessageRow) => Promise<NotifyLegResult>;
+
+/** 异步收件（真腿面·V2 扩案——同步 receiveMessage 落账形零动·本函数=收件+真腿+扩形留痕） */
+export async function receiveMessageAsync(
+  store: CouncilStore,
+  body: unknown,
+  caller: string,
+  leg: AsyncNotifyLeg,
+): Promise<CouncilResult> {
+  const got = receiveMessage(store, body, caller);
+  if (!got.ok || !got.message) return got;
+  const row = got.message;
+  let notify: NotifyLegResult;
+  try {
+    notify = await leg(row);
+  } catch (e) {
+    notify = {
+      status: 'failed', verdict: 'failed', retries: 2,
+      detail: `真腿异常: ${e instanceof Error ? e.name : 'Error'}: ${String(e instanceof Error ? e.message : e).slice(0, 120)}（failed 终态·通报升 COS 不自动三抄）`,
+    };
+  }
+  store.log(row.msg_id, 'notify_leg', {
+    status: notify.status, ...(notify.message_id ? { message_id: notify.message_id } : {}),
+    verdict: notify.verdict ?? '(sync-leg)', ...(notify.elapsed_ms !== undefined ? { elapsed_ms: notify.elapsed_ms } : {}),
+    ...(notify.retries !== undefined ? { retries: notify.retries } : {}), ...(notify.recheck_at ? { recheck_at: notify.recheck_at } : {}),
+    detail: notify.detail.slice(0, 200),
+    ...(notify.verdict === 'failed' ? { escalation: 'to-COS' } : {}),   // 败=通报升 COS 标注（不自动三抄）
+  });
+  return { ...got, notify: { status: notify.status, detail: `${notify.verdict ?? notify.status}·${notify.detail}`.slice(0, 300) } };
+}
+
+/** sg 真腿工厂（POST notify→mailbox 回查在箱·细锚①② 正形）。
+ * mailboxQueryUrl 缺省=回查跳过（verdict=pending-recheck 如实注——配置面注入即全形）。
+ * fetchFn 注入缝（测试面 mock·缺省全局 fetch）。 */
+export function createSgNotifyLeg(opts: {
+  notifyUrl: string;
+  mailboxQueryUrl?: string;       // 回查面（?message_id= 键·缺省=skip 形）
+  timeoutMs?: number;
+  fetchFn?: typeof fetch;
+}): AsyncNotifyLeg {
+  const doFetch = opts.fetchFn ?? fetch;
+  return async (msg) => {
+    const started = Date.now();
+    // ① POST notify（信封投递）
+    let msgId: string | undefined;
+    let retries = 0;
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), opts.timeoutMs ?? 5000);
+      let doc: Record<string, unknown>;
+      try {
+        const resp = await doFetch(opts.notifyUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_seat: msg.to_seat,
+            message: `[最高会议] ${msg.subject}\n${msg.body.slice(0, 300)}`,
+            from_seat: msg.from_seat,
+            kind: msg.kind,
+            ref: msg.msg_id,
+          }),
+          signal: ac.signal,
+        });
+        doc = (await resp.json()) as Record<string, unknown>;
+      } finally {
+        clearTimeout(timer);
+      }
+      msgId = typeof doc.message_id === 'string' ? doc.message_id : undefined;
+    } catch (e) {
+      return {
+        status: 'failed', verdict: 'failed', retries: 2, elapsed_ms: Date.now() - started,
+        detail: `POST notify 败: ${e instanceof Error ? e.name : 'Error'}: ${String(e instanceof Error ? e.message : e).slice(0, 100)}（通报升 COS·不自动三抄）`,
+      };
+    }
+    // ② 回查在箱（细锚① 正形——POST accepted≠落箱·发后必回查）
+    if (!opts.mailboxQueryUrl) {
+      return {
+        status: 'sent', message_id: msgId, verdict: 'pending-recheck', elapsed_ms: Date.now() - started, retries: 0,
+        detail: 'POST accepted·mailboxQueryUrl 未配置（回查跳过·pending-recheck 如实注——配置面注入即全形）',
+      };
+    }
+    for (const attempt of [1, 2]) {
+      retries = attempt;
+      try {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), opts.timeoutMs ?? 5000);
+        let inBox = false;
+        try {
+          const sep = opts.mailboxQueryUrl.includes('?') ? '&' : '?';
+          const resp = await doFetch(`${opts.mailboxQueryUrl}${sep}message_id=${encodeURIComponent(msgId ?? '')}`, { signal: ac.signal });
+          const doc = (await resp.json()) as Record<string, unknown>;
+          // 在箱判定：回查响应含该 message_id（present/rows 面兼容读）
+          const rows = Array.isArray(doc.rows) ? doc.rows : Array.isArray(doc.messages) ? doc.messages : doc.present === true ? [doc] : [];
+          inBox = doc.present === true || rows.some((r) => typeof r === 'object' && r !== null && (r as Record<string, unknown>).message_id === msgId);
+        } finally {
+          clearTimeout(timer);
+        }
+        if (inBox) {
+          return {
+            status: 'sent', message_id: msgId, verdict: 'delivered',
+            elapsed_ms: Date.now() - started, retries: attempt - 1, recheck_at: new Date().toISOString(),
+            detail: `回查在箱（attempt=${attempt}·POST accepted→message_id 在箱=delivered 正形）`,
+          };
+        }
+      } catch { /* 回查异常=当拍不在箱·重试面 */ }
+    }
+    return {
+      status: 'failed', message_id: msgId, verdict: 'failed', retries,
+      elapsed_ms: Date.now() - started, recheck_at: new Date().toISOString(),
+      detail: `回查双败（retries=${retries}·不在箱）——failed 终态·通报升 COS 不自动三抄`,
+    };
+  };
+}
 
 // ── 留痕库（SQLite·fade.db 同族形） ──
 

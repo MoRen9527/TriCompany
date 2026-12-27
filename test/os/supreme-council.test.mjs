@@ -209,3 +209,104 @@ test('CV7 鉴权面：无 token 401（照现役 requireCaller 形）', async () 
     } finally { srv.close(); restore(); }
   } finally { rmSync(ws, { recursive: true, force: true }); }
 });
+
+// ── V2 真腿扩案三案（β 轨细锚·CTO 定形 a202ef488·2026-12-28） ──
+
+const { createSgNotifyLeg, receiveMessageAsync, CouncilStore: CS } = await import('../../dist/src/os/supreme-council.js');
+
+function mkMockFetch(script) {
+  // script=[{resp, url} 序列·fetchFn 注入缝 mock]
+  const calls = [];
+  const queue = [...script];
+  return {
+    calls,
+    fetchFn: async (url, opts) => {
+      calls.push({ url: String(url), body: opts?.body ? JSON.parse(opts.body) : null });
+      const next = queue.shift() ?? { resp: { ok: false } };
+      return { json: async () => next.resp };
+    },
+  };
+}
+
+test('CV8 细锚① 真腿回查在箱=delivered（一发在箱·message_id+时延+retries=0 全读数）', async () => {
+  const ws = mkws();
+  try {
+    const mf = mkMockFetch([
+      { resp: { ok: true, message_id: 'MSG-8888' } },       // POST notify accepted
+      { resp: { rows: [{ message_id: 'MSG-8888' }] } },     // 回查① 在箱
+    ]);
+    const leg = createSgNotifyLeg({
+      notifyUrl: 'http://sg-notify.test/notify',
+      mailboxQueryUrl: 'http://sg-notify.test/mailbox',
+      fetchFn: mf.fetchFn,
+    });
+    const store = new CS(join(ws, 'council.db'));
+    const r = await receiveMessageAsync(store, { from_seat: 'm-cos', to_seat: 'm-fsd', kind: '测试信', subject: '真腿一发案', body: 'V2 真腿' }, 'm-fsd', leg);
+    assert.equal(r.ok, true);
+    assert.equal(r.notify.status, 'sent');
+    assert.match(r.notify.detail, /delivered/);
+    // POST accepted≠落箱——delivered 判定必经回查（细锚① 正形）
+    assert.equal(mf.calls.length, 2, 'POST+回查两次调用');
+    assert.match(mf.calls[1].url, /message_id=MSG-8888/);
+    const logs = listLog(store, r.message.msg_id);
+    const legLine = logs.find((l) => l.event === 'notify_leg');
+    const d = JSON.parse(legLine.detail_json);
+    assert.equal(d.verdict, 'delivered');
+    assert.equal(d.message_id, 'MSG-8888');
+    assert.equal(d.retries, 0);
+    assert.ok(typeof d.elapsed_ms === 'number');
+    assert.ok(d.recheck_at);
+    store.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV9 细锚② 回查重试：首查不在箱 retries=1 二查在箱→delivered', async () => {
+  const ws = mkws();
+  try {
+    const mf = mkMockFetch([
+      { resp: { ok: true, message_id: 'MSG-9999' } },
+      { resp: { rows: [] } },                               // 回查① 不在箱
+      { resp: { rows: [{ message_id: 'MSG-9999' }] } },     // 回查② 在箱
+    ]);
+    const leg = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', mailboxQueryUrl: 'http://sg.test/mailbox', fetchFn: mf.fetchFn });
+    const store = new CS(join(ws, 'council.db'));
+    const r = await receiveMessageAsync(store, { from_seat: 'm-cos', to_seat: 'm-fsd', kind: 'k', subject: '重试案', body: 'b' }, 'm-fsd', leg);
+    assert.equal(r.ok, true);
+    assert.match(r.notify.detail, /delivered/);
+    const logs = listLog(store, r.message.msg_id);
+    const d = JSON.parse(logs.find((l) => l.event === 'notify_leg').detail_json);
+    assert.equal(d.retries, 1);
+    assert.equal(d.verdict, 'delivered');
+    store.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV10 细锚③ 双败=failed 终态+通报升 COS 标注（不自动三抄）+skip 形 pending-recheck', async () => {
+  const ws = mkws();
+  try {
+    // 双败案：回查两拍均不在箱
+    const mf = mkMockFetch([
+      { resp: { ok: true, message_id: 'MSG-FAIL' } },
+      { resp: { rows: [] } },
+      { resp: { rows: [] } },
+    ]);
+    const leg = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', mailboxQueryUrl: 'http://sg.test/mailbox', fetchFn: mf.fetchFn });
+    const store = new CS(join(ws, 'council-fail.db'));
+    const r = await receiveMessageAsync(store, { from_seat: 'm-cos', to_seat: 'm-fsd', kind: 'k', subject: '双败案', body: 'b' }, 'm-fsd', leg);
+    assert.match(r.notify.detail, /failed/);
+    const logs = listLog(store, r.message.msg_id);
+    const d = JSON.parse(logs.find((l) => l.event === 'notify_leg').detail_json);
+    assert.equal(d.status, 'failed');
+    assert.equal(d.verdict, 'failed');
+    assert.equal(d.retries, 2);
+    assert.equal(d.escalation, 'to-COS', '败=通报升 COS 标注（不自动三抄·细锚③）');
+    store.close();
+    // skip 形：mailboxQueryUrl 缺省=回查跳过 pending-recheck 如实注
+    const mf2 = mkMockFetch([{ resp: { ok: true, message_id: 'MSG-SKIP' } }]);
+    const leg2 = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', fetchFn: mf2.fetchFn });
+    const store2 = new CS(join(ws, 'council-skip.db'));
+    const r2 = await receiveMessageAsync(store2, { from_seat: 'm-cos', to_seat: 'm-fsd', kind: 'k', subject: 'skip 案', body: 'b' }, 'm-fsd', leg2);
+    assert.match(r2.notify.detail, /pending-recheck/);
+    store2.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
