@@ -124,6 +124,8 @@ CC 工具白名单规则（如 `Bash(git status:*)`）对**整条命令串做前
 
    **三层收口注（A5 F3-5，2026-10-22，CAO/名址 owner）**：主表历史代号行（FD/ST/DE 等）按沿革承载不删；现役对表以本注贯通——FSD↔FD 行·STE（SeniorTestEngineer）↔ST 行·RAndDTrainer↔RDT 行·SeniorDeploymentEngineer（spawn 现役名）↔SDE（通信简称）↔DE（主表历史代号「部署」行）·BusinessStrategy↔BS 行（spawn 同名）·PM↔PM 行（直映）。三层=主表历史代号/本注映射/agent 现役 spawn name，引用一律以现役 spawn name 为准（历史名检索口径照条 4 勘误段四条）。
 
+   **工资制员工席口径注（§1268① CEO 2026-12-27 14:02 勘正随记·CAO/名址 owner 会签+增补裁）**：工资制 14 席=员工席全集合（COS/CPO/CTO/CHO/CAO/COO/CFO/CMO/CSO/PM/FSD/STE/RDT/SDE·现役 spawn name 口径·含 PM 2026-10-20 增设）——不含 BOD（机构席·非人格组织不具员工能力）·不含 CEO（直连会话·不在表内）·不含 BS（spawn 型非常驻·无月薪面）·不含 BL（候补录非现役席）。工资制/名址两口径以本注贯通。
+
    **条 4 勘误与破例（2026-09-03，LG-029 锚，CEO 方案 v3）**：①ST 行映射「↔TestEngineer」勘误为「↔STE（SeniorTestEngineer）」，同批 FD 行 FullStackDeveloper→FSD；②「一律不改」原则对 FSD/STE 两席显式破例——spawn name 随批改，CAO 席 agent 类型面实测 FSD/STE 已在役、旧名 FullStackDeveloper/TestEngineer 退役（2026-09-03 22:3x）；③CHO 历史名沿革口径四条随勘误对表入册：历史名冻结／映射行承载／检索口径／role-id 分轨注记（议题卡正身归 LG-029 卷）。
 5. 宣贯落地读数（2026-09-01 四席全达）：CPO/CTO 独立会话直送（msg 7b6743a2/a3fe4295）；FD d433c445/ST 24fff145 双送达。各员真源 description 批量补别名关键词=CHO 域同批（LG-024 fast-follow 同窗候排期）。
 
