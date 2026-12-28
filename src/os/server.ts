@@ -268,6 +268,29 @@ export function createOsServer(opts: OsServerOptions = {}) {
       try {
         const url = req.url ?? '';
 
+        // ── CORS 增补（CTO 出形卷 250e1c1fd §三·web 单页 fetch TOS API 解拦）──
+        // Origin 回显形+credentials false（安全边界在鉴权不在 CORS·双头 token 兜底照守——
+        // CEO file:// Origin=null 面照挂）；OPTIONS 预检 204 短路（三头齐挂）。
+        const corsOrigin = req.headers.origin;
+        if (typeof corsOrigin === 'string' && corsOrigin) {
+          res.setHeader('access-control-allow-origin', corsOrigin);
+          res.setHeader('access-control-allow-credentials', 'false');
+          res.setHeader('vary', 'Origin');
+        }
+        if (req.method === 'OPTIONS') {
+          const preflight: Record<string, string | number> = { vary: 'Origin' };
+          if (typeof corsOrigin === 'string' && corsOrigin) {
+            preflight['access-control-allow-origin'] = corsOrigin;
+            preflight['access-control-allow-credentials'] = 'false';
+            preflight['access-control-allow-methods'] = 'GET,POST,OPTIONS';
+            preflight['access-control-allow-headers'] = 'x-tos-caller,x-tos-caller-token,content-type';
+            preflight['access-control-max-age'] = '86400';
+          }
+          res.writeHead(204, preflight);
+          res.end();
+          return;
+        }
+
         if (url === '/healthz' && req.method === 'GET') {
           // B5-2③：healthz 扩字段——supervisor（T-17 last_sweep_at）+board（T-15 degraded）+构建身份
           json(res, 200, {

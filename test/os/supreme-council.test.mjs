@@ -210,6 +210,47 @@ test('CV7 鉴权面：无 token 401（照现役 requireCaller 形）', async () 
   } finally { rmSync(ws, { recursive: true, force: true }); }
 });
 
+// ── CORS 增补两案（CTO 出形卷 250e1c1fd §三·web 单页 fetch TOS API 解拦·2026-12-28） ──
+
+test('CV8-CORS OPTIONS 预检：204 短路+三头齐挂（Origin 回显/Methods/Headers·max-age）', async () => {
+  const ws = mkws();
+  try {
+    const { srv, base, restore } = await makeServer(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') });
+    try {
+      const res = await fetch(`${base}/v1/council/messages`, {
+        method: 'OPTIONS',
+        headers: { origin: 'null', 'access-control-request-method': 'POST', 'access-control-request-headers': 'x-tos-caller,x-tos-caller-token,content-type' },
+      });
+      assert.equal(res.status, 204, 'OPTIONS 预检 204 短路（路由零触）');
+      assert.equal(res.headers.get('access-control-allow-origin'), 'null', 'Origin 回显形（CEO file:// Origin=null 照挂）');
+      assert.equal(res.headers.get('access-control-allow-credentials'), 'false');
+      assert.equal(res.headers.get('access-control-allow-methods'), 'GET,POST,OPTIONS');
+      assert.equal(res.headers.get('access-control-allow-headers'), 'x-tos-caller,x-tos-caller-token,content-type');
+      assert.ok(res.headers.get('access-control-max-age'));
+      // 预检零鉴权要求（OPTIONS 短路在 requireCaller 前——浏览器预检无 token 面）
+      const doc = await res.text();
+      assert.equal(doc, '');
+    } finally { srv.close(); restore(); }
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CV9-CORS 真实头 GET：Origin 回显挂响应+credentials false（安全边界在鉴权面照守）', async () => {
+  const ws = mkws();
+  try {
+    const { srv, base, restore } = await makeServer(ws, { TCOS_COUNCIL_DB: join(ws, 'council.db') });
+    try {
+      const res = await fetch(`${base}/v1/council/messages`, { headers: { ...CALLER_HEADERS, origin: 'http://localhost:3000' } });
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('access-control-allow-origin'), 'http://localhost:3000', 'Origin 回显（非通配*·显式回显形）');
+      assert.equal(res.headers.get('access-control-allow-credentials'), 'false');
+      assert.equal(res.headers.get('vary'), 'Origin');
+      // 无 Origin 请求=零 CORS 头（非跨域面零污染）
+      const res2 = await fetch(`${base}/v1/council/messages`);
+      assert.equal(res2.headers.get('access-control-allow-origin'), null);
+    } finally { srv.close(); restore(); }
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
 // ── V2 真腿扩案三案（β 轨细锚·CTO 定形 a202ef488·2026-12-28） ──
 
 const { createSgNotifyLeg, receiveMessageAsync, CouncilStore: CS } = await import('../../dist/src/os/supreme-council.js');
