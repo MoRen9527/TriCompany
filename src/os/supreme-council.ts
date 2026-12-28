@@ -136,6 +136,7 @@ export async function receiveMessageAsync(
 export function createSgNotifyLeg(opts: {
   notifyUrl: string;
   notifyToken?: string;           // X-Internal-Token（LG-036 门内·部署面接线配套代补 2026-12-28·候 FSD 复认）
+  targetDaemon?: string;          // sg 通知收端（现役值形=trimlc·缺省照抄现役·env 可覆写）
   mailboxQueryUrl?: string;       // 回查面（?message_id= 键·缺省=skip 形）
   timeoutMs?: number;
   fetchFn?: typeof fetch;
@@ -157,11 +158,12 @@ export function createSgNotifyLeg(opts: {
           method: 'POST',
           headers: legHeaders,
           body: JSON.stringify({
+            source_seat: msg.from_seat,
+            target_daemon: opts.targetDaemon ?? 'trimlc',
             target_seat: msg.to_seat,
-            message: `[最高会议] ${msg.subject}\n${msg.body.slice(0, 300)}`,
-            from_seat: msg.from_seat,
-            kind: msg.kind,
-            ref: msg.msg_id,
+            urgent: 'normal',
+            title: msg.subject,
+            body: msg.body,
           }),
           signal: ac.signal,
         });

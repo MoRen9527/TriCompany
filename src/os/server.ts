@@ -771,6 +771,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
           const leg = createSgNotifyLeg({
             notifyUrl,
             ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
+            ...(process.env.COUNCIL_NOTIFY_TARGET_DAEMON ? { targetDaemon: process.env.COUNCIL_NOTIFY_TARGET_DAEMON } : {}),
             ...(process.env.COUNCIL_MAILBOX_QUERY_URL ? { mailboxQueryUrl: process.env.COUNCIL_MAILBOX_QUERY_URL } : {}),
             ...(process.env.COUNCIL_NOTIFY_TIMEOUT_MS ? { timeoutMs: Number(process.env.COUNCIL_NOTIFY_TIMEOUT_MS) || undefined } : {}),
           });
