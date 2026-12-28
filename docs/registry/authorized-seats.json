@@ -1,15 +1,17 @@
 {
   "version": 1,
   "draft": {
-    "is_draft": true,
-    "note": "M2 试点初录草案（shadow 形态）——三席 TABLET 实例（m-sde/m-cto/m-cos）·正式生效候 CEO 批名录（CAO 流程一·anchor 随批语原件归档填实）；名录后续变更 commit 签名者须∈CHO+CAO 联签集（CAO 流程二·件2 定形）。",
+    "is_draft": false,
+    "note": "M2 名录已生效（2026-12-28T08:10:41+08 CEO 批「⑤批名录」·shadow 草案态→正式生效）——三席 TABLET 实例（m-sde/m-cto/m-cos）生效基座=P2 初录 CTO 代签验签 Good（ad6df78）；一批两用=真环境启用触发锚（线②排工令随批触发·48h 灰度限低·读数分账）。归档执行=CAO 流程一（本 commit·影子期普通 commit+台账链验证·签名 commit 要求候 M2/M3 铺开追溯适用）。名录后续变更 commit 签名者须∈CHO+CAO 联签集（CAO 流程二·件2 定形）。",
     "drafted_by": "CTO 小狄（m-cto·COO §1338/台账 §2059 督办令代签）",
-    "drafted_at": "2026-12-27T18:52:03Z"
+    "drafted_at": "2026-12-27T18:52:03Z",
+    "effective_at": "2026-12-28T08:11:48+08",
+    "archived_by": "CAO 小行（m-cao·流程一归档生效执行）"
   },
   "anchor": {
-    "approved_by": null,
-    "approved_at": null,
-    "archive_ref": null
+    "approved_by": "CEO「⑤批名录」（§1344·2026-12-28T08:10:41+08 原话·一批两用）",
+    "approved_at": "2026-12-28T08:10:41+08",
+    "archive_ref": "docs/workflow/hub-state/bod-duty-ledger.md §一千三百四十四（批语原件行·TMV 侧）"
   },
   "seats": [
     {
