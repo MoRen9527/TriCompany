@@ -159,7 +159,7 @@ export function createSgNotifyLeg(opts: {
           headers: legHeaders,
           body: JSON.stringify({
             source_seat: msg.from_seat,
-            target_daemon: opts.targetDaemon ?? 'trimlc',
+            target_daemon: opts.targetDaemon ?? 'trimmc',   // M 面席=council 收席主体（daemon_seat_mismatch 校验：m-*/bod 族→trimmc·跨面映射候 FSD 定形）
             target_seat: msg.to_seat,
             urgent: 'normal',
             title: msg.subject,
