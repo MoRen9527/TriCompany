@@ -135,10 +135,13 @@ export async function receiveMessageAsync(
  * fetchFn 注入缝（测试面 mock·缺省全局 fetch）。 */
 export function createSgNotifyLeg(opts: {
   notifyUrl: string;
+  notifyToken?: string;           // X-Internal-Token（LG-036 门内·部署面接线配套代补 2026-12-28·候 FSD 复认）
   mailboxQueryUrl?: string;       // 回查面（?message_id= 键·缺省=skip 形）
   timeoutMs?: number;
   fetchFn?: typeof fetch;
 }): AsyncNotifyLeg {
+  const legHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (opts.notifyToken) legHeaders['X-Internal-Token'] = opts.notifyToken;
   const doFetch = opts.fetchFn ?? fetch;
   return async (msg) => {
     const started = Date.now();
@@ -152,7 +155,7 @@ export function createSgNotifyLeg(opts: {
       try {
         const resp = await doFetch(opts.notifyUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: legHeaders,
           body: JSON.stringify({
             target_seat: msg.to_seat,
             message: `[最高会议] ${msg.subject}\n${msg.body.slice(0, 300)}`,
@@ -188,7 +191,7 @@ export function createSgNotifyLeg(opts: {
         let inBox = false;
         try {
           const sep = opts.mailboxQueryUrl.includes('?') ? '&' : '?';
-          const resp = await doFetch(`${opts.mailboxQueryUrl}${sep}message_id=${encodeURIComponent(msgId ?? '')}`, { signal: ac.signal });
+          const resp = await doFetch(`${opts.mailboxQueryUrl}${sep}message_id=${encodeURIComponent(msgId ?? '')}`, { headers: legHeaders, signal: ac.signal });
           const doc = (await resp.json()) as Record<string, unknown>;
           // 在箱判定：回查响应含该 message_id（present/rows 面兼容读）
           const rows = Array.isArray(doc.rows) ? doc.rows : Array.isArray(doc.messages) ? doc.messages : doc.present === true ? [doc] : [];

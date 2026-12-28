@@ -39,7 +39,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
-import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog } from './supreme-council.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -755,6 +755,27 @@ export function createOsServer(opts: OsServerOptions = {}) {
           try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
           const r = receiveMessage(councilStore, body, caller);
           audit?.record({ event: 'council_message', workflow: 'council', action: 'receive', ...(r.message ? { ref: r.message.msg_id } : {}), rc: null, status: r.ok ? `to:${r.message!.to_seat}` : 'rejected' });
+          json(res, r.http, r);
+          return;
+        }
+        // ── β 轨真腿端点（V2 扩案·部署面接线 2026-12-28·纯增量·现役五端点零动——
+        // async 收件+sg notify 真腿+回查在箱·env 三键：COUNCIL_NOTIFY_URL 必需/
+        // COUNCIL_NOTIFY_TOKEN/COUNCIL_MAILBOX_QUERY_URL·缺 URL=503 fail-closed）──
+        if (url === '/v1/council/messages/async' && req.method === 'POST') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const notifyUrl = process.env.COUNCIL_NOTIFY_URL ?? '';
+          if (!notifyUrl) { json(res, 503, { ok: false, error: 'notify_leg_not_configured' }); return; }
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const leg = createSgNotifyLeg({
+            notifyUrl,
+            ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
+            ...(process.env.COUNCIL_MAILBOX_QUERY_URL ? { mailboxQueryUrl: process.env.COUNCIL_MAILBOX_QUERY_URL } : {}),
+            ...(process.env.COUNCIL_NOTIFY_TIMEOUT_MS ? { timeoutMs: Number(process.env.COUNCIL_NOTIFY_TIMEOUT_MS) || undefined } : {}),
+          });
+          const r = await receiveMessageAsync(councilStore, body, caller, leg);
+          audit?.record({ event: 'council_message', workflow: 'council', action: 'receive_async', ...(r.message ? { ref: r.message.msg_id } : {}), rc: null, status: r.ok ? `to:${r.message!.to_seat}` : 'rejected' });
           json(res, r.http, r);
           return;
         }
