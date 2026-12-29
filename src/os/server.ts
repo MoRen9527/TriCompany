@@ -767,21 +767,22 @@ export function createOsServer(opts: OsServerOptions = {}) {
             const targets = roomFanoutTargets(roster.members ?? [], msg.from_seat);
             for (const target of targets) {
               if (!notifyUrl) break;
-              // §1489 判⑤ 0.9.7 修②：复用 β 轨真腿形（回查+message_id 照守——零第二腿实现）
+              // §1489 判⑤ 0.9.7 修②+0.9.8 修：复用 β 轨真腿形（回查+message_id 照守·零第二腿实现）——
+              // target_daemon 照名册 per-seat（0.9.8：硬码 trimmc 勘正·ceo 行=trimlc·名册缺 daemon 位=腿缺省 trimmc 照现役）
               const leg = createSgNotifyLeg({
                 notifyUrl,
+                ...(target.daemon ? { targetDaemon: target.daemon } : {}),
                 ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
-                ...(process.env.COUNCIL_NOTIFY_TARGET_DAEMON ? { targetDaemon: process.env.COUNCIL_NOTIFY_TARGET_DAEMON } : {}),
                 ...(process.env.COUNCIL_MAILBOX_QUERY_URL ? { mailboxQueryUrl: process.env.COUNCIL_MAILBOX_QUERY_URL } : {}),
                 ...(process.env.COUNCIL_NOTIFY_TIMEOUT_MS ? { timeoutMs: Number(process.env.COUNCIL_NOTIFY_TIMEOUT_MS) || undefined } : {}),
               });
               void leg({
-                msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: target,
+                msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: target.seat,
                 kind: msg.kind, subject: msg.subject, body: msg.body,
                 refs_json: null, state: msg.state, created_at: msg.created_at,
                 updated_at: msg.updated_at, ruling_json: null, report_json: null, close_json: null,
               }).then((legResult) => {
-                councilStore.log(msg.msg_id, 'notify_leg', { target, status: legResult.status, detail: String(legResult.detail ?? '').slice(0, 200) });
+                councilStore.log(msg.msg_id, 'notify_leg', { target: target.seat, target_daemon: target.daemon ?? 'trimmc', status: legResult.status, detail: String(legResult.detail ?? '').slice(0, 200) });
               }).catch(() => { /* 腿异常=journal 零行·审计面在（fire-and-forget 零阻） */ });
             }
           }

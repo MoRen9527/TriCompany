@@ -456,15 +456,19 @@ export function listLog(store: CouncilStore, msgId?: string, limit = 100): Array
  *  authorized-seats.json=签名键名录（M2 TABLET 三席·CHO/CAO 联签治理面）**语义零混装**——错位二犯勘正：签名键名录≠会议成员集）。
  *  缺省正形=ceo·c-duty-cos·c-duty-coo（§1475 令文显形集·c-duty=灰色候命形 §1449——c-duty-* 扩席 env 恒覆盖候 §1449 全席定谳）。
  *  §1489 件②：alias 字段=@短名映射（@cos→c-duty-cos·@coo→c-duty-coo·映射真源随名录零硬编码——词汇面=CPO 语义域定形随改）。 */
-export const DEFAULT_COUNCIL_MEMBERS: Array<{ seat: string; role?: string; status?: string; alias?: string[] }> = [
-  { seat: 'ceo', role: 'CEO' },
-  { seat: 'c-duty-cos', role: 'COS', status: 'standby', alias: ['cos'] },
-  { seat: 'c-duty-coo', role: 'COO', status: 'standby', alias: ['coo'] },
+export const DEFAULT_COUNCIL_MEMBERS: Array<{ seat: string; role?: string; status?: string; alias?: string[]; daemon?: string }> = [
+  { seat: 'ceo', role: 'CEO', daemon: 'trimlc' },
+  { seat: 'c-duty-cos', role: 'COS', status: 'standby', alias: ['cos'], daemon: 'trimmc' },
+  { seat: 'c-duty-coo', role: 'COO', status: 'standby', alias: ['coo'], daemon: 'trimmc' },
 ];
 
-/** §1489 件①：room 广播扇出收件人集（名录减 from——一期 3 席=每广播 2 腿·量级可控 CTO 风注 1）。 */
-export function roomFanoutTargets(members: Array<{ seat: string }>, fromSeat: string): string[] {
-  return members.map((m) => m.seat).filter((s) => s !== fromSeat);
+/** §1489 件①：room 广播扇出收件人集（名录减 from——一期 3 席=每广播 2 腿·量级可控 CTO 风注 1）。
+ *  0.9.8 修：返回 {seat, daemon?}[] 投影（扇出腿 target_daemon 照名册 per-seat——硬码 trimmc 勘正·
+ *  ceo 名录行=trimlc 实锚·缺省腿面=trimmc 照 createSgNotifyLeg 内部缺省）。 */
+export function roomFanoutTargets(members: Array<{ seat: string; daemon?: string }>, fromSeat: string): Array<{ seat: string; daemon?: string }> {
+  return members
+    .filter((m) => m.seat !== fromSeat)
+    .map((m) => ({ seat: m.seat, ...(m.daemon ? { daemon: m.daemon } : {}) }));
 }
 
 /** 会议成员名录读形（council-members.json 独立真源·env COUNCIL_MEMBERS_PATH 恒覆盖·格式={members:[{seat,role?,status?,alias?}]}·status=standby 灰色候命形 §1449·alias=@短名映射数组 §1489 件②）。 */
@@ -477,15 +481,16 @@ export function listCouncilMembers(membersFilePath: string): CouncilResult & { m
     return { ok: true, http: 200, members: DEFAULT_COUNCIL_MEMBERS, source: 'default', detail: 'council-members.json 未落（缺省正形显形·名录文件落位后覆盖）' };
   }
   try {
-    const doc = JSON.parse(raw) as { members?: Array<{ seat?: unknown; role?: unknown; status?: unknown; alias?: unknown }> };
+    const doc = JSON.parse(raw) as { members?: Array<{ seat?: unknown; role?: unknown; status?: unknown; alias?: unknown; daemon?: unknown }> };
     const rows = Array.isArray(doc.members) ? doc.members : [];
     const members = rows
-      .filter((m): m is { seat: string; role?: string; status?: string; alias?: string[] } => typeof m?.seat === 'string' && m.seat !== '')
+      .filter((m): m is { seat: string; role?: string; status?: string; alias?: string[]; daemon?: string } => typeof m?.seat === 'string' && m.seat !== '')
       .map((m) => ({
         seat: m.seat,
         ...(typeof m.role === 'string' && m.role !== '' ? { role: m.role } : {}),
         ...(typeof m.status === 'string' && m.status !== '' ? { status: m.status } : {}),
         ...(Array.isArray(m.alias) ? { alias: m.alias.filter((a): a is string => typeof a === 'string' && a !== '') } : {}),
+        ...(typeof m.daemon === 'string' && m.daemon !== '' ? { daemon: m.daemon } : {}),
       }));
     if (members.length === 0) return { ok: true, http: 200, members: DEFAULT_COUNCIL_MEMBERS, source: 'default', detail: '名录文件零席（缺省正形显形）' };
     return { ok: true, http: 200, members, source: 'council-members.json' };

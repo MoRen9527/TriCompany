@@ -441,7 +441,7 @@ test('§1489-① room 广播：to=room 白名单准入+fanout targets（名录�
     // fanout targets（名录减 from·缺省 3 席=2 腿量级）
     const roster = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-members.json'));
     const targets = roomFanoutTargets(roster.members, 'ceo');
-    assert.deepEqual(targets, ['c-duty-cos', 'c-duty-coo'], '收件人集=名录减 from（一期 2 腿）');
+    assert.deepEqual(targets, [{ seat: 'c-duty-cos', daemon: 'trimmc' }, { seat: 'c-duty-coo', daemon: 'trimmc' }], '收件人集=名录减 from（一期 2 腿·daemon 位照名册 per-seat）');
     // SEAT_RE 形状面照守（room 只入 to·from=room 拒）
     const badFrom = await call(ws, env, 'POST', '/v1/council/messages', {
       from_seat: 'room', to_seat: 'm-cto', kind: 'k', subject: 'x', body: 'b',
@@ -487,4 +487,18 @@ test('0.9.7 腿修三点：POST 非 ok=failed 如实（假 sent 零失真）+ok 
     assert.equal(rQ.verdict, 'delivered', '回查在箱=delivered（真腿形照守·零第二腿实现）');
     assert.equal(rQ.message_id, 'MSG-Q');
   } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+
+test('0.9.8 扇出腿 per-seat daemon：ceo 腿 trimlc 命中+c-duty 双腿 trimmc 回归（硬码 trimmc 勘正）', async () => {
+  const { roomFanoutTargets, listCouncilMembers } = await import('../../dist/src/os/supreme-council.js');
+  const roster = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-members.json'));
+  // from=c-duty-cos→ceo 腿在集·daemon=trimlc 命中（0.9.7 部署残点实锚形——ceo 行=trimlc 非 trimmc）
+  const t1 = roomFanoutTargets(roster.members, 'c-duty-cos');
+  const ceoLeg = t1.find((t) => t.seat === 'ceo');
+  assert.ok(ceoLeg, 'ceo 腿在集');
+  assert.equal(ceoLeg.daemon, 'trimlc', 'ceo 腿 target_daemon=trimlc（名册 per-seat·硬码 trimmc 勘正）');
+  // 双腿回归：from=ceo→c-duty 两腿 daemon=trimmc（0.9.7 绿态不扰）
+  const t2 = roomFanoutTargets(roster.members, 'ceo');
+  assert.deepEqual(t2.map((t) => t.daemon), ['trimmc', 'trimmc'], 'c-duty 双腿 trimmc 回归');
 });
