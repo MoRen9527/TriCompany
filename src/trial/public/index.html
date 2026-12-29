@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- 体验课壳件单页（T1·CPO ①a 单页自涵闭环：进入→玩→转化卡点全一页·匿名先玩渐进身份）-->
+<!-- 品牌文案位：全页文案=「派客帝国/AI 学院」叙事占位（§1458 b 件勘正——禁工程师命名直出·品牌线定稿后替换 data-brand 段）-->
+<!-- 关卡式骨架（CPO ②）：教学阶梯+首关 60 秒正反馈+关卡间零小卡点（配额=唯一总闸）——关卡内容位=LLM 助教动态生成（system 提示语守门）-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 学院 · 免费体验课（品牌位）</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: #f6f7fb; color: #1a1a2e; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { padding: 20px 0 8px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #667; font-size: 14px; }
+  #stage { background: #fff; border-radius: 14px; padding: 16px; margin: 12px 0; min-height: 200px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .msg { margin: 8px 0; padding: 10px 12px; border-radius: 10px; max-width: 92%; }
+  .msg.ai { background: #eef2ff; }
+  .msg.me { background: #dcfce7; margin-left: auto; }
+  .bar { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #ccd; font-size: 15px; }
+  button { padding: 10px 18px; border-radius: 10px; border: 0; background: #4f6ef7; color: #fff; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  #quota { font-size: 13px; color: #889; margin-top: 8px; }
+  /* 转化卡点（CPO ③：单点呈现·三段式=实绩回放→继续玩需要什么→即时奖励·禁轮播骚扰） */
+  #gate { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #gate .card { background: #fff; border-radius: 16px; padding: 22px; max-width: 420px; }
+  #gate .replay { background: #fff7e6; border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 14px; }
+  #gate .cta { display: block; text-align: center; background: #ff8a3d; margin-top: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-brand="title">AI 学院 · 免费体验课</h1><!-- 品牌文案位（品牌线定稿替换） -->
+    <div class="sub" data-brand="sub">跟着 AI 助教闯关学 AI——第一关 60 秒就能通关</div>
+  </header>
+  <div id="stage" aria-live="polite"></div>
+  <div class="bar">
+    <input id="say" placeholder="回答助教的问题，闯下一关…" maxlength="500">
+    <button id="go">发送</button>
+  </div>
+  <div id="quota">剩余体验次数：加载中…</div>
+</main>
+<div id="gate" hidden>
+  <div class="card">
+    <h2 id="gate-title" style="margin:0 0 8px">体验额度用完啦</h2>
+    <div class="replay" id="gate-replay"><!-- 段一：实绩回放（你刚学会了什么——成果变「你的资产」感）--></div>
+    <p id="gate-need" style="font-size:14px;color:#556"><!-- 段二：继续玩需要什么（身份/储值·渐进身份卡点）--></p>
+    <p id="gate-reward" style="font-size:14px;color:#a63;font-weight:600"><!-- 段三：即时奖励承诺（禁过度承诺·白皮书纪律）--></p>
+    <button class="cta" id="gate-cta">继续闯关（品牌转化入口位·接 §1297 双口注册）</button>
+  </div>
+</div>
+<script type="module">
+  // 匿名访客 id（渐进身份：卡点前零身份要求·localStorage 持久）
+  let vid = localStorage.getItem('trial_vid');
+  if (!vid) { vid = 'v-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('trial_vid', vid); }
+  const stage = document.getElementById('stage');
+  const sayEl = document.getElementById('say');
+  const goEl = document.getElementById('go');
+  const gate = document.getElementById('gate');
+  const add = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; stage.appendChild(d); stage.scrollTop = stage.scrollHeight; return d; };
+  const quotaEl = document.getElementById('quota');
+  const setQuota = (q) => { quotaEl.textContent = `剩余体验次数：${Math.max(0, q.visitorQuota - q.visitorUsed)} / ${q.visitorQuota}`; };
+
+  async function send(text) {
+    if (!text.trim()) return;
+    add('me', text); goEl.disabled = true;
+    const ai = add('ai', '…');
+    try {
+      const res = await fetch('/v1/trial/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-trial-visitor': vid },
+        body: JSON.stringify({ message: text }),
+      });
+      const doc = await res.json();
+      if (doc.ok) { ai.textContent = doc.content; setQuota(doc.quota); }
+      else if (doc.convert) { ai.textContent = '——'; showGate(doc.convert, doc.quota); }
+      else { ai.textContent = '通道小憩（' + (doc.error ?? 'unknown') + '）·稍后再试'; }
+    } catch { ai.textContent = '网络小憩·稍后再试'; }
+    goEl.disabled = false; sayEl.value = ''; sayEl.focus();
+  }
+
+  // 转化卡点（三段式文案=占位位·品牌线定稿替换——禁「稳赚」类词）
+  function showGate(reason, q) {
+    const replay = document.getElementById('gate-replay');
+    const need = document.getElementById('gate-need');
+    const reward = document.getElementById('gate-reward');
+    const played = stage.querySelectorAll('.msg').length;
+    replay.textContent = `实绩回放：这一局你完成 ${played} 轮对话闯关——刚学会的 AI 小概念已经是你的了（品牌文案位）`;
+    need.textContent = reason === 'visitor_quota'
+      ? '继续闯关需要领取正式学员身份（免费·渐进身份位）'
+      : '体验课堂休息中——正式课通道继续你的闯关之路（品牌文案位）';
+    reward.textContent = '现在加入：下一关立即解锁 + 学习进度全部保留（即时奖励位·零过度承诺）';
+    document.getElementById('gate-title').textContent = reason === 'visitor_quota' ? '体验额度用完啦' : '体验课堂休息中';
+    gate.hidden = false;
+    if (q) setQuota(q);
+  }
+  document.getElementById('gate-cta').addEventListener('click', () => { /* §1297 双口注册接入位（候 TriMEM 面·T2 期）*/ });
+
+  goEl.addEventListener('click', () => send(sayEl.value));
+  sayEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(sayEl.value); });
+
+  // 首关正反馈（CPO ②b：60 秒内——进页即发助教开场）
+  fetch('/v1/trial/quota', { headers: { 'x-trial-visitor': vid } })
+    .then((r) => r.json()).then((d) => setQuota(d)).catch(() => {});
+  send('开始第一关');
+</script>
+</body>
+</html>
