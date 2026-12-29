@@ -164,6 +164,8 @@ export function createSgNotifyLeg(opts: {
             urgent: 'normal',
             title: msg.subject,
             body: msg.body,
+            // 0.9.13 件二：refs wire 层透传（腿载荷投影修配套——reply_to 线程关联通·收端零消费照存零破）
+            refs_json: msg.refs_json ?? null,
           }),
           signal: ac.signal,
         });

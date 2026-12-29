@@ -502,3 +502,50 @@ test('0.9.8 扇出腿 per-seat daemon：ceo 腿 trimlc 命中+c-duty 双腿 trim
   const t2 = roomFanoutTargets(roster.members, 'ceo');
   assert.deepEqual(t2.map((t) => t.daemon), ['trimmc', 'trimmc'], 'c-duty 双腿 trimmc 回归');
 });
+
+// ── 0.9.13 件二：扇出腿 refs 透传（reply_to 全 None→线程关联通·server POST 投影修）──
+
+test('0.9.13 扇出腿 refs 透传：reply_to 照传回读案（投影曾硬置 null 实锚修）', async () => {
+  const http = await import('node:http');
+  const { createOsServer } = await import('../../dist/src/os/server.js');
+  // mock notify HTTP（收腿 POST 记载荷）
+  const received = [];
+  const mockNotify = http.createServer((req, res) => {
+    let b = '';
+    req.on('data', (c) => { b += c; });
+    req.on('end', () => { received.push(b); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: true, message_id: 'MSG-RT' })); });
+  });
+  await new Promise((r) => mockNotify.listen(0, '127.0.0.1', r));
+  const notifyPort = mockNotify.address().port;
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  process.env.COUNCIL_NOTIFY_URL = `http://127.0.0.1:${notifyPort}/notify`;
+  const ws = mkws();
+  let srv = null;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const addr = srv.server.address();
+    const base = `http://127.0.0.1:${addr.port}`;
+    // POST room 信带 refs.reply_to（council-acp 回信形照守）
+    const res = await fetch(`${base}/v1/council/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' },
+      body: JSON.stringify({ from_seat: 'ceo', to_seat: 'room', kind: 'chat', subject: 're: 点名件', body: '应答正文', refs: { reply_to: 'MSG-PREV', via: 'council-acp' } }),
+    });
+    assert.equal(res.status, 200, 'POST 准入');
+    // 扇出腿异步 fire-and-forget——防抖等拍（received 两腿=c-duty 名录双席）
+    for (let i = 0; i < 50 && received.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+    assert.ok(received.length >= 1, '腿拍在（mock notify 收到）');
+    const hit = received.find((b) => b.includes('MSG-PREV'));
+    assert.ok(hit, '腿载荷 refs_json 含 reply_to（投影透传·零 None 实锚修——线程关联通）');
+    const parsed = JSON.parse(hit);
+    const flat = JSON.stringify(parsed);
+    assert.ok(flat.includes('council-acp'), 'via 溯源面照传（refs 全形透传非单键特判）');
+  } finally {
+    if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+    await srv?.close();
+    mockNotify.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});

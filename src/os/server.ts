@@ -779,7 +779,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
               void leg({
                 msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: target.seat,
                 kind: msg.kind, subject: msg.subject, body: msg.body,
-                refs_json: null, state: msg.state, created_at: msg.created_at,
+                // 0.9.13 件二：refs 透传修（扇出腿投影曾硬置 null→reply_to 全 None·线程关联断——
+                // 本体 refs_json 原样存 receiveMessage 面 ✓ 零动·腿投影照传）
+                refs_json: msg.refs_json ?? null, state: msg.state, created_at: msg.created_at,
                 updated_at: msg.updated_at, ruling_json: null, report_json: null, close_json: null,
               }).then((legResult) => {
                 councilStore.log(msg.msg_id, 'notify_leg', { target: target.seat, target_daemon: target.daemon ?? 'trimmc', status: legResult.status, detail: String(legResult.detail ?? '').slice(0, 200) });
