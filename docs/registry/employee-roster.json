@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "company": "TriCompany",
   "rosterDate": "2026-12-08",
   "totalEmployees": 14,
@@ -210,8 +210,31 @@
       "segment": "服务域 sg 值班位实例（m-duty-*）",
       "semantics": "任务书执行班语义",
       "scorable": "其行为归本席 scorable 但执行班职能不混入本席编制正文",
-      "note": "duty 位系实例非编制·不入 employees 数组·headcount 14 恒定·实例字段 v1.2.2 铸入（CEO 11:38 铸窗令·拟稿卷 4de84f607/49ddc7061）",
-      "instances": [],
+      "note": "duty 位系实例非编制·不入 employees 数组·headcount 14 恒定·实例字段 v1.2.2 铸入（CEO 11:38 铸窗令·拟稿卷 4de84f607/49ddc7061） | v1.2.3（2026-12-29）：instances[] 增 c-duty-cos/c-duty-coo 两行（§1452 方案 B 定谳·纸面预备·approved-pending-launch 形——活体未拉起不预填 active·实体化窗活体三断言后转 active）",
+      "instances": [
+        {
+          "instanceName": "c-duty-cos",
+          "hostDomain": "TOS",
+          "form": "tcos 组织窗值席（7×24）",
+          "status": "approved-pending-launch",
+          "mutualCoverWith": [
+            "m-cos"
+          ],
+          "approvedAnchor": "§1452 CEO 裁 2026-12-29 10:04「方案B定了」·§1444 裁②组织窗",
+          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言（pid/lstart/名形）候实体化窗 CHO 笔验后 status 转 active"
+        },
+        {
+          "instanceName": "c-duty-coo",
+          "hostDomain": "TOS",
+          "form": "tcos 组织窗值席（7×24）",
+          "status": "approved-pending-launch",
+          "mutualCoverWith": [
+            "m-coo"
+          ],
+          "approvedAnchor": "§1452 CEO 裁 2026-12-29 10:04「方案B定了」·§1444 裁②组织窗",
+          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言（pid/lstart/名形）候实体化窗 CHO 笔验后 status 转 active"
+        }
+      ],
       "mutualCover": {
         "model": "1编制N实例·实例互备不顶编制",
         "note": "实例增减零编制变更（headcount 14 恒定）·实例面扩缩不升 BOD；实例转正为编制席=T1 类升 BOD+BusinessStrategy 协同；instances[] 初始化=活体现探后 CHO 笔补（拟稿卷 §二·不预填）"
