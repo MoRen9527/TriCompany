@@ -216,23 +216,35 @@
           "instanceName": "c-duty-cos",
           "hostDomain": "TOS",
           "form": "tcos 组织窗值席（7×24）",
-          "status": "approved-pending-launch",
+          "status": "active",
           "mutualCoverWith": [
             "m-cos"
           ],
           "approvedAnchor": "§1452 CEO 裁 2026-12-29 10:04「方案B定了」·§1444 裁②组织窗",
-          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言（pid/lstart/名形）候实体化窗 CHO 笔验后 status 转 active"
+          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言过（CHO 笔验 2026-12-29 20:58 ssh 探）→active",
+          "activatedAt": "2026-12-29T20:56/20:57 +08（实体化窗）",
+          "livenessTriple": {
+            "machine": "TOS(fleet@39.108.232.105 ssh 探)",
+            "cmdForm": "dsh --profile <seat-name>（席名原样·acp 承载形）",
+            "lstart": "pid 1979525=20:56:53 / pid 1979750=20:57:27（Dec 29 新鲜代）"
+          }
         },
         {
           "instanceName": "c-duty-coo",
           "hostDomain": "TOS",
           "form": "tcos 组织窗值席（7×24）",
-          "status": "approved-pending-launch",
+          "status": "active",
           "mutualCoverWith": [
             "m-coo"
           ],
           "approvedAnchor": "§1452 CEO 裁 2026-12-29 10:04「方案B定了」·§1444 裁②组织窗",
-          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言（pid/lstart/名形）候实体化窗 CHO 笔验后 status 转 active"
+          "note": "纸面预备毕（§1452 四件即办令）；安全复检窗前席位实体化不动工（§1447 前置）；活体三断言过（CHO 笔验 2026-12-29 20:58 ssh 探）→active",
+          "activatedAt": "2026-12-29T20:56/20:57 +08（实体化窗）",
+          "livenessTriple": {
+            "machine": "TOS(fleet@39.108.232.105 ssh 探)",
+            "cmdForm": "dsh --profile <seat-name>（席名原样·acp 承载形）",
+            "lstart": "pid 1979525=20:56:53 / pid 1979750=20:57:27（Dec 29 新鲜代）"
+          }
         }
       ],
       "mutualCover": {
