@@ -358,6 +358,7 @@ export function listMessages(
   } else {
     clauses.push(`state != 'closed'`);   // §1458 件 c：归档终态不进活跃流（默认滤·审计全量=log 面）
   }
+  clauses.push(`kind != 'smoke'`);   // §1475 件 c 扩：smoke 探针信零进活跃流（pending smoke 也滤——CEO 噪声判·log 全量面不动）
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const rows = store.db.prepare(`SELECT * FROM council_messages ${where} ORDER BY created_at DESC LIMIT 200`).all(...params) as unknown as CouncilMessageRow[];
   return { ok: true, http: 200, messages: rows };
@@ -437,25 +438,40 @@ export function listLog(store: CouncilStore, msgId?: string, limit = 100): Array
   return rows as Array<Record<string, unknown>>;
 }
 
-/** §1458 件 b：名录驱动成员面（authorized-seats.json 名录真源·零第二事实源——seats[].seat+role 投影·pubkey/指纹零投影）。 */
-export function listCouncilMembers(seatsFilePath: string): CouncilResult & { members?: Array<{ seat: string; role?: string }>; source?: string; detail?: string } {
+/** §1475 件 b 名录驱动重做：会议成员名录真源=**council-members.json 独立名录**（§1446/§1449 成员面定谳形——
+ *  authorized-seats.json=签名键名录（M2 TABLET 三席·CHO/CAO 联签治理面）**语义零混装**——错位二犯勘正：签名键名录≠会议成员集）。
+ *  缺省正形=ceo·c-duty-cos·c-duty-coo（§1475 令文显形集·c-duty=灰色候命形 §1449——c-duty-* 扩席 env 恒覆盖候 §1449 全席定谳）。 */
+export const DEFAULT_COUNCIL_MEMBERS: Array<{ seat: string; role?: string; status?: string }> = [
+  { seat: 'ceo', role: 'CEO' },
+  { seat: 'c-duty-cos', role: 'COS', status: 'standby' },
+  { seat: 'c-duty-coo', role: 'COO', status: 'standby' },
+];
+
+/** 会议成员名录读形（council-members.json 独立真源·env COUNCIL_MEMBERS_PATH 恒覆盖·格式={members:[{seat,role?,status?}]}·status=standby 灰色候命形 §1449）。 */
+export function listCouncilMembers(membersFilePath: string): CouncilResult & { members?: Array<{ seat: string; role?: string; status?: string }>; source?: string; detail?: string } {
   let raw: string;
   try {
-    raw = readFileSync(seatsFilePath, 'utf-8');
+    raw = readFileSync(membersFilePath, 'utf-8');
   } catch {
-    return { ok: true, http: 200, members: [], source: 'missing', detail: 'authorized-seats.json 未落（名录面降级空集·部署面补录后生效）' };
+    // 名录文件未落=缺省正形显形（零空集裸奔——ceo+c-duty 候命形 §1475 令文显示集）
+    return { ok: true, http: 200, members: DEFAULT_COUNCIL_MEMBERS, source: 'default', detail: 'council-members.json 未落（缺省正形显形·名录文件落位后覆盖）' };
   }
   try {
-    const doc = JSON.parse(raw) as { seats?: Array<{ seat?: unknown; role?: unknown }> };
-    const seats = Array.isArray(doc.seats) ? doc.seats : [];
-    const members = seats
-      .filter((s): s is { seat: string; role?: string } => typeof s?.seat === 'string' && s.seat !== '')
-      .map((s) => ({ seat: s.seat, ...(typeof s.role === 'string' && s.role !== '' ? { role: s.role } : {}) }));
-    return { ok: true, http: 200, members, source: 'authorized-seats.json' };
+    const doc = JSON.parse(raw) as { members?: Array<{ seat?: unknown; role?: unknown; status?: unknown }> };
+    const rows = Array.isArray(doc.members) ? doc.members : [];
+    const members = rows
+      .filter((m): m is { seat: string; role?: string; status?: string } => typeof m?.seat === 'string' && m.seat !== '')
+      .map((m) => ({
+        seat: m.seat,
+        ...(typeof m.role === 'string' && m.role !== '' ? { role: m.role } : {}),
+        ...(typeof m.status === 'string' && m.status !== '' ? { status: m.status } : {}),
+      }));
+    if (members.length === 0) return { ok: true, http: 200, members: DEFAULT_COUNCIL_MEMBERS, source: 'default', detail: '名录文件零席（缺省正形显形）' };
+    return { ok: true, http: 200, members, source: 'council-members.json' };
   } catch (e) {
     return {
-      ok: true, http: 200, members: [], source: 'invalid',
-      detail: `名录解析降级空集（${e instanceof Error ? e.name : 'Error'}）——authorized-seats.json 面勘修候`,
+      ok: true, http: 200, members: DEFAULT_COUNCIL_MEMBERS, source: 'invalid',
+      detail: `名录解析降级缺省正形（${e instanceof Error ? e.name : 'Error'}）——council-members.json 面勘修候`,
     };
   }
 }

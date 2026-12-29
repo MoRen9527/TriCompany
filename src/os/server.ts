@@ -152,8 +152,9 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const workflowCfg = resolveWorkflowConfig(opts.workflow ?? {});
   // 「最高会议」消息服务留痕库（V1·§1314②·fade.db 同族形 SQLite——部署面 TCOS data/os/ 位·注入缝照 dispatchJournal 先例）
   const councilStore = opts.councilStore ?? new CouncilStore(pathResolve(process.env.TCOS_COUNCIL_DB ?? path.join(workflowCfg.companyRoot, 'data', 'os', 'council.db')));
-  // §1458 件 b：名录真源路径（authorized-seats.json·companyRoot 同族形·env TCOS_AUTHORIZED_SEATS 恒覆盖=兜底三律）
-  const councilSeatsPath = pathResolve(process.env.TCOS_AUTHORIZED_SEATS ?? path.join(workflowCfg.companyRoot, 'docs', 'registry', 'authorized-seats.json'));
+  // §1475 件 b 重做：会议成员名录真源路径（council-members.json 独立名录·authorized-seats.json=签名键名录零混装——错位二犯勘正）
+  // companyRoot 同族形·env TCOS_COUNCIL_MEMBERS_PATH 恒覆盖=兜底三律
+  const councilMembersPath = pathResolve(process.env.TCOS_COUNCIL_MEMBERS_PATH ?? path.join(workflowCfg.companyRoot, 'docs', 'registry', 'council-members.json'));
   const bridgeEmployees = opts.bridgeEmployees;
   const heartbeatStore = new DomainHeartbeatStore(workflowCfg.heartbeatPath);
   const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
@@ -822,10 +823,10 @@ export function createOsServer(opts: OsServerOptions = {}) {
           return;
         }
         if (url.split('?')[0] === '/v1/council/members' && req.method === 'GET') {
-          // §1458 件 b：名录驱动成员面（authorized-seats.json 真源·双头鉴权照守·403 反例同 requireCaller 门）
+          // §1475 件 b：会议成员名录面（council-members.json 独立真源·双头鉴权照守）
           const caller = requireCaller(req, res);
           if (!caller) return;
-          json(res, 200, listCouncilMembers(councilSeatsPath));
+          json(res, 200, listCouncilMembers(councilMembersPath));
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

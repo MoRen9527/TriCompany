@@ -354,26 +354,34 @@ test('CV10 细锚③ 双败=failed 终态+通报升 COS 标注（不自动三抄
 
 // ── §1458 渲染三件白盒（件 b members 名录驱动+件 c 默认滤 closed·2026-12-29）──
 
-test('§1458-b members 名录驱动：authorized-seats.json 投影（seat+role·pubkey 零投影）+缺文件降级+403 门', async (t) => {
+test('§1475-b members 名录驱动重做：council-members.json 独立真源+缺省正形（ceo+c-duty 候命）+签名键名录零混装+401 门', async (t) => {
   const { listCouncilMembers } = await import('../../dist/src/os/supreme-council.js');
-  // 真名录文件投影（仓内现役 docs/registry/authorized-seats.json）
-  const r = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'authorized-seats.json'));
-  assert.equal(r.ok, true);
-  assert.equal(r.source, 'authorized-seats.json');
-  assert.ok(Array.isArray(r.members) && r.members.length > 0, 'M2 名录已生效·成员集非空');
-  const m0 = r.members[0];
-  assert.ok(typeof m0.seat === 'string' && m0.seat !== '');
-  assert.ok(!('pubkey' in m0) && !('fingerprint' in m0), '投影白名单（pubkey/指纹零投影·值面照守）');
-  // 缺文件降级（source=missing 空集如实注·非 throw）
-  const miss = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-seats.json'));
+  // 缺省正形（名录文件未落=ceo+c-duty-cos+c-duty-coo 显形·零空集裸奔——§1475 令文显示集）
+  const miss = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-members.json'));
   assert.equal(miss.ok, true);
-  assert.equal(miss.source, 'missing');
-  assert.deepEqual(miss.members, []);
-  // HTTP 端点+双头鉴权（403 反例=无鉴权头裸请求）
+  assert.equal(miss.source, 'default');
+  assert.deepEqual(miss.members.map((m) => m.seat), ['ceo', 'c-duty-cos', 'c-duty-coo']);
+  assert.equal(miss.members.find((m) => m.seat === 'c-duty-cos').status, 'standby', 'c-duty=灰色候命形 §1449');
+  // 独立名录文件投影（临时 council-members.json·status 字段透传）
+  const tmpMembers = join(tmpdir(), `council-members-${Date.now()}.json`);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(tmpMembers, JSON.stringify({ members: [{ seat: 'ceo', role: 'CEO' }, { seat: 'c-duty-fsd', role: 'FSD', status: 'standby' }] }), 'utf-8');
+  const r = listCouncilMembers(tmpMembers);
+  assert.equal(r.ok, true);
+  assert.equal(r.source, 'council-members.json');
+  assert.deepEqual(r.members.map((m) => m.seat), ['ceo', 'c-duty-fsd'], '独立名录投影（authorized-seats.json 零混装——错位二犯勘正）');
+  assert.equal(r.members[1].status, 'standby');
+  rmSync(tmpMembers, { force: true });
+  // 解析败降级缺省正形（非空集裸奔）
+  const badPath = join(COMPANY_ROOT, 'package.json');   // JSON 但无 members 形
+  const bad = listCouncilMembers(badPath);
+  assert.equal(bad.source, 'default');
+  assert.deepEqual(bad.members.map((m) => m.seat), ['ceo', 'c-duty-cos', 'c-duty-coo']);
+  // HTTP 端点+双头鉴权（无鉴权头反例=现役门形 401 实锚）
   const ws2 = mkws();
   const { srv, base, restore } = await makeServer(ws2, { TCOS_COUNCIL_DB: join(ws2, 'council.db') });
   try {
-    const res = await fetch(`${base}/v1/council/members`, { method: 'GET' });   // 零鉴权头
+    const res = await fetch(`${base}/v1/council/members`, { method: 'GET' });
     assert.equal(res.status, 401, '双头鉴权门反例（现役门形：无头=401 实锚·requireCaller 同形）');
   } finally { srv.close(); restore(); rmSync(ws2, { recursive: true, force: true }); }
 });
@@ -398,6 +406,11 @@ test('§1458-c 默认滤 closed：无 state=归档不进活跃流·显式 state=
     assert.equal(list.status, 200);
     assert.ok(list.doc.messages.some((m) => m.msg_id === a.doc.message.msg_id), '活跃件在流');
     assert.ok(!list.doc.messages.some((m) => m.msg_id === idB), 'closed 归档件不进活跃流（默认滤）');
+    // §1475 件 c 扩：smoke 探针信零进活跃流（pending smoke 也滤）
+    const smoke = await call(ws, env, 'POST', '/v1/council/messages', { from_seat: 'm-cos', to_seat: 'm-cto', kind: 'smoke', subject: '探针信', body: 'smoke' });
+    assert.equal(smoke.status, 200);
+    const list2 = await call(ws, env, 'GET', '/v1/council/messages');
+    assert.ok(!list2.doc.messages.some((m) => m.kind === 'smoke'), 'smoke 信零出现（§1475 判据②）');
     // 显式 state=closed 照查（归档回溯面）
     const closed = await call(ws, env, 'GET', '/v1/council/messages?state=closed');
     assert.ok(closed.doc.messages.some((m) => m.msg_id === idB), '显式 closed 照查');
