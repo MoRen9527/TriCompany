@@ -420,3 +420,39 @@ test('§1458-c 默认滤 closed：无 state=归档不进活跃流·显式 state=
     assert.ok(lg.doc.log.length >= 4, 'log 全量留痕（receive+ruling+advance×3·closed 不滤）');
   } finally { rmSync(ws, { recursive: true, force: true }); }
 });
+
+// ── §1489 一期三件白盒（room 广播/alias 词汇/fanout/正交标注·2026-12-29）──
+
+test('§1489-① room 广播：to=room 白名单准入+fanout targets（名录减 from）+journal 零动', async () => {
+  const { roomFanoutTargets, listCouncilMembers } = await import('../../dist/src/os/supreme-council.js');
+  const ws = mkws();
+  try {
+    const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+    const r = await call(ws, env, 'POST', '/v1/council/messages', {
+      from_seat: 'ceo', to_seat: 'room', kind: 'chat', subject: '裸词广播信', body: '全员可见',
+    });
+    assert.equal(r.status, 200, JSON.stringify(r.doc));
+    assert.equal(r.doc.message.to_seat, 'room', 'room 白名单准入（to_seat 枚举扩）');
+    assert.equal(r.doc.message.kind, 'chat', 'room 信 kind=chat 正交标注');
+    // journal 行零动（to=room 留痕形照守）
+    const lg = await call(ws, env, 'GET', `/v1/council/log?msg_id=${r.doc.message.msg_id}`);
+    assert.ok(lg.doc.log.some((e) => e.event === 'receive'), 'journal receive 行在（结构零动）');
+    // fanout targets（名录减 from·缺省 3 席=2 腿量级）
+    const roster = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-members.json'));
+    const targets = roomFanoutTargets(roster.members, 'ceo');
+    assert.deepEqual(targets, ['c-duty-cos', 'c-duty-coo'], '收件人集=名录减 from（一期 2 腿）');
+    // SEAT_RE 形状面照守（room 只入 to·from=room 拒）
+    const badFrom = await call(ws, env, 'POST', '/v1/council/messages', {
+      from_seat: 'room', to_seat: 'm-cto', kind: 'k', subject: 'x', body: 'b',
+    });
+    assert.equal(badFrom.status, 400, 'from=room 拒（room 特例只入 to 白名单）');
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('§1489-② alias 词汇投影：缺省名录 alias 字段（@cos→c-duty-cos·真源随名录零硬编码）', async () => {
+  const { listCouncilMembers } = await import('../../dist/src/os/supreme-council.js');
+  const roster = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-members.json'));
+  const byAlias = new Map((roster.members ?? []).flatMap((m) => (m.alias ?? []).map((a) => [a, m.seat])));
+  assert.equal(byAlias.get('cos'), 'c-duty-cos', '@cos→c-duty-cos（缺省名录正形）');
+  assert.equal(byAlias.get('coo'), 'c-duty-coo', '@coo→c-duty-coo');
+});

@@ -39,7 +39,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
-import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers } from './supreme-council.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers, roomFanoutTargets } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -758,6 +758,30 @@ export function createOsServer(opts: OsServerOptions = {}) {
           try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
           const r = receiveMessage(councilStore, body, caller);
           audit?.record({ event: 'council_message', workflow: 'council', action: 'receive', ...(r.message ? { ref: r.message.msg_id } : {}), rc: null, status: r.ok ? `to:${r.message!.to_seat}` : 'rejected' });
+          // §1489 件①：room 广播扇出 notify 腿（to=room→收件人集=council-members.json 名录减 from·fire-and-forget 异步零阻响应·
+          // 每成员一腿 target_seat 区分·journal notify_leg 行留痕·COUNCIL_NOTIFY_URL 未配=零腿如实静默〔审计面在〕）
+          if (r.ok && r.message && r.message.to_seat === 'room') {
+            const msg = r.message;
+            const notifyUrl = process.env.COUNCIL_NOTIFY_URL ?? '';
+            const roster = listCouncilMembers(councilMembersPath);
+            const targets = roomFanoutTargets(roster.members ?? [], msg.from_seat);
+            for (const target of targets) {
+              if (!notifyUrl) break;
+              const leg = createSgNotifyLeg({
+                notifyUrl,
+                ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
+                ...(process.env.COUNCIL_NOTIFY_TARGET_DAEMON ? { targetDaemon: process.env.COUNCIL_NOTIFY_TARGET_DAEMON } : {}),
+              });
+              void leg({
+                msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: target,
+                kind: msg.kind, subject: msg.subject, body: msg.body,
+                refs_json: null, state: msg.state, created_at: msg.created_at,
+                updated_at: msg.updated_at, ruling_json: null, report_json: null, close_json: null,
+              }).then((legResult) => {
+                councilStore.log(msg.msg_id, 'notify_leg', { target, status: legResult.status, detail: String(legResult.detail ?? '').slice(0, 200) });
+              }).catch(() => { /* 腿异常=journal 零行·审计面在（fire-and-forget 零阻） */ });
+            }
+          }
           json(res, r.http, r);
           return;
         }
