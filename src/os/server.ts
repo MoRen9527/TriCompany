@@ -767,10 +767,13 @@ export function createOsServer(opts: OsServerOptions = {}) {
             const targets = roomFanoutTargets(roster.members ?? [], msg.from_seat);
             for (const target of targets) {
               if (!notifyUrl) break;
+              // §1489 判⑤ 0.9.7 修②：复用 β 轨真腿形（回查+message_id 照守——零第二腿实现）
               const leg = createSgNotifyLeg({
                 notifyUrl,
                 ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
                 ...(process.env.COUNCIL_NOTIFY_TARGET_DAEMON ? { targetDaemon: process.env.COUNCIL_NOTIFY_TARGET_DAEMON } : {}),
+                ...(process.env.COUNCIL_MAILBOX_QUERY_URL ? { mailboxQueryUrl: process.env.COUNCIL_MAILBOX_QUERY_URL } : {}),
+                ...(process.env.COUNCIL_NOTIFY_TIMEOUT_MS ? { timeoutMs: Number(process.env.COUNCIL_NOTIFY_TIMEOUT_MS) || undefined } : {}),
               });
               void leg({
                 msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: target,

@@ -167,6 +167,15 @@ export function createSgNotifyLeg(opts: {
           }),
           signal: ac.signal,
         });
+        // §1489 判⑤ 0.9.7 修（假 sent 审计失真在役即修·CTO 派工令）：POST 非 ok=failed 如实留痕（错误面摘录）
+        // ——原形 400 也走 json 解析→message_id undefined→status='sent' 假 sent
+        if (!resp.ok) {
+          const errText = await resp.text().catch(() => '');
+          return {
+            status: 'failed', verdict: 'failed', retries: 0, elapsed_ms: Date.now() - started,
+            detail: `POST notify ${resp.status}: ${errText.slice(0, 120) || '(non-ok 响应·错误面摘录)'}（非 ok=failed 如实·审计零失真）`,
+          };
+        }
         doc = (await resp.json()) as Record<string, unknown>;
       } finally {
         clearTimeout(timer);

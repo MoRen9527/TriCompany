@@ -264,7 +264,8 @@ function mkMockFetch(script) {
     fetchFn: async (url, opts) => {
       calls.push({ url: String(url), body: opts?.body ? JSON.parse(opts.body) : null });
       const next = queue.shift() ?? { resp: { ok: false } };
-      return { json: async () => next.resp };
+      // 0.9.7 腿修：fetch 返回形补 ok/status/text（非 ok 判定消费面·现役零 status 案=ok 照旧兼容）
+      return { ok: next.status === undefined ? true : next.status < 400, status: next.status ?? 200, json: async () => next.resp, text: async () => next.text ?? JSON.stringify(next.resp) };
     },
   };
 }
@@ -455,4 +456,35 @@ test('§1489-② alias 词汇投影：缺省名录 alias 字段（@cos→c-duty-
   const byAlias = new Map((roster.members ?? []).flatMap((m) => (m.alias ?? []).map((a) => [a, m.seat])));
   assert.equal(byAlias.get('cos'), 'c-duty-cos', '@cos→c-duty-cos（缺省名录正形）');
   assert.equal(byAlias.get('coo'), 'c-duty-coo', '@coo→c-duty-coo');
+});
+
+// ── 0.9.7 roomFanout 腿修白盒（假 sent 审计失真·CTO 派工令 2026-12-29）──
+
+test('0.9.7 腿修三点：POST 非 ok=failed 如实（假 sent 零失真）+ok 照 sent+回查形 message_id 照守', async () => {
+  const ws = mkws();
+  const { createSgNotifyLeg } = await import('../../dist/src/os/supreme-council.js');
+  try {
+    // ①非 ok（400）→failed+错误面摘录（假 sent 零失真——审计零失真判据）
+    const mf400 = mkMockFetch([{ status: 400, resp: { error: 'daemon_seat_mismatch' }, text: 'daemon_seat_mismatch:bad target' }]);
+    const leg400 = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', fetchFn: mf400.fetchFn });
+    const r400 = await leg400({ msg_id: 'CV-400', from_seat: 'ceo', to_seat: 'c-duty-cos', kind: 'chat', subject: 's', body: 'b' });
+    assert.equal(r400.status, 'failed', '非 ok=failed 如实（400 假 sent 零失真）');
+    assert.equal(r400.verdict, 'failed');
+    assert.match(r400.detail, /400/, '错误面摘录');
+    // ②ok 形→sent 照役（零回归）
+    const mfOk = mkMockFetch([{ resp: { ok: true, message_id: 'MSG-OK' } }]);
+    const legOk = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', fetchFn: mfOk.fetchFn });
+    const rOk = await legOk({ msg_id: 'CV-OK', from_seat: 'ceo', to_seat: 'c-duty-cos', kind: 'chat', subject: 's', body: 'b' });
+    assert.equal(rOk.status, 'sent', 'ok 形 sent 照役');
+    assert.equal(rOk.message_id, 'MSG-OK');
+    // ③回查形（mailboxQueryUrl 配=两拍回查在箱→delivered·message_id 照守）
+    const mfQ = mkMockFetch([
+      { resp: { ok: true, message_id: 'MSG-Q' } },
+      { resp: { present: true, message_id: 'MSG-Q' } },
+    ]);
+    const legQ = createSgNotifyLeg({ notifyUrl: 'http://sg.test/notify', mailboxQueryUrl: 'http://sg.test/mailbox', fetchFn: mfQ.fetchFn });
+    const rQ = await legQ({ msg_id: 'CV-Q', from_seat: 'ceo', to_seat: 'c-duty-coo', kind: 'chat', subject: 's', body: 'b' });
+    assert.equal(rQ.verdict, 'delivered', '回查在箱=delivered（真腿形照守·零第二腿实现）');
+    assert.equal(rQ.message_id, 'MSG-Q');
+  } finally { rmSync(ws, { recursive: true, force: true }); }
 });
