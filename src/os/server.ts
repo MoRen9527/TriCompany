@@ -39,7 +39,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
-import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg } from './supreme-council.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -152,6 +152,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const workflowCfg = resolveWorkflowConfig(opts.workflow ?? {});
   // 「最高会议」消息服务留痕库（V1·§1314②·fade.db 同族形 SQLite——部署面 TCOS data/os/ 位·注入缝照 dispatchJournal 先例）
   const councilStore = opts.councilStore ?? new CouncilStore(pathResolve(process.env.TCOS_COUNCIL_DB ?? path.join(workflowCfg.companyRoot, 'data', 'os', 'council.db')));
+  // §1458 件 b：名录真源路径（authorized-seats.json·companyRoot 同族形·env TCOS_AUTHORIZED_SEATS 恒覆盖=兜底三律）
+  const councilSeatsPath = pathResolve(process.env.TCOS_AUTHORIZED_SEATS ?? path.join(workflowCfg.companyRoot, 'docs', 'registry', 'authorized-seats.json'));
   const bridgeEmployees = opts.bridgeEmployees;
   const heartbeatStore = new DomainHeartbeatStore(workflowCfg.heartbeatPath);
   const dispatchExecutor = opts.dispatchExecutor ?? new DaemonDispatchExecutor(dispatchEnv.daemonBaseUrl, undefined, {
@@ -817,6 +819,13 @@ export function createOsServer(opts: OsServerOptions = {}) {
           if (!caller) return;
           const u = new URL(req.url ?? '/', `http://127.0.0.1`);
           json(res, 200, { ok: true, log: listLog(councilStore, u.searchParams.get('msg_id') ?? undefined) });
+          return;
+        }
+        if (url.split('?')[0] === '/v1/council/members' && req.method === 'GET') {
+          // §1458 件 b：名录驱动成员面（authorized-seats.json 真源·双头鉴权照守·403 反例同 requireCaller 门）
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          json(res, 200, listCouncilMembers(councilSeatsPath));
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

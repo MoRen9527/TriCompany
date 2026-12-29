@@ -351,3 +351,59 @@ test('CV10 细锚③ 双败=failed 终态+通报升 COS 标注（不自动三抄
     store2.close();
   } finally { rmSync(ws, { recursive: true, force: true }); }
 });
+
+// ── §1458 渲染三件白盒（件 b members 名录驱动+件 c 默认滤 closed·2026-12-29）──
+
+test('§1458-b members 名录驱动：authorized-seats.json 投影（seat+role·pubkey 零投影）+缺文件降级+403 门', async (t) => {
+  const { listCouncilMembers } = await import('../../dist/src/os/supreme-council.js');
+  // 真名录文件投影（仓内现役 docs/registry/authorized-seats.json）
+  const r = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'authorized-seats.json'));
+  assert.equal(r.ok, true);
+  assert.equal(r.source, 'authorized-seats.json');
+  assert.ok(Array.isArray(r.members) && r.members.length > 0, 'M2 名录已生效·成员集非空');
+  const m0 = r.members[0];
+  assert.ok(typeof m0.seat === 'string' && m0.seat !== '');
+  assert.ok(!('pubkey' in m0) && !('fingerprint' in m0), '投影白名单（pubkey/指纹零投影·值面照守）');
+  // 缺文件降级（source=missing 空集如实注·非 throw）
+  const miss = listCouncilMembers(join(COMPANY_ROOT, 'docs', 'registry', 'not-exist-seats.json'));
+  assert.equal(miss.ok, true);
+  assert.equal(miss.source, 'missing');
+  assert.deepEqual(miss.members, []);
+  // HTTP 端点+双头鉴权（403 反例=无鉴权头裸请求）
+  const ws2 = mkws();
+  const { srv, base, restore } = await makeServer(ws2, { TCOS_COUNCIL_DB: join(ws2, 'council.db') });
+  try {
+    const res = await fetch(`${base}/v1/council/members`, { method: 'GET' });   // 零鉴权头
+    assert.equal(res.status, 401, '双头鉴权门反例（现役门形：无头=401 实锚·requireCaller 同形）');
+  } finally { srv.close(); restore(); rmSync(ws2, { recursive: true, force: true }); }
+});
+
+test('§1458-c 默认滤 closed：无 state=归档不进活跃流·显式 state=closed 照查·log 全量面不动', async () => {
+  const ws = mkws();
+  try {
+    const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+    const mk = (subject) => call(ws, env, 'POST', '/v1/council/messages', {
+      from_seat: 'm-cos', to_seat: 'm-cto', kind: 'k', subject, body: 'b',
+    });
+    const a = await mk('活跃件');
+    const b = await mk('归档件');
+    const idB = b.doc.message.msg_id;
+    // 归档件三步流转→closed
+    await call(ws, env, 'POST', `/v1/council/messages/${idB}/ruling`, { decision: 'approve' });
+    await call(ws, env, 'POST', `/v1/council/messages/${idB}/state`, { to: 'executing' });
+    await call(ws, env, 'POST', `/v1/council/messages/${idB}/state`, { to: 'reported', brief: '毕报在卷（reported 步 brief 必填·现役机械校验）' });
+    await call(ws, env, 'POST', `/v1/council/messages/${idB}/state`, { to: 'closed' });
+    // 默认列表：closed 不进活跃流
+    const list = await call(ws, env, 'GET', '/v1/council/messages');
+    assert.equal(list.status, 200);
+    assert.ok(list.doc.messages.some((m) => m.msg_id === a.doc.message.msg_id), '活跃件在流');
+    assert.ok(!list.doc.messages.some((m) => m.msg_id === idB), 'closed 归档件不进活跃流（默认滤）');
+    // 显式 state=closed 照查（归档回溯面）
+    const closed = await call(ws, env, 'GET', '/v1/council/messages?state=closed');
+    assert.ok(closed.doc.messages.some((m) => m.msg_id === idB), '显式 closed 照查');
+    // log 端点全量面不动（审计含 closed 归档件流转留痕）
+    const lg = await call(ws, env, 'GET', `/v1/council/log?msg_id=${idB}`);
+    assert.equal(lg.status, 200);
+    assert.ok(lg.doc.log.length >= 4, 'log 全量留痕（receive+ruling+advance×3·closed 不滤）');
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});

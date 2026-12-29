@@ -28,7 +28,7 @@
  */
 
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
 
@@ -343,7 +343,7 @@ export function receiveMessage(
   return { ok: true, http: 200, message: row, notify };
 }
 
-/** GET /v1/council/messages：列表读数（对象面过滤）。 */
+/** GET /v1/council/messages：列表读数（对象面过滤·§1458 件 c：默认滤归档终态 closed——log 端点全量面不动）。 */
 export function listMessages(
   store: CouncilStore,
   filter: { to_seat?: string; from_seat?: string; state?: string } = {},
@@ -354,7 +354,9 @@ export function listMessages(
   if (filter.from_seat) { clauses.push('from_seat = ?'); params.push(filter.from_seat); }
   if (filter.state) {
     if (!(filter.state in STATE_TRANSITIONS)) return { ok: false, http: 400, error: `state_invalid:${filter.state}` };
-    clauses.push('state = ?'); params.push(filter.state);
+    clauses.push('state = ?'); params.push(filter.state);   // 显式 state 照查（closed 归档回溯走显式面）
+  } else {
+    clauses.push(`state != 'closed'`);   // §1458 件 c：归档终态不进活跃流（默认滤·审计全量=log 面）
   }
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const rows = store.db.prepare(`SELECT * FROM council_messages ${where} ORDER BY created_at DESC LIMIT 200`).all(...params) as unknown as CouncilMessageRow[];
@@ -433,4 +435,27 @@ export function listLog(store: CouncilStore, msgId?: string, limit = 100): Array
     ? store.db.prepare('SELECT * FROM council_log WHERE msg_id = ? ORDER BY id DESC LIMIT ?').all(msgId, limit)
     : store.db.prepare('SELECT * FROM council_log ORDER BY id DESC LIMIT ?').all(limit);
   return rows as Array<Record<string, unknown>>;
+}
+
+/** §1458 件 b：名录驱动成员面（authorized-seats.json 名录真源·零第二事实源——seats[].seat+role 投影·pubkey/指纹零投影）。 */
+export function listCouncilMembers(seatsFilePath: string): CouncilResult & { members?: Array<{ seat: string; role?: string }>; source?: string; detail?: string } {
+  let raw: string;
+  try {
+    raw = readFileSync(seatsFilePath, 'utf-8');
+  } catch {
+    return { ok: true, http: 200, members: [], source: 'missing', detail: 'authorized-seats.json 未落（名录面降级空集·部署面补录后生效）' };
+  }
+  try {
+    const doc = JSON.parse(raw) as { seats?: Array<{ seat?: unknown; role?: unknown }> };
+    const seats = Array.isArray(doc.seats) ? doc.seats : [];
+    const members = seats
+      .filter((s): s is { seat: string; role?: string } => typeof s?.seat === 'string' && s.seat !== '')
+      .map((s) => ({ seat: s.seat, ...(typeof s.role === 'string' && s.role !== '' ? { role: s.role } : {}) }));
+    return { ok: true, http: 200, members, source: 'authorized-seats.json' };
+  } catch (e) {
+    return {
+      ok: true, http: 200, members: [], source: 'invalid',
+      detail: `名录解析降级空集（${e instanceof Error ? e.name : 'Error'}）——authorized-seats.json 面勘修候`,
+    };
+  }
 }
