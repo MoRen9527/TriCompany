@@ -359,6 +359,8 @@ export function listMessages(
     clauses.push(`state != 'closed'`);   // §1458 件 c：归档终态不进活跃流（默认滤·审计全量=log 面）
   }
   clauses.push(`kind != 'smoke'`);   // §1475 件 c 扩：smoke 探针信零进活跃流（pending smoke 也滤——CEO 噪声判·log 全量面不动）
+  // §1476 判②过渡形（0.9.5）：存量信 kind=验锚/流转（kind 滤不及）——标题字面扫描并存滤（零冲突·存量 closed 归档后自然退化·字面护栏=治理信标题面不携 SMOKE 字样误报低如实注）
+  clauses.push(`subject NOT LIKE '%【SMOKE TEST】%'`);
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const rows = store.db.prepare(`SELECT * FROM council_messages ${where} ORDER BY created_at DESC LIMIT 200`).all(...params) as unknown as CouncilMessageRow[];
   return { ok: true, http: 200, messages: rows };
