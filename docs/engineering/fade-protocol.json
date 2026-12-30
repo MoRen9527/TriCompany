@@ -175,7 +175,8 @@
     "seats": "各席 agent 协议结构消费（段定义查询/引用/验收对表）"
   },
   "co_sign": {
-    "cto_program_face": "候会签（程序消费形对照）",
-    "requested_at": "2026-12-30T21:08:00+08"
+    "cto_program_face": "已会签（CTO 小狄·2026-12-30T21:09:33+08 现查）——程序消费形对照三轴：①结构全绿=六相终名逐字一致/stages seq1-10 与 phases[].stages 数组序全对表无乱序无缺位/phase_stage_map[1,1,1,2,2,3] 求和=10 且归相与勘正二（score cli 归⑤）一致，锚=勘定卷 TMV 8d642e395·721cda908。②JSON 全量单形采认（原 JSONL 逐相倾向就此修正）——runtime 解析后按 phases 数组序逐相遍历即天然时序控制；静态 schema 消费（读一次全量载入按序驱动状态机）场景 JSONL 原生逐行无边际优势；流式形真落点=run journal 十一态迁移事件流（§1564 消息流落法照守·run 实例面与协议定义面两分正当，协议 JSON 不载十一态=零混装）。③增补意见三款：gate 机器可判字段候 v1.1.0 随 FADE 化实施面排程窗（含 verify_cli 可选段 optional 机器化——v1.0.0 现形可选性埋于 invariant 人类可读串，runtime 以已知段序码面过渡=技术债候清）；超时参数不入协议 schema（run 配置面归引擎配置承载）；段依赖图不入（六相十段=线性管线，数组序即依赖序，并行段现形后再立 depends_on）。runtime 接线点=FADE 化工作流排程并窗（§1572 卷承诺照役）。",
+    "requested_at": "2026-12-30T21:08:00+08",
+    "signed_at": "2026-12-30T21:09:33+08"
   }
 }
