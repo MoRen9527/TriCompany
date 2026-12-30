@@ -241,6 +241,11 @@ export class CouncilStore {
     mkdirSync(dirname(dbFile), { recursive: true });
     this.db = new DatabaseSync(dbFile);
     this.db.exec(`
+      CREATE TABLE IF NOT EXISTS council_read_cursor (
+        seat TEXT PRIMARY KEY,
+        last_received TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS council_messages (
         msg_id TEXT PRIMARY KEY,
         from_seat TEXT NOT NULL,
@@ -447,6 +452,22 @@ export function advanceState(
 }
 
 /** 留痕读数面（council_log·V2 验收锚「留痕行在」消费面）。 */
+/** §1537 件二：已读游标（last-received 指针·轮级非逐信——技术到达即标·已读≠已办零考核挂钩）。
+ *  写面=read-cursor 轻端点（daemon 喂入成上报·seat=caller 自报）·读面=members 投影扩位（TUI 三值渲染）。 */
+export function setReadCursor(store: CouncilStore, seat: string, lastReceived: string): { ok: true; seat: string; last_received: string } {
+  const now = new Date().toISOString();
+  store.db.prepare(`
+    INSERT INTO council_read_cursor (seat, last_received, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(seat) DO UPDATE SET last_received=excluded.last_received, updated_at=excluded.updated_at
+  `).run(seat, lastReceived, now);
+  return { ok: true, seat, last_received: lastReceived };
+}
+
+export function getReadCursor(store: CouncilStore, seat: string): string | null {
+  const row = store.db.prepare('SELECT last_received FROM council_read_cursor WHERE seat = ?').get(seat) as { last_received: string } | undefined;
+  return row?.last_received ?? null;
+}
+
 export function listLog(store: CouncilStore, msgId?: string, limit = 100): Array<Record<string, unknown>> {
   const rows = msgId
     ? store.db.prepare('SELECT * FROM council_log WHERE msg_id = ? ORDER BY id DESC LIMIT ?').all(msgId, limit)

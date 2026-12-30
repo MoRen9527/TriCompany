@@ -39,7 +39,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
-import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers, roomFanoutTargets } from './supreme-council.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers, roomFanoutTargets, getReadCursor, setReadCursor } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -854,9 +854,24 @@ export function createOsServer(opts: OsServerOptions = {}) {
         }
         if (url.split('?')[0] === '/v1/council/members' && req.method === 'GET') {
           // §1475 件 b：会议成员名录面（council-members.json 独立真源·双头鉴权照守）
+          // §1537 件二：last_received 游标投影扩位（read_cursor join 名录——TUI 三值渲染消费面）
           const caller = requireCaller(req, res);
           if (!caller) return;
-          json(res, 200, listCouncilMembers(councilMembersPath));
+          const rosterDoc = listCouncilMembers(councilMembersPath) as { ok?: boolean; members?: Array<Record<string, unknown>> };
+          const members = (rosterDoc.members ?? []).map((m) => ({ ...m, last_received: getReadCursor(councilStore, String(m.seat ?? '')) }));
+          json(res, 200, { ...(rosterDoc as Record<string, unknown>), members });
+          return;
+        }
+        if (url.split('?')[0] === '/v1/council/read-cursor' && req.method === 'POST') {
+          // §1537 件二：已读游标上报轻端点（daemon 喂入成上报·seat=caller 自报·轮级游标非逐信）
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+          const lastReceived = String(b.last_received ?? '').trim();
+          if (!lastReceived) { json(res, 400, { ok: false, error: 'last_received_required' }); return; }
+          json(res, 200, setReadCursor(councilStore, caller, lastReceived));
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

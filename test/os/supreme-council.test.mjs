@@ -549,3 +549,46 @@ test('0.9.13 扇出腿 refs 透传：reply_to 照传回读案（投影曾硬置 
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+// ── 0.9.14 件二：已读游标（§1537·last-received 轮级指针）──
+
+test('0.9.14 setReadCursor/getReadCursor 游标读写+members 投影扩位（daemon 上报→TUI 三值消费面）', async () => {
+  const { CouncilStore: CS, setReadCursor, getReadCursor } = await import('../../dist/src/os/supreme-council.js');
+  const ws = mkws();
+  try {
+    const store = new CS(join(ws, 'council.db'));
+    assert.equal(getReadCursor(store, 'c-duty-coo'), null, '零游标=null（零虚标面）');
+    const w = setReadCursor(store, 'c-duty-coo', 'CV-20261229-f405');
+    assert.deepEqual(w, { ok: true, seat: 'c-duty-coo', last_received: 'CV-20261229-f405' }, '写面回执');
+    assert.equal(getReadCursor(store, 'c-duty-coo'), 'CV-20261229-f405', '读面回读');
+    // 幂等更新（轮转=游标进位覆写）
+    setReadCursor(store, 'c-duty-coo', 'CV-20261230-f500');
+    assert.equal(getReadCursor(store, 'c-duty-coo'), 'CV-20261230-f500', '游标进位覆写（轮级非逐信）');
+    // members 端点投影扩位（集成·照 0.9.13 server 形）
+    const http = await import('node:http');
+    const { createOsServer } = await import('../../dist/src/os/server.js');
+    const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+    if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+    let srv = null;
+    try {
+      const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+      srv = createOsServer({ port: 0, callerTokens: { 'c-duty-coo': 'tk-coo' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+      await srv.listen();
+      const base = `http://127.0.0.1:${srv.server.address().port}`;
+      const post = await fetch(`${base}/v1/council/read-cursor`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-tos-caller': 'c-duty-coo', 'x-tos-caller-token': 'tk-coo' },
+        body: JSON.stringify({ last_received: 'CV-RT-1' }),
+      });
+      assert.equal(post.status, 200, 'read-cursor 上报准入（daemon 形照守）');
+      const mem = await fetch(`${base}/v1/council/members`, { headers: { 'x-tos-caller': 'c-duty-coo', 'x-tos-caller-token': 'tk-coo' } });
+      const doc = await mem.json();
+      const coo = (doc.members ?? []).find((m) => m.seat === 'c-duty-coo');
+      assert.ok(coo, '名录行在');
+      assert.equal(coo.last_received, 'CV-RT-1', 'members 投影 last_received 扩位（TUI 三值消费面）');
+    } finally {
+      await srv?.close();
+    }
+    store.close();
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
