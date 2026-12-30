@@ -136,3 +136,80 @@ test('WS-4 council ws 端点集成（upgrade 握手→广播收数）+SSE 流式
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test('WS-5 council chunk 端点（0.9.19）：鉴权拦+422 invalid+ws/SSE 双面 council_chunk 广播收数（daemon 流式增量真链路）', async () => {
+  const net = await import('node:net');
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-chunk-'));
+  let srv = null;
+  const prevBoard = process.env.TCOS_BOARD_DATA_DIR;
+  process.env.TCOS_BOARD_DATA_DIR = join(ws, 'board');
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c', 'c-duty-cos': 'tk-cd' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const port = srv.server.address().port;
+    // 鉴权拦（零 token=401）+422 invalid 形
+    const noAuth = await fetch(`${base}/v1/council/chunk`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seat: 'c-duty-cos', ref_msg_id: 'm1', delta: 'x', seq: 1, done: false }) });
+    assert.equal(noAuth.status, 401, '零 token=401（鉴权同族拦）');
+    const badBody = await fetch(`${base}/v1/council/chunk`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'c-duty-cos', 'x-tos-caller-token': 'tk-cd' }, body: JSON.stringify({ seat: 'c-duty-cos' }) });
+    assert.equal(badBody.status, 422, '缺 ref_msg_id/done=422 invalid_chunk');
+    // ws 客户端（照 WS-4 最小形）+SSE 客户端
+    const wsMsgs = [];
+    let wsSock = null;
+    const wsReady = new Promise((resolve) => {
+      const sock = net.connect(port, '127.0.0.1', () => {
+        const key = createHash('sha1').update(String(Math.random())).digest('base64');
+        sock.write(`GET /v1/council/ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`);
+      });
+      let buf = Buffer.alloc(0);
+      let handshaken = false;
+      sock.on('data', (c) => {
+        buf = Buffer.concat([buf, c]);
+        while (!handshaken && buf.includes('\r\n\r\n')) {
+          handshaken = true;
+          resolve();
+          buf = buf.subarray(buf.indexOf('\r\n\r\n') + 4);
+        }
+        for (;;) {
+          if (buf.length < 2) break;
+          let len = buf[1] & 0x7f;
+          let off = 2;
+          if (len === 126) { if (buf.length < 4) break; len = buf.readUInt16BE(2); off = 4; }
+          if (buf.length < off + len) break;
+          if ((buf[0] & 0x0f) === 0x1) wsMsgs.push(JSON.parse(buf.subarray(off, off + len).toString('utf8')));
+          buf = buf.subarray(off + len);
+        }
+      });
+      sock.on('error', () => {});
+      wsSock = sock;
+    });
+    const http = await import('node:http');
+    const sseChunks = [];
+    const sseReady = new Promise((resolve) => {
+      http.get(`${base}/v1/council/stream`, { headers: { 'x-tos-caller': 'c-duty-cos', 'x-tos-caller-token': 'tk-cd' } }, (res) => {
+        res.on('data', (c) => { sseChunks.push(c.toString()); if (sseChunks.length === 1) resolve(); });
+      });
+    });
+    await Promise.all([wsReady, sseReady]);
+    // chunk 逐段 POST（daemon 流式增量形——三段 delta+done 收口）
+    const postChunk = (delta, seq, done) => fetch(`${base}/v1/council/chunk`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'c-duty-cos', 'x-tos-caller-token': 'tk-cd' }, body: JSON.stringify({ seat: 'c-duty-cos', ref_msg_id: 'm1', delta, seq, done }) });
+    for (const [d, s, dn] of [['你是', 1, false], ['谁', 2, false], ['', 3, true]]) {
+      const r = await postChunk(d, s, dn);
+      assert.equal(r.status, 200, `chunk POST 200（seq=${s}）`);
+    }
+    await new Promise((r2) => setTimeout(r2, 300));
+    const chunkEvents = wsMsgs.filter((m) => m.type === 'council_chunk');
+    assert.equal(chunkEvents.length, 3, 'ws 面 chunk 事件恰三（两 delta+一 done）');
+    assert.deepEqual(chunkEvents.map((e) => e.delta), ['你是', '谁', ''], 'ws 面 delta 逐段序（打字机增量真链路）');
+    assert.ok(chunkEvents.every((e) => e.seat === 'c-duty-cos' && e.ref_msg_id === 'm1'), 'seat/ref_msg_id 面照守');
+    assert.equal(chunkEvents[2].done, true, 'done 收口达 ws 面（TUI 活行清）');
+    assert.ok(sseChunks.some((c) => c.includes('"council_chunk"') && c.includes('你是')), 'SSE 面 chunk 广播收数（降级面同源）');
+  } finally {
+    try { wsSock?.destroy(); } catch { /* 照守 */ }
+    await srv?.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});

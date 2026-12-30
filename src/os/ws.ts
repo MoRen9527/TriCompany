@@ -146,3 +146,51 @@ export function isWsUpgrade(headers: Record<string, string | string[] | undefine
   if (upgrade !== 'websocket' || !key) return null;
   return String(key);
 }
+
+// ── §1558 拍②b 客户端面（daemon ws 订阅消费形——client→server 必掩码 §5.3）──
+
+/** 客户端出帧（掩码形·text/ping/close）。 */
+export function encodeFrameClient(opcode: number, payload: Buffer): Buffer {
+  const mask = randomBytes(4);
+  const len = payload.length;
+  let header: Buffer;
+  if (len < 126) header = Buffer.from([0x80 | opcode, 0x80 | len]);
+  else if (len < 65_536) {
+    header = Buffer.alloc(4);
+    header[0] = 0x80 | opcode;
+    header[1] = 0x80 | 126;
+    header.writeUInt16BE(len, 2);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x80 | opcode;
+    header[1] = 0x80 | 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+  }
+  const masked = Buffer.from(payload.map((b, i) => b ^ mask[i % 4]!));
+  return Buffer.concat([header, mask, masked]);
+}
+
+export function encodeTextClient(text: string): Buffer { return encodeFrameClient(0x1, Buffer.from(text, 'utf8')); }
+
+/** 客户端握手请求形（GET upgrade+Sec-WebSocket-Key·ws:// 明文形照 TOS 本地面——wss 候窗）。 */
+export function wsClientHandshakeRequest(host: string, port: number, path: string): { key: string; wire: string } {
+  const key = randomBytes(16).toString('base64');
+  return {
+    key,
+    wire: [
+      `GET ${path} HTTP/1.1`,
+      `Host: ${host}:${port}`,
+      'Upgrade: websocket',
+      'Connection: Upgrade',
+      `Sec-WebSocket-Key: ${key}`,
+      'Sec-WebSocket-Version: 13',
+      '\r\n',
+    ].join('\r\n'),
+  };
+}
+
+/** 握手响应判（101+Accept 对表——零 101=拒形如实）。 */
+export function isHandshakeAccepted(resBuf: Buffer, key: string): boolean {
+  const head = resBuf.toString('latin1');
+  return head.includes(' 101 ') && head.includes(wsAcceptKey(key));
+}

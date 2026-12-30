@@ -909,6 +909,26 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, { ok: true, log: listLog(councilStore, u.searchParams.get('msg_id') ?? undefined) });
           return;
         }
+        if (url === '/v1/council/chunk' && req.method === 'POST') {
+          // 0.9.19：chunk 事件端点（daemon 流式增量回传面——requireCaller 鉴权同族+零落库瞬时流面·
+          // broadcastCouncil ws/SSE 双面广播 council_chunk 事件→TUI chunkStream 渲染器打字机质感消费；
+          // 正式信落库照役 messages POST·chunk 面零状态零持久）
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+          const seat = String(b.seat ?? '');
+          const refMsgId = String(b.ref_msg_id ?? '');
+          if (!seat || !refMsgId || typeof b.done !== 'boolean' || (b.delta !== undefined && typeof b.delta !== 'string')) {
+            json(res, 422, { ok: false, error: 'invalid_chunk' }); return;
+          }
+          const event = { type: 'council_chunk', seat, ref_msg_id: refMsgId, delta: String(b.delta ?? ''), seq: Number(b.seq ?? 0), done: b.done as boolean };
+          broadcastCouncil(event);
+          audit?.record({ event: 'council_chunk', workflow: 'council', action: 'chunk', ref: refMsgId, rc: null, status: `${seat}:${event.seq}${event.done ? ':done' : ''}` });
+          json(res, 200, { ok: true });
+          return;
+        }
         if (url.split('?')[0] === '/v1/council/stream' && req.method === 'GET') {
           // §1558 ①：SSE 流式备胎端点（chunked text/event-stream·广播面同源——ws 不可达环境降级形）
           const caller = requireCaller(req, res);
