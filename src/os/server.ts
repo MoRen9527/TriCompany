@@ -1049,7 +1049,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
   return {
     server,
     listen: () => new Promise<void>((resolve) => server.listen(port, host, resolve)),
-    close: () => new Promise<void>((resolve) => { supervisor.stop(); server.close(() => resolve()); }),
+    close: () => new Promise<void>((resolve) => { supervisor.stop(); /* §1558 拍①挂点治本：SSE/ws 长连 drain——close 前 broadcast 面全清理（残 res/socket=server.close 永等实锚） */ for (const res of sseClients) { try { res.end(); } catch { /* 已断照守 */ } } sseClients.clear(); for (const c of wsClients) c.close(1001); wsClients.clear(); server.close(() => resolve()); }),
     /** 测试/审计面读数。 */
     state: () => ({ port, sink_version: snapshot.sink_version, snapshot, executors: [...executors.keys()], audit: audit?.read(1000) ?? [] }),
   };
