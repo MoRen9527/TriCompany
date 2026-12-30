@@ -592,3 +592,57 @@ test('0.9.14 setReadCursor/getReadCursor 游标读写+members 投影扩位（dae
     store.close();
   } finally { rmSync(ws, { recursive: true, force: true }); }
 });
+
+// ── 0.9.17 件二：桥形扇出面扩（CPO 四条件照守·外域席信→外域 daemon 信箱）──
+
+test('0.9.17 桥形扇出四条件：外域投递载荷 origin/尾注+双门退回+密级拒+reply_to 照守', async () => {
+  const http = await import('node:http');
+  const { createOsServer } = await import('../../dist/src/os/server.js');
+  const received = [];
+  const mockNotify = http.createServer((req, res) => {
+    let b = '';
+    req.on('data', (c) => { b += c; });
+    req.on('end', () => { received.push(JSON.parse(b)); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: true, message_id: 'MSG-EXT' })); });
+  });
+  await new Promise((r) => mockNotify.listen(0, '127.0.0.1', r));
+  const prev = { url: process.env.COUNCIL_NOTIFY_URL, ext: process.env.COUNCIL_EXTERNAL_SEAT_BINDING, origin: process.env.COUNCIL_ORIGIN_DOMAIN };
+  process.env.COUNCIL_NOTIFY_URL = `http://127.0.0.1:${mockNotify.address().port}/notify`;
+  process.env.COUNCIL_EXTERNAL_SEAT_CANDIDATES = 'ext-coo,ext-unknown';   // 外域候选集（①双门判据形·零配=零外域面照现役）
+  process.env.COUNCIL_EXTERNAL_SEAT_BINDING = JSON.stringify({ 'ext-coo': 'trimmc-ext' });
+  process.env.COUNCIL_ORIGIN_DOMAIN = 'TOS';
+  const ws = mkws();
+  let srv = null;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const post = (body) => fetch(`${base}/v1/council/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' }, body: JSON.stringify(body) });
+    // ①③④：绑定外域席信→422 零出（扇出成功 200）+腿载荷 origin_domain+尾注防死信+reply_to
+    const r1 = await post({ from_seat: 'ceo', to_seat: 'ext-coo', kind: 'chat', subject: '桥形试投', body: '外域正文', refs: { reply_to: 'CV-PREV', sensitivity: '公开' } });
+    assert.equal(r1.status, 200, '绑定外域席准入（扇出面·四条件①双门过）');
+    for (let i = 0; i < 50 && received.length < 1; i++) await new Promise((r) => setTimeout(r, 100));
+    assert.ok(received.length >= 1, '外域腿拍在');
+    const wire = JSON.stringify(received[0]);
+    assert.ok(wire.includes('TOS'), 'origin 域标在（③点对点信件形）');
+    assert.ok(wire.includes('桥形扇出'), '信尾固定注记防死信（④）');
+    assert.ok(wire.includes('CV-PREV'), 'reply_to 关联照守（④关联面）');
+    // ①双门：非绑定外域席→422 明示退回（零静默丢）
+    const r2 = await post({ from_seat: 'ceo', to_seat: 'ext-unknown', kind: 'chat', subject: '未绑外域', body: 'x' });
+    assert.equal(r2.status, 422, '非绑定外域席 422 明示退回（零静默丢·①双门）');
+    const d2 = await r2.json();
+    assert.match(d2.error ?? '', /external_seat_unbound/, '退回明示 error 面');
+    // ②密级三类禁入：refs.sensitivity=机密→422 拒
+    const r3 = await post({ from_seat: 'ceo', to_seat: 'ext-coo', kind: 'chat', subject: '密级信', body: 'x', refs: { sensitivity: '机密' } });
+    assert.equal(r3.status, 422, '密级三类禁入 422（②）');
+    const d3 = await r3.json();
+    assert.match(d3.error ?? '', /sensitivity_blocked/, '密级拒 error 面');
+  } finally {
+    if (prev.url === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prev.url;
+    if (prev.ext === undefined) delete process.env.COUNCIL_EXTERNAL_SEAT_BINDING; else process.env.COUNCIL_EXTERNAL_SEAT_BINDING = prev.ext;
+    if (prev.origin === undefined) delete process.env.COUNCIL_ORIGIN_DOMAIN; else process.env.COUNCIL_ORIGIN_DOMAIN = prev.origin;
+    await srv?.close();
+    mockNotify.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});

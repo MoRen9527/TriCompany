@@ -788,6 +788,51 @@ export function createOsServer(opts: OsServerOptions = {}) {
               }).catch(() => { /* 腿异常=journal 零行·审计面在（fire-and-forget 零阻） */ });
             }
           }
+          // §1558 件二：桥形扇出面扩（to=外域席信→notify 腿投外域 daemon 信箱·CPO 会签四条件照守）
+          // ——COUNCIL_EXTERNAL_SEAT_BINDING env JSON（{"<外域席>":"<daemon>"}·零硬编码）
+          if (r.ok && r.message && r.message.to_seat !== 'room') {
+            const msg = r.message;
+            const extBindings = parseJsonEnv<Record<string, string>>('COUNCIL_EXTERNAL_SEAT_BINDING') ?? {};
+            const toSeat = String(msg.to_seat ?? '');
+            const extDaemon = extBindings[toSeat];
+            // §1558 件二双门判据（勘正形·现役通信面零误伤实锚）：外域候选集=env 显式形
+            // （COUNCIL_EXTERNAL_SEAT_CANDIDATES 逗号集·零配=零外域面照现役零退回零误伤——
+            //  CV 案 m-cto 族误伤实锚勘正）——候选∈集但零绑定→422 明示退回（零静默丢）·
+            // 绑定∈→桥形扇出·候选集外=照现役本域通信面零涉
+            const extCandidates = (process.env.COUNCIL_EXTERNAL_SEAT_CANDIDATES ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+            if (extCandidates.includes(toSeat) && !extDaemon) {
+              json(res, 422, { ok: false, error: `external_seat_unbound:${toSeat}`, hint: 'COUNCIL_EXTERNAL_SEAT_BINDING 注入候查（零静默丢·明示退回）' });
+              return;
+            }
+            const notifyUrl = process.env.COUNCIL_NOTIFY_URL ?? '';
+            if (extDaemon && notifyUrl) {
+              // ②密级三类禁入（refs.sensitivity∈阻塞集→422 拒·env 恒覆盖缺省既定分类）
+              const refs = msg.refs_json ? (() => { try { return JSON.parse(msg.refs_json) as Record<string, unknown>; } catch { return {}; } })() : {};
+              const blockSet = (process.env.COUNCIL_SENSITIVITY_BLOCK ?? '机密,秘密,内部').split(',').map((x) => x.trim()).filter(Boolean);
+              if (blockSet.includes(String(refs.sensitivity ?? ''))) {
+                json(res, 422, { ok: false, error: `sensitivity_blocked:${String(refs.sensitivity)}` });
+                return;
+              }
+              // ③④腿载荷=origin 域标+msg_id 照守+信尾固定注记防死信（点对点信件形·外域 daemon 信箱）
+              const originDomain = process.env.COUNCIL_ORIGIN_DOMAIN ?? 'TOS';
+              const tailNote = `\n〔桥形扇出·origin ${originDomain}·#${msg.msg_id}·死信回执走 journal 审计面〕`;
+              const leg = createSgNotifyLeg({
+                notifyUrl,
+                targetDaemon: extDaemon,
+                ...(process.env.COUNCIL_NOTIFY_TOKEN ? { notifyToken: process.env.COUNCIL_NOTIFY_TOKEN } : {}),
+                ...(process.env.COUNCIL_MAILBOX_QUERY_URL ? { mailboxQueryUrl: process.env.COUNCIL_MAILBOX_QUERY_URL } : {}),
+              });
+              void leg({
+                msg_id: msg.msg_id, from_seat: msg.from_seat, to_seat: msg.to_seat,
+                kind: msg.kind, subject: msg.subject, body: `${msg.body ?? ''}${tailNote}`,
+                refs_json: msg.refs_json ?? null, state: msg.state, created_at: msg.created_at,
+                updated_at: msg.updated_at, ruling_json: null, report_json: null, close_json: null,
+                origin_domain: originDomain,   // ③ origin 域标（点对点信件形·wire 透传照守）
+              }).then((legResult) => {
+                councilStore.log(msg.msg_id, 'notify_leg', { target: toSeat, target_daemon: extDaemon, external: true, status: legResult.status, detail: String(legResult.detail ?? '').slice(0, 200) });
+              }).catch(() => { /* 腿异常=journal 零行·审计面在（fire-and-forget 零阻） */ });
+            }
+          }
           json(res, r.http, r);
           return;
         }

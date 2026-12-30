@@ -65,6 +65,7 @@ export interface CouncilMessageRow {
   subject: string;
   body: string;
   refs_json: string | null;
+  origin_domain?: string | null;   // §1558 件二：origin 域标（桥形扇出点对点信件形·wire 透传照 0.9.13 refs 同族）
   state: CouncilState;
   created_at: string;
   updated_at: string;
@@ -166,6 +167,8 @@ export function createSgNotifyLeg(opts: {
             body: msg.body,
             // 0.9.13 件二：refs wire 层透传（腿载荷投影修配套——reply_to 线程关联通·收端零消费照存零破）
             refs_json: msg.refs_json ?? null,
+            // §1558 件二：origin 域标 wire 透传（桥形扇出点对点信件形·外域收端 origin 面）
+            origin_domain: msg.origin_domain ?? null,
           }),
           signal: ac.signal,
         });
