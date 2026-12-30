@@ -1,0 +1,181 @@
+{
+  "$schema": "fade-protocol/v1",
+  "sourceOfTruth": "docs/engineering/fade-protocol-spec.md",
+  "derived_file": "docs/engineering/fade-protocol.json",
+  "syncMode": "derived-on-spec-change（真源派生·spec 变更随重出）",
+  "spec_version": "v2.0.8",
+  "version": "1.0.0",
+  "lastSyncedAt": "2026-12-30T21:08:00+08",
+  "maintainer": "CAO（真源派生 owner·§1573 CEO 令）",
+  "ruling_chain": "§1572 CEO 原令「四相应为五相」→21:01 勘正「六相十段，数字错误」→21:02 终口径→21:03 补修六相终名全列→21:05 勘正二「score cli 是机械复盘部分」·勘定卷=operating-records/2026-W52/cao-fade-phase-rename-eval-20261230.md（TMV 721cda908）",
+  "protocol": {
+    "name": "FADE",
+    "full_name": "Full-cycle Agentic Deterministic Execution（Agent 确定性执行全生命周期）",
+    "phase_count": 6,
+    "stage_count": 10,
+    "phase_stage_map": [
+      1,
+      1,
+      1,
+      2,
+      2,
+      3
+    ]
+  },
+  "phases": [
+    {
+      "id": 1,
+      "name": "机械+智能触发",
+      "semantics": "agent 或程序触发运行",
+      "stages": [
+        "register"
+      ],
+      "smart_side": "agent/程序触发",
+      "cli_side": null
+    },
+    {
+      "id": 2,
+      "name": "机械+智能备料",
+      "semantics": "机械+智能分析应该为解决问题准备的材料和放行资格",
+      "stages": [
+        "qualify"
+      ],
+      "smart_side": "材料分析+放行资格审查",
+      "cli_side": null
+    },
+    {
+      "id": 3,
+      "name": "智能规划",
+      "semantics": "完成任务计划·每次不变部分交给确定性执行·可变部分 COS 分析后安排 TODO list",
+      "stages": [
+        "plan"
+      ],
+      "smart_side": "Plan Skill 实例化+TODO 分派",
+      "cli_side": null
+    },
+    {
+      "id": 4,
+      "name": "确定性执行",
+      "semantics": "程序化执行与确定性校验",
+      "stages": [
+        "dce",
+        "verify_cli"
+      ],
+      "smart_side": null,
+      "cli_side": "DCE 执行+Verify CLI 校验"
+    },
+    {
+      "id": 5,
+      "name": "机械+智能复盘",
+      "semantics": "机械评分+智能复盘·不变和可变结合保证完成质量评估（§1572 勘正二：score cli 是机械复盘部分）",
+      "stages": [
+        "score_cli",
+        "score_skill"
+      ],
+      "smart_side": "Score Skill 语义评定",
+      "cli_side": "Score CLI 机械评分"
+    },
+    {
+      "id": 6,
+      "name": "CLI+智能收口",
+      "semantics": "双收口保证任务完整收口",
+      "stages": [
+        "close_skill",
+        "close_cli",
+        "final_gate"
+      ],
+      "smart_side": "Close Skill 智能收口",
+      "cli_side": "Close CLI 持久化+终态门"
+    }
+  ],
+  "stages": [
+    {
+      "seq": 1,
+      "id": "register",
+      "name": "登记",
+      "phase": 1,
+      "invariant": "四不变量：唯一性/去重性/关联性/恢复锚",
+      "kind": "框架段"
+    },
+    {
+      "seq": 2,
+      "id": "qualify",
+      "name": "Qualify 资格审查",
+      "phase": 2,
+      "invariant": "放行资格判定·材料齐备核",
+      "kind": "智能段"
+    },
+    {
+      "seq": 3,
+      "id": "plan",
+      "name": "Plan Skill",
+      "phase": 3,
+      "invariant": "试卷（Plan）时点冻结·范围基线不改写",
+      "kind": "智能段"
+    },
+    {
+      "seq": 4,
+      "id": "dce",
+      "name": "DCE",
+      "phase": 4,
+      "invariant": "确定性执行·程序化",
+      "kind": "CLI 段"
+    },
+    {
+      "seq": 5,
+      "id": "verify_cli",
+      "name": "Verify CLI",
+      "phase": 4,
+      "invariant": "可复算验证（可选段）",
+      "kind": "CLI 段"
+    },
+    {
+      "seq": 6,
+      "id": "score_cli",
+      "name": "Score CLI",
+      "phase": 5,
+      "invariant": "机械评分（双门槛·必选项全过+总分达标）",
+      "kind": "CLI 段"
+    },
+    {
+      "seq": 7,
+      "id": "score_skill",
+      "name": "Score Skill",
+      "phase": 5,
+      "invariant": "语义评定与裁决",
+      "kind": "智能段"
+    },
+    {
+      "seq": 8,
+      "id": "close_skill",
+      "name": "Close Skill",
+      "phase": 6,
+      "invariant": "智能收口·裁决与总结",
+      "kind": "智能段"
+    },
+    {
+      "seq": 9,
+      "id": "close_cli",
+      "name": "Close CLI",
+      "phase": 6,
+      "invariant": "持久化收口",
+      "kind": "CLI 段"
+    },
+    {
+      "seq": 10,
+      "id": "final_gate",
+      "name": "终态门",
+      "phase": 6,
+      "invariant": "终态判定·全生命周期闭合",
+      "kind": "框架段"
+    }
+  ],
+  "consumers": {
+    "programs": "daemon/FADE 管线 runtime 时序控制（段序/相归属/门位消费）",
+    "seats": "各席 agent 协议结构消费（段定义查询/引用/验收对表）"
+  },
+  "co_sign": {
+    "cto_program_face": "候会签（程序消费形对照）",
+    "requested_at": "2026-12-30T21:08:00+08"
+  }
+}
