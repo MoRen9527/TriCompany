@@ -16,6 +16,7 @@
 // 任务派发面（OS→daemon）走 DaemonDispatchExecutor（trilc-executor.ts）——OS 作为
 // 调用方出去，不入本 server 端点。
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { isWsUpgrade, wsHandshakeResponse, WsConnection } from './ws.js';
 import { pathToFileURL } from 'node:url';
 import path, { resolve as pathResolve } from 'node:path';
 import { buildSnapshot, type ConfigSnapshot, type SinkManifest } from './config-snapshot.js';
@@ -266,6 +267,16 @@ export function createOsServer(opts: OsServerOptions = {}) {
   const normalizeTaskDomain = <T extends { target_domain?: string }>(task: T): T =>
     task?.target_domain ? { ...task, target_domain: canonicalDomainKey(task.target_domain) } : task;
 
+  // §1558 ws+流式批①基座：council ws 推送面（journal 新信事件广播——server→client 单向·RFC6455 零依赖）
+  const wsClients = new Set<WsConnection>();
+  const sseClients = new Set<ServerResponse>();
+  const broadcastCouncil = (event: Record<string, unknown>): void => {
+    const wire = JSON.stringify(event);
+    for (const c of wsClients) c.sendText(wire);
+    for (const res of sseClients) {
+      try { res.write(`data: ${wire}\n\n`); } catch { sseClients.delete(res); }
+    }
+  };
   const server = createServer((req, res) => {
     void (async () => {
       try {
@@ -760,6 +771,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
           audit?.record({ event: 'council_message', workflow: 'council', action: 'receive', ...(r.message ? { ref: r.message.msg_id } : {}), rc: null, status: r.ok ? `to:${r.message!.to_seat}` : 'rejected' });
           // §1489 件①：room 广播扇出 notify 腿（to=room→收件人集=council-members.json 名录减 from·fire-and-forget 异步零阻响应·
           // 每成员一腿 target_seat 区分·journal notify_leg 行留痕·COUNCIL_NOTIFY_URL 未配=零腿如实静默〔审计面在〕）
+          if (r.ok && r.message) broadcastCouncil({ type: 'council_message', message: r.message });   // §1558 ①：ws/SSE 广播（room+定向均推·客户端自滤视角照 §1550）
           if (r.ok && r.message && r.message.to_seat === 'room') {
             const msg = r.message;
             const notifyUrl = process.env.COUNCIL_NOTIFY_URL ?? '';
@@ -897,6 +909,16 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, { ok: true, log: listLog(councilStore, u.searchParams.get('msg_id') ?? undefined) });
           return;
         }
+        if (url.split('?')[0] === '/v1/council/stream' && req.method === 'GET') {
+          // §1558 ①：SSE 流式备胎端点（chunked text/event-stream·广播面同源——ws 不可达环境降级形）
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+          res.write(': stream\n\n');
+          sseClients.add(res);
+          req.on('close', () => sseClients.delete(res));
+          return;
+        }
         if (url.split('?')[0] === '/v1/council/members' && req.method === 'GET') {
           // §1475 件 b：会议成员名录面（council-members.json 独立真源·双头鉴权照守）
           // §1537 件二：last_received 游标投影扩位（read_cursor join 名录——TUI 三值渲染消费面）
@@ -1010,6 +1032,18 @@ export function createOsServer(opts: OsServerOptions = {}) {
         json(res, 500, { ok: false, error: e instanceof Error ? e.message.slice(0, 160) : 'internal' });
       }
     })();
+  });
+
+  // §1558 ①：ws 升级面（/v1/council/ws 路径·握手→WsConnection 入广播集·心跳拍）
+  server.on('upgrade', (req, socket, head) => {
+    const url = req.url ?? '';
+    const key = isWsUpgrade(req.headers as Record<string, string | string[] | undefined>);
+    if (!url.startsWith('/v1/council/ws') || !key) { socket.destroy(); return; }
+    socket.write(wsHandshakeResponse(key));
+    if (head?.length) socket.unshift(head);
+    const conn = new WsConnection(socket, () => { /* 客户端 text 面=最小形零消费（推送单向照守） */ }, () => wsClients.delete(conn));
+    wsClients.add(conn);
+    conn.heartbeat();
   });
 
   return {

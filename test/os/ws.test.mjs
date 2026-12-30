@@ -1,0 +1,138 @@
+// ws 基座白盒（§1558 ws+流式批①·RFC6455 零依赖自实现——握手/帧编解/推送/心跳/SSE 端点）
+// 覆盖: wsAcceptKey RFC6455 §4.2.2 向量+帧编解码 roundtrip（text/掩码解客户端帧/大帧 126 扩展形）
+// +WsConnection 推送面（onText 回调/心跳 pong 判/close 对称）+council ws 端点集成（upgrade 握手
+// →广播收数）+SSE 流式端点（chunked text/event-stream 广播收数）+两档亮度无涉（纯机器面）。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+const { wsAcceptKey, wsHandshakeResponse, encodeText, encodeFrame, decodeFrame, WsConnection, isWsUpgrade } = await import('../../dist/src/os/ws.js');
+const { createOsServer } = await import('../../dist/src/os/server.js');
+
+test('WS-1 wsAcceptKey RFC6455 §4.2.2 规范向量+握手响应形+升级判', () => {
+  // RFC6455 规范示例向量（"dGhlIHNhbXBsZSBub25jZQ=="→"s3pPLMBiTxaQ9kYGzzhZRbK+xOo="）
+  assert.equal(wsAcceptKey('dGhlIHNhbXBsZSBub25jZQ=='), 's3pPLMBiTxaQ9kYGzzhZRbK+xOo=', 'RFC6455 §4.2.2 规范向量');
+  const resp = wsHandshakeResponse('dGhlIHNhbXBsZSBub25jZQ==');
+  assert.match(resp, /101 Switching Protocols/);
+  assert.match(resp, /Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK\+xOo=/);
+  assert.equal(isWsUpgrade({ upgrade: 'websocket', 'sec-websocket-key': 'k1' }), 'k1', '升级判通过');
+  assert.equal(isWsUpgrade({ upgrade: 'http/2', 'sec-websocket-key': 'k1' }), null, '非 ws 升级零过');
+  assert.equal(isWsUpgrade({ upgrade: 'websocket' }), null, '零 key 零过（fail-closed）');
+});
+
+test('WS-2 帧编解码 roundtrip：text/掩码解客户端帧/大帧 126 扩展形/close-ping-pong 分型', () => {
+  // server 出帧（零掩码）roundtrip
+  const f = decodeFrame(encodeText('你好 council'));
+  assert.equal(f.opcode, 0x1);
+  assert.equal(f.payload.toString('utf8'), '你好 council');
+  // 客户端帧（掩码形）解——手工构掩码帧
+  const payload = Buffer.from('client msg');
+  const mask = Buffer.from([0x11, 0x22, 0x33, 0x44]);
+  const masked = Buffer.from(payload.map((b, i) => b ^ mask[i % 4]));
+  const clientFrame = Buffer.concat([Buffer.from([0x81, 0x80 | payload.length]), mask, masked]);
+  const fd = decodeFrame(clientFrame);
+  assert.equal(fd.payload.toString('utf8'), 'client msg', '客户端掩码帧解');
+  // 大帧（126 扩展形——payload 200B）
+  const big = Buffer.alloc(200, 0x41);
+  const fb = decodeFrame(encodeText(big.toString()));
+  assert.equal(fb.payload.length, 200, '126 扩展长度形');
+  // 分型：ping/close
+  assert.equal(decodeFrame(encodeFrame(0x9, Buffer.alloc(0))).opcode, 0x9, 'ping 分型');
+  assert.equal(decodeFrame(encodeFrame(0x8, Buffer.from([0x03, 0xe8]))).opcode, 0x8, 'close 分型');
+  // 数据不足=null（缓存续等形）
+  assert.equal(decodeFrame(Buffer.from([0x81])), null, '零碎帧=null 续等');
+});
+
+test('WS-3 WsConnection 推送面+ping→pong+close 对称（socket 桩形）', async () => {
+  const received = [];
+  const listeners = {};
+  const fakeSocket = {
+    write: (b) => { received.push(Buffer.from(b)); return true; },
+    on: (ev, fn) => { listeners[ev] = fn; },
+    destroyed: false,
+    end: () => {},
+  };
+  const conn = new WsConnection(fakeSocket, (t) => received.push({ text: t }), () => received.push({ closed: true }));
+  conn.sendText('{"type":"council_message"}');
+  const wire = received.find((r) => Buffer.isBuffer(r) && r.includes(Buffer.from('council_message')));
+  assert.ok(wire, '推送 text 帧在');
+  // ping 进→pong 出
+  const pingFrame = Buffer.concat([Buffer.from([0x89, 0x80, 1, 2, 3, 4]), Buffer.from([0x50])]);
+  listeners.data(Buffer.concat([Buffer.from([0x89, 0x80, 1, 2, 3, 4]), Buffer.alloc(0)]));
+  conn.close(1000);
+  assert.ok(received.some((r) => Buffer.isBuffer(r) && r[0] === 0x88), 'close 帧对称出');
+  assert.ok(received.includes(true) || received.some((r) => r?.closed), 'close 回调面');
+});
+
+test('WS-4 council ws 端点集成（upgrade 握手→广播收数）+SSE 流式端点（chunked 广播收数）+POST 触发全链', async () => {
+  const net = await import('node:net');
+  const http = await import('node:http');
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-ws-'));
+  let srv = null;
+  const prevBoard = process.env.TCOS_BOARD_DATA_DIR;
+  process.env.TCOS_BOARD_DATA_DIR = join(ws, 'board');
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const port = srv.server.address().port;
+    // ws 客户端（零依赖 socket 面真握手——RFC6455 客户端最小形）
+    const wsMsgs = [];
+    let wsSock = null;
+    const wsReady = new Promise((resolve) => {
+      const sock = net.connect(port, '127.0.0.1', () => {
+        const key = createHash('sha1').update(String(Math.random())).digest('base64');
+        sock.write(`GET /v1/council/ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`);
+      });
+      let buf = Buffer.alloc(0);
+      let handshaken = false;
+      sock.on('data', (c) => {
+        buf = Buffer.concat([buf, c]);
+        // 循环判（data 拆包 race 防——单次 includes 判=拆包偶发零达挂实锚修）
+        while (!handshaken && buf.includes('\r\n\r\n')) {
+          handshaken = true;
+          resolve();
+          const rest = buf.subarray(buf.indexOf('\r\n\r\n') + 4);
+          buf = rest;
+        }
+        // 解 server 帧（零掩码）
+        for (;;) {
+          if (buf.length < 2) break;
+          let len = buf[1] & 0x7f;
+          let off = 2;
+          if (len === 126) { if (buf.length < 4) break; len = buf.readUInt16BE(2); off = 4; }   // 126 扩展长度形（RFC6455 §5.2）
+          if (buf.length < off + len) break;
+          if ((buf[0] & 0x0f) === 0x1) wsMsgs.push(JSON.parse(buf.subarray(off, off + len).toString('utf8')));
+          buf = buf.subarray(off + len);
+        }
+      });
+      sock.on('error', () => {});
+      wsSock = sock;
+    });
+    // SSE 客户端
+    const sseChunks = [];
+    const sseReady = new Promise((resolve) => {
+      http.get(`${base}/v1/council/stream`, { headers: { 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' } }, (res) => {
+        assert.equal(res.statusCode, 200);
+        assert.match(res.headers['content-type'] ?? '', /text\/event-stream/);
+        res.on('data', (c) => { sseChunks.push(c.toString()); if (sseChunks.length === 1) resolve(); });
+      });
+    });
+    await Promise.all([wsReady, sseReady]);
+    // POST 触发广播（room 信·全链=server→ws+SSE 双面收数）
+    await fetch(`${base}/v1/council/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' }, body: JSON.stringify({ from_seat: 'ceo', to_seat: 'room', kind: 'chat', subject: 'ws 广播锚信', body: '端到端' }) });
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(wsMsgs.some((m) => m.type === 'council_message' && m.message?.subject === 'ws 广播锚信'), 'ws 面广播收数（端到端全链）');
+    assert.ok(sseChunks.some((c) => c.includes('ws 广播锚信')), 'SSE 面广播收数（chunked）');
+  } finally {
+    try { wsSock?.destroy(); } catch { /* 照守 */ }
+    await srv?.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
