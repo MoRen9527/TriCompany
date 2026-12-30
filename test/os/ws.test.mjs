@@ -213,3 +213,72 @@ test('WS-5 council chunk 端点（0.9.19）：鉴权拦+422 invalid+ws/SSE 双�
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test('WS-6 board_update 广播（§1581）：board POST→ws/SSE 双面 board_update 事件收数（DEM-061 第三屏推送面）', async () => {
+  const net = await import('node:net');
+  const http = await import('node:http');
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-board-'));
+  let srv = null;
+  const prevBoard = process.env.TCOS_BOARD_DATA_DIR;
+  process.env.TCOS_BOARD_DATA_DIR = join(ws, 'board');
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const port = srv.server.address().port;
+    const wsMsgs = [];
+    let wsSock = null;
+    const wsReady = new Promise((resolve) => {
+      const sock = net.connect(port, '127.0.0.1', () => {
+        const key = createHash('sha1').update(String(Math.random())).digest('base64');
+        sock.write(`GET /v1/council/ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`);
+      });
+      let buf = Buffer.alloc(0);
+      let handshaken = false;
+      sock.on('data', (c) => {
+        buf = Buffer.concat([buf, c]);
+        while (!handshaken && buf.includes('\r\n\r\n')) {
+          handshaken = true;
+          resolve();
+          buf = buf.subarray(buf.indexOf('\r\n\r\n') + 4);
+        }
+        for (;;) {
+          if (buf.length < 2) break;
+          let len = buf[1] & 0x7f;
+          let off = 2;
+          if (len === 126) { if (buf.length < 4) break; len = buf.readUInt16BE(2); off = 4; }
+          if (buf.length < off + len) break;
+          if ((buf[0] & 0x0f) === 0x1) wsMsgs.push(JSON.parse(buf.subarray(off, off + len).toString('utf8')));
+          buf = buf.subarray(off + len);
+        }
+      });
+      sock.on('error', () => {});
+      wsSock = sock;
+    });
+    const sseChunks = [];
+    const sseReady = new Promise((resolve) => {
+      http.get(`${base}/v1/council/stream`, { headers: { 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' } }, (res) => {
+        res.on('data', (c) => { sseChunks.push(c.toString()); if (sseChunks.length === 1) resolve(); });
+      });
+    });
+    await Promise.all([wsReady, sseReady]);
+    // board 槽写（POST）→ws/SSE 双面 board_update 广播
+    const w = await fetch(`${base}/v1/council/board`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' }, body: JSON.stringify({ room: 'room', entry: { status: '施工中', item: 'board 构件' } }) });
+    assert.equal(w.status, 200, `board POST 200`);
+    await new Promise((r) => setTimeout(r, 300));
+    const ev = wsMsgs.find((m) => m.type === 'board_update');
+    assert.ok(ev, 'ws 面 board_update 事件收数');
+    assert.equal(ev.seat, 'ceo', '广播 seat=caller 归一名');
+    assert.deepEqual(ev.entry, { status: '施工中', item: 'board 构件' }, '广播 entry 全量投影（第三屏即时刷新）');
+    assert.equal(ev.room, 'room', 'room 面在');
+    assert.ok(ev.updated_at, 'updated_at 面（槽单调性读数源）');
+    assert.ok(sseChunks.some((c) => c.includes('"board_update"') && c.includes('board 构件')), 'SSE 面 board_update 同源收数');
+  } finally {
+    try { wsSock?.destroy(); } catch { /* 照守 */ }
+    await srv?.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});

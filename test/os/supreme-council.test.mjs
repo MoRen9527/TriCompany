@@ -646,3 +646,73 @@ test('0.9.17 桥形扇出四条件：外域投递载荷 origin/尾注+双门退�
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+// ── §1581 board 独立构件族（CEO 裁采 CPO 定形 af7bc8ad4·per-seat 槽 upsert·DEM-061 第三屏本体）──
+
+test('CB1 board 槽 upsert 全链：同席二写后写覆盖单调+跨席并发写槽隔离+journal 留痕+GET 全席快照', async () => {
+  const ws = mkws();
+  const env = { TCOS_COUNCIL_DB: join(ws, 'council.db') };
+  try {
+    // 同席二写=后写覆盖单调性
+    const w1 = await call(ws, env, 'POST', '/v1/council/board', { room: 'room', entry: { status: '施工中', item: '0.9.19' } });
+    assert.equal(w1.status, 200, JSON.stringify(w1.doc));
+    const w2 = await call(ws, env, 'POST', '/v1/council/board', { room: 'room', entry: { status: '毕', item: '0.9.19·门审过' } });
+    assert.equal(w2.status, 200);
+    assert.ok(w2.doc.updated_at >= w1.doc.updated_at, '后写 updated_at 单调');
+    // 跨席并发写槽隔离（二席各写互不覆盖——seat=caller 校验零代写）
+    const dbFile = join(ws, 'council.db');
+    const store = new CouncilStore(dbFile);
+    store.db.prepare(`INSERT INTO council_board (room, seat, entry_json, updated_at) VALUES ('room', 'm-cto', ?, ?)`)
+      .run(JSON.stringify({ status: '门审' }), new Date().toISOString());
+    store.close();
+    const snap = await call(ws, env, 'GET', '/v1/council/board?room=room');
+    assert.equal(snap.status, 200);
+    assert.equal(snap.doc.slots.length, 2, '双席双槽（跨席隔离·零覆盖）');
+    const ceoSlot = snap.doc.slots.find((s) => s.seat === 'ceo');   // caller 别名归一实锚（auth-keys CALLER_KEY_ALIASES bod/dev→ceo·槽 seat=归一名）
+    const ctoSlot = snap.doc.slots.find((s) => s.seat === 'm-cto');
+    assert.ok(ceoSlot, '归一槽在（dev 调用→ceo 槽·归一透出照守）');
+    assert.equal(ceoSlot.entry.status, '毕', 'ceo 槽=后写值（覆盖单调·零首写残留）');
+    assert.equal(ctoSlot.entry.status, '门审', 'm-cto 槽独立值（槽隔离）');
+    // journal 留痕断言（board:update 行在·零 entry 内容照 D-46）
+    const store2 = new CouncilStore(dbFile);
+    const logs = listLog(store2, `board:room`);
+    store2.close();
+    const boardLogs = logs.filter((l) => l.event === 'board:update');
+    assert.equal(boardLogs.length, 2, 'journal 变更事件留痕（二写两行）');
+    assert.ok(!JSON.stringify(boardLogs).includes('施工中') && !JSON.stringify(boardLogs).includes('门审过'), 'journal 零 entry 内容值面（D-46 照守）');
+    assert.ok(boardLogs.every((l) => JSON.parse(l.detail_json).seat && JSON.parse(l.detail_json).bytes > 0), 'detail=room/seat/bytes 计数面');
+    // 零代写断言：entry 面传 seat 字段零消费（seat 恒取 caller）
+    const spoof = await call(ws, env, 'POST', '/v1/council/board', { room: 'room', seat: 'ceo', entry: { status: '冒充' } });
+    assert.equal(spoof.status, 200);
+    const snap2 = await call(ws, env, 'GET', '/v1/council/board?room=room');
+    assert.ok(!snap2.doc.slots.some((s) => s.seat === 'm-cos'), '零代写（body.seat 零消费·槽恒=caller）');
+    assert.equal(snap2.doc.slots.length, 2, '槽集零增（冒充字段零生新槽）');
+    assert.equal(snap2.doc.slots.find((s) => s.seat === 'ceo').entry.status, '冒充', 'ceo 槽被自身三写覆盖（caller 一致·照役）');
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});
+
+test('CB2 board 机械校验面：entry 非对象 422/超限 422（env 限覆写兜底三律）/缺鉴权 401/room 缺省照守', async () => {
+  const ws = mkws();
+  try {
+    const bad = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'c.db') }, 'POST', '/v1/council/board', { room: 'room', entry: '字符串形' });
+    assert.equal(bad.status, 422, 'entry 非对象=422 entry_must_be_object');
+    assert.equal(bad.doc.error, 'entry_must_be_object');
+    const arr = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'c.db') }, 'POST', '/v1/council/board', { room: 'room', entry: [1, 2] });
+    assert.equal(arr.status, 422, 'entry 数组形=422（对象形照守）');
+    const big = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'c.db'), TCOS_COUNCIL_BOARD_ENTRY_MAX_BYTES: '300' }, 'POST', '/v1/council/board', { room: 'room', entry: { blob: 'x'.repeat(500) } });
+    assert.equal(big.status, 422, '超 env 限=422 entry_too_large');
+    assert.equal(big.doc.error, 'entry_too_large');
+    assert.equal(big.doc.max_bytes, 300, 'env 显式覆写生效（兜底三律·显式恒覆盖）');
+    // room 缺省=room 照守
+    const noRoom = await call(ws, { TCOS_COUNCIL_DB: join(ws, 'c.db') }, 'POST', '/v1/council/board', { entry: { status: 'x' } });
+    assert.equal(noRoom.status, 200);
+    assert.equal(noRoom.doc.room, 'room', 'room 缺省=room');
+    // 鉴权（零 token=401·照 CV7 形）
+    const dir = mkdtempSync(join(tmpdir(), 'tcos-cb-'));
+    const { srv, base, restore } = await makeServer(dir, { TCOS_COUNCIL_DB: join(dir, 'c.db') });
+    try {
+      const noAuth = await fetch(`${base}/v1/council/board`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: 'room', entry: {} }) });
+      assert.equal(noAuth.status, 401, '零 token=401');
+    } finally { srv.close(); restore(); }
+  } finally { rmSync(ws, { recursive: true, force: true }); }
+});

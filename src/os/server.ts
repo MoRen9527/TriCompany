@@ -40,7 +40,7 @@ import { scoreRubric, appendReviewRecord, listReviewRecords, type FamilyReading 
 import { stageWalk } from './fade008-stage-walk.js';
 import { autoScoreOnEcho, autoDispatchIfEnabled, applyTypePrecedence, type RoutingSignals } from './fade008-router.js';
 import { centralAutoDispatch, centralDispatchIfEnabled } from './fade008-dispatch-bridge.js';
-import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers, roomFanoutTargets, getReadCursor, setReadCursor } from './supreme-council.js';
+import { CouncilStore, receiveMessage, listMessages, getMessage, recordRuling, advanceState, listLog, receiveMessageAsync, createSgNotifyLeg, listCouncilMembers, roomFanoutTargets, getReadCursor, setReadCursor, setBoardSlot, getBoardSnapshot } from './supreme-council.js';
 import { CHARTER_TYPES } from './fade008-workflow.js';
 import { DomainHeartbeatStore } from './domain-heartbeat.js';
 import { createCronOrder, domainEndpointsFromRoutes, type CronOrder } from './cron-adapter.js';
@@ -959,6 +959,39 @@ export function createOsServer(opts: OsServerOptions = {}) {
           const lastReceived = String(b.last_received ?? '').trim();
           if (!lastReceived) { json(res, 400, { ok: false, error: 'last_received_required' }); return; }
           json(res, 200, setReadCursor(councilStore, caller, lastReceived));
+          return;
+        }
+        if (url === '/v1/council/board' && req.method === 'POST') {
+          // §1581 board 独立构件（CEO 裁采 CPO 定形·DEM-061 第三屏）——seat 取 caller 校验零代写+
+          // entry_json 机械校验（对象形+size 限 env TCOS_COUNCIL_BOARD_ENTRY_MAX_BYTES 缺省 4096·
+          // 兜底三律·schema 候 CPO 定形）→槽 upsert+journal 留痕（零 entry 内容 D-46）+ws board_update 广播
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+          const room = String(b.room ?? 'room').trim() || 'room';
+          const entry = b.entry;
+          if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { json(res, 422, { ok: false, error: 'entry_must_be_object' }); return; }
+          let entryJson: string;
+          try { entryJson = JSON.stringify(entry); } catch { json(res, 422, { ok: false, error: 'entry_not_serializable' }); return; }
+          const maxRaw = Number(process.env.TCOS_COUNCIL_BOARD_ENTRY_MAX_BYTES ?? 4096);
+          const maxBytes = Number.isFinite(maxRaw) && maxRaw >= 256 ? maxRaw : 4096;   // 非法落缺省（兜底三律）
+          if (Buffer.byteLength(entryJson, 'utf8') > maxBytes) { json(res, 422, { ok: false, error: 'entry_too_large', max_bytes: maxBytes }); return; }
+          const r = setBoardSlot(councilStore, room, caller, entryJson);
+          councilStore.log(`board:${room}`, 'board:update', { room, seat: caller, bytes: Buffer.byteLength(entryJson, 'utf8') });
+          audit?.record({ event: 'council_board', workflow: 'council', action: 'board:update', ref: `board:${room}`, rc: null, status: `${caller}:${Buffer.byteLength(entryJson, 'utf8')}b` });
+          broadcastCouncil({ type: 'board_update', room, seat: caller, entry, updated_at: r.updated_at });
+          json(res, 200, { ok: true, room, seat: caller, updated_at: r.updated_at });
+          return;
+        }
+        if (url.split('?')[0] === '/v1/council/board' && req.method === 'GET') {
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          const u = new URL(req.url ?? '/', `http://127.0.0.1`);
+          const room = (u.searchParams.get('room') ?? 'room').trim() || 'room';
+          json(res, 200, { ok: true, room, slots: getBoardSnapshot(councilStore, room) });
+          return;
           return;
         }
         const fade008Match = url.match(/^\/v1\/fade\/008\/charters\/([^/]+)(\/(attach|commission|echo|batch-reports))?$/);

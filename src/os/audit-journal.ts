@@ -20,6 +20,8 @@ export type AuditEventName =
   | 'council_message'
   // 0.9.19：chunk 流式增量事件（零正文/零敏感值面·delta 值面零入审计照守——只记 seat/seq/done 计数面）
   | 'council_chunk'
+  // §1581：board 槽写事件（零 entry 内容值面 D-46 照守——只记 room/seat/bytes 计数面）
+  | 'council_board'
   | 'cron_order';
 
 export interface AuditEntry {

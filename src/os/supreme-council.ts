@@ -271,6 +271,13 @@ export class CouncilStore {
         event TEXT NOT NULL,
         detail_json TEXT
       );
+      CREATE TABLE IF NOT EXISTS council_board (
+        room TEXT NOT NULL,
+        seat TEXT NOT NULL,
+        entry_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY(room, seat)
+      );
     `);
   }
 
@@ -469,6 +476,24 @@ export function setReadCursor(store: CouncilStore, seat: string, lastReceived: s
 export function getReadCursor(store: CouncilStore, seat: string): string | null {
   const row = store.db.prepare('SELECT last_received FROM council_read_cursor WHERE seat = ?').get(seat) as { last_received: string } | undefined;
   return row?.last_received ?? null;
+}
+
+/** §1581 board 独立构件（CEO 裁采 CPO 定形 af7bc8ad4·DEM-061 第三屏本体面）——per-seat 槽 upsert 覆盖写
+ *  （SQLite 原生 ON CONFLICT UPDATE 承载·同席二写=后写覆盖单调性）·变更历史=journal 留痕（零 entry 内容
+ *  照 D-46——detail 只记 room/seat/bytes 计数面）。 */
+export function setBoardSlot(store: CouncilStore, room: string, seat: string, entryJson: string): { ok: true; room: string; seat: string; updated_at: string } {
+  const now = new Date().toISOString();
+  store.db.prepare(`
+    INSERT INTO council_board (room, seat, entry_json, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(room, seat) DO UPDATE SET entry_json=excluded.entry_json, updated_at=excluded.updated_at
+  `).run(room, seat, entryJson, now);
+  return { ok: true, room, seat, updated_at: now };
+}
+
+/** board 全席槽快照投影（GET 全量视图·DEM-061 第三屏数据源——entry_json 已机械校验合法·读面直投影）。 */
+export function getBoardSnapshot(store: CouncilStore, room: string): Array<{ seat: string; entry: unknown; updated_at: string }> {
+  const rows = store.db.prepare('SELECT seat, entry_json, updated_at FROM council_board WHERE room = ? ORDER BY seat').all(room) as Array<{ seat: string; entry_json: string; updated_at: string }>;
+  return rows.map((r) => ({ seat: r.seat, entry: JSON.parse(r.entry_json) as unknown, updated_at: r.updated_at }));
 }
 
 export function listLog(store: CouncilStore, msgId?: string, limit = 100): Array<Record<string, unknown>> {
