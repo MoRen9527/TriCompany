@@ -1127,7 +1127,10 @@ export function createOsServer(opts: OsServerOptions = {}) {
     if (!url.startsWith('/v1/council/ws') || !key) { socket.destroy(); return; }
     socket.write(wsHandshakeResponse(key));
     if (head?.length) socket.unshift(head);
-    const conn = new WsConnection(socket, () => { /* 客户端 text 面=最小形零消费（推送单向照守） */ }, () => { wsClients.delete(conn); console.log(`〔council ws〕close——连接收尾（在集 ${wsClients.size}·§1642 观测面补——churn 判读基座·零语义判如实注）`); });
+    const conn = new WsConnection(socket, () => { /* 客户端 text 面=最小形零消费（推送单向照守） */ }, () => {
+      wsClients.delete(conn);
+      console.error(`〔council ws〕close——连接收尾（在集 ${wsClients.size}·§1642 观测面补——churn 判读基座·零语义判如实注）`);   // stderr 面=TAP stdout 零混染·systemd journal 同收
+    });
     wsClients.add(conn);
     conn.heartbeat();
   });
