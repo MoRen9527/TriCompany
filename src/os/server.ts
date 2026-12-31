@@ -269,6 +269,8 @@ export function createOsServer(opts: OsServerOptions = {}) {
 
   // §1558 ws+流式批①基座：council ws 推送面（journal 新信事件广播——server→client 单向·RFC6455 零依赖）
   const wsClients = new Set<WsConnection>();
+  // §1622 续 0.9.24 修形③：c-duty-* 发信频控窗（server 闭包态——重启清零=软限流面·非持久限）
+  const councilRateWindows = new Map<string, number[]>();
   const sseClients = new Set<ServerResponse>();
   const broadcastCouncil = (event: Record<string, unknown>): void => {
     const wire = JSON.stringify(event);
@@ -765,6 +767,21 @@ export function createOsServer(opts: OsServerOptions = {}) {
         if (url === '/v1/council/messages' && req.method === 'POST') {
           const caller = requireCaller(req, res);
           if (!caller) return;
+          // §1622 续 0.9.24 修形③：c-duty-* 自动值席发信频控（膨胀断流保险面——同席窗口计数·
+          // 超限 429 不 notify·env TCOS_COUNCIL_RATE_MAX 缺省 20/min 兜底三律·人席零限照守）
+          if (caller.startsWith('c-duty-')) {
+            const nowMs = Date.now();
+            const maxRaw = Number(process.env.TCOS_COUNCIL_RATE_MAX ?? 20);
+            const rateMax = Number.isFinite(maxRaw) && maxRaw >= 1 ? maxRaw : 20;
+            const arr = (councilRateWindows.get(caller) ?? []).filter((t) => nowMs - t < 60_000);
+            if (arr.length >= rateMax) {
+              json(res, 429, { ok: false, error: 'rate_limited', window_ms: 60_000, max: rateMax });
+              audit?.record({ event: 'council_message', workflow: 'council', action: 'rate_limited', ref: caller, rc: null, status: `429:${arr.length}/${rateMax}` });
+              return;
+            }
+            arr.push(nowMs);
+            councilRateWindows.set(caller, arr);
+          }
           let body: unknown;
           try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
           const r = receiveMessage(councilStore, body, caller);

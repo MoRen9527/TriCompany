@@ -361,3 +361,35 @@ test('WS-7 council activity 端点（§1617 件三 DEM-062）：鉴权+422 inval
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test('WS-8 值席发信频控（§1622 续 0.9.24 修形③）：c-duty-* 超 429+人席零限+env 覆写（膨胀断流保险面）', async () => {
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-rate-'));
+  let srv = null;
+  const prevBoard = process.env.TCOS_BOARD_DATA_DIR;
+  process.env.TCOS_BOARD_DATA_DIR = join(ws, 'board');
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+  const prevRate = process.env.TCOS_COUNCIL_RATE_MAX;
+  process.env.TCOS_COUNCIL_RATE_MAX = '5';
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c', 'c-duty-cos': 'tk-cd' }, daemonTokens: {}, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const post = (caller, token, subj) => fetch(`${base}/v1/council/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': caller, 'x-tos-caller-token': token }, body: JSON.stringify({ from_seat: caller, to_seat: 'room', kind: 'chat', subject: subj, body: 'x' }) });
+    for (let i = 0; i < 5; i++) {
+      const r = await post('c-duty-cos', 'tk-cd', `频控测试 ${i}`);
+      assert.equal(r.status, 200, `第 ${i + 1} 条 200（窗内）`);
+    }
+    const over = await post('c-duty-cos', 'tk-cd', '超限件');
+    assert.equal(over.status, 429, '第 6 条 429（超限断流）');
+    const overDoc = await over.json();
+    assert.equal(overDoc.error, 'rate_limited', 'error 面形');
+    const human = await post('ceo', 'tk-c', '人席零限');
+    assert.equal(human.status, 200, '人席零限（c-duty-* 族面照守）');
+  } finally {
+    if (prevRate === undefined) delete process.env.TCOS_COUNCIL_RATE_MAX; else process.env.TCOS_COUNCIL_RATE_MAX = prevRate;
+    await srv?.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
