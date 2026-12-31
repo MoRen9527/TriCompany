@@ -90,6 +90,7 @@ export function decodeFrame(buf: Buffer): WsFrame | null {
 export class WsConnection {
   private buf = Buffer.alloc(0);
   private lastPongAt = Date.now();
+  private hexLogged = false;   // §1648 步①：首帧 hex 观测（字节级定谳面·零刷面）
   closed = false;
 
   constructor(
@@ -98,6 +99,10 @@ export class WsConnection {
     private readonly onClose?: () => void,
   ) {
     socket.on('data', (chunk: Buffer) => {
+      if (!this.hexLogged) {
+        this.hexLogged = true;
+        console.error(`[tcos] ws client 帧 hex（首 ${Math.min(chunk.length, 24)} 字节）：${chunk.subarray(0, Math.min(chunk.length, 24)).toString('hex')}（chunk len=${chunk.length}）`);   // §1648 步①：字节级定谳（pong 帧头到没到/掩码位/帧边界碎形·stderr 形纪律照守）
+      }
       this.buf = Buffer.concat([this.buf, chunk]);
       for (;;) {
         const f = decodeFrame(this.buf);
