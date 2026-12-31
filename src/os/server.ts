@@ -1125,6 +1125,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
     const url = req.url ?? '';
     const key = isWsUpgrade(req.headers as Record<string, string | string[] | undefined>);
     if (!url.startsWith('/v1/council/ws') || !key) { socket.destroy(); return; }
+    console.error(`[tcos] ws accept——path=${url}·caller=${String((req.headers as Record<string, string | string[] | undefined>)['x-tos-caller'] ?? '(零)')}·ua=${String(req.headers['user-agent'] ?? '(零)').slice(0, 40)}·remote=${(socket as import("node:net").Socket).remoteAddress ?? '(零)'}`);   // §1650 三读②：来源标识（TUI/值席 daemon/探针三分可读——零差面如实注候选随勘）
     socket.write(wsHandshakeResponse(key));
     if (head?.length) socket.unshift(head);
     const conn = new WsConnection(socket, () => { /* 客户端 text 面=最小形零消费（推送单向照守） */ }, () => {
