@@ -929,6 +929,22 @@ export function createOsServer(opts: OsServerOptions = {}) {
           json(res, 200, { ok: true });
           return;
         }
+        if (url === '/v1/council/activity' && req.method === 'POST') {
+          // §1617 件三（DEM-062）：席位活动端点（daemon 相位级简述——requireCaller 鉴权同族·
+          // 实时广播即焚零落库零审计照令「零新增存储面」——phase 二值校验+summary 80 限→
+          // broadcastCouncil council_activity ws/SSE 双面→TUI 等待区简述行（66s 生成期可视）
+          const caller = requireCaller(req, res);
+          if (!caller) return;
+          let body: unknown;
+          try { body = JSON.parse(await readBody(req)); } catch { json(res, 400, { ok: false, error: 'invalid_json' }); return; }
+          const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+          const phase = String(b.phase ?? '');
+          if (phase !== 'thinking' && phase !== 'tool_use') { json(res, 422, { ok: false, error: 'invalid_phase' }); return; }
+          const summary = String(b.summary ?? '').slice(0, 80);
+          broadcastCouncil({ type: 'council_activity', seat: caller, phase, summary });
+          json(res, 200, { ok: true });
+          return;
+        }
         if (url.split('?')[0] === '/v1/council/stream' && req.method === 'GET') {
           // §1558 ①：SSE 流式备胎端点（chunked text/event-stream·广播面同源——ws 不可达环境降级形）
           const caller = requireCaller(req, res);

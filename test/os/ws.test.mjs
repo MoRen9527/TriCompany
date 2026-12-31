@@ -282,3 +282,82 @@ test('WS-6 board_update 广播（§1581）：board POST→ws/SSE 双面 board_up
     rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test('WS-7 council activity 端点（§1617 件三 DEM-062）：鉴权+422 invalid_phase+ws/SSE 双面 council_activity 广播+即焚零落库', async () => {
+  const net = await import('node:net');
+  const http = await import('node:http');
+  const ws = mkdtempSync(join(tmpdir(), 'tcos-act-'));
+  let srv = null;
+  const prevBoard = process.env.TCOS_BOARD_DATA_DIR;
+  process.env.TCOS_BOARD_DATA_DIR = join(ws, 'board');
+  const prevUrl = process.env.COUNCIL_NOTIFY_URL;
+  if (prevUrl === undefined) delete process.env.COUNCIL_NOTIFY_URL; else process.env.COUNCIL_NOTIFY_URL = prevUrl;
+  try {
+    const { DispatchJournal } = await import('../../dist/src/os/dispatch-journal.js');
+    srv = createOsServer({ port: 0, callerTokens: { ceo: 'tk-c' }, daemonTokens: { rmc: 'tok-rhy' }, dispatchJournal: new DispatchJournal(join(ws, 'j.jsonl')) });
+    await srv.listen();
+    const base = `http://127.0.0.1:${srv.server.address().port}`;
+    const port = srv.server.address().port;
+    // 鉴权+422 面
+    const noAuth = await fetch(`${base}/v1/council/activity`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phase: 'thinking', summary: 'x' }) });
+    assert.equal(noAuth.status, 401, '零 token=401（鉴权同族拦）');
+    const badPhase = await fetch(`${base}/v1/council/activity`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' }, body: JSON.stringify({ phase: 'browsing', summary: 'x' }) });
+    assert.equal(badPhase.status, 422, '非法 phase=422 invalid_phase（二值校验）');
+    // ws 客户端（最小形）+SSE
+    const wsMsgs = [];
+    let wsSock = null;
+    const wsReady = new Promise((resolve) => {
+      const sock = net.connect(port, '127.0.0.1', () => {
+        const key = createHash('sha1').update(String(Math.random())).digest('base64');
+        sock.write(`GET /v1/council/ws HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`);
+      });
+      let buf = Buffer.alloc(0);
+      let handshaken = false;
+      sock.on('data', (c) => {
+        buf = Buffer.concat([buf, c]);
+        while (!handshaken && buf.includes('\r\n\r\n')) {
+          handshaken = true;
+          resolve();
+          buf = buf.subarray(buf.indexOf('\r\n\r\n') + 4);
+        }
+        for (;;) {
+          if (buf.length < 2) break;
+          let len = buf[1] & 0x7f;
+          let off = 2;
+          if (len === 126) { if (buf.length < 4) break; len = buf.readUInt16BE(2); off = 4; }
+          if (buf.length < off + len) break;
+          if ((buf[0] & 0x0f) === 0x1) wsMsgs.push(JSON.parse(buf.subarray(off, off + len).toString('utf8')));
+          buf = buf.subarray(off + len);
+        }
+      });
+      sock.on('error', () => {});
+      wsSock = sock;
+    });
+    const sseChunks = [];
+    const sseReady = new Promise((resolve) => {
+      http.get(`${base}/v1/council/stream`, { headers: { 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' } }, (res) => {
+        res.on('data', (c) => { sseChunks.push(c.toString()); if (sseChunks.length === 1) resolve(); });
+      });
+    });
+    await Promise.all([wsReady, sseReady]);
+    // activity POST（thinking+tool_use 两相位）→ws/SSE 双面 council_activity 广播
+    for (const [ph, sm] of [['thinking', '思考中'], ['tool_use', '读文件']]) {
+      const r = await fetch(`${base}/v1/council/activity`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' }, body: JSON.stringify({ phase: ph, summary: sm }) });
+      assert.equal(r.status, 200, `activity POST 200（${ph}）`);
+    }
+    await new Promise((r2) => setTimeout(r2, 300));
+    const acts = wsMsgs.filter((m) => m.type === 'council_activity');
+    assert.equal(acts.length, 2, 'ws 面 council_activity 事件恰二（相位级）');
+    assert.deepEqual(acts.map((e) => ({ phase: e.phase, summary: e.summary })), [{ phase: 'thinking', summary: '思考中' }, { phase: 'tool_use', summary: '读文件' }], '广播 payload 面（seat=caller 归一名）');
+    assert.ok(acts.every((e) => e.seat === 'ceo'), 'seat=caller（零代写同族）');
+    assert.ok(sseChunks.some((c) => c.includes('"council_activity"') && c.includes('思考中')), 'SSE 面 activity 同源收数');
+    // 即焚零落库断言（messages 列表零 activity 痕·零 audit 零 journal——「零新增存储面」照令）
+    const list = await fetch(`${base}/v1/council/messages`, { headers: { 'x-tos-caller': 'ceo', 'x-tos-caller-token': 'tk-c' } });
+    const doc = await list.json();
+    assert.ok(!(JSON.stringify(doc) ?? '').includes('council_activity'), '即焚零落库（messages 面零 activity 痕·实时广播即焚照令）');
+  } finally {
+    try { wsSock?.destroy(); } catch { /* 照守 */ }
+    await srv?.close();
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
