@@ -135,7 +135,7 @@ CC 工具白名单规则（如 `Bash(git status:*)`）对**整条命令串做前
 
 1. **前缀律**：M 面全体员工会话名（-n 实例名）加 **m-** 前缀、R 面加 **r-** 前缀——面归属机器可读标记，跨机路由按前缀分发（LG-033 双 daemon 路由桥对接语义）。**席位正名不变**（宪法表照旧——前缀系实例名标记非正名变更，「正名跨面唯一」原则不破）。
 2. **双位名址注册（LG-033 双 COS 定名四步流程之②就此办结）**：`m-cos`=交互位中枢（本机）｜`m-duty-cos`=值班位（sg）；各席实例名=m-<正名小写>（m-cao/m-cto/m-fd/m-ste 等，现役会话面以映射表现势为准）；r- 系=R 面未来席位预留。
-   **c- 系值席名址（§1452 方案 B 定谳增补 2026-12-29）**：`c-duty-cos`/`c-duty-coo`=tcos 组织窗值席（TOS 侧 7×24·c- 前缀=TOS 机可读路由标记）｜互备互指 `m-cos`/`m-coo`（双轨过渡·m-* 照役）——键名=席名原样（§1426 口径）；值席位=实例非编制（headcount 14 恒定·roster crewTopology.dutyInstance.instances[] 登记·approved-pending-launch 候实体化转 active）。
+   **c- 系值席名址（§1452 方案 B 定谳增补 2026-12-29）**：`c-duty-cos`/`c-duty-coo`=tcos 组织窗值席（TCOS 侧 7×24·c- 前缀=TCOS 机可读路由标记·12-31 正名收口广播随勘）｜互备互指 `m-cos`/`m-coo`（双轨过渡·m-* 照役）——键名=席名原样（§1426 口径）；值席位=实例非编制（headcount 14 恒定·roster crewTopology.dutyInstance.instances[] 登记·approved-pending-launch 候实体化转 active）。
 3. **征名候选沿革备查**：双位征名 8 席候选（cos-hub/hub-anchor/local-hub/keel-hub/jarvis-hub/hub-axle/orbit-hub 系，含 CAO 投案 local-hub×sg-duty 配对）因 CEO 系统性前缀律方案**未采为终名**——各席创意存档备查；裁据=**机器可读路由标记>趣味语义**（路由层机器可读优先的架构裁决）。
 
 **CLI 手工启动席名址固定化（2026-11-03，CEO 21:55 裁定终形·BOD 转达·CAO 领写入册）**：
