@@ -105,12 +105,12 @@ export class WsConnection {
         this.buf = this.buf.subarray(f.bytesConsumed);
         if (f.opcode === 0x1) this.onText(f.payload.toString('utf8'));
         else if (f.opcode === 0x9) this.socket.write(encodeFrame(0xA, f.payload));   // ping→pong
-        else if (f.opcode === 0xA) this.lastPongAt = Date.now();
-        else if (f.opcode === 0x8) { this.close(1000); return; }                     // close 帧→对称关闭
+        else if (f.opcode === 0xA) { this.lastPongAt = Date.now(); console.log('[tcos] ws pong 收到（lastPongAt 更新）'); }
+        else if (f.opcode === 0x8) { console.log('[tcos] ws 对端 close 帧（code=1000·客户端发起）'); this.close(1000); return; }
       }
     });
-    socket.on('close', () => { this.closed = true; this.onClose?.(); });
-    socket.on('error', () => { this.closed = true; this.onClose?.(); });
+    socket.on('close', () => { this.closed = true; console.log('[tcos] ws socket close（TCP 断）'); this.onClose?.(); });
+    socket.on('error', () => { this.closed = true; console.log('[tcos] ws socket error'); this.onClose?.(); });
   }
 
   /** 推送 text（JSON 消息形·closed=零写静默照守）。 */
@@ -123,7 +123,7 @@ export class WsConnection {
   heartbeat(intervalMs = 30_000, timeoutMs = 90_000): NodeJS.Timeout {
     const t = setInterval(() => {
       if (this.closed) { clearInterval(t); return; }
-      if (Date.now() - this.lastPongAt > timeoutMs) { this.close(1001); clearInterval(t); return; }
+      if (Date.now() - this.lastPongAt > timeoutMs) { console.log('[tcos] ws 超时踢（pong ' + timeoutMs/1000 + 's 未达·code=1001·server 发起）'); this.close(1001); clearInterval(t); return; }
       try { this.socket.write(encodePing()); } catch { /* 写败=error 面接管 */ }
     }, intervalMs);
     t.unref?.();
