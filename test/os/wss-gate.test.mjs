@@ -130,3 +130,26 @@ test('W7 零 wss 配置→零起（state wss_port=null·8708 照役零牵连）'
     assert.equal(srv.state().wss_port, null, '缺省零起');
   } finally { await srv.close().catch(() => {}); rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ── CTO 退修随检两案（绑址独立·不继承主服 host·log 如实同源）──
+
+test('W8 TCOS_WSS_HOST 缺省断言：wss host 缺省 0.0.0.0·不继承主服 loopback host', async () => {
+  const { srv, dir } = makeServer({ wss: { port: 0, certPem: CERT_PEM, keyPem: KEY_PEM } });
+  try {
+    await srv.listen();
+    const st = srv.state();
+    assert.equal(st.wss_host, '0.0.0.0', 'wss 缺省绑址=0.0.0.0（公网暴露面语义）');
+    assert.equal(srv.server.address().port > 0, true, '主服照役（实际端口 address() 面）');
+    assert.notEqual(st.wss_host, '127.0.0.1', '不继承主服缺省 loopback（退修② 禁同切实锚）');
+  } finally { await srv.close().catch(() => {}); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('W9 绑址如实断言：wss host 显式传值→address() 随传值（log 同源 state=如实性锚·退修③）', async () => {
+  const { srv, dir } = makeServer({ wss: { port: 0, certPem: CERT_PEM, keyPem: KEY_PEM, host: '127.0.0.1' } });
+  try {
+    await srv.listen();
+    const st = srv.state();
+    assert.equal(st.wss_host, '127.0.0.1', '显式 host 随传值');
+    assert.equal(st.wss_port > 0, true, '端口实值照守');
+  } finally { await srv.close().catch(() => {}); rmSync(dir, { recursive: true, force: true }); }
+});

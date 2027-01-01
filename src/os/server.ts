@@ -122,6 +122,8 @@ export interface OsServerOptions {
    * （8708 http 照役零动·upgrade 共用 handler；query token 对 callerTokens 表值集鉴权在链）。
    * certPath/keyPath（部署形）与 certPem/keyPem（测试注入缝·T-16 先例同构）二选一；
    * pem 配置存在而加载/装配败=抛错拒启（fail-closed 显性化·主服装配前零牵连）。缺省=零起。
+   * host：wss 独立绑址（CTO 退修①·缺省 '0.0.0.0'=公网暴露面语义·query-token fail-closed
+   * 兜底在链）——**不继承主服 host**（8708 主服 loopback 照役零动禁同切=安全红线·退修②）。
    */
   wss?: {
     port: number;
@@ -129,6 +131,7 @@ export interface OsServerOptions {
     keyPath?: string;
     certPem?: string;
     keyPem?: string;
+    host?: string;
   };
 }
 
@@ -1171,6 +1174,7 @@ export function createOsServer(opts: OsServerOptions = {}) {
   // 装配败=抛错拒启（fail-closed 显性化·主服装配前零牵连——8708 照役零动锚）。
   let wssServer: HttpsServer | null = null;
   let wssPort: number | null = null;
+  let wssHost = '';
   if (opts.wss) {
     const cert = opts.wss.certPem ?? readFileSync(opts.wss.certPath as string, 'utf-8');
     const key = opts.wss.keyPem ?? readFileSync(opts.wss.keyPath as string, 'utf-8');
@@ -1181,19 +1185,21 @@ export function createOsServer(opts: OsServerOptions = {}) {
       console.error(`[tcos] wss error——${e instanceof Error ? e.message.slice(0, 120) : String(e)}`);
     });
     wssPort = opts.wss.port;
+    // CTO 退修①：wss 独立绑址（缺省 0.0.0.0 公网暴露面·不继承主服 host——退修② 8708 loopback 照役零动禁同切）
+    wssHost = opts.wss.host ?? '0.0.0.0';
   }
 
   return {
     server,
     listen: () => new Promise<void>((resolve) => {
       server.listen(port, host, () => {
-        if (wssServer && wssPort !== null) wssServer.listen(wssPort, host, () => resolve());
+        if (wssServer && wssPort !== null) wssServer.listen(wssPort, wssHost || '0.0.0.0', () => resolve());
         else resolve();
       });
     }),
     close: () => new Promise<void>((resolve) => { supervisor.stop(); /* §1558 拍①挂点治本：SSE/ws 长连 drain——close 前 broadcast 面全清理（残 res/socket=server.close 永等实锚） */ for (const res of sseClients) { try { res.end(); } catch { /* 已断照守 */ } } sseClients.clear(); for (const c of wsClients) c.close(1001); wsClients.clear(); if (wssServer) { try { wssServer.close(); } catch { /* 已闭照守 */ } } server.close(() => resolve()); }),
     /** 测试/审计面读数。 */
-    state: () => ({ port, sink_version: snapshot.sink_version, snapshot, executors: [...executors.keys()], audit: audit?.read(1000) ?? [], wss_port: (() => { if (!wssServer) return null; const a = wssServer.address(); return a && typeof a === 'object' ? a.port : wssPort; })() }),
+    state: () => ({ port, sink_version: snapshot.sink_version, snapshot, executors: [...executors.keys()], audit: audit?.read(1000) ?? [], wss_port: (() => { if (!wssServer) return null; const a = wssServer.address(); return a && typeof a === 'object' ? a.port : wssPort; })(), wss_host: (() => { if (!wssServer) return null; const a = wssServer.address(); return a && typeof a === 'object' ? a.address : (wssHost || null); })() }),
   };
 }
 
@@ -1218,8 +1224,11 @@ if (IS_MAIN) {
   const wssCertPath = process.env.TCOS_WSS_CERT ?? '';
   const wssKeyPath = process.env.TCOS_WSS_KEY ?? '';
   const wssPortEnv = Number(process.env.TCOS_WSS_PORT ?? 8709);
+  // CTO 退修①：TCOS_WSS_HOST 独立绑址（缺省 '0.0.0.0'——wss 面=公网暴露面语义·query-token fail-closed 兜底在链）；
+  // 退修②：8708 主服 host 照役零动禁同切（loopback+keeper 隧道照守——同切=gate=open 零鉴权面暴露公网=安全红线）。
+  const wssHostEnv = process.env.TCOS_WSS_HOST ?? '0.0.0.0';
   const wssOpts = wssCertPath && wssKeyPath
-    ? { port: Number.isFinite(wssPortEnv) && wssPortEnv > 0 ? wssPortEnv : 8709, certPath: wssCertPath, keyPath: wssKeyPath }
+    ? { port: Number.isFinite(wssPortEnv) && wssPortEnv > 0 ? wssPortEnv : 8709, certPath: wssCertPath, keyPath: wssKeyPath, host: wssHostEnv }
     : undefined;
   if (!wssOpts) console.error('[tcos] wss absent——TCOS_WSS_CERT/TCOS_WSS_KEY 未双配·独立 wss 端口零起（8708 照役零动照守）');
   let srv: ReturnType<typeof createOsServer>;
@@ -1260,7 +1269,7 @@ if (IS_MAIN) {
   srv.listen().then(() => {
     console.log(`[tri-company-os] listening on http://127.0.0.1:${osPort}（影子运行·daemon 8710 零触）`);
     console.log(`[tri-company-os] daemon executor wired: base=${execEnv.daemonBaseUrl} token=${execEnv.internalToken ? 'set' : 'absent'} routes=${Object.keys(daemonRoutes).length}`);
-    const st = srv.state() as { wss_port?: number | null };
-    console.log(`[tri-company-os] wss leg: ${st.wss_port ? `listening on wss://0.0.0.0:${st.wss_port}（query-token 鉴权在链·TLS 校验照开）` : 'absent（零起降级照守）'}`);
+    const st = srv.state() as { wss_port?: number | null; wss_host?: string | null };
+    console.log(`[tri-company-os] wss leg: ${st.wss_port ? `listening on wss://${st.wss_host}:${st.wss_port}（绑址=实际 address 如实打·query-token 鉴权在链·TLS 校验照开）` : 'absent（零起降级照守）'}`);
   });
 }
